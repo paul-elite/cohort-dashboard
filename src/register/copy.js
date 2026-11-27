@@ -6,7 +6,7 @@
 
 export const HERO = {
   title: ['Design interfaces that feel', 'right, and know why they do'],
-  lead: 'A live cohort for designers who want to stop guessing at spacing, type and detail, and start making those calls on purpose.',
+  lead: 'A live cohort for designers who want to make interface decisions on purpose, not by feel.',
 };
 
 // The opening essay, one paragraph per line. **bold** is allowed.
@@ -24,6 +24,19 @@ export const WHY = {
   ],
 };
 
+// "What you'll learn": DRAFT, drawn from what the cohort space covers (its UI elements, type anatomy and input
+// pages, and the live sessions). Rewrite to match the real curriculum.
+export const LEARN = {
+  intro: 'This is a cohort about the decisions behind interfaces, the ones you usually make by feel. You’ll learn:',
+  items: [
+    'How type actually works: its anatomy, sizes and spacing, so text reads well instead of just fitting.',
+    'How to design the everyday pieces, buttons, inputs and the rest, so they feel solid in use, not just in a screenshot.',
+    'How to look at your own screen like a reviewer and name exactly what’s off.',
+    'How to explain your decisions, so feedback becomes a conversation instead of a guessing game.',
+  ],
+  outro: 'Every session comes with its notes, files and practice pages in the cohort space, so nothing gets lost between weeks.',
+};
+
 export const BIO = {
   title: 'Hey, I’m Paul',
   body: [
@@ -31,6 +44,11 @@ export const BIO = {
     'DesignTales is where I teach those decisions live, with real examples, in a small group where you can ask the awkward questions.',
   ],
   link: { label: 'paulelite.com', href: 'https://paulelite.com' },
+  // the two live demos under the bio: pieces of the cohort space itself
+  demos: [
+    { kind: 'type', caption: 'Type anatomy', note: 'a page in the cohort space.' },
+    { kind: 'input', caption: 'Input playground', note: 'a page in the cohort space.' },
+  ],
 };
 
 // What every member gets: each true of the cohort site as it stands

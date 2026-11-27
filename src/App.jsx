@@ -442,9 +442,11 @@ function ResourceDetails({ item }) {
 
 /* ---------- App ---------- */
 /* ---------- Routes: every page has its own address, so a refresh stays put ---------- */
-const pathOf = (v) => (v === 'overview' ? '/' : v.startsWith('session:') ? '/sessions/' + v.slice('session:'.length) : '/' + v);
+// The cohort space lives under /dashboard since 2026-11-27 (the front page is the public landing page)
+const BASE = '/dashboard';
+const pathOf = (v) => BASE + (v === 'overview' ? '' : v.startsWith('session:') ? '/sessions/' + v.slice('session:'.length) : '/' + v);
 function viewOf(pathname) {
-  const p = pathname.replace(/\/+$/, '') || '/';
+  const p = (pathname.startsWith(BASE) ? pathname.slice(BASE.length) : pathname).replace(/\/+$/, '') || '/';
   if (p === '/') return 'overview';
   const m = p.match(/^\/sessions\/(\d{4}-\d{2}-\d{2})$/);
   if (m) return SESSIONS[m[1]] && SESSION_PAGES[m[1]] ? 'session:' + m[1] : null;
@@ -458,7 +460,7 @@ export default function App() {
   const [route, setRoute] = useState(() => ({ view: viewOf(location.pathname) || 'overview', depth: history.state?.depth || 0 }));
   useEffect(() => {
     // Unknown addresses fall back to the lobby; known ones keep their place in history.
-    if (!viewOf(location.pathname)) history.replaceState({ depth: 0 }, '', '/' + location.search);
+    if (!viewOf(location.pathname)) history.replaceState({ depth: 0 }, '', BASE + location.search);
     else history.replaceState({ depth: route.depth }, '', location.pathname + location.search);
     const onPop = (e) => {
       setRoute({ view: viewOf(location.pathname) || 'overview', depth: e.state?.depth || 0 });
