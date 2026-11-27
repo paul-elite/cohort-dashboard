@@ -22,6 +22,8 @@ function Notice({ title, body, action }) {
 
 // The cohort registration form (2026-11-27): its own small page, no dashboard content needed
 if (path === '/register') {
+  // a long page that scrolls, unlike the dashboard's window (workspace.css locks html and body to the screen)
+  document.documentElement.classList.add('lp-doc');
   import('./register/Register.jsx').then(({ default: Register }) => root.render(<React.StrictMode><Register /></React.StrictMode>));
 } else if (path === '/admin' || path.startsWith('/admin/')) {
   import('./admin/Admin.jsx').then(({ default: Admin }) => root.render(<React.StrictMode><Admin /></React.StrictMode>));
