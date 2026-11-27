@@ -1,0 +1,101 @@
+/* The registration page: one white card on the page grey, set in the dashboard's own tokens (styles.css) */
+.rg-page {
+  min-height: 100svh;
+  display: grid;
+  place-items: start center;
+  padding: 56px 20px 72px;
+}
+.rg-card {
+  width: 100%;
+  max-width: 560px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 32px;
+  border-radius: 20px;
+  background: var(--card);
+  box-shadow: 0 0 0 0.5px var(--line-2), 0 8px 28px rgba(25, 26, 44, 0.06);
+}
+.rg-head { display: flex; flex-direction: column; gap: 6px; margin-bottom: 6px; }
+.rg-eyebrow { font-size: var(--fs-caption); font-weight: 500; color: var(--blue-ink); letter-spacing: 0.01em; }
+.rg-title { font-size: var(--fs-display); font-weight: 500; letter-spacing: -0.01em; line-height: 1.25; }
+.rg-lead { color: var(--text-2); max-width: 46ch; }
+
+.rg-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 560px) {
+  .rg-page { padding: 24px 12px 48px; }
+  .rg-card { padding: 22px 18px; border-radius: 16px; }
+  .rg-row { grid-template-columns: 1fr; gap: 18px; }
+}
+
+.rg-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.rg-label { display: flex; justify-content: space-between; gap: 8px; font-weight: 500; color: var(--text-1); }
+.rg-hint { font-weight: 400; color: var(--text-3); font-size: var(--fs-caption); }
+.rg-input {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--fill);
+  box-shadow: inset 0 0 0 0.5px var(--hair);
+  color: var(--text-1);
+  font: inherit;
+  transition: box-shadow 140ms ease, background-color 140ms ease;
+}
+.rg-input::placeholder { color: var(--text-4); }
+.rg-input:hover { box-shadow: inset 0 0 0 0.5px var(--hair-hover); }
+.rg-input:focus { outline: none; background: var(--card); box-shadow: inset 0 0 0 1px var(--hair-focus), 0 0 0 3px rgba(10, 132, 255, 0.14); }
+.rg-field.has-error .rg-input { box-shadow: inset 0 0 0 1px var(--hair-error); }
+.rg-area { min-height: 104px; resize: vertical; line-height: 1.5; }
+.rg-select { position: relative; }
+.rg-select select { appearance: none; -webkit-appearance: none; padding-right: 34px; cursor: pointer; }
+.rg-select select:invalid, .rg-select select option[value=""] { color: var(--text-4); }
+.rg-select::after {
+  content: '';
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid var(--text-3);
+  border-bottom: 1.5px solid var(--text-3);
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}
+.rg-error { color: var(--error-ink); font-size: var(--fs-caption); }
+.rg-failure { padding: 10px 12px; border-radius: 10px; background: #fff1f2; color: var(--error-ink); font-size: var(--fs-caption); }
+.rg-trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+.rg-submit {
+  margin-top: 6px;
+  min-height: 46px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--text-1);
+  color: #fff;
+  font-weight: 500;
+  cursor: pointer;
+  transition: transform 140ms ease-out, opacity 140ms ease, background-color 140ms ease;
+}
+.rg-submit:hover { background: #2a2b42; }
+.rg-submit:active:not(:disabled) { transform: scale(0.98); }
+.rg-submit:disabled { opacity: 0.6; cursor: default; }
+
+.rg-done { align-items: center; text-align: center; padding: 44px 32px; }
+.rg-done .rg-lead { max-width: 40ch; }
+.rg-tick {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #e8f7ee;
+  color: #1a9b4b;
+  animation: rg-in 220ms ease-out both;
+}
+@keyframes rg-in { from { opacity: 0; transform: scale(0.95); } }
+@media (prefers-reduced-motion: reduce) {
+  .rg-input, .rg-submit { transition: none; }
+  .rg-tick { animation: none; }
+}

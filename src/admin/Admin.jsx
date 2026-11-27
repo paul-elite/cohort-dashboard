@@ -88,6 +88,7 @@ const COLLECTIONS = {
 const NAV = [
   { group: 'Site', items: [['settings', 'Settings']] },
   { group: 'Content', items: [['sessions', 'Sessions'], ['resources', 'Resources'], ['tools', 'Tools'], ['starter_todos', 'Starter to-dos']] },
+  { group: 'People', items: [['registrations', 'Registrations']] },
   { group: 'Access', items: [['admins', 'Admins']] },
 ];
 
@@ -405,6 +406,59 @@ function Settings({ toast }) {
   );
 }
 
+/* ---------- Registrations ---------- */
+// Everyone who filled in the form at /register (public.cohort_registrations; only admins can read it).
+// Newest first, with a CSV download for spreadsheets and messaging tools.
+function Registrations({ toast }) {
+  const [rows, setRows] = useState(null);
+  const load = useCallback(async () => {
+    const { data, error } = await supabase.from('cohort_registrations').select('*').order('created_at', { ascending: false });
+    if (error) toast({ tone: 'error', text: errText(error) }); else setRows(data);
+  }, [toast]);
+  useEffect(() => { load(); }, [load]);
+  const remove = async (r) => {
+    const { error } = await supabase.from('cohort_registrations').delete().eq('id', r.id);
+    if (error) toast({ tone: 'error', text: errText(error) }); else { toast({ tone: 'ok', text: r.full_name + ' removed' }); load(); }
+  };
+  const csv = () => {
+    const cols = ['created_at', 'cohort_number', 'full_name', 'email', 'whatsapp', 'location', 'level', 'link', 'goals', 'heard_from'];
+    const q = (x) => '"' + String(x ?? '').replace(/"/g, '""') + '"';
+    const text = [cols.join(','), ...(rows || []).map((r) => cols.map((c) => q(r[c])).join(','))].join('\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv' }));
+    a.download = 'cohort-registrations.csv';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
+  return (
+    <section className="ws-block" aria-labelledby="reg-h">
+      <div className="ws-block-head">
+        <h2 id="reg-h">Registrations</h2>
+        <p>Everyone who registered at <a href="/register" target="_blank" rel="noreferrer">/register</a>, newest first.</p>
+      </div>
+      <div className="card adm-card">
+        <div className="card-head">
+          <h2>{rows ? `${rows.length} ${rows.length === 1 ? 'registration' : 'registrations'}` : 'Loading…'}</h2>
+          {rows && rows.length > 0 && <button type="button" className="ws-btn" onClick={csv}>Download CSV</button>}
+        </div>
+        <ul className="adm-rows">
+          {(rows || []).map((r) => (
+            <li key={r.id} className="adm-row">
+              <span className="adm-row-main static">
+                <span className="adm-row-text">
+                  <span className="adm-row-title">{r.full_name} · {r.email}</span>
+                  <span className="adm-row-meta">{[r.whatsapp, r.level, r.location, r.cohort_number ? '#' + r.cohort_number : null, new Date(r.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })].filter(Boolean).join(' · ')}</span>
+                </span>
+              </span>
+              <button type="button" className="adm-link danger adm-row-act" onClick={() => remove(r)}>Remove</button>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
 /* ---------- Admins ---------- */
 function Admins({ toast, me }) {
   const [rows, setRows] = useState(null);
@@ -577,12 +631,13 @@ export default function Admin() {
         <header className="ws-top">
           <div className="ws-top-left">
             <button type="button" className="ws-menu" aria-label="Open navigation" onClick={() => setRailOpen(true)}><WsIcon name="square-equal" /></button>
-            <ol className="ws-crumbs" aria-label="Breadcrumb"><li><span>Admin</span></li><li><span className="ws-sep" aria-hidden="true">/</span><span aria-current="page">{cfg ? cfg.label : view === 'settings' ? 'Settings' : 'Admins'}</span></li></ol>
+            <ol className="ws-crumbs" aria-label="Breadcrumb"><li><span>Admin</span></li><li><span className="ws-sep" aria-hidden="true">/</span><span aria-current="page">{cfg ? cfg.label : view === 'settings' ? 'Settings' : view === 'registrations' ? 'Registrations' : 'Admins'}</span></li></ol>
           </div>
         </header>
         <div className="ws-col">
           {view === 'settings' && <Settings toast={toast} />}
           {view === 'admins' && <Admins toast={toast} me={email} />}
+          {view === 'registrations' && <Registrations toast={toast} />}
           {cfg && <Collection key={view} cfg={cfg} toast={toast} setInspector={setInspector} />}
         </div>
       </main>

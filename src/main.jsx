@@ -20,7 +20,10 @@ function Notice({ title, body, action }) {
   );
 }
 
-if (path === '/admin' || path.startsWith('/admin/')) {
+// The cohort registration form (2026-11-27): its own small page, no dashboard content needed
+if (path === '/register') {
+  import('./register/Register.jsx').then(({ default: Register }) => root.render(<React.StrictMode><Register /></React.StrictMode>));
+} else if (path === '/admin' || path.startsWith('/admin/')) {
   import('./admin/Admin.jsx').then(({ default: Admin }) => root.render(<React.StrictMode><Admin /></React.StrictMode>));
 } else {
   boot();
