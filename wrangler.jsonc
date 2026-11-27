@@ -1,9 +1,21 @@
-// The DesignTales cohort site on Cloudflare (2026-11-27): static files only, served at cohort.paulelite.com.
-// Every path that isn't a file gets index.html, so /register and /admin load the app.
+// The DesignTales cohort site on Cloudflare: the built site (./dist) and its Worker (worker/index.js), at
+// cohort.paulelite.com. Its data lives in D1 (database "cohort"), moved from Supabase on 2026-11-27.
+// Every path that isn't a file or /api gets index.html, so /register and /admin load the app.
 {
   "name": "cohort",
+  "main": "worker/index.js",
   "compatibility_date": "2026-11-01",
-  "assets": { "directory": "./dist", "not_found_handling": "single-page-application" },
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    { "binding": "cohort", "database_name": "cohort", "database_id": "b9106222-5678-4489-8a4b-29903f87d4e9", "migrations_dir": "d1" }
+  ],
+  // admin sign-in links go out through Cloudflare Email Sending, from mail.paulelite.com
+  "send_email": [{ "name": "EMAIL" }],
   "routes": [{ "pattern": "cohort.paulelite.com", "custom_domain": true }],
   "workers_dev": true
 }

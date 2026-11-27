@@ -6,8 +6,9 @@ import '../workspace.css';
 import './admin.css';
 
 /* ==========================================================================
-   Admin: edit everything the public site shows. Sign-in is a Supabase magic
-   link; row level security only lets emails in public.admins write.
+   Admin: edit everything the public site shows. Sign-in is a one-time link by
+   email, sent only to addresses on the admins list; the site's Worker
+   (worker/index.js) lets only signed-in admins write.
    ========================================================================== */
 
 const ICONS = ['recording', 'font', 'audio', 'zip', 'book'];
@@ -525,8 +526,9 @@ function Gate({ children }) {
 
 function SignIn() {
   const [email, setEmail] = useState('');
-  const [state, setState] = useState('idle'); // idle | sending | sent | error
-  const [msg, setMsg] = useState('');
+  const expired = new URLSearchParams(location.search).get('signin') === 'expired';
+  const [state, setState] = useState(expired ? 'error' : 'idle'); // idle | sending | sent | error
+  const [msg, setMsg] = useState(expired ? 'That sign-in link has expired or was already used. Send a new one.' : '');
   const send = async (e) => {
     e.preventDefault();
     const v = email.trim().toLowerCase();
