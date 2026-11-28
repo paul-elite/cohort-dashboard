@@ -13,7 +13,7 @@ html.lp-doc body {
      xl     5.2667vw (75.84px at 1440)  line height 1     tracking -0.03em   the headline
      l      2.1333vw (30.72px)          line height 1.08  tracking -0.02em   section titles and points
      body   1.3333vw (19.2px)           line height 1.2   tracking normal    everything else
-     small  1.1333vw (16.32px)          line height 1.2   tracking normal    meta
+     small  1vw (14.4px; theirs 16.32)  line height 1.2   tracking normal    meta
    On phones: 10.448vw, 5.7214vw, 4.2289vw and 3.4826vw (40.7, 22.3, 16.5 and 13.6px at 390).
    The page's own colours stay: piqy.eu's pale blue and blue, dark grey text with the headline in near-black. */
 .ct {
@@ -26,7 +26,8 @@ html.lp-doc body {
   --xl: 5.26667vw;
   --l: 2.13333vw;
   --body: 1.33333vw;
-  --small: 1.13333vw;
+  --small: 1vw;                       /* 14.4px at 1440: smaller than tiwd's 16.32px (the user, 2026-11-27) */
+  --gap: 2px;                         /* between a g and an f on the next headline line: see .ct-xl */
   --pad: 1.32vw;                      /* 19px at 1440 */
   --col: calc((100% - 0px) / 12);     /* the 12 columns the rows sit on */
   --out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -58,12 +59,14 @@ html.lp-doc body {
 /* Hedvig has one weight, so the headline and large text are thickened by a hairline outline in their own colour,
    as the portfolio's headings are (0.35px on 28px there: 0.0125em).
    The headline's line height comes from the type itself: Hedvig's f rises 0.700em and its g drops 0.257em, which
-   with the outline meet at 0.9695em. A hair more (0.02em, about 1.5px at 1440, never under 1px) keeps the bottom of
-   a g and the top of an f below it as close as they can be without touching (the user, 2026-11-27). */
+   with the outline meet at 0.9695em. A hair more (--gap) keeps the bottom of
+   a g and the top of an f below it as close as they can be without touching (the user, 2026-11-27).
+   Tested across window widths at 1x: 1px and 1.5px still touch at some (the browser rounds line positions), 2px
+   never does. On screens of 2x and up 1px is enough. */
 /* tracking tighter than tiwd's -0.03em and -0.02em (the user, 2026-11-27, in two steps) */
 /* (word-spacing gives back between words what the tight tracking takes, so "why they" stays two words) */
-.ct-xl { font-size: var(--xl); font-weight: 400; -webkit-text-stroke: 0.0125em currentColor; line-height: calc(0.9695em + max(1px, 0.02em)); letter-spacing: -0.05em; word-spacing: 0.07em; color: var(--dark); text-wrap: pretty; }
-.ct-l { font-size: var(--l); font-weight: 400; -webkit-text-stroke: 0.0125em currentColor; line-height: 1.08; letter-spacing: -0.035em; word-spacing: 0.04em; color: var(--dark); text-wrap: pretty; }
+.ct-xl { font-size: var(--xl); font-weight: 400; -webkit-text-stroke: 0.0125em currentColor; line-height: calc(0.9695em + var(--gap)); letter-spacing: -0.05em; word-spacing: 0.07em; color: var(--dark); text-wrap: pretty; }
+.ct-l { font-size: var(--l); font-weight: 400; -webkit-text-stroke: 0.0125em currentColor; line-height: 1.03; letter-spacing: -0.035em; word-spacing: 0.04em; color: var(--dark); text-wrap: pretty; }
 
 /* ---- the top row ---- */
 .ct-top {
@@ -215,8 +218,11 @@ html.lp-doc body {
 .ct-foot button { justify-self: end; padding: 0; border: 0; background: none; cursor: pointer; color: var(--ink); transition: color 160ms ease; }
 .ct-foot button:hover { color: var(--fill); }
 
+@media (min-resolution: 2dppx) {
+  .ct { --gap: 1px; }
+}
 @media (max-width: 860px) {
-  .ct { --xl: 10.4478vw; --l: 5.7214vw; --body: 4.2289vw; --small: 3.4826vw; --pad: 12px; }
+  .ct { --xl: 10.4478vw; --l: 5.7214vw; --body: 4.2289vw; --small: 3.3333vw; --pad: 12px; } /* small: 13px at 390 */
   .ct-top { grid-template-columns: 1fr auto; gap: 10px 12px; min-height: 0; padding-bottom: 40px; }
   .ct-open { grid-column: 1 / -1; grid-row: 2; }
   .ct-top .ct-group { display: none; }
