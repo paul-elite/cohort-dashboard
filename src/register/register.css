@@ -116,7 +116,7 @@ html.lp-doc body {
 /* tracking tighter than tiwd's -0.03em and -0.02em (the user, 2026-11-27, in two steps) */
 /* (word-spacing gives back between words what the tight tracking takes, so "why they" stays two words) */
 .ct-xl { font-size: var(--xl); font-weight: 400; -webkit-text-stroke: 0.0125em currentColor; line-height: calc(0.9695em + var(--gap)); letter-spacing: -0.05em; word-spacing: 0.07em; color: var(--dark); text-wrap: pretty; }
-.ct-l { font-size: var(--l); font-weight: 400; -webkit-text-stroke: 0.0125em currentColor; line-height: 0.985; letter-spacing: -0.035em; word-spacing: 0.04em; color: var(--dark); text-wrap: pretty; }
+.ct-l { font-size: var(--l); font-weight: 400; -webkit-text-stroke: 0.0125em currentColor; line-height: 0.97; letter-spacing: -0.04em; word-spacing: 0.045em; color: var(--dark); text-wrap: pretty; }
 
 /* ---- the top row ---- */
 .ct-top {
