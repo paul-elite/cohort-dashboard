@@ -128,7 +128,7 @@ export default function Register() {
     <div className="ct">
       <header className="ct-top">
         <a href="/" className="ct-name">{cohort.name}</a>
-        <p className="ct-open"><i aria-hidden="true" />Registration open · {which}</p>
+        <p className="ct-open">Registration open · {which}</p>
         <Group name="Included" items={included} />
         <Group name="Taught by" items={['Paul Elite', 'Live on Google Meet']} />
         <nav className="ct-nav" aria-label="Site">

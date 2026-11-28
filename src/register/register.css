@@ -14,7 +14,7 @@ html.lp-doc body {
 .ct {
   /* the page colour and the blue are piqy.eu's (the user, 2026-11-27): #eef3ff and #255af6. Before this the
      page was black, white and grey only. */
-  --fill: #255af6;     /* buttons, the open dot, focus, selection */
+  --fill: #255af6;     /* buttons, focus, selection */
   --fill-hi: #1b47d1;  /* the same, pointed at */
   --grey: #255af6;     /* text links, pointed at */
   --ink: #3a3c42; /* a dark grey, not black (the user, 2026-11-27); a touch cool, to sit on the pale blue page */
@@ -69,8 +69,6 @@ html.lp-doc body {
   min-height: 12.5vw;
 }
 .ct-open { display: flex; align-items: center; gap: 0.5em; }
-.ct-open i { width: 0.5em; height: 0.5em; border-radius: 50%; background: var(--fill); box-shadow: 0 0 0 0 rgba(37, 90, 246, 0.5); animation: ct-pulse 2s ease-out infinite; }
-@keyframes ct-pulse { to { box-shadow: 0 0 0 0.6em rgba(37, 90, 246, 0); } }
 .ct-group ul { padding-left: 0.858em; }
 .ct-group + .ct-group { margin-top: 0.4em; }
 .ct-nav { display: flex; justify-content: flex-end; align-items: center; gap: 1.2em; }
@@ -229,6 +227,5 @@ html.lp-doc body {
 }
 @media (prefers-reduced-motion: reduce) {
   .ct [data-in] { opacity: 1; transform: none; transition: none; }
-  .ct-open i { animation: none; }
-  .ct-a, .ct-plus, .ct-submit span:last-child { transition: none; }
+    .ct-a, .ct-plus, .ct-submit span:last-child { transition: none; }
 }
