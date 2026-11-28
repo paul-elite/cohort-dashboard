@@ -154,7 +154,7 @@ export default function Register() {
         <Group name="Taught by" items={['Paul Elite', 'Live on Google Meet']} />
         <nav className="ct-nav" aria-label="Site">
           <a href="/dashboard" className="ct-link"><Roll>Cohort space</Roll></a>
-          <button type="button" className="ct-pill" onClick={toForm}>Register</button>
+          <button type="button" className="ct-pill" onClick={toForm}><Roll>Register</Roll></button>
         </nav>
       </header>
 
@@ -234,7 +234,7 @@ export default function Register() {
               <div className="ct-trap" aria-hidden="true"><label>Company<input tabIndex={-1} autoComplete="off" value={v.company} onChange={set('company')} /></label></div>
               {state === 'failed' && <p className="ct-failure" role="alert">{failure}</p>}
               <button type="submit" className="ct-submit" disabled={state === 'sending'}>
-                <span>{state === 'sending' ? 'Saving your seat…' : 'Save my seat'}</span>
+                <Roll>{state === 'sending' ? 'Saving your seat…' : 'Save my seat'}</Roll>
                 <span aria-hidden="true">↗</span>
               </button>
             </form>

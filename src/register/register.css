@@ -86,6 +86,11 @@ html.lp-doc body {
 .ct-link:focus-visible::after { transform: scaleX(1); transform-origin: left; }
 .ct-link:hover .ct-roll > span,
 .ct-link:focus-visible .ct-roll > span { transform: translateY(-100%); }
+/* the two buttons roll their words the same way, with no underline (the user, 2026-11-27) */
+.ct-pill:hover .ct-roll > span,
+.ct-pill:focus-visible .ct-roll > span,
+.ct-submit:hover:not(:disabled) .ct-roll > span,
+.ct-submit:focus-visible:not(:disabled) .ct-roll > span { transform: translateY(-100%); }
 .ct button { font: inherit; color: inherit; }
 /* the same tracking wherever the size changes (an inherited tracking keeps the parent's pixels, not its
    proportion), and in the form's fields, which don't inherit it */
@@ -221,9 +226,9 @@ html.lp-doc body {
   cursor: pointer;
   transition: background-color 160ms ease, transform 120ms ease-out;
 }
-.ct-submit span:last-child { transition: transform 200ms var(--out); }
+.ct-submit > span:last-child { transition: transform 200ms var(--out); }
 .ct-submit:hover:not(:disabled) { background: var(--fill-hi); }
-.ct-submit:hover:not(:disabled) span:last-child { transform: translate(2px, -2px); }
+.ct-submit:hover:not(:disabled) > span:last-child { transform: translate(2px, -2px); }
 .ct-submit:active:not(:disabled) { transform: scale(0.985); }
 .ct-submit:disabled { opacity: 0.6; cursor: default; }
 
@@ -291,7 +296,7 @@ html.lp-doc body {
 }
 @media (prefers-reduced-motion: reduce) {
   .ct [data-in] { opacity: 1; transform: none; transition: none; }
-  .ct-a, .ct-plus, .ct-submit span:last-child { transition: none; }
+  .ct-a, .ct-plus, .ct-submit > span:last-child { transition: none; }
   .ct-link::after, .ct-roll > span { transition: none; }
-  .ct-link:hover .ct-roll > span, .ct-link:focus-visible .ct-roll > span { transform: none; }
+  .ct .ct-roll > span { transform: none !important; }
 }
