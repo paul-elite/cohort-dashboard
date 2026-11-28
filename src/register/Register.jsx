@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Showcase from './Showcase.jsx';
 import { supabase } from '../supabase.js';
-import { HERO, ESSAY, WHY, LEARN, BIO, INCLUDED, QUOTES, FAQ } from './copy.js';
+import { NAME, TAGLINE, HERO, CONTENTS, TOP_FACTS, SECTIONS, JOIN, CLOSING, QUOTES, FAQ, FAQ_TITLE } from './copy.js';
 import './register.css';
 
 /* The cohort's front page (cohort.paulelite.com, also /register). Its typography follows tiwd.courses (the user,
@@ -38,7 +38,9 @@ function Group({ name, items }) {
   return (
     <div className="ct-group">
       <p>{name}</p>
-      <ul>{items.map((t) => <li key={t}>{t}</li>)}</ul>
+      <ul>{items.map((t) => (typeof t === 'string'
+        ? <li key={t}>{t}</li>
+        : <li key={t.label}><a href={t.href} className="ct-link"><Roll>{t.label}</Roll></a></li>))}</ul>
     </div>
   );
 }
@@ -82,7 +84,7 @@ export default function Register() {
     supabase.from('sessions').select('date, title').eq('published', true).order('date')
       .then(({ data }) => { if (Array.isArray(data)) setSessions(data); });
   }, []);
-  useEffect(() => { document.title = `${cohort.name}${cohort.number ? ' · Cohort #' + cohort.number : ''}`; }, [cohort]);
+  useEffect(() => { document.title = `${NAME}${cohort.number ? ' · Cohort #' + cohort.number : ''}`; }, [cohort]);
   // The page's background follows the section under the middle of the window, as piqy.eu's does (measured there
   // 2026-11-28): pale blue over the headline, the warmer neutral once the first row passes the middle. The colour
   // itself, and its 0.4s change, are in the style sheet (html[data-tone]).
@@ -149,12 +151,14 @@ export default function Register() {
   };
 
   const which = cohort.number ? `Cohort #${cohort.number}` : 'the next cohort';
-  const included = INCLUDED.map((c) => c.title);
   const letter = (i) => `(${String.fromCharCode(65 + i)})`;
   // a section: a hairline, a large title at the left, its content from the middle of the page
-  const Row = (title, children, extra = {}) => (
-    <section className="ct-row-sec" data-in data-tone="neutral" {...extra}>
-      <h2 className="ct-l">{title}</h2>
+  const Row = (title, children, extra = {}, kicker = null) => (
+    <section key={title} className="ct-row-sec" data-in data-tone="neutral" {...extra}>
+      <div className="ct-row-head">
+        {kicker && <p className="ct-kicker">{kicker}</p>}
+        <h2 className="ct-l">{title}</h2>
+      </div>
       <div className="ct-row-body">{children}</div>
     </section>
   );
@@ -170,16 +174,32 @@ export default function Register() {
     </ol>
   );
 
+  const paras = (ps) => <div className="ct-prose">{ps.map((t) => <p key={t}>{t}</p>)}</div>;
+  // one of the page's sections, from its entry in copy.js
+  const body = (x) => (
+    <div className="ct-stack">
+      {x.points && points(x.points)}
+      {x.lede && <p className="ct-lede">{x.lede}</p>}
+      {x.prose && paras(x.prose)}
+      {x.facts && <ul className="ct-facts">{x.facts.map(([a, b]) => <li key={a}><strong>{a}</strong><span>{b}</span></li>)}</ul>}
+      {x.list && <ul className="ct-plain">{x.list.map((l) => <li key={l}>{l}</li>)}</ul>}
+      {x.outro && paras(x.outro)}
+      {x.link && <p className="ct-prose"><a href={x.link.href} target="_blank" rel="noreferrer" className="ct-link"><Roll>{`${x.link.label} ↗`}</Roll></a></p>}
+      {x.pull && <p className="ct-l ct-pull">{x.pull}</p>}
+      {x.cta && <p className="ct-pull"><button type="button" className="ct-pill ct-cta" onClick={toForm}><Roll>{x.cta}</Roll></button></p>}
+    </div>
+  );
+
   return (
     <div className="ct">
       <header className="ct-top">
-        <a href="/" className="ct-link ct-name"><Roll>{cohort.name}</Roll></a>
+        <a href="/" className="ct-link ct-name"><Roll>{NAME}</Roll></a>
         <p className="ct-open">Registration open · {which}</p>
-        <Group name="Included" items={included} />
-        <Group name="Taught by" items={['Paul Elite', 'Live on Google Meet']} />
+        <Group name="On this page" items={CONTENTS} />
+        <Group name="Taught by" items={TOP_FACTS} />
         <nav className="ct-nav" aria-label="Site">
           <a href="/dashboard" className="ct-link"><Roll>Cohort space</Roll></a>
-          <button type="button" className="ct-pill" onClick={toForm}><Roll>Register</Roll></button>
+          <button type="button" className="ct-pill" onClick={toForm}><Roll>{JOIN.button}</Roll></button>
         </nav>
       </header>
 
@@ -187,42 +207,39 @@ export default function Register() {
         <section className="ct-hero" data-tone="tint">
           <Showcase />
           <div className="ct-hero-text">
-            <p className="ct-tag">(Cohort)</p>
-            <h1 className="ct-xl" data-in>{HERO.title.join(' ')}. {HERO.lead}</h1>
+            <p className="ct-tag">{HERO.tag}</p>
+            <h1 className="ct-xl" data-in>{HERO.title} {HERO.lead}</h1>
           </div>
         </section>
 
-        {Row(WHY.title, points([...ESSAY.map(plain).slice(0, 1), ...WHY.body.map(plain)]))}
-        {Row('What you’ll learn', points(LEARN.items.map(plain)))}
-        {Row('What’s included', (
-          <ul className="ct-facts">
-            {INCLUDED.map((c) => <li key={c.title}><strong>{c.title}</strong><span>{c.body}</span></li>)}
-          </ul>
-        ))}
+        {SECTIONS.map((x) => Row(x.title, body(x), x.id ? { id: x.id } : {}, x.kicker))}
         {sessions.length > 0 && Row(`${sessions.length} ${sessions.length === 1 ? 'session' : 'sessions'}`, (
           <ul className="ct-facts">
             {sessions.map((x) => <li key={x.date}><strong>{dayOf(x.date)}</strong><span>{x.title}</span></li>)}
           </ul>
         ))}
-        {Row('Who it’s for', <ul className="ct-plain">{LEVELS.map((l) => <li key={l}>{l}</li>)}</ul>)}
-        {Row(BIO.title, (
-          <div className="ct-prose">
-            {BIO.body.map((t) => <p key={t}>{plain(t)}</p>)}
-            <p><a href={BIO.link.href} target="_blank" rel="noreferrer" className="ct-link"><Roll>{`${BIO.link.label} ↗`}</Roll></a></p>
-          </div>
-        ))}
         {QUOTES.length > 0 && Row('What people said', points(QUOTES.map((q) => `“${plain(q.text)}” ${q.name}, ${q.role}`)))}
 
         <section ref={join} id="join" className="ct-row-sec" data-in data-tone="neutral">
-          <h2 className="ct-l">Register for {which}</h2>
+          <div className="ct-row-head">
+            <p className="ct-kicker">Join {which}</p>
+            <h2 className="ct-l">{JOIN.title}</h2>
+          </div>
           <div className="ct-row-body">
           {state === 'done' ? (
             <div role="status">
-              <p className="ct-l">You’re registered. Thanks, {v.full_name.trim().split(/\s+/)[0] || 'friend'}. Your spot on {cohort.name} {which} is in. We’ll reach you on {v.email.trim()} and WhatsApp with what happens next.</p>
+              <p className="ct-l">You’re registered. Thanks, {v.full_name.trim().split(/\s+/)[0] || 'friend'}. Your place on {NAME}, {which}, is noted. We’ll reach you on {v.email.trim()} and WhatsApp with what happens next.</p>
             </div>
           ) : (
             <form className="ct-form" onSubmit={submit} noValidate>
-              <p className="ct-form-lead">A few details so we can save your seat on {cohort.name} {which} and send you everything you need before the first session.</p>
+              <div className="ct-form-lead">
+                {JOIN.lead.map((t) => <p key={t}>{t}</p>)}
+                <ul>{JOIN.included.map((t) => <li key={t}>{t}</li>)}</ul>
+                {JOIN.details.length > 0
+                  ? <ul className="ct-facts">{JOIN.details.map(([a, b]) => <li key={a}><strong>{a}</strong><span>{b}</span></li>)}</ul>
+                  : <p>Leave your details to join {which}. We’ll reach you by email and WhatsApp with the start date, the price and what happens next.</p>}
+                <p>{JOIN.note}</p>
+              </div>
               <Field id="rg-full_name" label="Full name" error={errors.full_name}>
                 <input id="rg-full_name" autoComplete="name" value={v.full_name} onChange={set('full_name')} aria-invalid={!!errors.full_name} aria-describedby={errors.full_name ? 'rg-full_name-err' : undefined} />
               </Field>
@@ -262,7 +279,7 @@ export default function Register() {
               <div className="ct-trap" aria-hidden="true"><label>Company<input tabIndex={-1} autoComplete="off" value={v.company} onChange={set('company')} /></label></div>
               {state === 'failed' && <p className="ct-failure" role="alert">{failure}</p>}
               <button type="submit" className="ct-submit" disabled={state === 'sending'}>
-                <Roll>{state === 'sending' ? 'Saving your seat…' : 'Save my seat'}</Roll>
+                <Roll>{state === 'sending' ? 'Sending…' : JOIN.button}</Roll>
                 <span aria-hidden="true">↗</span>
               </button>
             </form>
@@ -270,15 +287,16 @@ export default function Register() {
           </div>
         </section>
 
-        {Row('Questions', <div className="ct-faq"><Faq /></div>)}
+        {Row(FAQ_TITLE, <div className="ct-faq"><Faq /></div>, { id: 'faq' }, 'Frequently asked questions')}
+        {Row(CLOSING.title, body(CLOSING))}
       </main>
 
       <footer className="ct-foot">
-        <span>©{new Date().getFullYear()}</span>
-        <a href={BIO.link.href} target="_blank" rel="noreferrer" className="ct-link"><Roll>paulelite.com</Roll></a>
+        <span>©{new Date().getFullYear()} {NAME}. {TAGLINE}</span>
+        <a href="https://paulelite.com" target="_blank" rel="noreferrer" className="ct-link"><Roll>paulelite.com</Roll></a>
         <a href="/dashboard" className="ct-link"><Roll>Cohort space</Roll></a>
         <a href="/admin" className="ct-link"><Roll>Sign in</Roll></a>
-        <button type="button" className="ct-link" onClick={toForm}><Roll>Register ↗</Roll></button>
+        <button type="button" className="ct-link" onClick={toForm}><Roll>Join ↗</Roll></button>
       </footer>
     </div>
   );
