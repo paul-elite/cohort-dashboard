@@ -5,6 +5,7 @@
    Preloaded from index.html and shown with font-display: block, so the text never draws in a fallback first
    and then jumps when the typeface arrives. */
 @font-face { font-family: 'Regesto Grotesk'; src: url('/fonts/RegestoGrotesk-Medium.otf') format('opentype'); font-weight: 400 500; font-style: normal; font-display: block; }
+@font-face { font-family: 'Regesto Grotesk'; src: url('/fonts/RegestoGrotesk-Bold.otf') format('opentype'); font-weight: 700; font-style: normal; font-display: block; }
 html.lp-doc,
 html.lp-doc body {
   height: auto;
@@ -97,9 +98,11 @@ html.lp-doc body {
 .ct-label { position: absolute; left: 0; top: 0.35em; z-index: 1; }
 .ct-big {
   font-size: var(--big);
-  font-weight: 500;
+  /* one weight up from the rest of the page and a little tighter than Gil's -0.02em (the user, 2026-11-27):
+     the family goes Medium, then Bold */
+  font-weight: 700;
   line-height: 0.9;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
   text-wrap: pretty;
 }
 /* the first statement runs the whole width and starts at the third column */
