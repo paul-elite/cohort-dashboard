@@ -21,7 +21,7 @@ const COOKIE = 'cohort_session';
 
 // Every table and column the API knows. json: stored as text, sent as JSON. bool: stored as 0/1.
 const T = {
-  settings: { key: 'id', cols: ['id', 'brand', 'workspace', 'meet_link', 'cohort_name', 'cohort_number', 'live_title', 'live_date', 'live_on', 'updated_at'], bool: ['live_on'], read: 'public' },
+  settings: { key: 'id', cols: ['id', 'brand', 'workspace', 'meet_link', 'cohort_name', 'cohort_number', 'live_title', 'live_date', 'live_on', 'programme_name', 'start_date', 'close_date', 'price', 'registration_open', 'updated_at'], bool: ['live_on', 'registration_open'], read: 'public' },
   sessions: { key: 'id', cols: ['id', 'date', 'title', 'time_label', 'tags', 'page', 'published', 'created_at'], json: ['tags', 'page'], bool: ['published'], read: 'published' },
   resources: { key: 'id', cols: ['id', 'name', 'kind', 'icon', 'href', 'added_at', 'position', 'published'], bool: ['published'], read: 'published' },
   tools: { key: 'id', cols: ['id', 'name', 'mark', 'color', 'href', 'position', 'published'], bool: ['published'], read: 'published' },
@@ -130,6 +130,9 @@ async function db(req, env) {
         if (q.table === 'cohort_registrations') {
           const bad = checkRegistration(v);
           if (bad) return fail(bad, '23514');
+          // closed in the admin's settings means closed here too, not only on the page
+          const s = await env.cohort.prepare('SELECT registration_open FROM settings WHERE id = 1').first();
+          if (!admin && s && !s.registration_open) return fail('Registration is closed', 'P0001', 403);
           delete v.created_at;
         }
         if (q.table === 'admins') v.email = String(v.email || '').trim().toLowerCase();

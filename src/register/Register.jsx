@@ -64,7 +64,8 @@ function Faq() {
 export default function Register() {
   // starts from what this browser last saw, so "Cohort #1" doesn't pop in a moment after the page draws
   const [cohort, setCohort] = useState(() => {
-    try { return JSON.parse(localStorage.getItem('cohort-id')) || { name: 'DesignTales', number: null }; } catch { return { name: 'DesignTales', number: null }; }
+    const none = { name: NAME, number: null, open: true, start: null, close: null, price: '' };
+    try { return { ...none, ...JSON.parse(localStorage.getItem('cohort-front')) }; } catch { return none; }
   });
   const [sessions, setSessions] = useState([]);
   const [v, setV] = useState({ full_name: '', email: '', whatsapp: '', location: '', level: '', link: '', goals: '', heard_from: '', company: '' });
@@ -74,17 +75,19 @@ export default function Register() {
   const join = useRef(null);
 
   useEffect(() => {
-    supabase.from('settings').select('cohort_name, cohort_number').eq('id', 1).maybeSingle()
+    // what the admin's Settings page holds for the front page: its name, the cohort number, whether registration
+    // is open, the dates and the price
+    supabase.from('settings').select('programme_name, cohort_number, registration_open, start_date, close_date, price').eq('id', 1).maybeSingle()
       .then(({ data }) => {
         if (!data) return;
-        const next = { name: data.cohort_name || 'DesignTales', number: data.cohort_number || null };
+        const next = { name: data.programme_name || NAME, number: data.cohort_number || null, open: data.registration_open !== false, start: data.start_date || null, close: data.close_date || null, price: data.price || '' };
         setCohort(next);
-        try { localStorage.setItem('cohort-id', JSON.stringify(next)); } catch { /* storage unavailable */ }
+        try { localStorage.setItem('cohort-front', JSON.stringify(next)); } catch { /* storage unavailable */ }
       });
     supabase.from('sessions').select('date, title').eq('published', true).order('date')
       .then(({ data }) => { if (Array.isArray(data)) setSessions(data); });
   }, []);
-  useEffect(() => { document.title = `${NAME}${cohort.number ? ' · Cohort #' + cohort.number : ''}`; }, [cohort]);
+  useEffect(() => { document.title = `${cohort.name}${cohort.number ? ' · Cohort #' + cohort.number : ''}`; }, [cohort]);
   // The page's background follows the section under the middle of the window, as piqy.eu's does (measured there
   // 2026-11-28): pale blue over the headline, the warmer neutral once the first row passes the middle. The colour
   // itself, and its 0.4s change, are in the style sheet (html[data-tone]).
@@ -147,10 +150,19 @@ export default function Register() {
     const { error } = await supabase.from('cohort_registrations').insert(row);
     if (!error) { setState('done'); return; }
     setState('failed');
-    setFailure(error.code === '23505' ? 'This email is already registered for this cohort. We’ll be in touch.' : 'We couldn’t save your registration just now. Check your connection and try again.');
+    setFailure(error.code === 'P0001' ? 'Registration has just closed for this cohort.' : error.code === '23505' ? 'This email is already registered for this cohort. We’ll be in touch.' : 'We couldn’t save your registration just now. Check your connection and try again.');
   };
 
   const which = cohort.number ? `Cohort #${cohort.number}` : 'the next cohort';
+  // the dates and price set in the admin; the ones not set yet are promised by message instead
+  const longDay = (k) => new Date(k + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  const details = [
+    ...JOIN.details,
+    cohort.start && ['Cohort starts', longDay(cohort.start)],
+    cohort.close && ['Enrollment closes', longDay(cohort.close)],
+    cohort.price && ['Investment', cohort.price],
+  ].filter(Boolean);
+  const pending = [!cohort.start && 'the start date', !cohort.price && 'the price'].filter(Boolean);
   const letter = (i) => `(${String.fromCharCode(65 + i)})`;
   // a section: a hairline, a large title at the left, its content from the middle of the page
   const Row = (title, children, extra = {}, kicker = null) => (
@@ -193,8 +205,8 @@ export default function Register() {
   return (
     <div className="ct">
       <header className="ct-top">
-        <a href="/" className="ct-link ct-name"><Roll>{NAME}</Roll></a>
-        <p className="ct-open">Registration open · {which}</p>
+        <a href="/" className="ct-link ct-name"><Roll>{cohort.name}</Roll></a>
+        <p className="ct-open">Registration {cohort.open ? 'open' : 'closed'} · {which}</p>
         <Group name="On this page" items={CONTENTS} />
         <Group name="Taught by" items={TOP_FACTS} />
         <nav className="ct-nav" aria-label="Site">
@@ -228,16 +240,20 @@ export default function Register() {
           <div className="ct-row-body">
           {state === 'done' ? (
             <div role="status">
-              <p className="ct-l">You’re registered. Thanks, {v.full_name.trim().split(/\s+/)[0] || 'friend'}. Your place on {NAME}, {which}, is noted. We’ll reach you on {v.email.trim()} and WhatsApp with what happens next.</p>
+              <p className="ct-l">You’re registered. Thanks, {v.full_name.trim().split(/\s+/)[0] || 'friend'}. Your place on {cohort.name}, {which}, is noted. We’ll reach you on {v.email.trim()} and WhatsApp with what happens next.</p>
+            </div>
+          ) : !cohort.open ? (
+            <div className="ct-stack">
+              <p className="ct-l">Registration for {which} is closed.</p>
+              <div className="ct-form-lead">{JOIN.lead.map((t) => <p key={t}>{t}</p>)}<p>The next cohort will be announced here.</p></div>
             </div>
           ) : (
             <form className="ct-form" onSubmit={submit} noValidate>
               <div className="ct-form-lead">
                 {JOIN.lead.map((t) => <p key={t}>{t}</p>)}
                 <ul>{JOIN.included.map((t) => <li key={t}>{t}</li>)}</ul>
-                {JOIN.details.length > 0
-                  ? <ul className="ct-facts">{JOIN.details.map(([a, b]) => <li key={a}><strong>{a}</strong><span>{b}</span></li>)}</ul>
-                  : <p>Leave your details to join {which}. We’ll reach you by email and WhatsApp with the start date, the price and what happens next.</p>}
+                {details.length > 0 && <ul className="ct-facts">{details.map(([a, b]) => <li key={a}><strong>{a}</strong><span>{b}</span></li>)}</ul>}
+                <p>Leave your details to join {which}. We’ll reach you by email and WhatsApp with {[...pending, 'what happens next'].join(pending.length > 1 ? ', ' : ' and ').replace(/, ([^,]*)$/, ' and $1')}.</p>
                 <p>{JOIN.note}</p>
               </div>
               <Field id="rg-full_name" label="Full name" error={errors.full_name}>
@@ -292,7 +308,7 @@ export default function Register() {
       </main>
 
       <footer className="ct-foot">
-        <span>©{new Date().getFullYear()} {NAME}. {TAGLINE}</span>
+        <span>©{new Date().getFullYear()} {cohort.name}. {TAGLINE}</span>
         <a href="https://paulelite.com" target="_blank" rel="noreferrer" className="ct-link"><Roll>paulelite.com</Roll></a>
         <a href="/dashboard" className="ct-link"><Roll>Cohort space</Roll></a>
         <a href="/admin" className="ct-link"><Roll>Sign in</Roll></a>

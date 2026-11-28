@@ -361,6 +361,14 @@ const SETTINGS_FIELDS = [
   { key: 'live_date', label: 'Live session date', type: 'date', hint: 'On this day the site announces the session as live.' },
   { key: 'live_on', label: 'Announce the live session', type: 'bool' },
 ];
+// What the front page (cohort.paulelite.com) shows; its long text is in src/register/copy.js
+const FRONT_FIELDS = [
+  { key: 'programme_name', label: 'Programme name', type: 'text', hint: 'The name at the top of the front page and in its tab title.' },
+  { key: 'registration_open', label: 'Registration is open', type: 'bool' },
+  { key: 'start_date', label: 'Cohort starts', type: 'date', hint: 'Leave empty to say it will be announced.' },
+  { key: 'close_date', label: 'Registration closes', type: 'date' },
+  { key: 'price', label: 'Price', type: 'text', placeholder: 'e.g. ₦150,000', hint: 'Shown as written. Leave empty to say it will be announced.' },
+];
 
 function Settings({ toast }) {
   const [row, setRow] = useState(null);
@@ -380,7 +388,7 @@ function Settings({ toast }) {
     if (!Number.isFinite(n) || n < 1) { toast({ tone: 'error', text: 'Cohort number must be a whole number.' }); return; }
     setBusy(true);
     const { id, updated_at, ...rest } = draft; // eslint-disable-line no-unused-vars
-    const { error } = await supabase.from('settings').update({ ...rest, cohort_number: n, live_date: rest.live_date || null }).eq('id', 1);
+    const { error } = await supabase.from('settings').update({ ...rest, cohort_number: n, live_date: rest.live_date || null, start_date: rest.start_date || null, close_date: rest.close_date || null }).eq('id', 1);
     setBusy(false);
     if (error) toast({ tone: 'error', text: 'Couldn’t save: ' + errText(error) });
     else { toast({ tone: 'ok', text: 'Settings saved' }); load(); }
@@ -389,12 +397,18 @@ function Settings({ toast }) {
     <section className="ws-block" aria-labelledby="adm-h">
       <div className="ws-block-head">
         <h2 id="adm-h">Settings</h2>
-        <p>Names, the Meet link and the live-session announcement.</p>
+        <p>Names, the Meet link, the live-session announcement, and what the front page shows.</p>
       </div>
       <form className="card adm-card adm-form" onSubmit={save} noValidate>
         <div className="card-head"><h2>Site</h2></div>
         <div className="adm-form-grid">
           {SETTINGS_FIELDS.map((f) => (
+            <Field key={f.key} f={f} value={draft[f.key]} onChange={(v) => setDraft((d) => ({ ...d, [f.key]: v }))} />
+          ))}
+        </div>
+        <div className="card-head"><h2>Front page</h2></div>
+        <div className="adm-form-grid">
+          {FRONT_FIELDS.map((f) => (
             <Field key={f.key} f={f} value={draft[f.key]} onChange={(v) => setDraft((d) => ({ ...d, [f.key]: v }))} />
           ))}
         </div>
