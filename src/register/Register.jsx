@@ -82,6 +82,25 @@ export default function Register() {
       .then(({ data }) => { if (Array.isArray(data)) setSessions(data); });
   }, []);
   useEffect(() => { document.title = `${cohort.name}${cohort.number ? ' · Cohort #' + cohort.number : ''}`; }, [cohort]);
+  // The page's background follows the section under the middle of the window, as piqy.eu's does (measured there
+  // 2026-11-28): pale blue over the headline, the warmer neutral once the first row passes the middle. The colour
+  // itself, and its 0.4s change, are in the style sheet (html[data-tone]).
+  useEffect(() => {
+    const root = document.documentElement;
+    let frame = 0;
+    const read = () => {
+      frame = 0;
+      let tone = 'tint';
+      for (const el of document.querySelectorAll('.ct [data-tone]')) if (el.getBoundingClientRect().top <= window.innerHeight / 2) tone = el.dataset.tone;
+      if (root.dataset.tone !== tone) root.dataset.tone = tone;
+    };
+    const ask = () => { if (!frame) frame = requestAnimationFrame(read); };
+    read();
+    window.addEventListener('scroll', ask, { passive: true });
+    window.addEventListener('resize', ask);
+    return () => { window.removeEventListener('scroll', ask); window.removeEventListener('resize', ask); cancelAnimationFrame(frame); delete root.dataset.tone; };
+  }, [sessions.length, state]);
+
   // each block rises in as it arrives
   useEffect(() => {
     const els = document.querySelectorAll('.ct [data-in]');
@@ -128,7 +147,7 @@ export default function Register() {
   const letter = (i) => `(${String.fromCharCode(65 + i)})`;
   // a section: a hairline, a large title at the left, its content from the middle of the page
   const Row = (title, children, extra = {}) => (
-    <section className="ct-row-sec" data-in {...extra}>
+    <section className="ct-row-sec" data-in data-tone="neutral" {...extra}>
       <h2 className="ct-l">{title}</h2>
       <div className="ct-row-body">{children}</div>
     </section>
@@ -159,7 +178,7 @@ export default function Register() {
       </header>
 
       <main>
-        <section className="ct-hero">
+        <section className="ct-hero" data-tone="tint">
           <p className="ct-tag">(Cohort)</p>
           <h1 className="ct-xl" data-in>{HERO.title.join(' ')}. {HERO.lead}</h1>
         </section>
@@ -185,7 +204,7 @@ export default function Register() {
         ))}
         {QUOTES.length > 0 && Row('What people said', points(QUOTES.map((q) => `“${plain(q.text)}” ${q.name}, ${q.role}`)))}
 
-        <section ref={join} id="join" className="ct-row-sec" data-in>
+        <section ref={join} id="join" className="ct-row-sec" data-in data-tone="neutral">
           <h2 className="ct-l">Register for {which}</h2>
           <div className="ct-row-body">
           {state === 'done' ? (
@@ -242,10 +261,10 @@ export default function Register() {
           </div>
         </section>
 
-        {Row('Questions', <div className="ct-faq"><Faq /></div>, { 'data-white': '' })}
+        {Row('Questions', <div className="ct-faq"><Faq /></div>)}
       </main>
 
-      <footer className="ct-foot" data-white="">
+      <footer className="ct-foot">
         <span>©{new Date().getFullYear()}</span>
         <a href={BIO.link.href} target="_blank" rel="noreferrer" className="ct-link"><Roll>paulelite.com</Roll></a>
         <a href="/dashboard" className="ct-link"><Roll>Cohort space</Roll></a>

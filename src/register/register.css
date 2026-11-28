@@ -6,8 +6,13 @@ html.lp-doc,
 html.lp-doc body {
   height: auto;
   overflow: visible;
-  background: #eef3ff;
 }
+/* The background gets warmer as the page scrolls, exactly as piqy.eu's does (the user, 2026-11-28; measured there):
+   its pale blue "tint" over the headline, its neutral #f4f4f4 from the first row on, changing over 0.4s on piqy's
+   own curve. The page script sets data-tone from the section under the middle of the window. */
+html.lp-doc { background: #eef3ff; transition: background-color 0.4s cubic-bezier(0.32, 0.72, 0, 1); }
+html.lp-doc[data-tone="neutral"] { background: #f4f4f4; }
+html.lp-doc body { background: transparent; }
 /* The cohort's front page. Typography after tiwd.courses (measured 2026-11-27 at 1440, 1920 and 390): four sizes,
    all scaling straight with the window.
      xl     5.2667vw (75.84px at 1440)  line height 1     tracking -0.03em   the headline
@@ -33,7 +38,7 @@ html.lp-doc body {
   --out: cubic-bezier(0.22, 1, 0.36, 1);
   min-height: 100svh;
   padding: 0 var(--pad);
-  background: #eef3ff;
+  background: transparent; /* the colour is on html, where it changes with the scroll */
   color: var(--ink);
   font-family: 'Hedvig Letters Sans', 'Inter', system-ui, -apple-system, sans-serif;
   font-weight: 400; /* Hedvig has this one weight; nothing here asks it for more */
@@ -277,12 +282,6 @@ html.lp-doc body {
 @media (min-resolution: 2dppx) {
   .ct { --gap: 1px; }
 }
-/* the questions and the footer sit on white, edge to edge of the window (the user, 2026-11-28): the band reaches
-   out through the page's side padding and puts it back inside */
-.ct [data-white] { background: #fff; margin-left: calc(-1 * var(--pad)); margin-right: calc(-1 * var(--pad)); padding-left: var(--pad); padding-right: var(--pad); }
-/* with no hairline above it, the band's own top edge needs room before the title */
-.ct section[data-white] { padding-top: 5vw; }
-
 @media (max-width: 860px) {
   .ct { --xl: 10.4478vw; --l: 5.7214vw; --body: 4.2289vw; --small: 3.3333vw; --pad: 12px; } /* small: 13px at 390 */
   .ct-top { grid-template-columns: 1fr auto; gap: 10px 12px; min-height: 0; padding-bottom: 40px; }
@@ -294,7 +293,6 @@ html.lp-doc body {
   .ct-hero .ct-xl { text-indent: 0; }
   .ct-row-sec { grid-template-columns: 1fr; gap: 28px; padding: 16px 0 56px; }
   .ct-row-body { padding-left: 0; }
-  .ct section[data-white] { padding-top: 40px; }
   .ct-points { gap: 28px; }
   .ct-points li { grid-template-columns: 22% 1fr; }
   .ct .ct-facts, .ct .ct-plain, .ct .ct-prose { margin-left: 22%; }
