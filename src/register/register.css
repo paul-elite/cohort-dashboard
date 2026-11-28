@@ -1,11 +1,12 @@
 /* The cohort's front page in the style of gilhuybrecht.com/profile (2026-11-27): light grey, near-black type, one typeface (Hedvig
    Letters Sans) at two sizes. Small: 16.3px at a 1440 window (1.133vw), line height 1.11. Big: 67.2px (4.667vw), line height 0.9,
    tracking -0.02em. Columns sit at 0, 15%, 36.3% and 56.5% of the page, as the reference's do. No colour: black, white and grey. */
-/* Switzer (the user, 2026-11-27, for the way its t joins its neighbours, as Lay Grotesk's does on the reference):
+/* General Sans (the user, 2026-11-27; Switzer was tried first and "not working perfectly yet"), for the way its
+   t joins its neighbours, as Lay Grotesk's does on the reference:
    free for commercial use (Fontshare). Served from this site, preloaded from index.html and shown with
    font-display: block, so the text never draws in a fallback first and then jumps. */
-@font-face { font-family: 'Switzer'; src: url('/fonts/Switzer-Medium.woff2') format('woff2'); font-weight: 500; font-style: normal; font-display: block; }
-@font-face { font-family: 'Switzer'; src: url('/fonts/Switzer-Semibold.woff2') format('woff2'); font-weight: 600; font-style: normal; font-display: block; }
+@font-face { font-family: 'General Sans'; src: url('/fonts/GeneralSans-Medium.woff2') format('woff2'); font-weight: 500; font-style: normal; font-display: block; }
+@font-face { font-family: 'General Sans'; src: url('/fonts/GeneralSans-Semibold.woff2') format('woff2'); font-weight: 600; font-style: normal; font-display: block; }
 html.lp-doc,
 html.lp-doc body {
   height: auto;
@@ -36,8 +37,8 @@ html.lp-doc body {
   padding: 0 var(--pad);
   background: #f1f1ef;
   color: var(--ink);
-  /* Switzer Medium for the small text (it was Regesto Grotesk, Hedvig Letters Sans and Inter Tight before) */
-  font-family: 'Switzer', 'Inter', system-ui, -apple-system, sans-serif;
+  /* General Sans Medium for the small text (Switzer before it;  Regesto Grotesk, Hedvig Letters Sans and Inter Tight before) */
+  font-family: 'General Sans', 'Inter', system-ui, -apple-system, sans-serif;
   font-weight: 500;
   font-size: var(--small);
   line-height: 1.11;
