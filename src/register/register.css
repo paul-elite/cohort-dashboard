@@ -10,7 +10,9 @@ html.lp-doc body {
 /* The background gets warmer as the page scrolls, exactly as piqy.eu's does (the user, 2026-11-28; measured there):
    its pale blue "tint" over the headline, its neutral #f4f4f4 from the first row on, changing over 0.4s on piqy's
    own curve. The page script sets data-tone from the section under the middle of the window. */
-html.lp-doc { background: #eef3ff; transition: background-color 0.4s cubic-bezier(0.32, 0.72, 0, 1); }
+/* 2026-11-28, the user: the first background is piqy's warm neutral #f4f4f4 (was its pale blue #eef3ff), and the
+   accent is seyi.dev's orange #cb450c (was piqy's blue #255af6); a brighter orange for links on the dark. */
+html.lp-doc { background: #f4f4f4; transition: background-color 0.4s cubic-bezier(0.32, 0.72, 0, 1); }
 /* Scrolled, the page takes seyi.dev's colours (the user, 2026-11-28; measured there): its near-black #111, its
    #777 for the large type and the quiet text, its #aaa for the reading text. Before this it was a warm dark grey
    #2d2923, and before that piqy's #f4f4f4. */
@@ -20,18 +22,18 @@ html.lp-doc[data-tone="neutral"] .ct {
   --dark: #777;
   --dim: #777;
   --line: rgba(170, 170, 170, 0.22);
-  --link: #9db8ff;
+  --link: #f26a2e;
   --name: #aaa;
 }
 /* what's typed into the form is reading text, not a title */
 html.lp-doc[data-tone="neutral"] .ct-field input, html.lp-doc[data-tone="neutral"] .ct-field select, html.lp-doc[data-tone="neutral"] .ct-field textarea { color: #aaa; }
 html.lp-doc[data-tone="neutral"] .ct-field select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23aaaaaa' stroke-width='1.2'/%3E%3C/svg%3E"); }
-html.lp-doc[data-tone="neutral"] .ct .ct-prose .ct-link:hover { color: #c3d3ff; }
+html.lp-doc[data-tone="neutral"] .ct .ct-prose .ct-link:hover { color: #ff9466; }
 @property --ink { syntax: '<color>'; inherits: true; initial-value: #3a3c42; }
 @property --dark { syntax: '<color>'; inherits: true; initial-value: #111; }
 @property --dim { syntax: '<color>'; inherits: true; initial-value: rgba(58, 60, 66, 0.74); }
 @property --line { syntax: '<color>'; inherits: true; initial-value: rgba(58, 60, 66, 0.16); }
-@property --link { syntax: '<color>'; inherits: true; initial-value: #255af6; }
+@property --link { syntax: '<color>'; inherits: true; initial-value: #cb450c; }
 @property --name { syntax: '<color>'; inherits: true; initial-value: #000; }
 html.lp-doc body { background: transparent; }
 /* The cohort's front page. Typography after tiwd.courses (measured 2026-11-27 at 1440, 1920 and 390): four sizes,
@@ -43,13 +45,13 @@ html.lp-doc body { background: transparent; }
    On phones: 10.448vw, 5.7214vw, 4.2289vw and 3.4826vw (40.7, 22.3, 16.5 and 13.6px at 390).
    The page's own colours stay: piqy.eu's pale blue and blue, dark grey text with the headline in near-black. */
 .ct {
-  --fill: #255af6;     /* buttons, focus, selection */
-  --fill-hi: #1b47d1;  /* the same, pointed at */
+  --fill: #cb450c;     /* buttons, focus, selection */
+  --fill-hi: #a8380a;  /* the same, pointed at */
   --ink: #3a3c42;      /* text: a dark grey, not black */
   --dark: #111;        /* the headline */
   --dim: rgba(58, 60, 66, 0.74);
   --line: rgba(58, 60, 66, 0.16);
-  --link: #255af6;     /* blue as a text colour (links pointed at, the link in the writing) */
+  --link: #cb450c;     /* blue as a text colour (links pointed at, the link in the writing) */
   --name: #000;        /* the cohort's name */
   /* the text colours change with the background, over the same 0.4s (they're registered below so they can) */
   transition: --ink 0.4s cubic-bezier(0.32, 0.72, 0, 1), --dark 0.4s cubic-bezier(0.32, 0.72, 0, 1), --dim 0.4s cubic-bezier(0.32, 0.72, 0, 1), --line 0.4s cubic-bezier(0.32, 0.72, 0, 1), --link 0.4s cubic-bezier(0.32, 0.72, 0, 1), --name 0.4s cubic-bezier(0.32, 0.72, 0, 1);
@@ -364,7 +366,7 @@ html.lp-doc body { background: transparent; }
   border-radius: 0.9em;
   background: #fff;
   color: var(--dark);
-  box-shadow: 0 1px 2px rgba(17, 17, 17, 0.04), 0 8px 24px -12px rgba(37, 90, 246, 0.18);
+  box-shadow: 0 1px 2px rgba(17, 17, 17, 0.04), 0 8px 24px -12px rgba(17, 17, 17, 0.14);
   transition: background-color 320ms ease, color 320ms ease;
 }
 .sc-label { font-size: 0.86em; color: var(--dim); transition: color 320ms ease; }
