@@ -56,6 +56,10 @@ html.lp-doc body {
 .ct-link {
   position: relative;
   display: inline-block;
+  /* only as wide as its words, so the underline is too: as a cell of a grid (the top row, the footer) a link would
+     otherwise stretch across its whole column (the user, 2026-11-27) */
+  width: fit-content;
+  justify-self: start;
   padding: 0 0 0.08em;
   border: 0;
   background: none;
