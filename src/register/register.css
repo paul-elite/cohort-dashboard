@@ -100,9 +100,9 @@ html.lp-doc body {
 .ct-big {
   font-size: var(--big);
   color: #111; /* the statements are dark (the user, 2026-11-27); the small text keeps the dark grey */
-  /* 530: a little above Medium (the user, 2026-11-27, down from 550; piqy.eu sets its type at the same weight).
-     The file is variable, so this is a real weight, not a faked one */
-  font-weight: 530;
+  /* 550: halfway between Medium and Semibold (the user, 2026-11-27: tried 530, then back to 550). The file is
+     variable, so this is a real weight, not a faked one */
+  font-weight: 550;
   line-height: 1; /* up from 0.96, and from Gil's 0.9 before that (the user, a little at a time) */
   letter-spacing: calc(-0.03em + 0.15px); /* loosened 0.05px at a time, three times */
   text-wrap: pretty;
