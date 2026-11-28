@@ -17,9 +17,10 @@ html.lp-doc body {
   --fill: #255af6;     /* buttons, the open dot, focus, selection */
   --fill-hi: #1b47d1;  /* the same, pointed at */
   --grey: #255af6;     /* text links, pointed at */
-  --ink: #111;
-  --dim: rgba(17, 17, 17, 0.4);
-  --line: rgba(17, 17, 17, 0.16);
+  --ink: #3a3c42; /* a dark grey, not black (the user, 2026-11-27); a touch cool, to sit on the pale blue page */
+  --dim: rgba(58, 60, 66, 0.74); /* (Gil's 40% was of white on black; of this grey on the pale page it has to be
+     stronger to stay readable: about 4.6:1) */
+  --line: rgba(58, 60, 66, 0.16);
   /* Gil Huybrecht's type hierarchy, exactly (measured 2026-11-27): two sizes, both weight 500 and scaling with
      the window. Small 16.32px at 1440 and 20.4 at 1920, line height 1.11, normal tracking. Big 67.2
      and 84, line height 0.9, tracking -0.02em. Phones: 17px and 32px. Secondary text is the same at 40%. */
@@ -78,7 +79,7 @@ html.lp-doc body {
 .ct-label span {
   display: inline-block;
   padding: 0.075em 0.353em 0;
-  border: 1px solid rgba(17, 17, 17, 0.2);
+  border: 1px solid rgba(58, 60, 66, 0.2);
   border-radius: 0.294em;
   line-height: 1.275;
 }
@@ -144,11 +145,11 @@ html.lp-doc body {
   transition: border-color 160ms ease;
 }
 .ct-field textarea { resize: vertical; line-height: 1.3; }
-.ct-field select { appearance: none; -webkit-appearance: none; cursor: pointer; background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23111' stroke-opacity='.6' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right 0.2em center no-repeat; padding-right: 1.4em; }
+.ct-field select { appearance: none; -webkit-appearance: none; cursor: pointer; background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%233a3c42' stroke-opacity='.6' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right 0.2em center no-repeat; padding-right: 1.4em; }
 .ct-field select:invalid,
 .ct-field ::placeholder { color: var(--dim); }
-.ct-field select option { color: #111; background: #fff; }
-.ct-field input:hover, .ct-field select:hover, .ct-field textarea:hover { border-bottom-color: rgba(17, 17, 17, 0.45); }
+.ct-field select option { color: #3a3c42; background: #fff; }
+.ct-field input:hover, .ct-field select:hover, .ct-field textarea:hover { border-bottom-color: rgba(58, 60, 66, 0.45); }
 .ct-field input:focus, .ct-field select:focus, .ct-field textarea:focus { border-bottom-color: var(--fill); box-shadow: 0 1px 0 0 var(--fill); }
 /* errors without red: the message says what's wrong, and the field's line goes heavy and dashed */
 .ct-field.has-error input, .ct-field.has-error select { border-bottom: 2px dashed var(--ink); }
@@ -199,7 +200,7 @@ html.lp-doc body {
 .ct-a { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 260ms cubic-bezier(0.65, 0, 0.35, 1); }
 .ct-a > div { overflow: hidden; }
 .ct-q.open .ct-a { grid-template-rows: 1fr; }
-.ct-a p { padding: 0 2em 1em 0; color: rgba(17, 17, 17, 0.7); line-height: 1.3; }
+.ct-a p { padding: 0 2em 1em 0; color: rgba(58, 60, 66, 0.7); line-height: 1.3; }
 
 .ct-foot {
   display: grid;
