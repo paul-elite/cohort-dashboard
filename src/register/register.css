@@ -80,6 +80,9 @@ html.lp-doc body {
   min-height: 11vw;
   font-size: var(--small);
 }
+/* the cohort's name, two steps bolder (the user, 2026-11-27). Hedvig has one weight, so it is thickened by an
+   outline in its own colour: 0.03em reads as about a semibold (the headline's one step is 0.0125em) */
+.ct .ct-name { color: #000; -webkit-text-stroke: 0.03em currentColor; } /* and black (the user) */
 .ct-open { color: var(--dim); }
 .ct-group ul { padding-left: 0; color: var(--dim); }
 .ct-nav { display: flex; justify-content: flex-end; align-items: center; gap: 1.2em; }
