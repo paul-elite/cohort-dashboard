@@ -20,6 +20,45 @@
 }
 html.lp-doc[data-tone="neutral"] .ct.col {
   --card: rgba(255, 255, 255, 0.045);
+  --dark: #ededed;
+  --ink: #a6a6a6;
+  --dim: #777;
+  --name: #ededed;
+}
+/* The order of the greys (the user, 2026-11-28: "the hierarchy of the color usage feels quite a bit off"; it was:
+   headings in the pale #777 and the reading text in the strong grey, upside down). Now three steps, strongest
+   first, as animations.dev has them:
+     --dark  headings, and whatever a paragraph leans on: card and row titles, a section's closing line, the
+             questions, what is typed into the form            #1f1f1f on the light ground, #ededed on the dark
+     --ink   the reading text                                   #5a5a5a, #a6a6a6
+     --dim   labels, captions, hints, the footer                #777 on both (seyi.dev's grey) */
+.ct.col {
+  --dark: #1f1f1f;
+  --ink: #5a5a5a;
+  --dim: #777;
+  --name: #1f1f1f;
+}
+.ct.col .col-cards strong,
+.ct.col .col-rows strong,
+.ct.col .col-pull,
+.ct.col .col-by .ct-link,
+.ct.col .ct-q button,
+.ct.col .ct-field label,
+.ct.col .ct-field input,
+.ct.col .ct-field select,
+.ct.col .ct-field textarea {
+  color: var(--dark);
+}
+.ct.col .ct-field label span {
+  color: var(--dim);
+}
+/* descriptions and answers are reading text */
+.ct.col .ct-a p,
+.ct.col .ct-form-lead {
+  color: var(--ink);
+}
+.ct.col .ct-form-lead > p:first-child {
+  color: var(--ink);
 }
 .ct.col main > section,
 .ct.col .col-foot {
@@ -155,9 +194,6 @@ html.lp-doc[data-tone="neutral"] .col-bar {
   color: var(--dim);
   font-size: var(--small);
 }
-.ct.col .col-by .ct-link {
-  color: var(--ink);
-}
 .ct.col .col-dot {
   width: 18px;
   height: 18px;
@@ -209,9 +245,8 @@ html.lp-doc[data-tone="neutral"] .col-bar {
 .ct.col .col-lede {
   color: var(--ink);
 }
-/* the line a section turns on: the same size, heavier */
+/* the line a section turns on: the same size, heavier and in the strongest grey */
 .ct.col .col-pull {
-  color: var(--ink);
   -webkit-text-stroke: 0.028em currentColor;
 }
 .ct.col .col-link {
@@ -245,12 +280,11 @@ html.lp-doc[data-tone="neutral"] .col-bar {
 .ct.col .col-cards strong,
 .ct.col .col-rows strong {
   font-weight: 400;
-  color: var(--ink);
   -webkit-text-stroke: 0.02em currentColor;
 }
 .ct.col .col-cards span,
 .ct.col .col-rows span {
-  color: var(--dim);
+  color: var(--ink);
   font-size: 15px;
   line-height: 1.5;
 }
