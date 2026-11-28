@@ -1,6 +1,9 @@
 /* The cohort's front page in the style of gilhuybrecht.com/profile (2026-11-27): light grey, near-black type, one typeface (Hedvig
    Letters Sans) at two sizes. Small: 16.3px at a 1440 window (1.133vw), line height 1.11. Big: 67.2px (4.667vw), line height 0.9,
    tracking -0.02em. Columns sit at 0, 15%, 36.3% and 56.5% of the page, as the reference's do. No colour: black, white and grey. */
+/* Regesto Grotesk (the user, 2026-11-27): personal-use licence, see public/fonts/LICENSE-NOTE.txt */
+@font-face { font-family: 'Regesto Grotesk'; src: url('/fonts/RegestoGrotesk-Regular.otf') format('opentype'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Regesto Grotesk'; src: url('/fonts/RegestoGrotesk-Medium.otf') format('opentype'); font-weight: 500; font-style: normal; font-display: swap; }
 html.lp-doc,
 html.lp-doc body {
   height: auto;
@@ -26,12 +29,12 @@ html.lp-doc body {
   padding: 0 var(--pad);
   background: #f1f1ef;
   color: var(--ink);
-  /* Hedvig Letters Sans (the user, 2026-11-27): it has one weight, regular, so nothing here asks for more */
-  font-family: 'Hedvig Letters Sans', 'Inter', system-ui, -apple-system, sans-serif;
-  font-weight: 400;
+  /* Regesto Grotesk Medium throughout, as the reference sets Lay Grotesk Medium (it was Hedvig Letters Sans, then Inter Tight before) */
+  font-family: 'Regesto Grotesk', 'Inter', system-ui, -apple-system, sans-serif;
+  font-weight: 500;
   font-size: var(--small);
   line-height: 1.11;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.005em;
   color-scheme: light;
   -webkit-font-smoothing: antialiased;
 }
@@ -81,12 +84,12 @@ html.lp-doc body {
 .ct-label { position: absolute; left: 0; top: 0.35em; z-index: 1; }
 .ct-big {
   font-size: var(--big);
-  font-weight: 400;
+  font-weight: 500;
   /* 1.02 (the user, 2026-11-27): at the reference's 0.9 the descenders of one line touched the tall letters of the next */
   line-height: 1.02;
   /* tight, but letters and words stay apart: -0.045em made "of text" read as one word */
-  letter-spacing: -0.04em;
-  word-spacing: 0.06em;
+  letter-spacing: -0.02em; /* Regesto is drawn tight: at -0.04em (Hedvig's setting) "skill" and "sits" touched */
+  word-spacing: 0.04em;
   text-wrap: pretty;
 }
 /* the first statement runs the whole width and starts at the third column */

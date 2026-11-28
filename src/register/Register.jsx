@@ -6,7 +6,7 @@ import './register.css';
 /* The cohort's front page (cohort.paulelite.com, also /register), in the style of gilhuybrecht.com/profile (the
    user, 2026-11-27): a black page, a top row of small columns, numbered section labels, statements set very large
    and tight (67px at 1440, line height 0.9, starting part-way across), and everything else as small indented
-   lists. Set in Hedvig Letters Sans, the portfolio's typeface (the reference uses Lay Grotesk, which needs a licence). No colour: black, white and grey
+   lists. Set in Regesto Grotesk Medium (personal-use licence; before that Hedvig Letters Sans) (the reference uses Lay Grotesk, which needs a licence). No colour: black, white and grey
    only (the accent was Vercel's blue at first).
    The words live in ./copy.js; the form writes to cohort_registrations through the site's Worker.
    (The aiforui.dev-style page before this one is in git: d0767f3.) */
