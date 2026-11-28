@@ -3,12 +3,13 @@ import { supabase } from '../supabase.js';
 import { HERO, ESSAY, WHY, LEARN, BIO, INCLUDED, QUOTES, FAQ } from './copy.js';
 import './register.css';
 
-/* The cohort's front page (cohort.paulelite.com, also /register), in the style of gilhuybrecht.com/profile (the
-   user, 2026-11-27): a black page, a top row of small columns, numbered section labels, statements set very large
-   and tight (67px at 1440, line height 0.9, starting part-way across), and everything else as small indented
-   lists. Set in Switzer (free; chosen for its joining t) (the reference uses Lay Grotesk, which needs a licence). The page colour (#eef3ff) and the blue accent (#255af6) are piqy.eu's.
-   The words live in ./copy.js; the form writes to cohort_registrations through the site's Worker.
-   (The aiforui.dev-style page before this one is in git: d0767f3.) */
+/* The cohort's front page (cohort.paulelite.com, also /register). Its typography follows tiwd.courses (the user,
+   2026-11-27, from a screenshot; measured on the live page): four sizes, all Medium. Headline 5.2667vw at line
+   height 1 and -0.03em; large 2.1333vw at 1.08 and -0.02em; body 1.3333vw at 1.2; small 1.1333vw. Labels are plain
+   text in parentheses, "(Cohort)", "(A)". Sections are rows under a hairline on a 12-column grid: a large title at
+   the left, a letter at column 7, the text from column 9. Set in Inter Tight (theirs is Suisse Int'l, which is
+   paid). The page colour and blue are piqy.eu's. The words live in ./copy.js; the form writes to
+   cohort_registrations through the site's Worker. (Earlier layouts are in git: d0767f3 aiforui, 59a83c4 Gil.) */
 
 const LEVELS = ['Just starting out', 'Self-taught, still learning', 'Junior designer', 'Mid-level designer', 'Senior designer', 'Switching careers into design'];
 const HEARD = ['X (Twitter)', 'LinkedIn', 'Instagram', 'A friend', 'A past cohort member', 'Somewhere else'];
@@ -120,9 +121,25 @@ export default function Register() {
 
   const which = cohort.number ? `Cohort #${cohort.number}` : 'the next cohort';
   const included = INCLUDED.map((c) => c.title);
-  let n = 0;
-  // called while this component renders (not a component of its own), so the numbers count once, in order
-  const label = (t) => <p className="ct-label"><span>{++n}. {t}</span></p>;
+  const letter = (i) => `(${String.fromCharCode(65 + i)})`;
+  // a section: a hairline, a large title at the left, its content from the middle of the page
+  const Row = (title, children, extra = {}) => (
+    <section className="ct-row-sec" data-in {...extra}>
+      <h2 className="ct-l">{title}</h2>
+      <div className="ct-row-body">{children}</div>
+    </section>
+  );
+  // lettered points: "(A)" then the point, both large
+  const points = (items) => (
+    <ol className="ct-points">
+      {items.map((t, i) => (
+        <li key={t}>
+          <span className="ct-l" aria-hidden="true">{letter(i)}</span>
+          <p className="ct-l">{t}</p>
+        </li>
+      ))}
+    </ol>
+  );
 
   return (
     <div className="ct">
@@ -138,45 +155,38 @@ export default function Register() {
       </header>
 
       <main>
-        <section className="ct-sec">
-          {label('Cohort')}
-          <h1 className="ct-big ct-big--lead" data-in>{HERO.title.join(' ')}. {HERO.lead} {ESSAY.map(plain).slice(0, 1).join(' ')}</h1>
+        <section className="ct-hero">
+          <p className="ct-tag">(Cohort)</p>
+          <h1 className="ct-xl" data-in>{HERO.title.join(' ')}. {HERO.lead}</h1>
         </section>
 
-        <section className="ct-sec ct-sec--in">
-          {label('Approach')}
-          <p className="ct-big" data-in>{WHY.title}. {WHY.body.map(plain).join(' ')}</p>
-        </section>
-
-        <section className="ct-sec ct-cols" data-in>
-          {label('Info')}
-          <div className="ct-list">
-            <Group name="What you’ll learn" items={LEARN.items.map(plain)} />
-            <Group name="What’s included" items={INCLUDED.map((c) => `${c.title}: ${c.body.charAt(0).toLowerCase()}${c.body.slice(1)}`)} />
-            {sessions.length > 0 && <Group name={`${sessions.length} ${sessions.length === 1 ? 'Session' : 'Sessions'}`} items={sessions.map((s) => `${dayOf(s.date)} · ${s.title}`)} />}
-            <Group name="Who it’s for" items={LEVELS} />
-            <div className="ct-group">
-              <p>{BIO.title}</p>
-              <ul>
-                {BIO.body.map((t) => <li key={t}>{plain(t)}</li>)}
-                <li><a href={BIO.link.href} target="_blank" rel="noreferrer">{BIO.link.label} ↗</a></li>
-              </ul>
-            </div>
+        {Row(WHY.title, points([...ESSAY.map(plain).slice(0, 1), ...WHY.body.map(plain)]))}
+        {Row('What you’ll learn', points(LEARN.items.map(plain)))}
+        {Row('What’s included', (
+          <ul className="ct-facts">
+            {INCLUDED.map((c) => <li key={c.title}><strong>{c.title}</strong><span>{c.body}</span></li>)}
+          </ul>
+        ))}
+        {sessions.length > 0 && Row(`${sessions.length} ${sessions.length === 1 ? 'session' : 'sessions'}`, (
+          <ul className="ct-facts">
+            {sessions.map((x) => <li key={x.date}><strong>{dayOf(x.date)}</strong><span>{x.title}</span></li>)}
+          </ul>
+        ))}
+        {Row('Who it’s for', <ul className="ct-plain">{LEVELS.map((l) => <li key={l}>{l}</li>)}</ul>)}
+        {Row(BIO.title, (
+          <div className="ct-prose">
+            {BIO.body.map((t) => <p key={t}>{plain(t)}</p>)}
+            <p><a href={BIO.link.href} target="_blank" rel="noreferrer">{BIO.link.label} ↗</a></p>
           </div>
-        </section>
+        ))}
+        {QUOTES.length > 0 && Row('What people said', points(QUOTES.map((q) => `“${plain(q.text)}” ${q.name}, ${q.role}`)))}
 
-        {QUOTES.length > 0 && (
-          <section className="ct-sec ct-sec--in">
-            {label('Said')}
-            {QUOTES.map((q) => <p key={q.name} className="ct-big" data-in>“{plain(q.text)}” <span className="ct-by">{q.name}, {q.role}</span></p>)}
-          </section>
-        )}
-
-        <section ref={join} id="join" className="ct-sec ct-cols" data-in>
-          {label('Register')}
+        <section ref={join} id="join" className="ct-row-sec" data-in>
+          <h2 className="ct-l">Register for {which}</h2>
+          <div className="ct-row-body">
           {state === 'done' ? (
-            <div className="ct-list" role="status">
-              <p className="ct-big ct-done">You’re registered. Thanks, {v.full_name.trim().split(/\s+/)[0] || 'friend'}. Your spot on {cohort.name} {which} is in. We’ll reach you on {v.email.trim()} and WhatsApp with what happens next.</p>
+            <div role="status">
+              <p className="ct-l">You’re registered. Thanks, {v.full_name.trim().split(/\s+/)[0] || 'friend'}. Your spot on {cohort.name} {which} is in. We’ll reach you on {v.email.trim()} and WhatsApp with what happens next.</p>
             </div>
           ) : (
             <form className="ct-form" onSubmit={submit} noValidate>
@@ -225,12 +235,10 @@ export default function Register() {
               </button>
             </form>
           )}
+          </div>
         </section>
 
-        <section className="ct-sec ct-cols" data-in>
-          {label('Questions')}
-          <div className="ct-list ct-faq"><Faq /></div>
-        </section>
+        {Row('Questions', <div className="ct-faq"><Faq /></div>)}
       </main>
 
       <footer className="ct-foot">

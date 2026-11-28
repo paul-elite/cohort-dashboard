@@ -1,6 +1,3 @@
-/* The cohort's front page in the style of gilhuybrecht.com/profile (2026-11-27): light grey, near-black type, one typeface (Hedvig
-   Letters Sans) at two sizes. Small: 16.3px at a 1440 window (1.133vw), line height 1.11. Big: 67.2px (4.667vw), line height 0.9,
-   tracking -0.02em. Columns sit at 0, 15%, 36.3% and 56.5% of the page, as the reference's do. Colour: piqy.eu's pale blue page and blue accent. */
 /* Inter Tight (the user, 2026-11-27, after trying Switzer and General Sans for a t that joins its neighbours as
    Lay Grotesk's does on the reference): open licence (OFL). Served from this site, preloaded from index.html and
    shown with font-display: block, so the text never draws in a fallback first and then jumps. */
@@ -11,135 +8,135 @@ html.lp-doc body {
   overflow: visible;
   background: #eef3ff;
 }
+/* The cohort's front page. Typography after tiwd.courses (measured 2026-11-27 at 1440, 1920 and 390): four sizes,
+   all Medium and all scaling straight with the window.
+     xl     5.2667vw (75.84px at 1440)  line height 1     tracking -0.03em   the headline
+     l      2.1333vw (30.72px)          line height 1.08  tracking -0.02em   section titles and points
+     body   1.3333vw (19.2px)           line height 1.2   tracking normal    everything else
+     small  1.1333vw (16.32px)          line height 1.2   tracking normal    meta
+   On phones: 10.448vw, 5.7214vw, 4.2289vw and 3.4826vw (40.7, 22.3, 16.5 and 13.6px at 390).
+   The page's own colours stay: piqy.eu's pale blue and blue, dark grey text with the headline in near-black. */
 .ct {
-  /* the page colour and the blue are piqy.eu's (the user, 2026-11-27): #eef3ff and #255af6. Before this the
-     page was black, white and grey only. */
   --fill: #255af6;     /* buttons, focus, selection */
   --fill-hi: #1b47d1;  /* the same, pointed at */
-  --grey: #255af6;     /* text links, pointed at */
-  --ink: #3a3c42; /* a dark grey, not black (the user, 2026-11-27); a touch cool, to sit on the pale blue page */
-  --dim: rgba(58, 60, 66, 0.74); /* (Gil's 40% was of white on black; of this grey on the pale page it has to be
-     stronger to stay readable: about 4.6:1) */
+  --ink: #3a3c42;      /* text: a dark grey, not black */
+  --dark: #111;        /* the headline */
+  --dim: rgba(58, 60, 66, 0.74);
   --line: rgba(58, 60, 66, 0.16);
-  /* Gil Huybrecht's type hierarchy, exactly (measured 2026-11-27): two sizes, both weight 500 and scaling with
-     the window. Small 16.32px at 1440 and 20.4 at 1920, line height 1.11, normal tracking. Big 67.2
-     and 84, line height 0.9, tracking -0.02em. Phones: 17px and 32px. Secondary text is the same at 40%. */
-  /* (his sizes grow with the window but not in straight proportion: these two lines pass through both of his
-     measured points, 1440 and 1920) */
-  --small: calc(0.85vw + 4.08px);
-  --big: calc(3.5vw + 16.8px);
-  --pad: calc(0.8333vw + 1px);
-  --c2: 15%;
-  --c3: 36.3%;
-  --c4: 56.5%;
+  --xl: 5.26667vw;
+  --l: 2.13333vw;
+  --body: 1.33333vw;
+  --small: 1.13333vw;
+  --pad: 1.32vw;                      /* 19px at 1440 */
+  --col: calc((100% - 0px) / 12);     /* the 12 columns the rows sit on */
   --out: cubic-bezier(0.22, 1, 0.36, 1);
   min-height: 100svh;
   padding: 0 var(--pad);
   background: #eef3ff;
   color: var(--ink);
-  /* Inter Tight Medium for the small text (General Sans and Switzer before it;  Regesto Grotesk, Hedvig Letters Sans and Inter Tight before) */
   font-family: 'Inter Tight', 'Inter', system-ui, -apple-system, sans-serif;
   font-weight: 500;
-  font-size: var(--small);
-  line-height: 1.11;
+  font-size: var(--body);
+  line-height: 1.2;
   letter-spacing: normal;
   color-scheme: light;
   -webkit-font-smoothing: antialiased;
 }
 .ct ::selection { background: var(--fill); color: #fff; }
-.ct p, .ct ul, .ct h1 { margin: 0; }
-.ct ul { padding: 0; list-style: none; }
+.ct p, .ct ul, .ct ol, .ct h1, .ct h2 { margin: 0; }
+.ct ul, .ct ol { padding: 0; list-style: none; }
 .ct a { color: inherit; text-decoration: none; transition: color 160ms ease; }
-.ct a:hover { color: var(--grey); }
+.ct a:hover { color: var(--fill); }
 .ct button { font: inherit; color: inherit; }
-/* (after the line above, which would otherwise make these inherit the page's dark text) */
 .ct .ct-pill,
 .ct .ct-submit { color: #fff; }
 .ct :focus-visible { outline: 2px solid var(--fill); outline-offset: 3px; border-radius: 2px; }
 .ct [data-in] { opacity: 0; transform: translateY(16px); transition: opacity 700ms var(--out), transform 700ms var(--out); }
 .ct [data-in].in { opacity: 1; transform: none; }
 
-/* ---- the top row: name, status, two small lists, the way in ---- */
+/* the type styles */
+/* weight 550, not their 500: Inter Tight's Medium draws lighter than Suisse Int'l's, and the user had settled on
+   550 for it */
+.ct-xl { font-size: var(--xl); font-weight: 550; line-height: 1; letter-spacing: -0.03em; color: var(--dark); text-wrap: pretty; }
+.ct-l { font-size: var(--l); font-weight: 550; line-height: 1.08; letter-spacing: -0.02em; color: var(--dark); text-wrap: pretty; }
+
+/* ---- the top row ---- */
 .ct-top {
-  position: relative;
   display: grid;
-  grid-template-columns: 15fr 21.3fr 20.2fr 24.5fr 19fr;
+  grid-template-columns: 2fr 4fr 2fr 2fr 2fr;
   align-items: start;
   padding: var(--pad) 0 0;
-  min-height: 12.5vw;
+  min-height: 11vw;
+  font-size: var(--small);
 }
-.ct-open { display: flex; align-items: center; gap: 0.5em; }
-.ct-group ul { padding-left: 0.858em; }
-.ct-group + .ct-group { margin-top: 0.4em; }
+.ct-open { color: var(--dim); }
+.ct-group ul { padding-left: 0; color: var(--dim); }
 .ct-nav { display: flex; justify-content: flex-end; align-items: center; gap: 1.2em; }
 .ct-nav a { color: var(--dim); }
-/* the section labels, as his: outlined, not filled (1px at 20%, 4.8px corners at 1440, the text sitting low) */
-.ct-label span {
-  display: inline-block;
-  padding: 0.075em 0.353em 0;
-  border: 1px solid rgba(58, 60, 66, 0.2);
-  border-radius: 0.294em;
-  line-height: 1.275;
-}
 .ct-pill {
   display: inline-block;
-  padding: 0.075em 0.353em 0;
-  border-radius: 4px; /* every button has 4px corners (the user, 2026-11-27) */
+  padding: 0.3em 0.7em;
+  border: 0;
+  border-radius: 4px; /* every button has 4px corners */
   background: var(--fill);
-  color: #fff;
+  cursor: pointer;
+  transition: background-color 160ms ease, transform 120ms ease-out;
 }
-.ct-pill { border: 0; cursor: pointer; transition: background-color 160ms ease, transform 120ms ease-out; }
 .ct-pill:hover { background: var(--fill-hi); }
 .ct-pill:active { transform: scale(0.96); }
 
-/* ---- sections: a numbered label, then the statement or the lists ---- */
-.ct-sec { position: relative; padding-bottom: 2.6vw; }
-.ct-label { position: absolute; left: 0; top: 0.35em; z-index: 1; }
-.ct-big {
-  font-size: var(--big);
-  color: #111; /* the statements are dark (the user, 2026-11-27); the small text keeps the dark grey */
-  /* 550: halfway between Medium and Semibold (the user, 2026-11-27: tried 530, then back to 550). The file is
-     variable, so this is a real weight, not a faked one */
-  font-weight: 550;
-  line-height: 1; /* up from 0.96, and from Gil's 0.9 before that (the user, a little at a time) */
-  letter-spacing: calc(-0.03em + 0.2px); /* loosened 0.05px at a time, four times */
-  text-wrap: pretty;
+/* ---- the headline: the label at the left, the first line starting part-way in ---- */
+.ct-hero { position: relative; padding: 2vw 0 8.5vw; }
+.ct-tag { position: absolute; left: 0; top: calc(2vw + 0.55em); }
+.ct-hero .ct-xl { text-indent: 13.9%; }
+
+/* ---- rows: a hairline, a large title in the left half, the content from column 7 ---- */
+.ct-row-sec {
+  display: grid;
+  grid-template-columns: 6fr 6fr;
+  align-items: start;
+  padding: 1.75vw 0 8.5vw;
+  border-top: 1px solid var(--line);
+  scroll-margin-top: 1vw;
 }
-/* the first statement runs the whole width and starts at the third column */
-.ct-big--lead { text-indent: calc(35.7143% + 0.0714em); }
-/* the second sits from the third column and starts a column further in */
-.ct-sec--in .ct-label { left: var(--c3); }
-.ct-sec--in .ct-big { margin-left: var(--c3); text-indent: calc(33.3333% + 0.0667em); }
-.ct-sec--in .ct-big + .ct-big { margin-top: 0.5em; }
-.ct-by { font-size: var(--small); letter-spacing: 0; color: var(--dim); white-space: nowrap; }
-.ct-cols { padding: 14vw 0 4vw; min-height: 10vw; }
-.ct-cols .ct-label { left: var(--c3); top: 14vw; }
-.ct-list,
-.ct-form { margin-left: var(--c4); max-width: 34em; }
-.ct-list a { text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 0.2em; }
-.ct-list a:hover { color: var(--ink); text-decoration-color: var(--ink); }
-.ct-done { font-size: clamp(24px, 2.4vw, 44px); line-height: 1; }
+.ct-row-sec > h2 { max-width: 15em; padding-right: 1em; }
+.ct-row-body { padding-left: 0.56vw; }
+/* points: the letter at column 7, the text from column 9 */
+.ct-points { display: grid; gap: 7vw; }
+.ct-points li { display: grid; grid-template-columns: 2fr 4fr; align-items: start; }
+.ct-points p { max-width: 14.5em; }
+/* everything that isn't lettered starts at column 9 too, so the text edges line up down the page */
+.ct .ct-facts, .ct .ct-plain, .ct .ct-prose, .ct .ct-faq { margin-left: 33.3333%; }
+/* (the form takes the whole right half: at a third less its labels wrapped) */
+.ct-facts { display: grid; gap: 1.2em; }
+.ct-facts li { display: grid; gap: 0.15em; }
+.ct-facts strong { font-weight: 500; color: var(--dark); }
+.ct-facts span, .ct-plain { color: var(--dim); }
+.ct-plain li + li { margin-top: 0.2em; }
+.ct-prose { display: grid; gap: 1em; color: var(--dim); }
+.ct-prose a { color: var(--fill); }
+.ct-prose a:hover { color: var(--fill-hi); }
 
 /* ---- the form: lines, not boxes ---- */
 .ct-form { display: grid; gap: 1.5em; }
-.ct-form-lead { color: var(--dim); max-width: 30em; }
+.ct-form-lead { color: var(--dim); }
 .ct-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5em 1.2em; }
 .ct-field { display: grid; gap: 0.35em; min-width: 0; }
-.ct-field label { display: flex; justify-content: space-between; gap: 1em; }
-.ct-field label span { color: var(--dim); }
+.ct-field label { display: flex; justify-content: space-between; align-items: baseline; gap: 1em; }
+.ct-field label span { color: var(--dim); font-size: var(--small); }
 .ct-field input,
 .ct-field select,
 .ct-field textarea {
   width: 100%;
-  min-height: 2.5em;
-  padding: 0.45em 0;
+  min-height: 2.4em;
+  padding: 0.4em 0;
   border: 0;
   border-bottom: 1px solid var(--line);
   border-radius: 0;
   background: transparent;
-  color: var(--ink);
+  color: var(--dark);
   font: inherit;
-  font-size: max(16px, var(--small)); /* 16px keeps phones from zooming in on focus */
+  font-size: max(16px, var(--body)); /* 16px keeps phones from zooming in on focus */
   outline: none;
   transition: border-color 160ms ease;
 }
@@ -152,7 +149,7 @@ html.lp-doc body {
 .ct-field input:focus, .ct-field select:focus, .ct-field textarea:focus { border-bottom-color: var(--fill); box-shadow: 0 1px 0 0 var(--fill); }
 /* errors without red: the message says what's wrong, and the field's line goes heavy and dashed */
 .ct-field.has-error input, .ct-field.has-error select { border-bottom: 2px dashed var(--ink); }
-.ct-error, .ct-failure { color: var(--ink); }
+.ct-error, .ct-failure { color: var(--ink); font-size: var(--small); }
 .ct-error::before { content: '↑ '; }
 .ct-failure::before { content: '! '; }
 .ct-trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
@@ -161,12 +158,11 @@ html.lp-doc body {
   justify-content: space-between;
   align-items: center;
   width: 100%;
-  min-height: 3.2em;
+  min-height: 3em;
   padding: 0 1em;
   border: 0;
   border-radius: 4px;
   background: var(--fill);
-  color: #fff;
   cursor: pointer;
   transition: background-color 160ms ease, transform 120ms ease-out;
 }
@@ -190,42 +186,50 @@ html.lp-doc body {
   border: 0;
   background: none;
   text-align: left;
+  color: var(--dark);
   cursor: pointer;
   transition: color 160ms ease;
 }
-.ct-q button:hover { color: var(--grey); }
+.ct-q button:hover { color: var(--fill); }
 .ct-plus { transition: transform 240ms cubic-bezier(0.65, 0, 0.35, 1); }
 .ct-q.open .ct-plus { transform: rotate(45deg); }
 .ct-a { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 260ms cubic-bezier(0.65, 0, 0.35, 1); }
 .ct-a > div { overflow: hidden; }
 .ct-q.open .ct-a { grid-template-rows: 1fr; }
-.ct-a p { padding: 0 2em 1em 0; color: rgba(58, 60, 66, 0.7); line-height: 1.3; }
+.ct-a p { padding: 0 2em 1em 0; color: var(--dim); }
 
 .ct-foot {
   display: grid;
-  grid-template-columns: 28.3fr 21.2fr 21.2fr 14.3fr 15fr;
+  grid-template-columns: 6fr 2fr 2fr 1fr 1fr;
   align-items: end;
-  padding: 16vw 0 var(--pad);
+  padding: 3vw 0 var(--pad);
+  border-top: 1px solid var(--line);
+  font-size: var(--small);
+  color: var(--dim);
 }
-.ct-foot button { justify-self: end; padding: 0; border: 0; background: none; cursor: pointer; transition: color 160ms ease; }
-.ct-foot button:hover { color: var(--grey); }
+.ct-foot button { justify-self: end; padding: 0; border: 0; background: none; cursor: pointer; color: var(--ink); transition: color 160ms ease; }
+.ct-foot button:hover { color: var(--fill); }
 
 @media (max-width: 860px) {
-  .ct { --small: 17px; --big: 32px; --pad: 14px; --c3: 0%; --c4: 0%; }
-  .ct-top { grid-template-columns: 1fr auto; gap: 14px 12px; min-height: 0; padding-bottom: 56px; }
+  .ct { --xl: 10.4478vw; --l: 5.7214vw; --body: 4.2289vw; --small: 3.4826vw; --pad: 12px; }
+  .ct-top { grid-template-columns: 1fr auto; gap: 10px 12px; min-height: 0; padding-bottom: 40px; }
   .ct-open { grid-column: 1 / -1; grid-row: 2; }
   .ct-top .ct-group { display: none; }
   .ct-nav { grid-column: 2; grid-row: 1; }
-  .ct-sec { padding-bottom: 48px; }
-  .ct-label, .ct-sec--in .ct-label, .ct-cols .ct-label { position: static; margin-bottom: 12px; }
-  .ct-big--lead, .ct-sec--in .ct-big { text-indent: 0; margin-left: 0; }
-  .ct-cols { padding: 40px 0 32px; }
-  .ct-list, .ct-form { margin-left: 0; max-width: none; }
+  .ct-hero { padding: 0 0 56px; }
+  .ct-tag { position: static; margin-bottom: 14px; }
+  .ct-hero .ct-xl { text-indent: 0; }
+  .ct-row-sec { grid-template-columns: 1fr; gap: 28px; padding: 16px 0 56px; }
+  .ct-row-body { padding-left: 0; }
+  .ct-points { gap: 28px; }
+  .ct-points li { grid-template-columns: 22% 1fr; }
+  .ct .ct-facts, .ct .ct-plain, .ct .ct-prose { margin-left: 22%; }
+  .ct .ct-form, .ct .ct-faq { margin-left: 0; }
   .ct-row { grid-template-columns: 1fr; }
-  .ct-foot { grid-template-columns: 1fr 1fr; gap: 8px; padding-top: 96px; }
+  .ct-foot { grid-template-columns: 1fr 1fr; gap: 8px; padding-top: 24px; }
   .ct-foot button { justify-self: start; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ct [data-in] { opacity: 1; transform: none; transition: none; }
-    .ct-a, .ct-plus, .ct-submit span:last-child { transition: none; }
+  .ct-a, .ct-plus, .ct-submit span:last-child { transition: none; }
 }
