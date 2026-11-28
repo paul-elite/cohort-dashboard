@@ -101,7 +101,7 @@ html.lp-doc body {
   /* Medium, one step down from Semibold, and 0.05px looser than -0.03em (the user, 2026-11-27) */
   font-weight: 500;
   line-height: 1; /* up from 0.96, and from Gil's 0.9 before that (the user, a little at a time) */
-  letter-spacing: calc(-0.03em + 0.05px);
+  letter-spacing: calc(-0.03em + 0.1px); /* loosened 0.05px at a time, twice */
   text-wrap: pretty;
 }
 /* the first statement runs the whole width and starts at the third column */
