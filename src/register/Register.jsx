@@ -18,6 +18,10 @@ const plain = (s) => s.replace(/\*\*/g, '');
 const dayOf = (k) => new Date(k + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 const still = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+/* A link's words, set up for its hover: the words roll up out of their line while a copy of them comes up from
+   below into the same place (the copy is the data-text attribute, drawn by the style sheet). */
+const Roll = ({ children }) => <span className="ct-roll"><span data-text={children}>{children}</span></span>;
+
 function Field({ id, label, hint, error, children }) {
   return (
     <div className={'ct-field' + (error ? ' has-error' : '')}>
@@ -144,12 +148,12 @@ export default function Register() {
   return (
     <div className="ct">
       <header className="ct-top">
-        <a href="/" className="ct-name">{cohort.name}</a>
+        <a href="/" className="ct-link ct-name"><Roll>{cohort.name}</Roll></a>
         <p className="ct-open">Registration open · {which}</p>
         <Group name="Included" items={included} />
         <Group name="Taught by" items={['Paul Elite', 'Live on Google Meet']} />
         <nav className="ct-nav" aria-label="Site">
-          <a href="/dashboard">Cohort space</a>
+          <a href="/dashboard" className="ct-link"><Roll>Cohort space</Roll></a>
           <button type="button" className="ct-pill" onClick={toForm}>Register</button>
         </nav>
       </header>
@@ -176,7 +180,7 @@ export default function Register() {
         {Row(BIO.title, (
           <div className="ct-prose">
             {BIO.body.map((t) => <p key={t}>{plain(t)}</p>)}
-            <p><a href={BIO.link.href} target="_blank" rel="noreferrer">{BIO.link.label} ↗</a></p>
+            <p><a href={BIO.link.href} target="_blank" rel="noreferrer" className="ct-link"><Roll>{`${BIO.link.label} ↗`}</Roll></a></p>
           </div>
         ))}
         {QUOTES.length > 0 && Row('What people said', points(QUOTES.map((q) => `“${plain(q.text)}” ${q.name}, ${q.role}`)))}
@@ -243,10 +247,10 @@ export default function Register() {
 
       <footer className="ct-foot">
         <span>©{new Date().getFullYear()}</span>
-        <a href={BIO.link.href} target="_blank" rel="noreferrer">paulelite.com</a>
-        <a href="/dashboard">Cohort space</a>
-        <a href="/admin">Sign in</a>
-        <button type="button" onClick={toForm}>Register ↗</button>
+        <a href={BIO.link.href} target="_blank" rel="noreferrer" className="ct-link"><Roll>paulelite.com</Roll></a>
+        <a href="/dashboard" className="ct-link"><Roll>Cohort space</Roll></a>
+        <a href="/admin" className="ct-link"><Roll>Sign in</Roll></a>
+        <button type="button" className="ct-link" onClick={toForm}><Roll>Register ↗</Roll></button>
       </footer>
     </div>
   );

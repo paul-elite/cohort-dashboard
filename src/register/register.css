@@ -48,21 +48,44 @@ html.lp-doc body {
 .ct ::selection { background: var(--fill); color: #fff; }
 .ct p, .ct ul, .ct ol, .ct h1, .ct h2 { margin: 0; }
 .ct ul, .ct ol { padding: 0; list-style: none; }
-/* links: pointed at (or reached by keyboard) they underline and turn blue (the user, 2026-11-27). The underline is
-   always there, clear until then, so it fades in with the colour instead of popping. */
-.ct a,
-.ct-foot button {
-  color: inherit;
-  text-decoration: underline;
-  text-decoration-color: transparent;
-  text-decoration-thickness: max(1px, 0.06em);
-  text-underline-offset: 0.18em;
-  transition: color 160ms ease, text-decoration-color 160ms ease;
+/* Links (the user, 2026-11-27). Pointed at, or reached by keyboard, a link turns blue; its underline draws in from
+   the left, as thick as the type's own horizontal strokes (0.072em in Hedvig: the bar of its T); and its words
+   roll up out of their line while a copy of them comes up from below into the same place.
+   Markup: a.ct-link > span.ct-roll (the window the words roll through) > span[data-text] (see Roll in the page). */
+.ct a { color: inherit; text-decoration: none; }
+.ct-link {
+  position: relative;
+  display: inline-block;
+  padding: 0 0 0.08em;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  vertical-align: bottom;
+  transition: color 200ms ease;
 }
-.ct a:hover,
-.ct a:focus-visible,
-.ct-foot button:hover,
-.ct-foot button:focus-visible { color: var(--fill); text-decoration-color: currentColor; }
+.ct-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: max(1px, 0.072em);
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 360ms var(--out);
+}
+.ct-roll { display: block; overflow: hidden; }
+/* (line height 1.35 here: the window must be taller than the letters' tails, or the tail of a departed p shows at
+   its top edge) */
+.ct-roll > span { position: relative; display: block; white-space: nowrap; line-height: 1.35; transition: transform 360ms var(--out); will-change: transform; }
+.ct-roll > span::after { content: attr(data-text); position: absolute; left: 0; top: 100%; }
+.ct-link:hover,
+.ct-link:focus-visible { color: var(--fill); }
+.ct-link:hover::after,
+.ct-link:focus-visible::after { transform: scaleX(1); transform-origin: left; }
+.ct-link:hover .ct-roll > span,
+.ct-link:focus-visible .ct-roll > span { transform: translateY(-100%); }
 .ct button { font: inherit; color: inherit; }
 /* the same tracking wherever the size changes (an inherited tracking keeps the parent's pixels, not its
    proportion), and in the form's fields, which don't inherit it */
@@ -101,8 +124,8 @@ html.lp-doc body {
 .ct-open { color: var(--dim); }
 .ct-group ul { padding-left: 0; color: var(--dim); }
 .ct-nav { display: flex; justify-content: flex-end; align-items: center; gap: 1.2em; }
-.ct .ct-nav a { color: var(--dim); }
-.ct .ct-nav a:hover, .ct .ct-nav a:focus-visible { color: var(--fill); }
+.ct .ct-nav .ct-link { color: var(--dim); }
+.ct .ct-nav .ct-link:hover, .ct .ct-nav .ct-link:focus-visible { color: var(--fill); }
 .ct-pill {
   display: inline-block;
   padding: 0.3em 0.7em;
@@ -144,9 +167,10 @@ html.lp-doc body {
 .ct-facts span, .ct-plain { color: var(--dim); }
 .ct-plain li + li { margin-top: 0.2em; }
 .ct-prose { display: grid; gap: 1em; color: var(--dim); }
-/* the one link inside the writing is blue and underlined from the start, so it reads as a link without hovering */
-.ct .ct-prose a { color: var(--fill); text-decoration-color: currentColor; }
-.ct .ct-prose a:hover { color: var(--fill-hi); }
+/* the link inside the writing is blue with its underline drawn from the start, so it reads as a link unpointed */
+.ct .ct-prose .ct-link { color: var(--fill); }
+.ct .ct-prose .ct-link::after { transform: scaleX(1); }
+.ct .ct-prose .ct-link:hover { color: var(--fill-hi); }
 
 /* ---- the form: lines, not boxes ---- */
 .ct-form { display: grid; gap: 1.5em; }
@@ -238,7 +262,10 @@ html.lp-doc body {
   font-size: var(--small);
   color: var(--dim);
 }
-.ct-foot button { justify-self: end; padding: 0; border: 0; background: none; cursor: pointer; color: var(--ink); }
+.ct-foot button { justify-self: end; color: var(--ink); }
+.ct-foot .ct-link { justify-self: start; }
+.ct-foot button.ct-link { justify-self: end; }
+.ct-foot .ct-link:hover, .ct-foot .ct-link:focus-visible { color: var(--fill); }
 
 @media (min-resolution: 2dppx) {
   .ct { --gap: 1px; }
@@ -265,4 +292,6 @@ html.lp-doc body {
 @media (prefers-reduced-motion: reduce) {
   .ct [data-in] { opacity: 1; transform: none; transition: none; }
   .ct-a, .ct-plus, .ct-submit span:last-child { transition: none; }
+  .ct-link::after, .ct-roll > span { transition: none; }
+  .ct-link:hover .ct-roll > span, .ct-link:focus-visible .ct-roll > span { transform: none; }
 }
