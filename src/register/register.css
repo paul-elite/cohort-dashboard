@@ -1,6 +1,6 @@
 /* The cohort's front page in the style of gilhuybrecht.com/profile (2026-11-27): light grey, near-black type, one typeface (Hedvig
    Letters Sans) at two sizes. Small: 16.3px at a 1440 window (1.133vw), line height 1.11. Big: 67.2px (4.667vw), line height 0.9,
-   tracking -0.02em. Columns sit at 0, 15%, 36.3% and 56.5% of the page, as the reference's do. No colour: black, white and grey. */
+   tracking -0.02em. Columns sit at 0, 15%, 36.3% and 56.5% of the page, as the reference's do. Colour: piqy.eu's pale blue page and blue accent. */
 /* Inter Tight (the user, 2026-11-27, after trying Switzer and General Sans for a t that joins its neighbours as
    Lay Grotesk's does on the reference): open licence (OFL). Served from this site, preloaded from index.html and
    shown with font-display: block, so the text never draws in a fallback first and then jumps. */
@@ -9,13 +9,14 @@ html.lp-doc,
 html.lp-doc body {
   height: auto;
   overflow: visible;
-  background: #f1f1ef;
+  background: #eef3ff;
 }
 .ct {
-  /* black, white and grey only (the user, 2026-11-27; there was a colour accent before) */
-  --fill: #111;        /* labels and buttons */
-  --fill-hi: #3a3a3a;  /* the same, pointed at */
-  --grey: #6e6e6c;     /* text links, pointed at */
+  /* the page colour and the blue are piqy.eu's (the user, 2026-11-27): #eef3ff and #255af6. Before this the
+     page was black, white and grey only. */
+  --fill: #255af6;     /* buttons, the open dot, focus, selection */
+  --fill-hi: #1b47d1;  /* the same, pointed at */
+  --grey: #255af6;     /* text links, pointed at */
   --ink: #111;
   --dim: rgba(17, 17, 17, 0.4);
   --line: rgba(17, 17, 17, 0.16);
@@ -33,7 +34,7 @@ html.lp-doc body {
   --out: cubic-bezier(0.22, 1, 0.36, 1);
   min-height: 100svh;
   padding: 0 var(--pad);
-  background: #f1f1ef;
+  background: #eef3ff;
   color: var(--ink);
   /* Inter Tight Medium for the small text (General Sans and Switzer before it;  Regesto Grotesk, Hedvig Letters Sans and Inter Tight before) */
   font-family: 'Inter Tight', 'Inter', system-ui, -apple-system, sans-serif;
@@ -67,8 +68,8 @@ html.lp-doc body {
   min-height: 12.5vw;
 }
 .ct-open { display: flex; align-items: center; gap: 0.5em; }
-.ct-open i { width: 0.5em; height: 0.5em; border-radius: 50%; background: var(--fill); box-shadow: 0 0 0 0 rgba(17, 17, 17, 0.45); animation: ct-pulse 2s ease-out infinite; }
-@keyframes ct-pulse { to { box-shadow: 0 0 0 0.6em rgba(17, 17, 17, 0); } }
+.ct-open i { width: 0.5em; height: 0.5em; border-radius: 50%; background: var(--fill); box-shadow: 0 0 0 0 rgba(37, 90, 246, 0.5); animation: ct-pulse 2s ease-out infinite; }
+@keyframes ct-pulse { to { box-shadow: 0 0 0 0.6em rgba(37, 90, 246, 0); } }
 .ct-group ul { padding-left: 0.858em; }
 .ct-group + .ct-group { margin-top: 0.4em; }
 .ct-nav { display: flex; justify-content: flex-end; align-items: center; gap: 1.2em; }
@@ -147,7 +148,7 @@ html.lp-doc body {
 .ct-field ::placeholder { color: var(--dim); }
 .ct-field select option { color: #111; background: #fff; }
 .ct-field input:hover, .ct-field select:hover, .ct-field textarea:hover { border-bottom-color: rgba(17, 17, 17, 0.45); }
-.ct-field input:focus, .ct-field select:focus, .ct-field textarea:focus { border-bottom-color: var(--ink); box-shadow: 0 1px 0 0 var(--ink); }
+.ct-field input:focus, .ct-field select:focus, .ct-field textarea:focus { border-bottom-color: var(--fill); box-shadow: 0 1px 0 0 var(--fill); }
 /* errors without red: the message says what's wrong, and the field's line goes heavy and dashed */
 .ct-field.has-error input, .ct-field.has-error select { border-bottom: 2px dashed var(--ink); }
 .ct-error, .ct-failure { color: var(--ink); }
