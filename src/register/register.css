@@ -98,9 +98,9 @@ html.lp-doc body {
 .ct-label { position: absolute; left: 0; top: 0.35em; z-index: 1; }
 .ct-big {
   font-size: var(--big);
-  /* 550: halfway between Medium and Semibold (the user, 2026-11-27); the file is variable, so this is a real
-     weight, not a faked one */
-  font-weight: 550;
+  /* 530: a little above Medium (the user, 2026-11-27, down from 550; piqy.eu sets its type at the same weight).
+     The file is variable, so this is a real weight, not a faked one */
+  font-weight: 530;
   line-height: 1; /* up from 0.96, and from Gil's 0.9 before that (the user, a little at a time) */
   letter-spacing: calc(-0.03em + 0.1px); /* loosened 0.05px at a time, twice */
   text-wrap: pretty;
