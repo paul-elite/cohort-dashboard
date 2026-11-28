@@ -1,6 +1,6 @@
 /* The cohort's front page in the style of gilhuybrecht.com/profile (2026-11-27): light grey, near-black type, one typeface (Hedvig
    Letters Sans) at two sizes. Small: 16.3px at a 1440 window (1.133vw), line height 1.11. Big: 67.2px (4.667vw), line height 0.9,
-   tracking -0.02em. Columns sit at 0, 15%, 36.3% and 56.5% of the page, as the reference's do. Accent: Vercel blue. */
+   tracking -0.02em. Columns sit at 0, 15%, 36.3% and 56.5% of the page, as the reference's do. No colour: black, white and grey. */
 html.lp-doc,
 html.lp-doc body {
   height: auto;
@@ -8,8 +8,10 @@ html.lp-doc body {
   background: #f1f1ef;
 }
 .ct {
-  --blue: #0070f3;
-  --blue-hi: #005fd1; /* the same blue, deepened for small text and hovers on the grey */
+  /* black, white and grey only (the user, 2026-11-27; there was a colour accent before) */
+  --fill: #111;        /* labels and buttons */
+  --fill-hi: #3a3a3a;  /* the same, pointed at */
+  --grey: #6e6e6c;     /* text links, pointed at */
   --ink: #111;
   --dim: rgba(17, 17, 17, 0.5);
   --line: rgba(17, 17, 17, 0.16);
@@ -29,20 +31,20 @@ html.lp-doc body {
   font-weight: 400;
   font-size: var(--small);
   line-height: 1.11;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
   color-scheme: light;
   -webkit-font-smoothing: antialiased;
 }
-.ct ::selection { background: var(--blue); color: #fff; }
+.ct ::selection { background: var(--fill); color: #fff; }
 .ct p, .ct ul, .ct h1 { margin: 0; }
 .ct ul { padding: 0; list-style: none; }
 .ct a { color: inherit; text-decoration: none; transition: color 160ms ease; }
-.ct a:hover { color: var(--blue-hi); }
+.ct a:hover { color: var(--grey); }
 .ct button { font: inherit; color: inherit; }
 /* (after the line above, which would otherwise make these inherit the page's dark text) */
 .ct .ct-pill,
 .ct .ct-submit { color: #fff; }
-.ct :focus-visible { outline: 2px solid var(--blue-hi); outline-offset: 3px; border-radius: 2px; }
+.ct :focus-visible { outline: 2px solid var(--fill); outline-offset: 3px; border-radius: 2px; }
 .ct [data-in] { opacity: 0; transform: translateY(16px); transition: opacity 700ms var(--out), transform 700ms var(--out); }
 .ct [data-in].in { opacity: 1; transform: none; }
 
@@ -56,8 +58,8 @@ html.lp-doc body {
   min-height: 12.5vw;
 }
 .ct-open { display: flex; align-items: center; gap: 0.5em; }
-.ct-open i { width: 0.5em; height: 0.5em; border-radius: 50%; background: var(--blue); box-shadow: 0 0 0 0 rgba(0, 112, 243, 0.6); animation: ct-pulse 2s ease-out infinite; }
-@keyframes ct-pulse { to { box-shadow: 0 0 0 0.6em rgba(0, 112, 243, 0); } }
+.ct-open i { width: 0.5em; height: 0.5em; border-radius: 50%; background: var(--fill); box-shadow: 0 0 0 0 rgba(17, 17, 17, 0.45); animation: ct-pulse 2s ease-out infinite; }
+@keyframes ct-pulse { to { box-shadow: 0 0 0 0.6em rgba(17, 17, 17, 0); } }
 .ct-group ul { padding-left: 0.66em; }
 .ct-group + .ct-group { margin-top: 0.4em; }
 .ct-nav { display: flex; justify-content: flex-end; align-items: center; gap: 1.2em; }
@@ -67,11 +69,11 @@ html.lp-doc body {
   display: inline-block;
   padding: 0.12em 0.38em 0.16em;
   border-radius: 0.3em;
-  background: var(--blue);
+  background: var(--fill);
   color: #fff;
 }
 .ct-pill { border: 0; cursor: pointer; transition: background-color 160ms ease, transform 120ms ease-out; }
-.ct-pill:hover { background: var(--blue-hi); }
+.ct-pill:hover { background: var(--fill-hi); }
 .ct-pill:active { transform: scale(0.96); }
 
 /* ---- sections: a numbered label, then the statement or the lists ---- */
@@ -81,7 +83,7 @@ html.lp-doc body {
   font-size: var(--big);
   font-weight: 400;
   line-height: 0.9;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.045em;
   text-wrap: pretty;
 }
 /* the first statement runs the whole width and starts at the third column */
@@ -95,8 +97,8 @@ html.lp-doc body {
 .ct-cols .ct-label { left: var(--c3); top: 14vw; }
 .ct-list,
 .ct-form { margin-left: var(--c4); max-width: 34em; }
-.ct-list a { color: var(--blue-hi); }
-.ct-list a:hover { color: var(--ink); }
+.ct-list a { text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 0.2em; }
+.ct-list a:hover { color: var(--ink); text-decoration-color: var(--ink); }
 .ct-done { font-size: clamp(24px, 2.4vw, 44px); line-height: 1; }
 
 /* ---- the form: lines, not boxes ---- */
@@ -128,9 +130,12 @@ html.lp-doc body {
 .ct-field ::placeholder { color: var(--dim); }
 .ct-field select option { color: #111; background: #fff; }
 .ct-field input:hover, .ct-field select:hover, .ct-field textarea:hover { border-bottom-color: rgba(17, 17, 17, 0.45); }
-.ct-field input:focus, .ct-field select:focus, .ct-field textarea:focus { border-bottom-color: var(--blue-hi); box-shadow: 0 1px 0 0 var(--blue-hi); }
-.ct-field.has-error input, .ct-field.has-error select { border-bottom-color: #d0252b; }
-.ct-error, .ct-failure { color: #d0252b; }
+.ct-field input:focus, .ct-field select:focus, .ct-field textarea:focus { border-bottom-color: var(--ink); box-shadow: 0 1px 0 0 var(--ink); }
+/* errors without red: the message says what's wrong, and the field's line goes heavy and dashed */
+.ct-field.has-error input, .ct-field.has-error select { border-bottom: 2px dashed var(--ink); }
+.ct-error, .ct-failure { color: var(--ink); }
+.ct-error::before { content: '↑ '; }
+.ct-failure::before { content: '! '; }
 .ct-trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 .ct-submit {
   display: flex;
@@ -141,13 +146,13 @@ html.lp-doc body {
   padding: 0 1em;
   border: 0;
   border-radius: 0.4em;
-  background: var(--blue);
+  background: var(--fill);
   color: #fff;
   cursor: pointer;
   transition: background-color 160ms ease, transform 120ms ease-out;
 }
 .ct-submit span:last-child { transition: transform 200ms var(--out); }
-.ct-submit:hover:not(:disabled) { background: var(--blue-hi); }
+.ct-submit:hover:not(:disabled) { background: var(--fill-hi); }
 .ct-submit:hover:not(:disabled) span:last-child { transform: translate(2px, -2px); }
 .ct-submit:active:not(:disabled) { transform: scale(0.985); }
 .ct-submit:disabled { opacity: 0.6; cursor: default; }
@@ -169,7 +174,7 @@ html.lp-doc body {
   cursor: pointer;
   transition: color 160ms ease;
 }
-.ct-q button:hover { color: var(--blue-hi); }
+.ct-q button:hover { color: var(--grey); }
 .ct-plus { transition: transform 240ms cubic-bezier(0.65, 0, 0.35, 1); }
 .ct-q.open .ct-plus { transform: rotate(45deg); }
 .ct-a { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 260ms cubic-bezier(0.65, 0, 0.35, 1); }
@@ -184,7 +189,7 @@ html.lp-doc body {
   padding: 16vw 0 var(--pad);
 }
 .ct-foot button { justify-self: end; padding: 0; border: 0; background: none; cursor: pointer; transition: color 160ms ease; }
-.ct-foot button:hover { color: var(--blue-hi); }
+.ct-foot button:hover { color: var(--grey); }
 
 @media (max-width: 860px) {
   .ct { --small: 14px; --big: clamp(32px, 9.2vw, 56px); --c3: 0%; --c4: 0%; }
