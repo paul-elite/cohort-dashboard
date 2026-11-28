@@ -86,7 +86,7 @@ html.lp-doc body {
 .ct-pill {
   display: inline-block;
   padding: 0.075em 0.353em 0;
-  border-radius: 0.294em;
+  border-radius: 4px; /* every button has 4px corners (the user, 2026-11-27) */
   background: var(--fill);
   color: #fff;
 }
@@ -99,6 +99,7 @@ html.lp-doc body {
 .ct-label { position: absolute; left: 0; top: 0.35em; z-index: 1; }
 .ct-big {
   font-size: var(--big);
+  color: #111; /* the statements are dark (the user, 2026-11-27); the small text keeps the dark grey */
   /* 530: a little above Medium (the user, 2026-11-27, down from 550; piqy.eu sets its type at the same weight).
      The file is variable, so this is a real weight, not a faked one */
   font-weight: 530;
@@ -165,7 +166,7 @@ html.lp-doc body {
   min-height: 3.2em;
   padding: 0 1em;
   border: 0;
-  border-radius: 0.4em;
+  border-radius: 4px;
   background: var(--fill);
   color: #fff;
   cursor: pointer;
