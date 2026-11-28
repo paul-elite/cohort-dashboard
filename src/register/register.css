@@ -98,7 +98,9 @@ html.lp-doc body {
 .ct button { font: inherit; color: inherit; }
 /* the same tracking wherever the size changes (an inherited tracking keeps the parent's pixels, not its
    proportion), and in the form's fields, which don't inherit it */
-.ct-top, .ct-foot, .ct-field label span, .ct-error, .ct-failure, .ct-field input, .ct-field select, .ct-field textarea { letter-spacing: calc(-0.012em - 0.3px); }
+.ct-top, .ct-foot, .ct-field label span, .ct-error, .ct-failure { letter-spacing: calc(-0.012em - 0.3px); }
+/* what's typed into the form is body-sized, so it takes the body's tracking */
+.ct-field input, .ct-field select, .ct-field textarea { letter-spacing: calc(-0.012em - 0.2px); }
 .ct .ct-pill,
 .ct .ct-submit { color: #fff; }
 .ct :focus-visible { outline: 2px solid var(--fill); outline-offset: 3px; border-radius: 2px; }
