@@ -39,7 +39,7 @@ html.lp-doc body {
   font-weight: 400; /* Hedvig has this one weight; nothing here asks it for more */
   font-size: var(--body);
   line-height: 1.14; /* a little under tiwd's 1.2 (the user, 2026-11-27); the small text takes the same */
-  letter-spacing: calc(-0.012em - 0.3px); /* the body and small text tighter than tiwd's normal: -0.012em, then another
+  letter-spacing: calc(-0.012em - 0.2px); /* the body and small text tighter than tiwd's normal: -0.012em, then another
      0.5px, then 0.2px back (the user, 2026-11-27) */
   word-spacing: 0.06em; /* gives back between words what that takes, so "for your" stays two words */
   color-scheme: light;
