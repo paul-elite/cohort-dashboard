@@ -82,8 +82,11 @@ html.lp-doc body {
 .ct-big {
   font-size: var(--big);
   font-weight: 400;
-  line-height: 0.9;
-  letter-spacing: -0.045em;
+  /* 1.02 (the user, 2026-11-27): at the reference's 0.9 the descenders of one line touched the tall letters of the next */
+  line-height: 1.02;
+  /* tight, but letters and words stay apart: -0.045em made "of text" read as one word */
+  letter-spacing: -0.04em;
+  word-spacing: 0.06em;
   text-wrap: pretty;
 }
 /* the first statement runs the whole width and starts at the third column */
