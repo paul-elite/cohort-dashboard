@@ -7,8 +7,8 @@ import './register.css';
    2026-11-27, from a screenshot; measured on the live page): four sizes, all Medium. Headline 5.2667vw at line
    height 1 and -0.03em; large 2.1333vw at 1.08 and -0.02em; body 1.3333vw at 1.2; small 1.1333vw. Labels are plain
    text in parentheses, "(Cohort)", "(A)". Sections are rows under a hairline on a 12-column grid: a large title at
-   the left, a letter at column 7, the text from column 9. Set in Inter Tight (theirs is Suisse Int'l, which is
-   paid). The page colour and blue are piqy.eu's. The words live in ./copy.js; the form writes to
+   the left, a letter at column 7, the text from column 9. Set in Hedvig Letters Sans, as the portfolio is (theirs is
+   Suisse Int'l, which is paid). The page colour and blue are piqy.eu's. The words live in ./copy.js; the form writes to
    cohort_registrations through the site's Worker. (Earlier layouts are in git: d0767f3 aiforui, 59a83c4 Gil.) */
 
 const LEVELS = ['Just starting out', 'Self-taught, still learning', 'Junior designer', 'Mid-level designer', 'Senior designer', 'Switching careers into design'];

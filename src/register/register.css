@@ -1,7 +1,7 @@
-/* Inter Tight (the user, 2026-11-27, after trying Switzer and General Sans for a t that joins its neighbours as
-   Lay Grotesk's does on the reference): open licence (OFL). Served from this site, preloaded from index.html and
-   shown with font-display: block, so the text never draws in a fallback first and then jumps. */
-@font-face { font-family: 'Inter Tight'; src: url('/fonts/InterTight.woff2') format('woff2'); font-weight: 500 600; font-style: normal; font-display: block; }
+/* Hedvig Letters Sans (the user, 2026-11-27: "lets stick with hedvigg for consistency" with the portfolio), after
+   trying Inter Tight, General Sans, Switzer and Regesto Grotesk here. Open licence. Served from this site, preloaded
+   from index.html and shown with font-display: block, so the text never draws in a fallback first and then jumps. */
+@font-face { font-family: 'Hedvig Letters Sans'; src: url('/fonts/HedvigLettersSans.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: block; }
 html.lp-doc,
 html.lp-doc body {
   height: auto;
@@ -9,7 +9,7 @@ html.lp-doc body {
   background: #eef3ff;
 }
 /* The cohort's front page. Typography after tiwd.courses (measured 2026-11-27 at 1440, 1920 and 390): four sizes,
-   all Medium and all scaling straight with the window.
+   all scaling straight with the window.
      xl     5.2667vw (75.84px at 1440)  line height 1     tracking -0.03em   the headline
      l      2.1333vw (30.72px)          line height 1.08  tracking -0.02em   section titles and points
      body   1.3333vw (19.2px)           line height 1.2   tracking normal    everything else
@@ -34,8 +34,8 @@ html.lp-doc body {
   padding: 0 var(--pad);
   background: #eef3ff;
   color: var(--ink);
-  font-family: 'Inter Tight', 'Inter', system-ui, -apple-system, sans-serif;
-  font-weight: 500;
+  font-family: 'Hedvig Letters Sans', 'Inter', system-ui, -apple-system, sans-serif;
+  font-weight: 400; /* Hedvig has this one weight; nothing here asks it for more */
   font-size: var(--body);
   line-height: 1.2;
   letter-spacing: normal;
@@ -55,14 +55,13 @@ html.lp-doc body {
 .ct [data-in].in { opacity: 1; transform: none; }
 
 /* the type styles */
-/* weight 550, not their 500: Inter Tight's Medium draws lighter than Suisse Int'l's, and the user had settled on
-   550 for it */
-/* line height: in Inter Tight at this weight the f rises 0.762em and the g drops 0.216em, so the two meet at
-   0.978em. A hair more (0.02em, about 1.5px at 1440, and never under 1px: at exactly 1px the letters' soft edges
-   still met on ordinary screens) keeps the bottom of a g and the top of an f below it as close as they can be without
-   touching, at every size (the user, 2026-11-27; tiwd's own value is 1) */
-.ct-xl { font-size: var(--xl); font-weight: 550; line-height: calc(0.978em + max(1px, 0.02em)); letter-spacing: -0.03em; color: var(--dark); text-wrap: pretty; }
-.ct-l { font-size: var(--l); font-weight: 550; line-height: 1.08; letter-spacing: -0.02em; color: var(--dark); text-wrap: pretty; }
+/* Hedvig has one weight, so the headline and large text are thickened by a hairline outline in their own colour,
+   as the portfolio's headings are (0.35px on 28px there: 0.0125em).
+   The headline's line height comes from the type itself: Hedvig's f rises 0.700em and its g drops 0.257em, which
+   with the outline meet at 0.9695em. A hair more (0.02em, about 1.5px at 1440, never under 1px) keeps the bottom of
+   a g and the top of an f below it as close as they can be without touching (the user, 2026-11-27). */
+.ct-xl { font-size: var(--xl); font-weight: 400; -webkit-text-stroke: 0.0125em currentColor; line-height: calc(0.9695em + max(1px, 0.02em)); letter-spacing: -0.03em; color: var(--dark); text-wrap: pretty; }
+.ct-l { font-size: var(--l); font-weight: 400; -webkit-text-stroke: 0.0125em currentColor; line-height: 1.08; letter-spacing: -0.02em; color: var(--dark); text-wrap: pretty; }
 
 /* ---- the top row ---- */
 .ct-top {
@@ -114,7 +113,7 @@ html.lp-doc body {
 /* (the form takes the whole right half: at a third less its labels wrapped) */
 .ct-facts { display: grid; gap: 1.2em; }
 .ct-facts li { display: grid; gap: 0.15em; }
-.ct-facts strong { font-weight: 500; color: var(--dark); }
+.ct-facts strong { font-weight: 400; color: var(--dark); }
 .ct-facts span, .ct-plain { color: var(--dim); }
 .ct-plain li + li { margin-top: 0.2em; }
 .ct-prose { display: grid; gap: 1em; color: var(--dim); }
