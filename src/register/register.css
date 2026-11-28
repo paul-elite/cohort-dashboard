@@ -39,9 +39,9 @@ html.lp-doc body {
   font-weight: 400; /* Hedvig has this one weight; nothing here asks it for more */
   font-size: var(--body);
   line-height: 1.2;
-  letter-spacing: calc(-0.012em - 0.5px); /* the body and small text tighter than tiwd's normal: -0.012em, then another
-     0.5px (the user, 2026-11-27) */
-  word-spacing: 0.09em; /* gives back between words what that takes, so "for your" stays two words */
+  letter-spacing: calc(-0.012em - 0.3px); /* the body and small text tighter than tiwd's normal: -0.012em, then another
+     0.5px, then 0.2px back (the user, 2026-11-27) */
+  word-spacing: 0.06em; /* gives back between words what that takes, so "for your" stays two words */
   color-scheme: light;
   -webkit-font-smoothing: antialiased;
 }
@@ -53,7 +53,7 @@ html.lp-doc body {
 .ct button { font: inherit; color: inherit; }
 /* the same tracking wherever the size changes (an inherited tracking keeps the parent's pixels, not its
    proportion), and in the form's fields, which don't inherit it */
-.ct-top, .ct-foot, .ct-field label span, .ct-error, .ct-failure, .ct-field input, .ct-field select, .ct-field textarea { letter-spacing: calc(-0.012em - 0.5px); }
+.ct-top, .ct-foot, .ct-field label span, .ct-error, .ct-failure, .ct-field input, .ct-field select, .ct-field textarea { letter-spacing: calc(-0.012em - 0.3px); }
 .ct .ct-pill,
 .ct .ct-submit { color: #fff; }
 .ct :focus-visible { outline: 2px solid var(--fill); outline-offset: 3px; border-radius: 2px; }
