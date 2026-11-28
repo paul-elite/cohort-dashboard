@@ -155,8 +155,12 @@ html.lp-doc body { background: transparent; }
 .ct-pill:active { transform: scale(0.96); }
 
 /* ---- the headline: the label at the left, the first line starting part-way in ---- */
-.ct-hero { position: relative; padding: 2vw 0 8.5vw; }
-.ct-tag { position: absolute; left: 0; top: calc(2vw + 0.55em); }
+/* The first screen (the user, 2026-11-28, after klim.co.nz's type pages): the headline sits at the bottom of the
+   window, and the open space above it holds the showcase. --top is the top row's height, which the page script
+   measures; the hero fills what's left of the window. */
+.ct-hero { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: calc(100svh - var(--top, 11vw)); padding: 0 0 calc(var(--pad) * 1.6); }
+.ct-hero-text { position: relative; }
+.ct-tag { position: absolute; left: 0; top: 0.55em; }
 .ct-hero .ct-xl { text-indent: 13.9%; }
 
 /* ---- rows: a hairline, a large title in the left half, the content from column 7 ---- */
@@ -288,7 +292,7 @@ html.lp-doc body { background: transparent; }
   .ct-open { grid-column: 1 / -1; grid-row: 2; }
   .ct-top .ct-group { display: none; }
   .ct-nav { grid-column: 2; grid-row: 1; }
-  .ct-hero { padding: 0 0 56px; }
+  .ct-hero { padding: 0 0 20px; }
   .ct-tag { position: static; margin-bottom: 14px; }
   .ct-hero .ct-xl { text-indent: 0; }
   .ct-row-sec { grid-template-columns: 1fr; gap: 28px; padding: 16px 0 56px; }
@@ -306,4 +310,97 @@ html.lp-doc body { background: transparent; }
   .ct-a, .ct-plus, .ct-submit > span:last-child { transition: none; }
   .ct-link::after, .ct-roll > span { transition: none; }
   .ct .ct-roll > span { transform: none !important; }
+}
+
+/* ---- the showcase above the headline: five small components and a scripted hand (see Showcase.jsx) ---- */
+.sc {
+  --e: cubic-bezier(0.22, 1, 0.36, 1);
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 1em;
+  align-items: stretch;
+  margin: auto 0;
+  padding: 2em 0;
+  font-size: max(11px, 1vw);
+  line-height: 1.2;
+  letter-spacing: -0.012em;
+  pointer-events: none;
+  user-select: none;
+}
+.sc-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.4em;
+  min-height: 11em;
+  padding: 1.1em 1.2em 1.2em;
+  border-radius: 0.9em;
+  background: #fff;
+  color: var(--dark);
+  box-shadow: 0 1px 2px rgba(17, 17, 17, 0.04), 0 8px 24px -12px rgba(37, 90, 246, 0.18);
+  transition: background-color 320ms ease, color 320ms ease;
+}
+.sc-label { font-size: 0.86em; color: var(--dim); transition: color 320ms ease; }
+.sc i { display: block; font-style: normal; }
+
+/* switch: turning it on turns its own card dark */
+.sc-card[data-dark="true"] { background: #15161a; color: #fff; }
+.sc-card[data-dark="true"] .sc-label { color: rgba(255, 255, 255, 0.6); }
+.sc-line { display: flex; align-items: center; justify-content: space-between; gap: 0.8em; }
+.sc-name { font-size: 1.15em; }
+.sc-switch { flex: none; width: 3em; height: 1.8em; padding: 0.2em; border-radius: 1em; background: rgba(58, 60, 66, 0.2); transition: background-color 240ms ease; }
+.sc-switch i { width: 1.4em; height: 1.4em; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25); transition: transform 280ms var(--e); will-change: transform; }
+.sc-switch[data-on="true"] { background: var(--fill); }
+.sc-switch[data-on="true"] i { transform: translateX(1.2em); }
+
+/* tabs: the white chip slides under the chosen one, and the number changes with it */
+.sc-tabs { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); padding: 0.2em; border-radius: 0.6em; background: rgba(58, 60, 66, 0.08); }
+.sc-chip { position: absolute; left: 0.2em; top: 0.2em; bottom: 0.2em; width: calc((100% - 0.4em) / 3); border-radius: 0.45em; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.14); transform: translateX(calc(var(--i) * 100%)); transition: transform 320ms var(--e); will-change: transform; }
+.sc-tab { position: relative; padding: 0.42em 0; text-align: center; font-size: 0.92em; color: var(--dim); transition: color 200ms ease; }
+.sc-tab[data-on="true"] { color: var(--dark); }
+.sc-count { position: relative; display: flex; align-items: baseline; gap: 0.4em; height: 1.9em; color: var(--dim); font-size: 0.92em; }
+.sc-count b { position: absolute; left: 0; bottom: 0; font-size: 1.9em; font-weight: 400; line-height: 1; color: var(--dark); font-variant-numeric: tabular-nums; opacity: 0; transform: translateY(0.3em); transition: opacity 180ms ease, transform 260ms var(--e); }
+.sc-count b[data-on="true"] { opacity: 1; transform: none; }
+.sc-count span { margin-left: 4.6em; }
+
+/* slider: it sets how round the shape's corners are */
+.sc-radius { display: flex; flex-direction: column; gap: 1.1em; }
+.sc-shape { width: 3.4em; height: 3.4em; background: var(--fill); border-radius: calc(var(--v) * 0.5%); transition: border-radius 800ms cubic-bezier(0.45, 0, 0.2, 1); }
+.sc-track { position: relative; height: 0.36em; border-radius: 1em; background: rgba(58, 60, 66, 0.16); }
+.sc-fill { position: absolute; inset: 0 auto 0 0; width: calc(var(--v) * 1%); border-radius: 1em; background: var(--fill); transition: width 800ms cubic-bezier(0.45, 0, 0.2, 1); }
+.sc-knob { position: absolute; top: 50%; left: calc(var(--v) * 1%); width: 1.3em; height: 1.3em; margin: -0.65em 0 0 -0.65em; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgba(17, 17, 17, 0.08), 0 2px 5px rgba(0, 0, 0, 0.2); transition: left 800ms cubic-bezier(0.45, 0, 0.2, 1); }
+
+/* checklist */
+.sc-checks { display: flex; flex-direction: column; gap: 0.55em; }
+.sc-check { display: flex; align-items: center; gap: 0.6em; color: var(--dim); transition: color 200ms ease; }
+.sc-check[data-on="true"] { color: var(--dark); }
+.sc-box { flex: none; display: grid; place-items: center; width: 1.25em; height: 1.25em; border-radius: 0.3em; box-shadow: inset 0 0 0 1.5px rgba(58, 60, 66, 0.3); transition: background-color 160ms ease, box-shadow 160ms ease; }
+.sc-box svg, .sc-save svg { width: 0.8em; height: 0.8em; fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.sc-box svg { stroke-dasharray: 12; stroke-dashoffset: 12; transition: stroke-dashoffset 240ms ease-out 60ms; }
+.sc-check[data-on="true"] .sc-box { background: var(--fill); box-shadow: inset 0 0 0 1.5px var(--fill); }
+.sc-check[data-on="true"] .sc-box svg { stroke-dashoffset: 0; }
+
+/* button: its words roll over to "Saved" */
+.sc-save { position: relative; display: block; overflow: hidden; height: 2.6em; border-radius: 4px; background: var(--fill); color: #fff; transition: background-color 240ms ease; }
+.sc-save > span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 0.4em; transition: transform 360ms var(--e); will-change: transform; }
+.sc-save > span:last-child { transform: translateY(100%); }
+.sc-save[data-on="true"] { background: #111; }
+.sc-save[data-on="true"] > span:first-child { transform: translateY(-100%); }
+.sc-save[data-on="true"] > span:last-child { transform: none; }
+
+/* where the hand waits and leaves: below the last card */
+.sc-stage-end { position: absolute; right: 6%; bottom: 0; width: 1px; height: 1px; }
+/* the hand: its fingertip (10.4, 2.6 of its 24) is the point that's placed */
+.sc-hand { position: absolute; left: 0; top: 0; width: 0; height: 0; opacity: 0; transition: opacity 260ms ease; will-change: transform; z-index: 2; }
+.sc-hand[data-shown="true"] { opacity: 1; }
+.sc-hand svg { position: absolute; left: -0.9em; top: -0.23em; width: 2.1em; height: 2.1em; overflow: visible; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.28)); transform-origin: 43% 11%; transition: transform 140ms ease-out; }
+.sc-hand[data-pressed="true"] svg { transform: scale(0.88); }
+
+@media (max-width: 860px) {
+  .sc { grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 0 28px; font-size: max(11px, 3.1vw); }
+  .sc-card { min-height: 8.6em; gap: 0.9em; padding: 0.9em 1em 1em; }
+  .sc-card-save { grid-column: 1 / -1; min-height: 0; flex-direction: row; align-items: center; }
+  .sc-card-save .sc-save { width: 60%; }
+  .sc-card-switch { order: 0; }
 }

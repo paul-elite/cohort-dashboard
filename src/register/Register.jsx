@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import Showcase from './Showcase.jsx';
 import { supabase } from '../supabase.js';
 import { HERO, ESSAY, WHY, LEARN, BIO, INCLUDED, QUOTES, FAQ } from './copy.js';
 import './register.css';
@@ -95,10 +96,15 @@ export default function Register() {
       if (root.dataset.tone !== tone) root.dataset.tone = tone;
     };
     const ask = () => { if (!frame) frame = requestAnimationFrame(read); };
+    // the top row's height, for the first screen (the hero fills the rest of the window)
+    const top = document.querySelector('.ct-top');
+    const size = () => { if (top) root.style.setProperty('--top', `${top.offsetHeight}px`); };
+    size();
+    window.addEventListener('resize', size);
     read();
     window.addEventListener('scroll', ask, { passive: true });
     window.addEventListener('resize', ask);
-    return () => { window.removeEventListener('scroll', ask); window.removeEventListener('resize', ask); cancelAnimationFrame(frame); delete root.dataset.tone; };
+    return () => { window.removeEventListener('scroll', ask); window.removeEventListener('resize', ask); cancelAnimationFrame(frame); window.removeEventListener('resize', size); root.style.removeProperty('--top'); delete root.dataset.tone; };
   }, [sessions.length, state]);
 
   // each block rises in as it arrives
@@ -179,8 +185,11 @@ export default function Register() {
 
       <main>
         <section className="ct-hero" data-tone="tint">
-          <p className="ct-tag">(Cohort)</p>
-          <h1 className="ct-xl" data-in>{HERO.title.join(' ')}. {HERO.lead}</h1>
+          <Showcase />
+          <div className="ct-hero-text">
+            <p className="ct-tag">(Cohort)</p>
+            <h1 className="ct-xl" data-in>{HERO.title.join(' ')}. {HERO.lead}</h1>
+          </div>
         </section>
 
         {Row(WHY.title, points([...ESSAY.map(plain).slice(0, 1), ...WHY.body.map(plain)]))}
