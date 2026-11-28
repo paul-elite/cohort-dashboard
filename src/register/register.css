@@ -39,7 +39,7 @@ html.lp-doc body {
   font-weight: 400; /* Hedvig has this one weight; nothing here asks it for more */
   font-size: var(--body);
   line-height: 1.2;
-  letter-spacing: normal;
+  letter-spacing: -0.012em; /* the body and small text a little tighter than tiwd's normal (the user, 2026-11-27) */
   color-scheme: light;
   -webkit-font-smoothing: antialiased;
 }
@@ -49,6 +49,9 @@ html.lp-doc body {
 .ct a { color: inherit; text-decoration: none; transition: color 160ms ease; }
 .ct a:hover { color: var(--fill); }
 .ct button { font: inherit; color: inherit; }
+/* the same -0.012em wherever the size changes (an inherited tracking keeps the parent's pixels, not its
+   proportion), and in the form's fields, which don't inherit it */
+.ct-top, .ct-foot, .ct-field label span, .ct-error, .ct-failure, .ct-field input, .ct-field select, .ct-field textarea { letter-spacing: -0.012em; }
 .ct .ct-pill,
 .ct .ct-submit { color: #fff; }
 .ct :focus-visible { outline: 2px solid var(--fill); outline-offset: 3px; border-radius: 2px; }
