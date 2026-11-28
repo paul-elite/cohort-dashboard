@@ -29,21 +29,21 @@ html.lp-doc { background: #eef3ff; transition: background-color 0.4s cubic-bezie
    #2e2e2e on the light background, #d4d4d4 on the dark. */
 html.lp-doc[data-tone="neutral"] { background: #0b1226; }
 html.lp-doc[data-tone="neutral"] .ct {
-  --ink: #d5ddf0;
-  --dark: #7280a0;
-  --dim: #7280a0;
-  --line: rgba(213, 221, 240, 0.2);
+  --ink: #c6c9d0;
+  --dark: #6c7079;
+  --dim: #6c7079;
+  --line: rgba(198, 201, 208, 0.2);
   --link: #8fb0ff;
-  --name: #d5ddf0;
+  --name: #c6c9d0;
 }
-html.lp-doc[data-tone="neutral"] .ct-field select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23d5ddf0' stroke-width='1.2'/%3E%3C/svg%3E"); }
+html.lp-doc[data-tone="neutral"] .ct-field select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23c6c9d0' stroke-width='1.2'/%3E%3C/svg%3E"); }
 html.lp-doc[data-tone="neutral"] .ct .ct-prose .ct-link:hover { color: #c3d3ff; }
-@property --ink { syntax: '<color>'; inherits: true; initial-value: #222a40; }
-@property --dark { syntax: '<color>'; inherits: true; initial-value: #7280a0; }
-@property --dim { syntax: '<color>'; inherits: true; initial-value: #7280a0; }
-@property --line { syntax: '<color>'; inherits: true; initial-value: rgba(34, 42, 64, 0.16); }
+@property --ink { syntax: '<color>'; inherits: true; initial-value: #1d1f25; }
+@property --dark { syntax: '<color>'; inherits: true; initial-value: #585c66; }
+@property --dim { syntax: '<color>'; inherits: true; initial-value: #585c66; }
+@property --line { syntax: '<color>'; inherits: true; initial-value: rgba(29, 31, 37, 0.16); }
 @property --link { syntax: '<color>'; inherits: true; initial-value: #255af6; }
-@property --name { syntax: '<color>'; inherits: true; initial-value: #222a40; }
+@property --name { syntax: '<color>'; inherits: true; initial-value: #1d1f25; }
 html.lp-doc body { background: transparent; }
 /* The cohort's front page. Typography after tiwd.courses (measured 2026-11-27 at 1440, 1920 and 390): four sizes,
    all scaling straight with the window.
@@ -57,12 +57,12 @@ html.lp-doc body { background: transparent; }
   --on-fill: #fff;     /* text on the accent */
   --fill: #255af6;     /* buttons, focus, selection */
   --fill-hi: #1b47d1;  /* the same, pointed at */
-  --ink: #222a40;     /* the stronger grey: reading text, the name, what is typed */
-  --dark: #7280a0;        /* the large type: seyi.dev's grey in both sections (the user tried #2e2e2e here: "nope, the lighter") */
-  --dim: #7280a0;         /* and the quiet text */
-  --line: rgba(34, 42, 64, 0.16);
+  --ink: #1d1f25;     /* the stronger grey: reading text, the name, what is typed */
+  --dark: #585c66;        /* the large type: seyi.dev's grey in both sections (the user tried #2e2e2e here: "nope, the lighter") */
+  --dim: #585c66;         /* and the quiet text */
+  --line: rgba(29, 31, 37, 0.16);
   --link: #255af6;     /* blue as a text colour (links pointed at, the link in the writing) */
-  --name: #222a40;
+  --name: #1d1f25;
   /* the text colours change with the background, over the same 0.4s (they're registered below so they can) */
   transition: --ink 0.4s cubic-bezier(0.32, 0.72, 0, 1), --dark 0.4s cubic-bezier(0.32, 0.72, 0, 1), --dim 0.4s cubic-bezier(0.32, 0.72, 0, 1), --line 0.4s cubic-bezier(0.32, 0.72, 0, 1), --link 0.4s cubic-bezier(0.32, 0.72, 0, 1), --name 0.4s cubic-bezier(0.32, 0.72, 0, 1);
   --xl: 5.26667vw;
@@ -364,7 +364,7 @@ html.lp-doc body { background: transparent; }
 /* ---- the showcase above the headline: five small components and a scripted hand (see Showcase.jsx) ---- */
 .sc {
   --e: cubic-bezier(0.22, 1, 0.36, 1);
-  --dark: #222a40; --dim: #7280a0; /* its white cards keep dark text when the page goes dark */
+  --dark: #1d1f25; --dim: #585c66; /* its white cards keep dark text when the page goes dark */
   position: relative;
   display: grid;
   grid-template-columns: repeat(5, 1fr);
