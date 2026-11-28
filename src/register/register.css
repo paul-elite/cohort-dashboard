@@ -20,14 +20,14 @@ html.lp-doc body {
    itself on the dark. It replaced seyi.dev's orange #cb450c. */
 /* 2026-11-28, the user: the first background is piqy's warm neutral #f4f4f4 (was its pale blue #eef3ff), and the
    accent is seyi.dev's orange #cb450c (was piqy's blue #255af6); a brighter orange for links on the dark. */
-html.lp-doc { background: #eef3ff; transition: background-color 0.4s cubic-bezier(0.32, 0.72, 0, 1); }
+html.lp-doc { background: #dfe2e7; transition: background-color 0.4s cubic-bezier(0.32, 0.72, 0, 1); }
 /* Scrolled, the page takes seyi.dev's colours (the user, 2026-11-28; measured there): its near-black #111, its
    #777 for the large type and the quiet text, its #aaa for the reading text. Before this it was a warm dark grey
    #2d2923, and before that piqy's #f4f4f4. */
 /* Two greys of text in each section (the user, 2026-11-28), neutral like the backgrounds they sit on. One is
    shared: seyi.dev's #777, for the large type and the quiet text. The other is the strong one, for reading text:
    #2e2e2e on the light background, #d4d4d4 on the dark. */
-html.lp-doc[data-tone="neutral"] { background: #0b1226; }
+html.lp-doc[data-tone="neutral"] { background: #14161b; }
 html.lp-doc[data-tone="neutral"] .ct {
   --ink: #c6c9d0;
   --dark: #6c7079;
@@ -395,7 +395,7 @@ html.lp-doc body { background: transparent; }
 .sc i { display: block; font-style: normal; }
 
 /* switch: turning it on turns its own card dark */
-.sc-card[data-dark="true"] { background: #0b1226; color: #fff; }
+.sc-card[data-dark="true"] { background: #14161b; color: #fff; }
 .sc-card[data-dark="true"] .sc-label { color: rgba(255, 255, 255, 0.6); }
 .sc-line { display: flex; align-items: center; justify-content: space-between; gap: 0.8em; }
 .sc-name { font-size: 1.15em; }
@@ -436,7 +436,7 @@ html.lp-doc body { background: transparent; }
 .sc-save { position: relative; display: block; overflow: hidden; height: 2.6em; border-radius: 4px; background: var(--fill); color: #fff; transition: background-color 240ms ease, color 240ms ease; }
 .sc-save > span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 0.4em; transition: transform 360ms var(--e); will-change: transform; }
 .sc-save > span:last-child { transform: translateY(100%); }
-.sc-save[data-on="true"] { background: #0b1226; color: #fff; }
+.sc-save[data-on="true"] { background: #14161b; color: #fff; }
 .sc-save[data-on="true"] > span:first-child { transform: translateY(-100%); }
 .sc-save[data-on="true"] > span:last-child { transform: none; }
 
