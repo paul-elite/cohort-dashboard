@@ -1,0 +1,374 @@
+/* The cohort's front page as one reading column (the user, 2026-11-28: "lets settle for a layout like this",
+   animations.dev; measured there at 1440: a 700px column in the middle, a centred opening with its picture above
+   a 48px headline, 26px section headings, bordered cards between the paragraphs, two small controls fixed at the
+   top right). This file is the layout; the colours, the links, the buttons, the form's fields, the questions and
+   the showcase are still register.css, whose old two-column rules no longer have anything to apply to. */
+.ct.col {
+  --column: 700px;
+  --card: #fff;
+  /* the sizes register.css reads, fixed here: this layout doesn't scale its type with the window */
+  --xl: 48px;
+  --l: 26px;
+  --body: 17px;
+  --small: 14px;
+  --pad: 20px;
+  padding: 0 var(--pad);
+  font-size: var(--body);
+  line-height: 1.6;
+  letter-spacing: -0.008em;
+  word-spacing: normal;
+}
+html.lp-doc[data-tone="neutral"] .ct.col {
+  --card: rgba(255, 255, 255, 0.045);
+}
+.ct.col main > section,
+.ct.col .col-foot {
+  max-width: var(--column);
+  margin-inline: auto;
+}
+/* register.css zeroes the margins of p, ul, h1 and h2 inside .ct with one class and one element; h3 joins them
+   here, and every spacing rule below is written from .ct.col so that it outranks that reset */
+.ct.col h3 {
+  margin: 0;
+}
+.ct.col .ct-faq,
+.ct.col .ct-form {
+  margin-left: 0;
+}
+
+/* ---- the two controls at the top right (and the name at the left), over the page ---- */
+.ct.col .col-bar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+  font-size: var(--small);
+  /* the page's own ground, a little see-through with a blur, so the writing passes under it unread */
+  background: rgba(244, 244, 244, 0.86);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  transition: background-color 0.4s cubic-bezier(0.32, 0.72, 0, 1);
+}
+html.lp-doc[data-tone="neutral"] .col-bar {
+  background: rgba(17, 17, 17, 0.86);
+}
+.ct.col .col-nav {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.ct.col .col-nav .ct-link {
+  color: var(--dim);
+}
+.ct.col .col-nav .ct-link:hover,
+.ct.col .col-nav .ct-link:focus-visible {
+  color: var(--link);
+}
+/* The buttons, after animations.dev's (the user, 2026-11-28: "copy the button style from the site but let ours
+   be orange"; measured there): a gradient from a lighter tone at the top to the base at the foot, 8px corners,
+   a stack of four hairline shadows (a pale line inside, a dark ring, a soft drop, and a ring of the colour a
+   shade deeper), 6px above and below and 16px at the sides on a 24px line, and the whole thing a touch brighter
+   when pointed at. Theirs is yellow with dark words; ours is the page's orange with white words. */
+.ct.col .ct-pill,
+.ct.col .ct-submit {
+  border: 0;
+  border-radius: 8px;
+  background: linear-gradient(#e2602a 0%, #c9440c 100%);
+  box-shadow: inset 0 0 1px 1px rgba(255, 255, 255, 0.14), 0 0 0 1px rgba(0, 0, 0, 0.08), 0 2px 2px rgba(0, 0, 0, 0.04), 0 0 0 1px #b83d0a;
+  color: #fff;
+  transition: filter 200ms ease, transform 120ms ease-out;
+}
+.ct.col .ct-pill {
+  padding: 6px 16px;
+  font-size: 15px;
+  line-height: 24px;
+}
+.ct.col .col-nav .ct-pill {
+  padding: 4px 14px;
+  font-size: var(--small);
+}
+.ct.col .ct-submit {
+  min-height: 44px;
+  padding: 6px 16px;
+}
+.ct.col .ct-pill:hover,
+.ct.col .ct-submit:hover:not(:disabled) {
+  background: linear-gradient(#e2602a 0%, #c9440c 100%);
+  filter: brightness(1.08);
+}
+.ct.col .ct-pill:active,
+.ct.col .ct-submit:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.ct.col .ct-submit:disabled {
+  filter: saturate(0.6) brightness(0.95);
+}
+
+/* ---- the opening: the showcase, then everything centred under it ---- */
+.ct.col main > .col-hero {
+  max-width: 1040px;
+  padding-top: 104px;
+  text-align: center;
+}
+.ct.col .col-hero .sc {
+  width: 100%;
+  margin: 0 0 64px;
+  padding: 0;
+  font-size: clamp(10px, 0.86vw, 12.5px);
+  text-align: left;
+}
+.ct.col .col-hero-text {
+  max-width: var(--column);
+  margin: 0 auto;
+}
+.ct.col .col-kicker {
+  color: var(--dim);
+  font-size: var(--small);
+}
+.ct.col .col-h1 {
+  margin-top: 14px;
+  color: var(--dark);
+  font-size: clamp(34px, 4.4vw, 48px);
+  font-weight: 400;
+  -webkit-text-stroke: 0.0125em currentColor;
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+.ct.col .col-lead {
+  max-width: 26em;
+  margin: 18px auto 0;
+  color: var(--ink);
+  font-size: 20px;
+  line-height: 28px;
+  text-wrap: balance;
+}
+.ct.col .col-by {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 22px;
+  color: var(--dim);
+  font-size: var(--small);
+}
+.ct.col .col-by .ct-link {
+  color: var(--ink);
+}
+.ct.col .col-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 30%, #ffb38a, var(--fill) 70%);
+}
+
+/* ---- a section: a heading and what follows it, each piece a step under the last ---- */
+.ct.col .col-sec {
+  margin-top: 104px;
+  scroll-margin-top: 72px;
+}
+.ct.col main > .col-status {
+  margin-top: 80px;
+}
+.ct.col main > .col-module {
+  margin-top: 60px;
+}
+.ct.col .col-sec > * + * {
+  margin-top: 18px;
+}
+.ct.col .col-sec > .col-kicker + * {
+  margin-top: 6px;
+}
+.ct.col .col-h2,
+.ct.col .col-h3,
+.ct.col .col-big {
+  color: var(--dark);
+  font-weight: 400;
+  -webkit-text-stroke: 0.0125em currentColor;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.ct.col .col-h2 {
+  max-width: 22em;
+  font-size: var(--l);
+  line-height: 1.2;
+}
+.ct.col .col-h3,
+.ct.col .col-big {
+  font-size: 20px;
+  line-height: 1.25;
+}
+.ct.col .col-prose {
+  display: grid;
+  gap: 1em;
+  color: var(--ink);
+}
+.ct.col .col-lede {
+  color: var(--ink);
+}
+/* the line a section turns on: the same size, heavier */
+.ct.col .col-pull {
+  color: var(--ink);
+  -webkit-text-stroke: 0.028em currentColor;
+}
+.ct.col .col-link {
+  color: var(--link);
+}
+.ct.col .col-link::after {
+  transform: scaleX(1);
+}
+.ct.col .col-sec > .col-cta {
+  margin-top: 24px;
+}
+
+/* cards, two across */
+.ct.col .col-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 0;
+  list-style: none;
+}
+.ct.col .col-cards li {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  transition: background-color 0.4s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.ct.col .col-cards strong,
+.ct.col .col-rows strong {
+  font-weight: 400;
+  color: var(--ink);
+  -webkit-text-stroke: 0.02em currentColor;
+}
+.ct.col .col-cards span,
+.ct.col .col-rows span {
+  color: var(--dim);
+  font-size: 15px;
+  line-height: 1.5;
+}
+/* rows: a name and its line, a hairline between */
+.ct.col .col-rows {
+  padding: 0;
+  list-style: none;
+}
+.ct.col .col-rows li {
+  display: grid;
+  gap: 2px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+.ct.col .col-rows li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+/* a plain list */
+.ct.col .col-list {
+  display: grid;
+  gap: 0.45em;
+  padding: 0;
+  list-style: none;
+  color: var(--ink);
+}
+.ct.col .col-list li {
+  position: relative;
+  padding-left: 1.2em;
+}
+.ct.col .col-list li::before {
+  content: "";
+  position: absolute;
+  left: 0.2em;
+  top: 0.68em;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--dim);
+}
+
+/* ---- joining: the form in a card ---- */
+.ct.col .col-join-card {
+  padding: 32px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--card);
+  transition: background-color 0.4s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.ct.col .col-join-card > * + * {
+  margin-top: 18px;
+}
+.ct.col .col-join-card > .col-kicker + * {
+  margin-top: 6px;
+}
+.ct.col .col-join-card .ct-form-lead ul {
+  display: grid;
+  gap: 0.3em;
+  padding: 0;
+  list-style: none;
+}
+
+.ct.col .col-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 24px;
+  margin-top: 120px;
+  padding: 0 0 28px;
+  color: var(--dim);
+  font-size: var(--small);
+}
+.ct.col .col-foot-links {
+  display: flex;
+  gap: 20px;
+}
+
+@media (max-width: 860px) {
+  .ct.col {
+    --xl: 34px;
+    --l: 23px;
+    --body: 16.5px;
+    --small: 13.5px;
+    --pad: 16px;
+  }
+  .ct.col .col-bar {
+    padding: 10px 16px;
+  }
+  .ct.col main > .col-hero {
+    padding-top: 84px;
+  }
+  .ct.col .col-hero .sc {
+    margin-bottom: 44px;
+    font-size: max(11px, 3.1vw);
+  }
+  .ct.col .col-lead {
+    font-size: 18px;
+    line-height: 26px;
+  }
+  .ct.col .col-sec {
+    margin-top: 76px;
+  }
+  .ct.col main > .col-status {
+    margin-top: 60px;
+  }
+  .ct.col .col-cards {
+    grid-template-columns: 1fr;
+  }
+  .ct.col .col-join-card {
+    padding: 22px 18px;
+  }
+  .ct.col .col-foot {
+    margin-top: 88px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ct.col .col-cards li,
+  .ct.col .col-join-card {
+    transition: none;
+  }
+}
