@@ -11,18 +11,21 @@ html.lp-doc body {
    its pale blue "tint" over the headline, its neutral #f4f4f4 from the first row on, changing over 0.4s on piqy's
    own curve. The page script sets data-tone from the section under the middle of the window. */
 html.lp-doc { background: #eef3ff; transition: background-color 0.4s cubic-bezier(0.32, 0.72, 0, 1); }
-/* Scrolled, the page goes to a dark grey leaning yellow-orange (the user, 2026-11-28; it was piqy's #f4f4f4), and
-   the text goes light with it. */
-html.lp-doc[data-tone="neutral"] { background: #2d2923; }
+/* Scrolled, the page takes seyi.dev's colours (the user, 2026-11-28; measured there): its near-black #111, its
+   #777 for the large type and the quiet text, its #aaa for the reading text. Before this it was a warm dark grey
+   #2d2923, and before that piqy's #f4f4f4. */
+html.lp-doc[data-tone="neutral"] { background: #111; }
 html.lp-doc[data-tone="neutral"] .ct {
-  --ink: #e6dfd2;
-  --dark: #f5efe4;
-  --dim: rgba(230, 223, 210, 0.68);
-  --line: rgba(230, 223, 210, 0.22);
+  --ink: #aaa;
+  --dark: #777;
+  --dim: #777;
+  --line: rgba(170, 170, 170, 0.22);
   --link: #9db8ff;
-  --name: #fff;
+  --name: #aaa;
 }
-html.lp-doc[data-tone="neutral"] .ct-field select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23e6dfd2' stroke-width='1.2'/%3E%3C/svg%3E"); }
+/* what's typed into the form is reading text, not a title */
+html.lp-doc[data-tone="neutral"] .ct-field input, html.lp-doc[data-tone="neutral"] .ct-field select, html.lp-doc[data-tone="neutral"] .ct-field textarea { color: #aaa; }
+html.lp-doc[data-tone="neutral"] .ct-field select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23aaaaaa' stroke-width='1.2'/%3E%3C/svg%3E"); }
 html.lp-doc[data-tone="neutral"] .ct .ct-prose .ct-link:hover { color: #c3d3ff; }
 @property --ink { syntax: '<color>'; inherits: true; initial-value: #3a3c42; }
 @property --dark { syntax: '<color>'; inherits: true; initial-value: #111; }
