@@ -55,7 +55,10 @@ function Faq() {
 }
 
 export default function Register() {
-  const [cohort, setCohort] = useState({ name: 'DesignTales', number: null });
+  // starts from what this browser last saw, so "Cohort #1" doesn't pop in a moment after the page draws
+  const [cohort, setCohort] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('cohort-id')) || { name: 'DesignTales', number: null }; } catch { return { name: 'DesignTales', number: null }; }
+  });
   const [sessions, setSessions] = useState([]);
   const [v, setV] = useState({ full_name: '', email: '', whatsapp: '', location: '', level: '', link: '', goals: '', heard_from: '', company: '' });
   const [errors, setErrors] = useState({});
@@ -65,7 +68,12 @@ export default function Register() {
 
   useEffect(() => {
     supabase.from('settings').select('cohort_name, cohort_number').eq('id', 1).maybeSingle()
-      .then(({ data }) => { if (data) setCohort({ name: data.cohort_name || 'DesignTales', number: data.cohort_number || null }); });
+      .then(({ data }) => {
+        if (!data) return;
+        const next = { name: data.cohort_name || 'DesignTales', number: data.cohort_number || null };
+        setCohort(next);
+        try { localStorage.setItem('cohort-id', JSON.stringify(next)); } catch { /* storage unavailable */ }
+      });
     supabase.from('sessions').select('date, title').eq('published', true).order('date')
       .then(({ data }) => { if (Array.isArray(data)) setSessions(data); });
   }, []);
