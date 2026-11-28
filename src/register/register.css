@@ -99,7 +99,7 @@ html.lp-doc body {
   font-size: var(--big);
   /* Medium, one step down from Semibold, and 0.05px looser than -0.03em (the user, 2026-11-27) */
   font-weight: 500;
-  line-height: 0.96;
+  line-height: 1; /* up from 0.96, and from Gil's 0.9 before that (the user, a little at a time) */
   letter-spacing: calc(-0.03em + 0.05px);
   text-wrap: pretty;
 }
