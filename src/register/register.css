@@ -101,7 +101,7 @@ html.lp-doc body {
   /* one weight up from the rest of the page and a little tighter than Gil's -0.02em (the user, 2026-11-27):
      the family goes Medium, then Bold */
   font-weight: 700;
-  line-height: 0.9;
+  line-height: 0.96; /* a little more than Gil's 0.9 (the user): in Bold the tails ran into the line below */
   letter-spacing: -0.03em;
   text-wrap: pretty;
 }
