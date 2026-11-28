@@ -10,35 +10,40 @@ html.lp-doc body {
 /* The background gets warmer as the page scrolls, exactly as piqy.eu's does (the user, 2026-11-28; measured there):
    its pale blue "tint" over the headline, its neutral #f4f4f4 from the first row on, changing over 0.4s on piqy's
    own curve. The page script sets data-tone from the section under the middle of the window. */
+/* THE BLUE VERSION (the user, 2026-11-28: "lets try a blue version of this site"). Everything takes a blue hue:
+   the first background is piqy's pale blue #eef3ff, the scrolled one a deep navy #0b1226; the accent is piqy's blue
+   #255af6 with white text on it; the two text greys lean blue (#7280a0 shared; #222a40 on light, #d5ddf0 on dark);
+   links #255af6 on light, #8fb0ff on dark. The yellow, grey and near-black version before it is git d2a75d8, and
+   the notes below describe how it got there. */
 /* Accent, latest (the user, 2026-11-28, from a screenshot of daltonmaag.com's Tyburn page): its yellow #f1bd40,
    with near-black text on it; as a text colour, that page's gold #986e23 on the light background and the yellow
    itself on the dark. It replaced seyi.dev's orange #cb450c. */
 /* 2026-11-28, the user: the first background is piqy's warm neutral #f4f4f4 (was its pale blue #eef3ff), and the
    accent is seyi.dev's orange #cb450c (was piqy's blue #255af6); a brighter orange for links on the dark. */
-html.lp-doc { background: #f4f4f4; transition: background-color 0.4s cubic-bezier(0.32, 0.72, 0, 1); }
+html.lp-doc { background: #eef3ff; transition: background-color 0.4s cubic-bezier(0.32, 0.72, 0, 1); }
 /* Scrolled, the page takes seyi.dev's colours (the user, 2026-11-28; measured there): its near-black #111, its
    #777 for the large type and the quiet text, its #aaa for the reading text. Before this it was a warm dark grey
    #2d2923, and before that piqy's #f4f4f4. */
 /* Two greys of text in each section (the user, 2026-11-28), neutral like the backgrounds they sit on. One is
    shared: seyi.dev's #777, for the large type and the quiet text. The other is the strong one, for reading text:
    #2e2e2e on the light background, #d4d4d4 on the dark. */
-html.lp-doc[data-tone="neutral"] { background: #111; }
+html.lp-doc[data-tone="neutral"] { background: #0b1226; }
 html.lp-doc[data-tone="neutral"] .ct {
-  --ink: #d4d4d4;
-  --dark: #777;
-  --dim: #777;
-  --line: rgba(212, 212, 212, 0.2);
-  --link: #f1bd40;
-  --name: #d4d4d4;
+  --ink: #d5ddf0;
+  --dark: #7280a0;
+  --dim: #7280a0;
+  --line: rgba(213, 221, 240, 0.2);
+  --link: #8fb0ff;
+  --name: #d5ddf0;
 }
-html.lp-doc[data-tone="neutral"] .ct-field select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23aaaaaa' stroke-width='1.2'/%3E%3C/svg%3E"); }
-html.lp-doc[data-tone="neutral"] .ct .ct-prose .ct-link:hover { color: #ffd876; }
-@property --ink { syntax: '<color>'; inherits: true; initial-value: #2e2e2e; }
-@property --dark { syntax: '<color>'; inherits: true; initial-value: #777; }
-@property --dim { syntax: '<color>'; inherits: true; initial-value: #777; }
-@property --line { syntax: '<color>'; inherits: true; initial-value: rgba(46, 46, 46, 0.16); }
-@property --link { syntax: '<color>'; inherits: true; initial-value: #986e23; }
-@property --name { syntax: '<color>'; inherits: true; initial-value: #2e2e2e; }
+html.lp-doc[data-tone="neutral"] .ct-field select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23d5ddf0' stroke-width='1.2'/%3E%3C/svg%3E"); }
+html.lp-doc[data-tone="neutral"] .ct .ct-prose .ct-link:hover { color: #c3d3ff; }
+@property --ink { syntax: '<color>'; inherits: true; initial-value: #222a40; }
+@property --dark { syntax: '<color>'; inherits: true; initial-value: #7280a0; }
+@property --dim { syntax: '<color>'; inherits: true; initial-value: #7280a0; }
+@property --line { syntax: '<color>'; inherits: true; initial-value: rgba(34, 42, 64, 0.16); }
+@property --link { syntax: '<color>'; inherits: true; initial-value: #255af6; }
+@property --name { syntax: '<color>'; inherits: true; initial-value: #222a40; }
 html.lp-doc body { background: transparent; }
 /* The cohort's front page. Typography after tiwd.courses (measured 2026-11-27 at 1440, 1920 and 390): four sizes,
    all scaling straight with the window.
@@ -49,15 +54,15 @@ html.lp-doc body { background: transparent; }
    On phones: 10.448vw, 5.7214vw, 4.2289vw and 3.4826vw (40.7, 22.3, 16.5 and 13.6px at 390).
    The page's own colours stay: piqy.eu's pale blue and blue, dark grey text with the headline in near-black. */
 .ct {
-  --on-fill: #111;     /* text on the accent: yellow is too light for white */
-  --fill: #f1bd40;     /* buttons, focus, selection */
-  --fill-hi: #e3ab25;  /* the same, pointed at */
-  --ink: #2e2e2e;     /* the stronger grey: reading text, the name, what is typed */
-  --dark: #777;        /* the large type: seyi.dev's grey in both sections (the user tried #2e2e2e here: "nope, the lighter") */
-  --dim: #777;         /* and the quiet text */
-  --line: rgba(46, 46, 46, 0.16);
-  --link: #986e23;     /* blue as a text colour (links pointed at, the link in the writing) */
-  --name: #2e2e2e;
+  --on-fill: #fff;     /* text on the accent */
+  --fill: #255af6;     /* buttons, focus, selection */
+  --fill-hi: #1b47d1;  /* the same, pointed at */
+  --ink: #222a40;     /* the stronger grey: reading text, the name, what is typed */
+  --dark: #7280a0;        /* the large type: seyi.dev's grey in both sections (the user tried #2e2e2e here: "nope, the lighter") */
+  --dim: #7280a0;         /* and the quiet text */
+  --line: rgba(34, 42, 64, 0.16);
+  --link: #255af6;     /* blue as a text colour (links pointed at, the link in the writing) */
+  --name: #222a40;
   /* the text colours change with the background, over the same 0.4s (they're registered below so they can) */
   transition: --ink 0.4s cubic-bezier(0.32, 0.72, 0, 1), --dark 0.4s cubic-bezier(0.32, 0.72, 0, 1), --dim 0.4s cubic-bezier(0.32, 0.72, 0, 1), --line 0.4s cubic-bezier(0.32, 0.72, 0, 1), --link 0.4s cubic-bezier(0.32, 0.72, 0, 1), --name 0.4s cubic-bezier(0.32, 0.72, 0, 1);
   --xl: 5.26667vw;
@@ -359,7 +364,7 @@ html.lp-doc body { background: transparent; }
 /* ---- the showcase above the headline: five small components and a scripted hand (see Showcase.jsx) ---- */
 .sc {
   --e: cubic-bezier(0.22, 1, 0.36, 1);
-  --dark: #2e2e2e; --dim: #777; /* its white cards keep dark text when the page goes dark */
+  --dark: #222a40; --dim: #7280a0; /* its white cards keep dark text when the page goes dark */
   position: relative;
   display: grid;
   grid-template-columns: repeat(5, 1fr);
@@ -383,14 +388,14 @@ html.lp-doc body { background: transparent; }
   border-radius: 0.9em;
   background: #fff;
   color: var(--dark);
-  box-shadow: 0 1px 2px rgba(17, 17, 17, 0.04), 0 8px 24px -12px rgba(17, 17, 17, 0.14);
+  box-shadow: 0 1px 2px rgba(17, 17, 17, 0.04), 0 8px 24px -12px rgba(37, 90, 246, 0.2);
   transition: background-color 320ms ease, color 320ms ease;
 }
 .sc-label { font-size: 0.86em; color: var(--dim); transition: color 320ms ease; }
 .sc i { display: block; font-style: normal; }
 
 /* switch: turning it on turns its own card dark */
-.sc-card[data-dark="true"] { background: #15161a; color: #fff; }
+.sc-card[data-dark="true"] { background: #0b1226; color: #fff; }
 .sc-card[data-dark="true"] .sc-label { color: rgba(255, 255, 255, 0.6); }
 .sc-line { display: flex; align-items: center; justify-content: space-between; gap: 0.8em; }
 .sc-name { font-size: 1.15em; }
@@ -423,15 +428,15 @@ html.lp-doc body { background: transparent; }
 .sc-box { flex: none; display: grid; place-items: center; width: 1.25em; height: 1.25em; border-radius: 0.3em; box-shadow: inset 0 0 0 1.5px rgba(58, 60, 66, 0.3); transition: background-color 160ms ease, box-shadow 160ms ease; }
 .sc-box svg, .sc-save svg { width: 0.8em; height: 0.8em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .sc-box svg { stroke-dasharray: 12; stroke-dashoffset: 12; transition: stroke-dashoffset 240ms ease-out 60ms; }
-.sc-box { color: #111; }
+.sc-box { color: #fff; }
 .sc-check[data-on="true"] .sc-box { background: var(--fill); box-shadow: inset 0 0 0 1.5px var(--fill); }
 .sc-check[data-on="true"] .sc-box svg { stroke-dashoffset: 0; }
 
 /* button: its words roll over to "Saved" */
-.sc-save { position: relative; display: block; overflow: hidden; height: 2.6em; border-radius: 4px; background: var(--fill); color: #111; transition: background-color 240ms ease, color 240ms ease; }
+.sc-save { position: relative; display: block; overflow: hidden; height: 2.6em; border-radius: 4px; background: var(--fill); color: #fff; transition: background-color 240ms ease, color 240ms ease; }
 .sc-save > span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 0.4em; transition: transform 360ms var(--e); will-change: transform; }
 .sc-save > span:last-child { transform: translateY(100%); }
-.sc-save[data-on="true"] { background: #111; color: #fff; }
+.sc-save[data-on="true"] { background: #0b1226; color: #fff; }
 .sc-save[data-on="true"] > span:first-child { transform: translateY(-100%); }
 .sc-save[data-on="true"] > span:last-child { transform: none; }
 
