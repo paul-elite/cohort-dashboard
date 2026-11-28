@@ -57,7 +57,11 @@ html.lp-doc body {
 /* the type styles */
 /* weight 550, not their 500: Inter Tight's Medium draws lighter than Suisse Int'l's, and the user had settled on
    550 for it */
-.ct-xl { font-size: var(--xl); font-weight: 550; line-height: 1; letter-spacing: -0.03em; color: var(--dark); text-wrap: pretty; }
+/* line height: in Inter Tight at this weight the f rises 0.762em and the g drops 0.216em, so the two meet at
+   0.978em. A hair more (0.02em, about 1.5px at 1440, and never under 1px: at exactly 1px the letters' soft edges
+   still met on ordinary screens) keeps the bottom of a g and the top of an f below it as close as they can be without
+   touching, at every size (the user, 2026-11-27; tiwd's own value is 1) */
+.ct-xl { font-size: var(--xl); font-weight: 550; line-height: calc(0.978em + max(1px, 0.02em)); letter-spacing: -0.03em; color: var(--dark); text-wrap: pretty; }
 .ct-l { font-size: var(--l); font-weight: 550; line-height: 1.08; letter-spacing: -0.02em; color: var(--dark); text-wrap: pretty; }
 
 /* ---- the top row ---- */
