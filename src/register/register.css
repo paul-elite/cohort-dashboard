@@ -60,9 +60,10 @@ html.lp-doc body {
    The headline's line height comes from the type itself: Hedvig's f rises 0.700em and its g drops 0.257em, which
    with the outline meet at 0.9695em. A hair more (0.02em, about 1.5px at 1440, never under 1px) keeps the bottom of
    a g and the top of an f below it as close as they can be without touching (the user, 2026-11-27). */
-/* tracking a little tighter than tiwd's -0.03em and -0.02em (the user, 2026-11-27) */
-.ct-xl { font-size: var(--xl); font-weight: 400; -webkit-text-stroke: 0.0125em currentColor; line-height: calc(0.9695em + max(1px, 0.02em)); letter-spacing: -0.04em; color: var(--dark); text-wrap: pretty; }
-.ct-l { font-size: var(--l); font-weight: 400; -webkit-text-stroke: 0.0125em currentColor; line-height: 1.08; letter-spacing: -0.028em; color: var(--dark); text-wrap: pretty; }
+/* tracking tighter than tiwd's -0.03em and -0.02em (the user, 2026-11-27, in two steps) */
+/* (word-spacing gives back between words what the tight tracking takes, so "why they" stays two words) */
+.ct-xl { font-size: var(--xl); font-weight: 400; -webkit-text-stroke: 0.0125em currentColor; line-height: calc(0.9695em + max(1px, 0.02em)); letter-spacing: -0.05em; word-spacing: 0.07em; color: var(--dark); text-wrap: pretty; }
+.ct-l { font-size: var(--l); font-weight: 400; -webkit-text-stroke: 0.0125em currentColor; line-height: 1.08; letter-spacing: -0.035em; word-spacing: 0.04em; color: var(--dark); text-wrap: pretty; }
 
 /* ---- the top row ---- */
 .ct-top {
