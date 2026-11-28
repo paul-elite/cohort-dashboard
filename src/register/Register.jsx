@@ -242,10 +242,10 @@ export default function Register() {
           </div>
         </section>
 
-        {Row('Questions', <div className="ct-faq"><Faq /></div>)}
+        {Row('Questions', <div className="ct-faq"><Faq /></div>, { 'data-white': '' })}
       </main>
 
-      <footer className="ct-foot">
+      <footer className="ct-foot" data-white="">
         <span>©{new Date().getFullYear()}</span>
         <a href={BIO.link.href} target="_blank" rel="noreferrer" className="ct-link"><Roll>paulelite.com</Roll></a>
         <a href="/dashboard" className="ct-link"><Roll>Cohort space</Roll></a>

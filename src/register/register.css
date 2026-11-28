@@ -160,7 +160,6 @@ html.lp-doc body {
   grid-template-columns: 6fr 6fr;
   align-items: start;
   padding: 1.75vw 0 8.5vw;
-  border-top: 1px solid var(--line);
   scroll-margin-top: 1vw;
 }
 .ct-row-sec > h2 { max-width: 15em; padding-right: 1em; }
@@ -239,8 +238,6 @@ html.lp-doc body {
 .ct-submit:disabled { opacity: 0.6; cursor: default; }
 
 /* ---- questions: rows with a plus that turns ---- */
-.ct-q { border-top: 1px solid var(--line); }
-.ct-q:last-child { border-bottom: 1px solid var(--line); }
 .ct-q button {
   display: flex;
   justify-content: space-between;
@@ -269,7 +266,6 @@ html.lp-doc body {
   grid-template-columns: 6fr 2fr 2fr 1fr 1fr;
   align-items: end;
   padding: 3vw 0 var(--pad);
-  border-top: 1px solid var(--line);
   font-size: var(--small);
   color: var(--dim);
 }
@@ -281,6 +277,12 @@ html.lp-doc body {
 @media (min-resolution: 2dppx) {
   .ct { --gap: 1px; }
 }
+/* the questions and the footer sit on white, edge to edge of the window (the user, 2026-11-28): the band reaches
+   out through the page's side padding and puts it back inside */
+.ct [data-white] { background: #fff; margin-left: calc(-1 * var(--pad)); margin-right: calc(-1 * var(--pad)); padding-left: var(--pad); padding-right: var(--pad); }
+/* with no hairline above it, the band's own top edge needs room before the title */
+.ct section[data-white] { padding-top: 5vw; }
+
 @media (max-width: 860px) {
   .ct { --xl: 10.4478vw; --l: 5.7214vw; --body: 4.2289vw; --small: 3.3333vw; --pad: 12px; } /* small: 13px at 390 */
   .ct-top { grid-template-columns: 1fr auto; gap: 10px 12px; min-height: 0; padding-bottom: 40px; }
@@ -292,6 +294,7 @@ html.lp-doc body {
   .ct-hero .ct-xl { text-indent: 0; }
   .ct-row-sec { grid-template-columns: 1fr; gap: 28px; padding: 16px 0 56px; }
   .ct-row-body { padding-left: 0; }
+  .ct section[data-white] { padding-top: 40px; }
   .ct-points { gap: 28px; }
   .ct-points li { grid-template-columns: 22% 1fr; }
   .ct .ct-facts, .ct .ct-plain, .ct .ct-prose { margin-left: 22%; }
