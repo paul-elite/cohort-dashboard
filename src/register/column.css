@@ -1092,3 +1092,155 @@ html.lp-doc[data-tone="neutral"] .ct.col {
 /* the specimen's two lines, placed from the typeface's own measures (x-height 0.53em, ascent 1.02em at 112px) */
 .ex-type > i[data-line="x"] { top: 46px; }
 .ex-type > i[data-line="base"] { top: 105px; }
+
+/* ==== THE TEXT HIERARCHY OF animations.dev (the user, 2026-11-28: "lets steal the hierarchy of the text from
+   animations.dev"; measured there at 1440, light and dark). Five steps, each clearly apart:
+     title      48/52, -0.025em, heaviest          lead    18/28.8
+     heading    26/32, -0.025em, medium, no rule   body    16/25.6, -0.01em
+     small      14/20                              meta    12/16, the palest grey
+   and three colours: headings and bold words in the darkest, running text one step down, meta the palest.
+   Their column is 700 wide; ours is 640 for this typeface. It overrides the benji sizes above (15px text and
+   headings the size of the text); the layout, cards, bands and colours are unchanged. The typeface has one
+   weight, so "heavier" is a hairline of stroke, as elsewhere on the page. ==== */
+.ct.col {
+  --column: 640px;
+  --xl: 48px;
+  --l: 26px;
+  --body: 16px;
+  --small: 14px;
+  line-height: 25.6px;
+  letter-spacing: -0.01em;
+}
+.ct.col .col-h1 {
+  margin-top: 12px;
+  font-size: var(--xl);
+  line-height: 52px;
+  letter-spacing: -0.025em;
+  -webkit-text-stroke: 0.022em currentColor;
+}
+.ct.col .col-lead {
+  margin-top: 16px;
+  color: var(--ink);
+  font-size: 18px;
+  line-height: 28.8px;
+}
+.ct.col .col-kicker {
+  font-size: var(--small);
+  line-height: 20px;
+}
+.ct.col .col-h2,
+.ct.col .col-h3 {
+  display: block;
+  color: var(--dark);
+  font-size: var(--l);
+  line-height: 32px;
+  letter-spacing: -0.025em;
+  -webkit-text-stroke: 0.012em currentColor;
+  text-wrap: balance;
+}
+.ct.col .col-h2::after,
+.ct.col .col-h3::after {
+  content: none;
+}
+.ct.col .col-sec > .col-h2 + *,
+.ct.col .col-join-card > .col-h2 + * {
+  margin-top: 16px;
+}
+.ct.col main > section {
+  padding-block: 80px;
+}
+.ct.col main > .col-hero {
+  padding-bottom: 0;
+}
+.ct.col .col-sec > p,
+.ct.col .col-prose p,
+.ct.col .col-list {
+  color: var(--ink);
+  font-size: var(--body);
+  line-height: 25.6px;
+}
+.ct.col .col-lede {
+  font-size: 18px;
+  line-height: 28.8px;
+}
+.ct.col .col-table {
+  font-size: var(--body);
+  line-height: 25.6px;
+}
+.ct.col .col-tr {
+  align-items: start;
+  padding: 12px 0;
+}
+.ct.col .col-cards li {
+  gap: 4px;
+  padding: 20px;
+}
+.ct.col .col-cards strong {
+  font-size: var(--body);
+  line-height: 24px;
+}
+.ct.col .col-cards span {
+  font-size: var(--small);
+  line-height: 20px;
+}
+.ct.col .col-extras p {
+  color: var(--ink);
+  font-size: var(--body);
+  line-height: 25.6px;
+}
+.ct.col .col-list {
+  gap: 8px;
+}
+.ct.col .col-figure figcaption,
+.ct.col .col-foot {
+  font-size: 12px;
+  line-height: 16px;
+}
+.ct.col .col-foot {
+  color: var(--dim);
+}
+/* the handbook's own parts, on the same steps */
+.ct.col .col-sec > .gd-h3 {
+  margin-top: 40px;
+  font-size: 18px;
+  line-height: 28.8px;
+  letter-spacing: -0.01em;
+}
+.ct.col .gd-code {
+  font-size: 13px;
+  line-height: 20px;
+}
+.ct.col .gd-no {
+  display: block;
+  margin: 0 0 6px;
+  font-size: var(--small);
+  line-height: 20px;
+  letter-spacing: 0;
+}
+@media (max-width: 860px) {
+  .ct.col {
+    --xl: 34px;
+    --l: 23px;
+    --body: 16px;
+    --small: 14px;
+    line-height: 25.6px;
+  }
+  .ct.col .col-h1 {
+    line-height: 38px;
+  }
+  .ct.col .col-h2,
+  .ct.col .col-h3 {
+    line-height: 29px;
+  }
+  .ct.col .col-lead,
+  .ct.col .col-lede {
+    font-size: 17px;
+    line-height: 27.2px;
+  }
+  .ct.col main > section {
+    padding-block: 60px;
+  }
+  .ct.col main > .col-hero {
+    padding-bottom: 0;
+  }
+}
