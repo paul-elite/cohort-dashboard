@@ -120,6 +120,19 @@ export default function Register() {
   const [errors, setErrors] = useState({});
   const [state, setState] = useState('idle'); // idle · sending · done · failed
   const [failure, setFailure] = useState('');
+  // paying for the place, through Bachs: its price (read from Bachs), and how the last attempt ended
+  const [price, setPrice] = useState(null);
+  const [paid, setPaid] = useState(null); // null · 'paid' · 'pending' · 'later' (payment not open: the place is kept) · 'cancelled'
+  useEffect(() => {
+    fetch('/api/pay/info').then((r) => r.json()).then((j) => { if (j.data?.ready) setPrice(j.data); }).catch(() => {});
+    const q = new URLSearchParams(location.search);
+    const ref = q.get('paid');
+    if (q.get('pay') === 'cancelled') setPaid('cancelled');
+    if (ref) fetch('/api/pay/confirm?ref=' + encodeURIComponent(ref)).then((r) => r.json()).then((j) => { if (j.data) { setV((x) => ({ ...x, email: j.data.email })); setPaid(j.data.status === 'paid' ? 'paid' : 'pending'); setState('done'); } }).catch(() => {});
+    if (ref || q.get('pay')) history.replaceState(null, '', location.pathname + location.hash);
+  }, []);
+  const money = (a, c) => { try { return new Intl.NumberFormat(c === 'NGN' ? 'en-NG' : 'en-US', { style: 'currency', currency: c, maximumFractionDigits: 0 }).format(Number(a)); } catch { return `${c} ${a}`; } };
+  const priceText = price ? [money(price.amount, price.currency), ...price.other.map((o) => money(o.amount, o.currency))].join(' · or ') : '';
   const join = useRef(null);
 
   useEffect(() => {
@@ -200,9 +213,21 @@ export default function Register() {
     setState('sending'); setFailure('');
     const row = { cohort_number: cohort.number, full_name: '', email: v.email.trim().toLowerCase(), whatsapp: '' };
     const { error } = await supabase.from('cohort_registrations').insert(row);
-    if (!error) { setState('done'); return; }
-    setState('failed');
-    setFailure(error.code === 'P0001' ? 'Registration has just closed for this cohort.' : error.code === '23505' ? 'This email is already registered for this cohort. We’ll be in touch.' : 'We couldn’t save your registration just now. Check your connection and try again.');
+    // an email that is already registered may simply not have paid yet: it goes on to pay like a new one
+    if (error && error.code !== '23505') {
+      setState('failed');
+      setFailure(error.code === 'P0001' ? 'Registration has just closed for this cohort.' : 'We couldn’t save your registration just now. Check your connection and try again.');
+      return;
+    }
+    // the place is saved; now the payment page. If it can't be opened the place still stands, and we say so.
+    try {
+      const r = await fetch('/api/pay', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: row.email }) });
+      const j = await r.json();
+      if (j.data?.url) { location.href = j.data.url; return; }
+      if (j.error?.code === 'paid') { setPaid('paid'); setState('done'); return; }
+      if (error) { setState('failed'); setFailure('This email is already registered for this cohort. We’ll be in touch about payment.'); return; }
+    } catch { /* fall through: registered, payment to follow */ }
+    setPaid('later'); setState('done');
   };
 
   const which = cohort.number ? `Cohort #${cohort.number}` : 'the next cohort';
@@ -212,9 +237,9 @@ export default function Register() {
     ...JOIN.details,
     cohort.start && ['Cohort starts', longDay(cohort.start)],
     cohort.close && ['Enrollment closes', longDay(cohort.close)],
-    cohort.price && ['Investment', cohort.price],
+    (cohort.price || priceText) && ['Investment', cohort.price || priceText],
   ].filter(Boolean);
-  const pending = [!cohort.start && 'the start date', !cohort.price && 'the price'].filter(Boolean);
+  const pending = [!cohort.start && 'the start date', !cohort.price && !priceText && 'the price'].filter(Boolean);
   const letter = (i) => `(${String.fromCharCode(65 + i)})`;
   // a section: a hairline, a large title at the left, its content from the middle of the page
   const Row = (title, children, extra = {}, kicker = null) => (
@@ -336,7 +361,9 @@ export default function Register() {
             <h2 className="col-h2"><span>{JOIN.title}</span></h2>
           {state === 'done' ? (
             <div role="status">
-              <p className="col-big">You’re in. Your place on {cohort.name}, {which}, is noted. We’ll write to {v.email.trim()} with what happens next.</p>
+              {paid === 'paid' ? <p className="col-big">Payment received. You’re in: your place on {cohort.name}, {which}, is confirmed. We’ll write to {v.email.trim()} with what happens next.</p>
+                : paid === 'pending' ? <p className="col-big">We haven’t had confirmation of your payment yet. If you paid, it will show here within a few minutes, and we’ll write to {v.email.trim()} either way.</p>
+                : <p className="col-big">Your place on {cohort.name}, {which}, is held. {priceText ? `We’ll write to ${v.email.trim()} with how to pay the ${priceText.split(' · ')[0]}.` : `We’ll write to ${v.email.trim()} with what happens next.`}</p>}
             </div>
           ) : !cohort.open ? (
             <div className="ct-stack">
@@ -351,15 +378,17 @@ export default function Register() {
                 {details.length > 0 && <ul className="ct-facts">{details.map(([a, b]) => <li key={a}><strong>{a}</strong><span>{b}</span></li>)}</ul>}
                 <p>Leave your email to join {which}. We’ll write to you with {[...pending, 'what happens next'].join(pending.length > 1 ? ', ' : ' and ').replace(/, ([^,]*)$/, ' and $1')}.</p>
                 <p>{JOIN.note}</p>
+                {priceText && <p>You pay on Bachs’ secure checkout, by card or bank transfer. Your place is held from the moment you enter your email.</p>}
               </div>
               {/* the email address is all it takes to join (the user, 2026-11-28); the other columns stay in the table, empty */}
               <Field id="rg-email" label="Email" error={errors.email}>
                 <input id="rg-email" type="email" autoComplete="email" inputMode="email" placeholder="you@example.com" value={v.email} onChange={set('email')} aria-invalid={!!errors.email} aria-describedby={errors.email ? 'rg-email-err' : undefined} />
               </Field>
               <div className="ct-trap" aria-hidden="true"><label>Company<input tabIndex={-1} autoComplete="off" value={v.company} onChange={set('company')} /></label></div>
+              {paid === 'cancelled' && state === 'idle' && <p className="ct-failure" role="status">The payment was cancelled and nothing was charged. Enter your email again when you’re ready.</p>}
               {state === 'failed' && <p className="ct-failure" role="alert">{failure}</p>}
               <button type="submit" className="ct-submit" disabled={state === 'sending'}>
-                <Roll>{state === 'sending' ? 'Sending…' : JOIN.button}</Roll>
+                <Roll>{state === 'sending' ? 'Opening payment…' : priceText ? `Join and pay ${priceText.split(' · ')[0]}` : JOIN.button}</Roll>
                 <span aria-hidden="true">↗</span>
               </button>
             </form>

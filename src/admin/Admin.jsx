@@ -436,7 +436,7 @@ function Registrations({ toast }) {
     if (error) toast({ tone: 'error', text: errText(error) }); else { toast({ tone: 'ok', text: (r.full_name || r.email) + ' removed' }); load(); }
   };
   const csv = () => {
-    const cols = ['created_at', 'cohort_number', 'full_name', 'email', 'whatsapp', 'location', 'level', 'link', 'goals', 'heard_from'];
+    const cols = ['created_at', 'cohort_number', 'full_name', 'email', 'whatsapp', 'location', 'level', 'link', 'goals', 'heard_from', 'paid_at', 'payment_ref'];
     const q = (x) => '"' + String(x ?? '').replace(/"/g, '""') + '"';
     const text = [cols.join(','), ...(rows || []).map((r) => cols.map((c) => q(r[c])).join(','))].join('\n');
     const a = document.createElement('a');
@@ -462,7 +462,7 @@ function Registrations({ toast }) {
               <span className="adm-row-main static">
                 <span className="adm-row-text">
                   <span className="adm-row-title">{[r.full_name, r.email].filter(Boolean).join(' · ')}</span>
-                  <span className="adm-row-meta">{[r.whatsapp, r.level, r.location, r.cohort_number ? '#' + r.cohort_number : null, new Date(r.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })].filter(Boolean).join(' · ')}</span>
+                  <span className="adm-row-meta">{[r.whatsapp, r.level, r.location, r.cohort_number ? '#' + r.cohort_number : null, r.paid_at ? 'Paid ' + new Date(r.paid_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : 'Not paid', new Date(r.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })].filter(Boolean).join(' · ')}</span>
                 </span>
               </span>
               <button type="button" className="adm-link danger adm-row-act" onClick={() => remove(r)}>Remove</button>

@@ -16,6 +16,8 @@
   ],
   // admin sign-in links go out through Cloudflare Email Sending, from mail.paulelite.com
   "send_email": [{ "name": "EMAIL" }],
+  // the Bachs product a place on the cohort is sold as (not a secret; the API key and webhook secret are)
+  "vars": { "BACHS_PRODUCT_ID": "prod_d398df09a92643d4aab0" },
   "routes": [{ "pattern": "cohort.paulelite.com", "custom_domain": true }],
   "workers_dev": true
 }

@@ -26,7 +26,7 @@ const T = {
   resources: { key: 'id', cols: ['id', 'name', 'kind', 'icon', 'href', 'added_at', 'position', 'published'], bool: ['published'], read: 'published' },
   tools: { key: 'id', cols: ['id', 'name', 'mark', 'color', 'href', 'position', 'published'], bool: ['published'], read: 'published' },
   starter_todos: { key: 'id', cols: ['id', 'text', 'done', 'position'], bool: ['done'], read: 'public' },
-  cohort_registrations: { key: 'id', cols: ['id', 'created_at', 'cohort_number', 'full_name', 'email', 'whatsapp', 'location', 'level', 'link', 'goals', 'heard_from'], insert: 'public' },
+  cohort_registrations: { key: 'id', cols: ['id', 'created_at', 'cohort_number', 'full_name', 'email', 'whatsapp', 'location', 'level', 'link', 'goals', 'heard_from', 'paid_at', 'payment_ref'], insert: 'public' },
   admins: { key: 'email', cols: ['email', 'created_at'] },
 };
 
@@ -135,6 +135,7 @@ async function db(req, env) {
           const s = await env.cohort.prepare('SELECT registration_open FROM settings WHERE id = 1').first();
           if (!admin && s && !s.registration_open) return fail('Registration is closed', 'P0001', 403);
           delete v.created_at;
+          delete v.paid_at; delete v.payment_ref; // only a confirmed payment sets these
         }
         if (q.table === 'admins') v.email = String(v.email || '').trim().toLowerCase();
         if (t.key === 'id') v.id = crypto.randomUUID();
@@ -227,6 +228,96 @@ async function logout(req, env) {
   return json({ data: null, error: null }, 200, { 'set-cookie': `${COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0` });
 }
 
+/* ---- Paying for a place, through Bachs (bachs.io) ----
+   POST /api/pay            { email, cohort_number } → a Bachs checkout for the cohort product; the page goes to its url
+   GET  /api/pay/info       the product's price, read from Bachs, for the page to show
+   GET  /api/pay/confirm    ?ref=… → asks Bachs whether that checkout was paid, and records it
+   POST /api/webhooks/bachs Bachs telling us itself (signed); the same record, so a closed tab still counts
+   The key and the webhook secret are Worker secrets. A payment is only ever trusted from Bachs' own answer:
+   the return address proves nothing, since anyone can type it. */
+const bachsBase = (env) => env.BACHS_API_BASE || (String(env.BACHS_API_KEY || '').startsWith('sk_live_') ? 'https://api.bachs.io' : 'https://sandbox-api.bachs.io');
+async function bachs(env, path, init = {}) {
+  const res = await fetch(bachsBase(env) + path, { ...init, headers: { authorization: `Bearer ${env.BACHS_API_KEY}`, 'content-type': 'application/json', ...init.headers } });
+  const body = await res.json().catch(() => ({}));
+  return { ok: res.ok, status: res.status, body };
+}
+const iso = () => new Date().toISOString();
+async function markPaid(env, reference) {
+  const pay = await env.cohort.prepare("UPDATE cohort_payments SET status = 'paid', paid_at = coalesce(paid_at, ?) WHERE reference = ? RETURNING email, cohort_number, paid_at").bind(iso(), reference).first();
+  if (pay) await env.cohort.prepare('UPDATE cohort_registrations SET paid_at = coalesce(paid_at, ?), payment_ref = ? WHERE lower(email) = ?').bind(pay.paid_at, reference, pay.email).run();
+  return pay;
+}
+let priceCache = null;
+async function payInfo(env) {
+  if (!env.BACHS_API_KEY || !env.BACHS_PRODUCT_ID) return json({ data: { ready: false }, error: null });
+  if (!priceCache || Date.now() - priceCache.at > 600000) {
+    const r = await bachs(env, `/v1/products/${encodeURIComponent(env.BACHS_PRODUCT_ID)}`);
+    if (!r.ok) return json({ data: { ready: false }, error: null });
+    const p = r.body.price || {};
+    priceCache = { at: Date.now(), data: { ready: true, name: r.body.name, amount: p.amount, currency: p.currency, other: (p.currency_options || []).map((o) => ({ amount: o.amount, currency: o.currency })) } };
+  }
+  return json({ data: priceCache.data, error: null });
+}
+async function pay(req, env, url) {
+  const q = await req.json().catch(() => ({}));
+  const email = String(q.email || '').trim().toLowerCase();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || email.length > 200) return fail('Enter an email address we can reach you on.', 'bad_email');
+  if (!env.BACHS_API_KEY || !env.BACHS_PRODUCT_ID) return fail('Payment isn’t switched on yet.', 'pay_off', 503);
+  const reg = await env.cohort.prepare('SELECT paid_at, cohort_number FROM cohort_registrations WHERE lower(email) = ? ORDER BY created_at DESC').bind(email).first();
+  if (!reg) return fail('Register first.', 'not_registered', 409); // the page registers the email before it asks to pay
+  if (reg.paid_at) return fail('This email has already paid.', 'paid', 409);
+  const reference = 'cohort-' + crypto.randomUUID();
+  const r = await bachs(env, '/v1/checkout-sessions', {
+    method: 'POST', headers: { 'idempotency-key': reference },
+    body: JSON.stringify({
+      product_cart: [{ product_id: env.BACHS_PRODUCT_ID, quantity: 1 }],
+      reference, metadata: { email, cohort: String(reg.cohort_number ?? '') },
+      success_url: `${url.origin}/?paid=${reference}#join`, cancel_url: `${url.origin}/?pay=cancelled#join`,
+    }),
+  });
+  if (!r.ok || !r.body.checkout_url) {
+    console.error('bachs checkout refused', r.status, r.body.error_code);
+    // the person's place is already saved; the page tells them payment will follow by email
+    return fail(r.body.error_code === 'ACCOUNT_NOT_ACTIVATED' ? 'Payments aren’t open yet.' : 'The payment page couldn’t be opened.', r.body.error_code === 'ACCOUNT_NOT_ACTIVATED' ? 'pay_not_live' : 'pay_failed', 502);
+  }
+  await env.cohort.prepare('INSERT INTO cohort_payments (reference, email, cohort_number, checkout_id, status, created_at) VALUES (?, ?, ?, ?, ?, ?)').bind(reference, email, String(reg.cohort_number ?? ''), r.body.checkout_id || null, 'open', iso()).run();
+  return json({ data: { url: r.body.checkout_url }, error: null });
+}
+async function confirmPay(env, url) {
+  const reference = url.searchParams.get('ref') || '';
+  const row = /^cohort-[0-9a-f-]{36}$/.test(reference) && (await env.cohort.prepare('SELECT email, checkout_id, status FROM cohort_payments WHERE reference = ?').bind(reference).first());
+  if (!row) return fail('No such payment.', 'not_found', 404);
+  if (row.status !== 'paid' && row.checkout_id && env.BACHS_API_KEY) {
+    const r = await bachs(env, `/v1/checkout-sessions/${encodeURIComponent(row.checkout_id)}`);
+    if (r.ok && r.body.status === 'completed') { await markPaid(env, reference); row.status = 'paid'; }
+    else if (r.ok && r.body.status === 'expired') { await env.cohort.prepare("UPDATE cohort_payments SET status = 'expired' WHERE reference = ?").bind(reference).run(); row.status = 'expired'; }
+  }
+  return json({ data: { status: row.status, email: row.email }, error: null });
+}
+// HMAC-SHA256 over "{timestamp}.{raw body}", hex; X-Bachs-Signature-V2 is "t=…,v1=…" (any v1 may match while a
+// secret is being rotated), older deliveries send X-Bachs-Timestamp and X-Bachs-Signature. Five minutes' grace.
+async function signedByBachs(raw, headers, secret) {
+  if (!secret) return false;
+  let t = null, sigs = [];
+  const v2 = headers.get('x-bachs-signature-v2');
+  if (v2) { const pairs = v2.split(',').map((x) => x.trim().split('=', 2)); t = pairs.find(([k]) => k === 't')?.[1] ?? null; sigs = pairs.filter(([k]) => k === 'v1').map(([, v]) => v); }
+  else { t = headers.get('x-bachs-timestamp'); const s = headers.get('x-bachs-signature'); if (s) sigs = [s]; }
+  if (!t || !/^\d+$/.test(t) || !sigs.length || Math.abs(Date.now() / 1000 - Number(t)) > 300) return false;
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const want = hex(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(`${t}.${raw}`)));
+  // compare without stopping at the first different character
+  return sigs.some((s) => s.length === want.length && [...s].reduce((d, c, i) => d | (c.charCodeAt(0) ^ want.charCodeAt(i)), 0) === 0);
+}
+async function bachsHook(req, env) {
+  const raw = await req.text();
+  if (!(await signedByBachs(raw, req.headers, env.BACHS_WEBHOOK_SECRET))) return fail('Bad signature', 'unauthorized', 401);
+  let e; try { e = JSON.parse(raw); } catch { return fail('Bad request', 'error', 400); }
+  const o = e.data?.object || e.data || {};
+  const reference = o.reference || o.metadata?.reference;
+  if (/^(checkout\.completed|collection\.succeeded)$/.test(e.type || e.event || '') && /^cohort-/.test(reference || '')) await markPaid(env, reference);
+  return json({ received: true });
+}
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
@@ -242,6 +333,10 @@ export default {
         return json({ data: { session: email ? { user: { email } } : null }, error: null });
       }
       if (url.pathname === '/api/auth/logout' && req.method === 'POST') return await logout(req, env);
+      if (url.pathname === '/api/pay' && req.method === 'POST') return await pay(req, env, url);
+      if (url.pathname === '/api/pay/info' && req.method === 'GET') return await payInfo(env);
+      if (url.pathname === '/api/pay/confirm' && req.method === 'GET') return await confirmPay(env, url);
+      if (url.pathname === '/api/webhooks/bachs' && req.method === 'POST') return await bachsHook(req, env);
       return fail('Not found', 'not_found', 404);
     } catch (e) {
       console.error(e);
