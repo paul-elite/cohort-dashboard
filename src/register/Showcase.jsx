@@ -20,7 +20,7 @@ const TAB_SUM = TAB_W.reduce((a, b) => a + b, 0);
 const TAB_X = TAB_W.map((_, i) => TAB_W.slice(0, i).reduce((a, b) => a + b, 0));
 const STEPS = ['Research', 'Design', 'Build', 'Ship'];
 const MENU = ['Daily', 'Weekly', 'Monthly'];
-const SWATCHES = ['#cb450c', '#2563eb', '#16a34a'];
+const SWATCHES = ['#2b64f8', '#cb450c', '#16a34a']; // blue first since 2026-11-29: the page's accent
 const PROMPT = 'Make the header sticky';
 const REST = { tab: 0, on: false, gap: 24, frame: 0, radius: 18, colour: 0, open: false, menu: 1, checks: [true, true, false, false], typed: '', sent: false, live: false, focus: false };
 const USED = { tab: 1, on: true, gap: 26, frame: 1, radius: 62, colour: 1, open: false, menu: 2, checks: [true, true, true, false], typed: '', sent: true, live: true, focus: false };

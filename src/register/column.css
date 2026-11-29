@@ -1289,3 +1289,103 @@ html.lp-doc[data-tone="neutral"] .ct.col {
 @media (hover: none) {
   .ct.col .ct-pill:hover, .ct.col .ct-submit:hover:not(:disabled) { filter: none; }
 }
+
+/* ================= The look of accessgrid.com (the user, 2026-11-29: "lets use the styling of this website include
+   the buttons"; measured there the same day) =================
+   What was taken: a white page framed by hairlines (a rule down each side of the column and one between sections);
+   near-black ink #26262b with a cool grey for running text; a blue accent; large headings set tight at a medium
+   weight; and the buttons, exactly: 36px tall on 5px corners, a blue gradient under a stack of thin shadows, with a
+   grey companion. Their headings are ABC Diatype, a licensed face, so it is not copied: Inter, which they use for
+   everything else and which this site already serves, carries the headings too. */
+@font-face { font-family: 'Inter'; src: url('/fonts/Inter-latin.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Inter'; src: url('/fonts/Inter-latin-ext.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+.ct.col {
+  --dark: #26262b;
+  --name: #26262b;
+  --ink: #4a4b55;
+  --dim: #5e5f6b;
+  --line: rgba(39, 39, 42, 0.1);
+  --a: #ffffff;
+  --b: #f6f6f7;
+  --bar: rgba(255, 255, 255, 0.86);
+  --link: #285df5;
+  --fill: #2b64f8;
+  --fill-hi: #3275ff;
+  --card-shadow: 0 0 0 0.75px rgba(39, 39, 42, 0.14), 0 3px 4.5px -3px rgba(39, 39, 42, 0.12), 0 9px 18px -6px rgba(39, 39, 42, 0.06);
+  font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  font-feature-settings: 'cv11', 'ss03';
+}
+html.lp-doc[data-tone="neutral"] .ct.col {
+  --dark: #f1f1f3;
+  --name: #f1f1f3;
+  --ink: #c3c4cc;
+  --dim: #9a9ba6;
+  --line: rgba(255, 255, 255, 0.1);
+  --a: #0f0f11;
+  --b: #18181b;
+  --bar: rgba(15, 15, 17, 0.86);
+  --link: #7ea6ff;
+  --fill: #2b64f8;
+  --card-shadow: 0 0 0 0.75px rgba(255, 255, 255, 0.12), 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+html.lp-doc { background: #fff; }
+html.lp-doc[data-tone="neutral"] { background: #0f0f11; }
+.ct.col ::selection { background: #2b64f8; color: #fff; }
+/* headings: large, medium weight, set tight, as theirs are (64/64 at -0.035em on a wide page; 52/54 in this column) */
+.ct.col h1, .ct.col .col-h1, .ct.col main > .col-hero .col-h1 { font-weight: 500; letter-spacing: -0.035em; line-height: 1.04; color: var(--dark); }
+.ct.col .col-h2, .ct.col h2 { font-weight: 500; letter-spacing: -0.022em; color: var(--dark); }
+.ct.col h3, .ct.col .col-cards strong, .ct.col .col-rows strong { font-weight: 500; letter-spacing: -0.01em; }
+.ct.col { letter-spacing: -0.006em; }
+@media (min-width: 761px) { .ct.col main > .col-hero .col-h1 { font-size: 52px; } }
+/* the frame: a hairline down each side of the column, and one between sections */
+.ct.col main { position: relative; }
+.ct.col main::before, .ct.col main::after { content: ''; position: absolute; top: 0; bottom: 0; width: 1px; background: var(--line); pointer-events: none; }
+/* they stand outside the widest thing on the page (the showcase, 1040px), so nothing crosses them */
+.ct.col main::before { left: calc(50% - 544px); }
+.ct.col main::after { right: calc(50% - 544px); }
+@media (max-width: 1140px) { .ct.col main::before, .ct.col main::after { display: none; } }
+.ct.col main > section + section { border-top: 1px solid var(--line); }
+.ct.col .col-bar { border-bottom: 1px solid var(--line); }
+.ct.col .col-foot { border-top: 1px solid var(--line); }
+/* surfaces: white on a ring and a soft drop, as their quiet button and cards are */
+.ct.col .col-cards > *, .ct.col .col-join-card, .ct.col .col-extras > * { border-radius: 10px; }
+/* the buttons */
+.ct.col .ct-pill, .ct.col .ct-submit {
+  border: 0;
+  border-radius: 5px;
+  background: linear-gradient(#3275ff 0%, #285df5 100%);
+  box-shadow: 0 1px 1px rgba(20, 31, 87, 0.2), 0 2px 4px -2px rgba(20, 31, 87, 0.4), 0 1px 5px -2px rgba(20, 31, 87, 0.4), 0 0 0 1px #2b64f8, inset 0 1px 0.5px rgba(255, 255, 255, 0.13);
+  color: #fff;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  transition: box-shadow 180ms cubic-bezier(0.23, 1, 0.32, 1), filter 160ms ease, transform 120ms ease-out;
+}
+.ct.col .ct-pill { height: 36px; padding: 6px 12px; font-size: 14px; line-height: 24px; }
+.ct.col .col-nav .ct-pill { height: 32px; padding: 4px 12px; font-size: 13px; }
+.ct.col .ct-submit { min-height: 44px; padding: 6px 14px; font-size: 15px; }
+.ct.col .ct-pill:hover, .ct.col .ct-submit:hover:not(:disabled) { background: linear-gradient(#3275ff 0%, #285df5 100%); filter: brightness(1.07); }
+.ct.col .ct-submit:disabled { filter: saturate(0.55) brightness(0.97); }
+.ct.col .col-ghost, .ct.col .col-theme {
+  height: 32px;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 0 0 0.75px rgba(39, 39, 42, 0.14), 0 3px 4.5px -3px rgba(39, 39, 42, 0.12), 0 9px 18px -6px rgba(39, 39, 42, 0.06);
+  color: #26262b;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  transition: background-color 180ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 180ms cubic-bezier(0.23, 1, 0.32, 1), transform 120ms ease-out;
+}
+.ct.col .col-ghost:hover, .ct.col .col-theme:hover { background: #f6f6f7; box-shadow: 0 0 0 0.75px rgba(39, 39, 42, 0.2), 0 3px 4.5px -3px rgba(39, 39, 42, 0.12), 0 9px 18px -6px rgba(39, 39, 42, 0.06); }
+html.lp-doc[data-tone="neutral"] .ct.col .col-ghost, html.lp-doc[data-tone="neutral"] .ct.col .col-theme { background: #1f1f23; color: #f1f1f3; box-shadow: 0 0 0 0.75px rgba(255, 255, 255, 0.14), 0 1px 2px rgba(0, 0, 0, 0.5); }
+html.lp-doc[data-tone="neutral"] .ct.col .col-ghost:hover, html.lp-doc[data-tone="neutral"] .ct.col .col-theme:hover { background: #26262b; }
+.ct.col :focus-visible { outline-color: #2b64f8; }
+.ct.col .ct-field input:focus { border-color: #2b64f8; box-shadow: 0 0 0 3px rgba(43, 100, 248, 0.18); }
+/* small phones: Inter runs a little wider than the old face, so the top bar's controls sit closer */
+@media (max-width: 480px) {
+  .ct.col .col-nav { gap: 6px; }
+  .ct.col .col-ghost { padding: 0 10px; }
+  .ct.col .col-nav .ct-pill { padding: 4px 10px; }
+  .ct.col .col-bar .ct-name { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+}
+@media (max-width: 480px) { .ct.col .col-bar .ct-name { margin-right: 8px; } }

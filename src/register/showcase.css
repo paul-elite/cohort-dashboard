@@ -649,4 +649,4 @@ html.lp-doc[data-tone="neutral"] .sw {
 }
 
 /* on the dark sheet the chosen tab wears the brighter orange, as links do: the deep one was 3.5:1 there */
-html.lp-doc[data-tone="neutral"] .sw-tabs > span[data-on] { color: #f26a2e; }
+html.lp-doc[data-tone="neutral"] .sw-tabs > span[data-on] { color: #7ea6ff; }
