@@ -327,6 +327,13 @@
   .ct.col .gd-panel {
     padding: 18px;
   }
+  /* smaller, and hard left, so the labels at the right have room beside the word */
+  .gd-anatomy {
+    font-size: 22vw;
+  }
+  .gd-an-word {
+    left: 0.05em;
+  }
   .gd-gap {
     margin-left: -18px;
     margin-right: -18px;
