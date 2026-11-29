@@ -294,26 +294,40 @@ async function confirmPay(env, url) {
   }
   return json({ data: { status: row.status, email: row.email }, error: null });
 }
-// HMAC-SHA256 over "{timestamp}.{raw body}", hex; X-Bachs-Signature-V2 is "t=…,v1=…" (any v1 may match while a
-// secret is being rotated), older deliveries send X-Bachs-Timestamp and X-Bachs-Signature. Five minutes' grace.
+/* Is this delivery really from Bachs? Its dashboard says: "payloads are signed using HMAC with your shared secret;
+   verify the Bachs-Signature header". The header is read under each name Bachs has used (Bachs-Signature,
+   X-Bachs-Signature-V2, X-Bachs-Signature), as "t=…,v1=…" or as a bare hex digest beside a timestamp header.
+   The digest is HMAC-SHA256, hex, over "{timestamp}.{raw body}" (or the raw body alone when no timestamp is
+   sent). The secret is tried as shown (whsec_…) and without that prefix, since the dashboard doesn't say which
+   is the key; both come from the same secret, so nothing is weakened. Five minutes' grace on the timestamp. */
+const hmacHex = async (secret, text) => hex(await crypto.subtle.sign('HMAC', await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']), new TextEncoder().encode(text)));
+const sameText = (a, b) => a.length === b.length && [...a].reduce((d, c, i) => d | (c.charCodeAt(0) ^ b.charCodeAt(i)), 0) === 0; // no early exit
 async function signedByBachs(raw, headers, secret) {
-  if (!secret) return false;
-  let t = null, sigs = [];
-  const v2 = headers.get('x-bachs-signature-v2');
-  if (v2) { const pairs = v2.split(',').map((x) => x.trim().split('=', 2)); t = pairs.find(([k]) => k === 't')?.[1] ?? null; sigs = pairs.filter(([k]) => k === 'v1').map(([, v]) => v); }
-  else { t = headers.get('x-bachs-timestamp'); const s = headers.get('x-bachs-signature'); if (s) sigs = [s]; }
-  if (!t || !/^\d+$/.test(t) || !sigs.length || Math.abs(Date.now() / 1000 - Number(t)) > 300) return false;
-  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
-  const want = hex(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(`${t}.${raw}`)));
-  // compare without stopping at the first different character
-  return sigs.some((s) => s.length === want.length && [...s].reduce((d, c, i) => d | (c.charCodeAt(0) ^ want.charCodeAt(i)), 0) === 0);
+  if (!secret) return 'no secret set';
+  const head = headers.get('bachs-signature') || headers.get('x-bachs-signature-v2') || headers.get('x-bachs-signature');
+  if (!head) return 'no signature header';
+  let t = headers.get('bachs-timestamp') || headers.get('x-bachs-timestamp'), sigs = [head.trim()];
+  if (head.includes('=')) { const pairs = head.split(',').map((x) => x.trim().split('=', 2)); t = pairs.find(([k]) => k === 't')?.[1] ?? t; sigs = pairs.filter(([k]) => k === 'v1' || k === 'v0' || k === 'sha256').map(([, v]) => v); }
+  sigs = sigs.map((x) => x.toLowerCase().replace(/^sha256=/, ''));
+  if (!sigs.length) return 'no digest in the header';
+  if (t && (!/^\d+$/.test(t) || Math.abs(Date.now() / 1000 - Number(t) / (t.length > 11 ? 1000 : 1)) > 300)) return 'timestamp too old';
+  const keys = [secret, secret.replace(/^whsec_/, '')].filter((k, i, l) => k && l.indexOf(k) === i);
+  const texts = t ? [`${t}.${raw}`, raw] : [raw];
+  for (const k of keys) for (const text of texts) { const want = await hmacHex(k, text); if (sigs.some((x) => sameText(x, want))) return true; }
+  return 'digest does not match';
 }
 async function bachsHook(req, env) {
   const raw = await req.text();
-  if (!(await signedByBachs(raw, req.headers, env.BACHS_WEBHOOK_SECRET))) return fail('Bad signature', 'unauthorized', 401);
+  const signed = await signedByBachs(raw, req.headers, env.BACHS_WEBHOOK_SECRET);
+  if (signed !== true) {
+    // why, and which headers came (names only, never their values), so a mismatch can be diagnosed from the logs
+    console.warn('bachs hook refused:', signed, '| headers:', [...req.headers.keys()].filter((k) => /bachs|signature|timestamp/i.test(k)).join(', ') || 'none');
+    return fail('Bad signature', 'unauthorized', 401);
+  }
   let e; try { e = JSON.parse(raw); } catch { return fail('Bad request', 'error', 400); }
   const o = e.data?.object || e.data || {};
   const reference = o.reference || o.metadata?.reference;
+  console.log('bachs hook accepted:', e.type || e.event || 'unknown event', '| reference:', reference ? 'present' : 'none');
   if (/^(checkout\.completed|collection\.succeeded)$/.test(e.type || e.event || '') && /^cohort-/.test(reference || '')) await markPaid(env, reference);
   return json({ received: true });
 }
