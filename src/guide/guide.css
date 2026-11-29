@@ -1,0 +1,354 @@
+/* What the typography handbook adds to the front page's layout (see Guide.jsx): chapter numbers, code and prompt
+   blocks, figures, and the specimens. Scoped to .gd; colours come from the page's own tokens, so light, dark and
+   the two bands all work. */
+.ct.col.gd .gd-hero {
+  padding-bottom: 64px;
+}
+.ct.col.gd a.ct-pill {
+  display: inline-grid;
+  place-items: center;
+  text-decoration: none;
+}
+.ct.col .gd-no {
+  margin-right: 10px;
+  color: var(--dim);
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+  -webkit-text-stroke: 0;
+}
+/* a small heading inside a chapter: the text's size, heavier, with more room above than below */
+.ct.col .col-sec > .gd-h3 {
+  margin-top: 30px;
+  color: var(--dark);
+  font-size: var(--body);
+  line-height: 23px;
+  -webkit-text-stroke: 0.025em currentColor;
+}
+.ct.col .col-sec > .gd-h3 + * {
+  margin-top: 8px;
+}
+.ct.col .gd-chapter > p {
+  color: var(--ink);
+}
+.ct.col .gd-chapter > .col-pull {
+  color: var(--dark);
+}
+
+/* code and prompts, shown as written */
+.ct.col .gd-code {
+  margin: 16px 0 0;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--dark);
+  font: 12.5px/19px ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  letter-spacing: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  tab-size: 2;
+}
+.ct.col .gd-three-cols .col-tr {
+  grid-template-columns: 16% 38% 1fr;
+}
+.ct.col .gd-three-cols .col-tr > span {
+  padding: 0 12px 0 0;
+}
+
+/* a figure: a flat panel and its caption */
+.ct.col .gd-fig {
+  margin: 28px 0 0;
+}
+.ct.col .gd-fig + * {
+  margin-top: 28px;
+}
+.ct.col .gd-panel {
+  padding: 24px;
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--dark);
+  overflow: hidden;
+}
+.ct.col .gd-fig figcaption {
+  max-width: 420px;
+  margin: 16px auto 0;
+  color: var(--dim);
+  font-size: 12px;
+  line-height: 18px;
+  text-align: center;
+}
+.ct.col .gd-note {
+  display: block;
+  color: var(--dim);
+  font: 11px/16px ui-monospace, "SF Mono", Menlo, monospace;
+  letter-spacing: 0;
+}
+.ct.col .gd-panel p {
+  margin: 0;
+  color: var(--ink);
+}
+
+/* anatomy: one word, large, with its lines drawn across it */
+.gd-anatomy {
+  --base: 1.02em;
+  position: relative;
+  height: 1.5em;
+  font-size: min(150px, 30vw);
+  line-height: 1;
+}
+.gd-an-word {
+  position: absolute;
+  left: 0.5em;
+  top: calc(var(--base) - 1em * 0.8);
+  /* the word's baseline is put on --base: with line-height 1 the baseline sits about 0.8em down the line box */
+  letter-spacing: -0.02em;
+  color: var(--dark);
+}
+.gd-an-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: color-mix(in srgb, var(--fill) 55%, transparent);
+}
+.gd-an-line b {
+  position: absolute;
+  right: 0;
+  white-space: nowrap;
+  bottom: 3px;
+  color: var(--dim);
+  font: 400 11px/1 ui-monospace, "SF Mono", Menlo, monospace;
+  letter-spacing: 0;
+}
+
+/* three columns of the same paragraph */
+.gd-three {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+.gd-three p {
+  font-size: 13px;
+}
+.gd-three .gd-note,
+.gd-measure .gd-note {
+  margin-top: 10px;
+}
+.gd-measure {
+  display: grid;
+  gap: 22px;
+}
+.gd-measure p {
+  font-size: 14px;
+  line-height: 21px;
+}
+
+/* the scale: choose a ratio, see the steps */
+.gd-seg {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--dark) 7%, transparent);
+}
+.ct.col .gd-seg button {
+  padding: 5px 11px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--dim);
+  font: inherit;
+  font-size: 13px;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease, transform 120ms ease-out;
+}
+.ct.col .gd-seg button[aria-pressed="true"] {
+  background: var(--band, var(--a));
+  color: var(--dark);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+.ct.col .gd-seg button:active {
+  transform: scale(0.97);
+}
+.gd-steps {
+  display: grid;
+  gap: 6px;
+  margin-top: 20px;
+}
+.gd-step {
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  align-items: baseline;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.gd-step > span:last-child {
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  transition: font-size 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* rhythm: the gaps drawn and numbered */
+.gd-rhythm {
+  font-size: 14px;
+  line-height: 24px;
+}
+.gd-rhythm strong {
+  display: block;
+  font-weight: 400;
+  -webkit-text-stroke: 0.03em currentColor;
+}
+.gd-gap {
+  position: relative;
+  display: block;
+  margin-left: -24px;
+  margin-right: -24px;
+  background: color-mix(in srgb, var(--fill) 12%, transparent);
+}
+.gd-gap b {
+  position: absolute;
+  right: 24px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--link);
+  font: 400 10px/1 ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+/* details: what ships, and the corrected line */
+.gd-details {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 24px;
+  align-items: center;
+  font-size: 15px;
+  line-height: 22px;
+}
+.gd-was {
+  color: var(--dim);
+}
+.gd-nums {
+  text-align: right;
+  justify-self: start;
+}
+.gd-tab {
+  font-variant-numeric: tabular-nums;
+}
+.gd-caps {
+  font-size: 12px;
+}
+.gd-spaced {
+  letter-spacing: 0.06em;
+}
+
+/* the tells: a generated block and a directed one */
+.gd-tells {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+.gd-tells h4,
+.gd-tells small {
+  display: block;
+  margin: 0;
+}
+.gd-gen {
+  text-align: center;
+}
+.gd-gen h4 {
+  margin-top: 12px;
+  font: 700 19px/1.25 Inter, system-ui, sans-serif;
+  letter-spacing: 0;
+}
+.ct.col .gd-gen p {
+  margin-top: 13px;
+  color: #a3a3a3;
+  font: 14px/1.3 Inter, system-ui, sans-serif;
+}
+.gd-gen small {
+  margin-top: 13px;
+  color: #b9b9b9;
+  font: 13px/1.3 Inter, system-ui, sans-serif;
+}
+.gd-dir h4 {
+  margin-top: 12px;
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  -webkit-text-stroke: 0.02em currentColor;
+  text-wrap: balance;
+}
+.ct.col .gd-dir p {
+  max-width: 30ch;
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 21px;
+}
+.gd-dir small {
+  margin-top: 16px;
+  color: var(--dim);
+  font-size: 12px;
+}
+
+/* the cheat sheets: three panels that open a PDF */
+.ct.col.gd .gd-sheets {
+  grid-template-columns: repeat(3, 1fr);
+}
+.ct.col.gd .gd-sheets li {
+  padding: 0;
+}
+.ct.col .gd-sheets a {
+  display: grid;
+  gap: 4px;
+  height: 100%;
+  padding: 16px;
+  border-radius: 12px;
+  color: inherit;
+  text-decoration: none;
+  transition: box-shadow 160ms ease;
+}
+.ct.col .gd-sheets a:hover {
+  box-shadow: 0 0 0 1px var(--dim);
+}
+.ct.col .gd-sheets em {
+  margin-top: 10px;
+  color: var(--link);
+  font-style: normal;
+  font-size: 12px;
+}
+
+@media (max-width: 860px) {
+  .gd-three,
+  .gd-tells,
+  .ct.col.gd .gd-sheets {
+    grid-template-columns: 1fr;
+  }
+  .ct.col .gd-panel {
+    padding: 18px;
+  }
+  .gd-gap {
+    margin-left: -18px;
+    margin-right: -18px;
+  }
+  .gd-gap b {
+    right: 18px;
+  }
+  .ct.col .gd-three-cols .col-tr {
+    grid-template-columns: 18% 36% 1fr;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ct.col .gd-seg button,
+  .gd-step > span:last-child,
+  .ct.col .gd-sheets a {
+    transition: none;
+  }
+}
+
+/* two of the anatomy's lines can sit almost on each other (in this typeface the ascender and the cap height do):
+   every other label goes to the left end of its line, so they never collide */
+.gd-an-line[data-left] b {
+  right: auto;
+  left: 0;
+}

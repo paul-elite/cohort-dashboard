@@ -374,6 +374,7 @@ export default function Register() {
       <footer className="col-foot">
         <span>©{new Date().getFullYear()} {cohort.name}. {TAGLINE}</span>
         <span className="col-foot-links">
+          <a href="/typography" className="ct-link"><Roll>Typography handbook</Roll></a>
           <a href="https://paulelite.com" target="_blank" rel="noreferrer" className="ct-link"><Roll>paulelite.com</Roll></a>
           <a href="/dashboard" className="ct-link"><Roll>Cohort space</Roll></a>
           <a href="/admin" className="ct-link"><Roll>Sign in</Roll></a>

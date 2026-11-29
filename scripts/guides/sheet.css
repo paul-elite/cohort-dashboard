@@ -1,0 +1,23 @@
+/* The cheat sheets' shared look: one A4 page each, the cohort's typeface and orange. */
+@font-face { font-family: 'Hedvig Letters Sans'; src: url('../../public/fonts/HedvigLettersSans.woff2') format('woff2'); }
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { width: 210mm; height: 297mm; padding: 13mm 14mm 11mm; font: 9.4pt/1.42 'Hedvig Letters Sans', system-ui, sans-serif; color: #454545; letter-spacing: -0.005em; display: flex; flex-direction: column; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+header { display: flex; justify-content: space-between; align-items: flex-end; padding-bottom: 5mm; border-bottom: 0.35mm solid #1f1f1f; }
+h1 { margin: 0; font-size: 25pt; font-weight: 400; line-height: 1; letter-spacing: -0.035em; color: #1f1f1f; -webkit-text-stroke: 0.012em #1f1f1f; }
+header p { margin: 0; text-align: right; font-size: 8pt; line-height: 1.35; color: #707070; }
+.lead { margin: 4mm 0 0; max-width: 150mm; font-size: 10.4pt; line-height: 1.4; color: #1f1f1f; }
+main { flex: 1; display: grid; gap: 5mm 8mm; margin-top: 6mm; align-content: start; }
+h2 { display: flex; align-items: center; gap: 3mm; margin: 0 0 2.2mm; font-size: 9.4pt; font-weight: 400; color: #1f1f1f; -webkit-text-stroke: 0.03em #1f1f1f; }
+h2::after { content: ''; flex: 1; height: 0.2mm; background: #d8d8d8; }
+table { width: 100%; border-collapse: collapse; font-size: 8.6pt; line-height: 1.32; }
+th, td { padding: 1.25mm 3mm 1.25mm 0; text-align: left; vertical-align: top; border-bottom: 0.2mm solid #e3e3e3; }
+th { font-weight: 400; color: #1f1f1f; -webkit-text-stroke: 0.025em #1f1f1f; border-bottom-color: #bdbdbd; }
+td:first-child { color: #1f1f1f; white-space: nowrap; }
+td.n, th.n { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.o { color: #c9440c; }
+.box { padding: 3mm 3.4mm; border-radius: 2.4mm; background: #f4f4f3; }
+pre { margin: 0; font: 7.6pt/1.45 ui-monospace, 'SF Mono', Menlo, monospace; color: #1f1f1f; white-space: pre-wrap; letter-spacing: 0; }
+ul { margin: 0; padding: 0; list-style: none; }
+footer { display: flex; justify-content: space-between; padding-top: 3mm; border-top: 0.2mm solid #d8d8d8; font-size: 7.6pt; color: #707070; }

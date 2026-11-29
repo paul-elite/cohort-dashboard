@@ -23,7 +23,9 @@ function Notice({ title, body, action }) {
 // The cohort registration form (2026-11-27): its own small page, no dashboard content needed
 // The front page is the cohort's public page (laid out after aiforui.dev); /register is the same page.
 // The cohort space (the dashboard) is at /dashboard; its old addresses (/calendar, /sessions/…) move there.
-if (path === '' || path === '/register') {
+// The typography handbook (2026-11-28) is a public page of its own, in the front page's layout.
+const guide = path === '/typography' || path === '/type';
+if (path === '' || path === '/register' || guide) {
   // a long page that scrolls, unlike the dashboard's window (workspace.css locks html and body to the screen)
   document.documentElement.classList.add('lp-doc');
   // light or dark (2026-11-28): the visitor's own choice if they made one, else their system's. The style
@@ -34,7 +36,8 @@ if (path === '' || path === '/register') {
     const dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
     document.documentElement.dataset.tone = dark ? 'neutral' : 'tint';
   }
-  import('./register/Register.jsx').then(({ default: Register }) => root.render(<React.StrictMode><Register /></React.StrictMode>));
+  if (guide) import('./guide/Guide.jsx').then(({ default: Guide }) => root.render(<React.StrictMode><Guide /></React.StrictMode>));
+  else import('./register/Register.jsx').then(({ default: Register }) => root.render(<React.StrictMode><Register /></React.StrictMode>));
 } else if (path === '/admin' || path.startsWith('/admin/')) {
   import('./admin/Admin.jsx').then(({ default: Admin }) => root.render(<React.StrictMode><Admin /></React.StrictMode>));
 } else if (path === '/dashboard' || path.startsWith('/dashboard/')) {

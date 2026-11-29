@@ -1,0 +1,56 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Type review checklist</title><link rel="stylesheet" href="sheet.css">
+<style>
+main { grid-template-columns: 1fr 1fr; gap: 5.5mm 9mm; }
+li { display: grid; grid-template-columns: 5.6mm 1fr; align-items: start; padding: 1.5mm 0; border-bottom: 0.2mm solid #e3e3e3; }
+li::before { content: ''; width: 3.3mm; height: 3.3mm; margin-top: 0.5mm; border: 0.3mm solid #8a8a8a; border-radius: 0.8mm; }
+li b { font-weight: 400; color: #1f1f1f; }
+.wide { grid-column: 1 / -1; }
+</style></head><body>
+<header><h1>Type review checklist</h1><p>Directing Type · cheat sheet 2 of 3<br>cohort.paulelite.com/typography</p></header>
+<p class="lead">Twenty-four checks for a page an AI built, in the order to run them. Most take seconds. Fix what fails with one clear message each.</p>
+<main>
+  <section><h2>1. Typeface</h2><ul>
+    <li><span><b>It’s the one you asked for.</b> Inspect a heading, a paragraph, a button and an input.</span></li>
+    <li><span><b>No more than two families,</b> each with a job you can say in a sentence.</span></li>
+    <li><span><b>Every character is there:</b> ₦, accented letters, the symbols your content uses.</span></li>
+    <li><span><b>It loads without a flash</b> of another font, and has a fallback stack.</span></li>
+  </ul></section>
+  <section><h2>2. The paragraph</h2><ul>
+    <li><span><b>Body text is 16px or larger.</b></span></li>
+    <li><span><b>Line height is 1.4 to 1.6</b> on reading text.</span></li>
+    <li><span><b>A line holds 45 to 75 characters.</b> Count one.</span></li>
+    <li><span><b>Long text is left-aligned,</b> never centred or justified.</span></li>
+    <li><span><b>Text is dark enough to read:</b> at least 4.5:1 against its background.</span></li>
+  </ul></section>
+  <section><h2>3. Hierarchy</h2><ul>
+    <li><span><b>Squint:</b> the most important thing is obvious, then the second.</span></li>
+    <li><span><b>Every font size comes from the scale.</b> Search the code for stray values.</span></li>
+    <li><span><b>Neighbouring sizes are clearly different,</b> not a pixel or two apart.</span></li>
+    <li><span><b>Two weights at most.</b> Bold is rare enough to mean something.</span></li>
+    <li><span><b>Headings are tight:</b> line height 1.05 to 1.25.</span></li>
+  </ul></section>
+  <section><h2>4. Spacing</h2><ul>
+    <li><span><b>Every gap comes from the spacing set.</b></span></li>
+    <li><span><b>More space above a heading than below it,</b> at least double.</span></li>
+    <li><span><b>Related things are close,</b> unrelated things are clearly apart.</span></li>
+    <li><span><b>Padding inside a card is even</b> on all sides.</span></li>
+  </ul></section>
+  <section><h2>5. Details</h2><ul>
+    <li><span><b>Curly quotes and apostrophes,</b> a real ellipsis.</span></li>
+    <li><span><b>Numbers in columns share one width</b> (tabular-nums).</span></li>
+    <li><span><b>Headings wrap evenly</b> (text-wrap: balance), no word left alone.</span></li>
+    <li><span><b>Capitals are tracked out,</b> large headings tightened.</span></li>
+  </ul></section>
+  <section><h2>6. Every screen</h2><ul>
+    <li><span><b>At 375px wide nothing overflows</b> and no headline fills the screen.</span></li>
+    <li><span><b>Inputs are 16px or more on phones,</b> so the page doesn’t zoom on tap.</span></li>
+  </ul></section>
+  <section class="wide"><h2>How to send a fix</h2>
+    <div class="box"><pre>Say what is wrong, where, and what the value should be. One problem per message.
+
+"In the pricing section the three card titles are 18px, 19px and 20px. Make all three --text-lg."
+"The paragraph under the page title runs to 110 characters a line. Set max-width: 65ch on it."</pre></div>
+  </section>
+</main>
+<footer><span>Directing Type, a typography handbook for designers who build with AI</span><span>AI for Designers · Paul Elite</span></footer>
+</body></html>

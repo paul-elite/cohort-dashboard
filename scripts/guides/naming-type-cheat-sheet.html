@@ -1,0 +1,34 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Naming type cheat sheet</title><link rel="stylesheet" href="sheet.css">
+<style>
+main { grid-template-columns: 1fr 1fr; gap: 4.4mm 8mm; }
+.kind { display: grid; grid-template-columns: 31mm 1fr; gap: 4mm; align-items: start; padding-bottom: 3.6mm; border-bottom: 0.2mm solid #e3e3e3; }
+.kind .s { height: 21mm; display: grid; place-items: center; border-radius: 2.4mm; background: #f4f4f3; color: #1f1f1f; font-size: 30pt; line-height: 1; letter-spacing: 0; }
+.kind h3 { margin: 0 0 0.8mm; font-size: 10pt; font-weight: 400; color: #1f1f1f; -webkit-text-stroke: 0.03em #1f1f1f; }
+.kind p { margin: 0; font-size: 8.3pt; line-height: 1.34; }
+.kind p + p { margin-top: 0.9mm; }
+.kind em { font-style: normal; color: #1f1f1f; }
+.wide { grid-column: 1 / -1; }
+</style></head><body>
+<header><h1>Naming type</h1><p>Directing Type · cheat sheet 3 of 3<br>cohort.paulelite.com/typography</p></header>
+<p class="lead">You can’t ask for what you can’t name. Eight families of typeface, how to recognise each, what it tends to say and the words that get it from an AI.</p>
+<main>
+  <div class="kind"><div class="s" style="font-family:'Hoefler Text', Garamond, serif">Rag</div><div><h3>Old-style serif</h3><p><em>Spot it:</em> slanted stress in the round letters, gentle contrast, bracketed feet.</p><p><em>Says:</em> bookish, warm, trustworthy.</p><p><em>Ask for:</em> “an old-style serif like Garamond or EB Garamond, for long reading”.</p></div></div>
+  <div class="kind"><div class="s" style="font-family:Baskerville, 'Times New Roman', serif">Rag</div><div><h3>Transitional serif</h3><p><em>Spot it:</em> upright stress, sharper contrast, crisper feet.</p><p><em>Says:</em> established, editorial, formal.</p><p><em>Ask for:</em> “a transitional serif like Baskerville or Libre Baskerville”.</p></div></div>
+  <div class="kind"><div class="s" style="font-family:Didot, 'Bodoni 72', serif">Rag</div><div><h3>Modern (high-contrast) serif</h3><p><em>Spot it:</em> very thick and very thin strokes, flat hairline feet.</p><p><em>Says:</em> fashion, luxury, drama. Headlines only.</p><p><em>Ask for:</em> “a high-contrast display serif like Didot or Bodoni, never below 32px”.</p></div></div>
+  <div class="kind"><div class="s" style="font-family:Rockwell, 'Courier New', serif">Rag</div><div><h3>Slab serif</h3><p><em>Spot it:</em> thick, square feet, little contrast.</p><p><em>Says:</em> sturdy, friendly, a bit of a poster.</p><p><em>Ask for:</em> “a slab serif like Rockwell or Roboto Slab for headings”.</p></div></div>
+  <div class="kind"><div class="s" style="font-family:'Helvetica Neue', Helvetica, Arial, sans-serif">Rag</div><div><h3>Grotesque sans</h3><p><em>Spot it:</em> even strokes, closed shapes, a two-storey a, flat ends.</p><p><em>Says:</em> neutral, serious, corporate.</p><p><em>Ask for:</em> “a neo-grotesque sans like Helvetica or Inter for interface text”.</p></div></div>
+  <div class="kind"><div class="s" style="font-family:'Gill Sans', Optima, Verdana, sans-serif">Rag</div><div><h3>Humanist sans</h3><p><em>Spot it:</em> open shapes, some stroke contrast, feels handwritten underneath.</p><p><em>Says:</em> approachable, clear, human.</p><p><em>Ask for:</em> “a humanist sans like Gill Sans or Source Sans, for friendly reading text”.</p></div></div>
+  <div class="kind"><div class="s" style="font-family:Futura, 'Century Gothic', Avenir, sans-serif">Rag</div><div><h3>Geometric sans</h3><p><em>Spot it:</em> circles and straight lines, a round o, a single-storey a.</p><p><em>Says:</em> modern, clean, a little cool.</p><p><em>Ask for:</em> “a geometric sans like Futura or Poppins for headings”.</p></div></div>
+  <div class="kind"><div class="s" style="font-family:Menlo, Monaco, 'Courier New', monospace; font-size:26pt">Rag</div><div><h3>Monospace</h3><p><em>Spot it:</em> every character the same width, so letters line up in columns.</p><p><em>Says:</em> code, data, precision.</p><p><em>Ask for:</em> “a monospace like JetBrains Mono, for code blocks and IDs only”.</p></div></div>
+  <section class="wide"><h2>The words for what’s wrong</h2>
+    <table><tbody>
+      <tr><td>“It looks small”</td><td>Check the <span class="o">x-height</span>: two fonts at the same size can look very different. Ask for a larger x-height, or raise the size.</td></tr>
+      <tr><td>“It looks cramped”</td><td>Raise the <span class="o">line-height</span> (leading), or shorten the <span class="o">measure</span> (line length).</td></tr>
+      <tr><td>“The letters feel loose”</td><td>Tighten the <span class="o">letter-spacing</span> (tracking). Usually only on large headings.</td></tr>
+      <tr><td>“It looks heavy / thin”</td><td>Change the <span class="o">weight</span>: 400 regular, 500 medium, 600 semibold, 700 bold.</td></tr>
+      <tr><td>“The numbers jump about”</td><td>Ask for <span class="o">tabular figures</span>: font-variant-numeric: tabular-nums.</td></tr>
+    </tbody></table>
+  </section>
+</main>
+<footer><span>Directing Type, a typography handbook for designers who build with AI</span><span>Samples are set in fonts that ship with macOS · AI for Designers · Paul Elite</span></footer>
+</body></html>
