@@ -34,12 +34,14 @@ export const TOP_FACTS = ['Paul Elite', 'Online, 14 days'];
      outro   paragraphs after the list
      pull    one large closing line
      link    { label, href }
-     cta     a button that goes to the form */
+     cta     a button that goes to the form
+     nav     its short name in the index at the left of the page (sections without one are not listed) */
 export const SECTIONS = [
   {
     id: 'programme',
     kicker: 'A two-week intensive for designers',
     title: 'What if being a designer no longer meant being limited to design?',
+    nav: 'The idea',
     points: [
       'AI is changing what one person can accomplish. Learn to use it to design better products, build functional applications, automate your work, find clients and create new opportunities.',
       'Two weeks. Practical sessions. Real projects. A completely different way to approach your work.',
@@ -48,6 +50,7 @@ export const SECTIONS = [
   },
   {
     title: 'AI is everywhere. Knowing what to do with it is another thing.',
+    nav: 'The problem',
     prose: [
       'Every week, there’s a new AI tool, a new model, a new workflow and another person telling you that everything is about to change.',
       'You try a few tools. Generate some images. Ask ChatGPT a couple of questions. Maybe even build something with AI.',
@@ -60,6 +63,7 @@ export const SECTIONS = [
   },
   {
     title: 'AI is only as useful as the person directing it.',
+    nav: 'The philosophy',
     prose: [
       'There’s a difference between knowing how to generate something and knowing what should be generated in the first place.',
       'You can ask AI to design an interface, but do you know whether the result is any good? You can ask it to build an application, but can you recognise when something is broken? You can ask it to find potential clients, but do you know which opportunities are actually worth pursuing?',
@@ -71,6 +75,7 @@ export const SECTIONS = [
   },
   {
     title: 'So, what can you actually do with AI?',
+    nav: 'What you can do',
     lede: 'A lot more than you probably think.',
     facts: [
       ['Design beyond the blank canvas', 'Research ideas, explore visual directions, generate assets, develop interfaces and build better products with AI as part of your creative process.'],
@@ -86,6 +91,7 @@ export const SECTIONS = [
     id: 'curriculum',
     kicker: '14 days · 3 phases · one practical experience',
     title: 'A little theory. A lot of practice.',
+    nav: 'The curriculum',
     prose: [
       'The programme is designed around the things designers can actually accomplish with AI.',
       'We’ll start with understanding the tools and developing better workflows. Then we’ll move into design, product development, automation, career opportunities and business.',
@@ -137,6 +143,7 @@ export const SECTIONS = [
   },
   {
     title: 'Things we’ll build along the way.',
+    nav: 'What we’ll build',
     lede: 'Learning is much easier when you have something to experiment with. Throughout the cohort, we’ll work through practical exercises that connect AI to real design and business problems.',
     facts: [
       ['From an idea to a product', 'Research a problem, develop a product direction, design the experience and turn it into a working application.'],
@@ -148,6 +155,7 @@ export const SECTIONS = [
   },
   {
     title: 'Get familiar with the tools. Learn how to make them work together.',
+    nav: 'The tools',
     lede: 'We’ll explore a range of AI tools and platforms throughout the programme.',
     facts: [
       ['Thinking & research', 'ChatGPT · Claude · Gemini · Perplexity · NotebookLM'],
@@ -162,6 +170,7 @@ export const SECTIONS = [
   {
     kicker: 'Who is this for?',
     title: 'You don’t have to be an AI expert to get started.',
+    nav: 'Who it’s for',
     lede: 'This cohort is for designers who are curious about what’s possible and want to do more with the skills they already have.',
     facts: [
       ['Product designers', 'Take your work beyond interfaces. Research faster, prototype more effectively and build functional products.'],
@@ -176,6 +185,7 @@ export const SECTIONS = [
   {
     kicker: 'The learning experience',
     title: 'More than watching someone share their screen.',
+    nav: 'How you’ll learn',
     lede: 'I want this to be an experience where you’re actively involved in the learning process. We’ll work through concepts together, explore real examples, build things from scratch and spend time understanding why certain approaches work better than others.',
     facts: [
       ['Live sessions', 'Learn directly through demonstrations, practical walkthroughs and discussions.'],
@@ -190,6 +200,7 @@ export const SECTIONS = [
   {
     kicker: 'What you’ll leave with',
     title: 'You’ll leave with more than a certificate.',
+    nav: 'What you’ll leave with',
     lede: 'By the end of the cohort, you’ll have a collection of practical assets and experiences that you can continue building on.',
     list: [
       'A personal AI toolkit and reusable workflows.',
@@ -212,6 +223,7 @@ export const SECTIONS = [
     id: 'about',
     kicker: 'A little about the person behind this',
     title: 'Hey, I’m Paul.',
+    nav: 'About Paul',
     prose: [
       'I’m a product and web designer interested in the intersection of design, technology and business.',
       'Over the years, I’ve become increasingly interested in what happens when designers move beyond their traditional roles and start building things themselves.',
@@ -227,6 +239,7 @@ export const SECTIONS = [
   {
     kicker: 'The cohort details',
     title: 'Everything you need to know before joining.',
+    nav: 'The details',
     facts: [
       ['Duration', '14 days of intensive learning, practical sessions and project development.'],
       ['Format', 'Online, with live teaching sessions, demonstrations, guided exercises and independent project work.'],

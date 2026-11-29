@@ -103,6 +103,20 @@ export default function Register() {
     mq.addEventListener('change', follow);
     return () => mq.removeEventListener('change', follow);
   }, []);
+  const [here, setHere] = useState('');
+  useEffect(() => {
+    let frame = 0;
+    const read = () => {
+      frame = 0;
+      let now = '';
+      for (const el of document.querySelectorAll('.col main > section[id]')) if (el.getBoundingClientRect().top <= window.innerHeight * 0.35) now = el.id;
+      setHere(now);
+    };
+    const ask = () => { if (!frame) frame = requestAnimationFrame(read); };
+    read();
+    window.addEventListener('scroll', ask, { passive: true });
+    return () => { window.removeEventListener('scroll', ask); cancelAnimationFrame(frame); };
+  }, [sessions.length]);
   const switchTheme = () => {
     setDark((d) => {
       try { localStorage.setItem('cohort-theme', d ? 'light' : 'dark'); } catch { /* storage unavailable */ }
@@ -197,16 +211,28 @@ export default function Register() {
   // takes the other one from the section before it, except a curriculum phase, which stays on its parent's.
   let band = 'a';
   const nextBand = (stay = false) => { if (!stay) band = band === 'a' ? 'b' : 'a'; return band; };
+  const slug = (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const idOf = (x) => x.id || (x.nav ? slug(x.nav) : undefined);
+  // the index at the left of the page: the sections with a short name, then the form and the questions
+  const index = [...SECTIONS.filter((x) => x.nav).map((x) => ({ id: idOf(x), label: x.nav })), { id: 'join', label: 'Join' }, { id: 'faq', label: 'Questions' }];
+  // two columns under a rule, as a table: a name and what it is (the curriculum's days, the tools, the details)
+  const table = (rows, head) => (
+    <div className="col-table" role="table">
+      {head && <div className="col-tr col-th" role="row"><span role="columnheader">{head[0]}</span><span role="columnheader">{head[1]}</span></div>}
+      {rows.map(([a, b]) => <div key={a} className="col-tr" role="row"><span role="cell">{a}</span><span role="cell">{b}</span></div>)}
+    </div>
+  );
   const Section = (x, extra = {}) => (
-    <section key={x.title} className={'col-sec' + (isModule(x) ? ' col-module' : '')} data-band={nextBand(isModule(x))} {...(x.id ? { id: x.id } : {})} {...extra}>
-      {x.kicker && <p className="col-kicker">{x.kicker}</p>}
-      {isModule(x) ? <h3 className="col-h3">{x.title}</h3> : <h2 className="col-h2">{x.title}</h2>}
+    <section key={x.title} className={'col-sec' + (isModule(x) ? ' col-module' : '')} data-band={nextBand(isModule(x))} {...(idOf(x) ? { id: idOf(x) } : {})} {...extra}>
+      {isModule(x)
+        ? <h3 className="col-h3"><span>{x.title}</span><em>{x.kicker}</em></h3>
+        : <h2 className="col-h2"><span>{x.title}</span></h2>}
       {x.points && paras(x.points)}
       {x.lede && <p className="col-lede">{x.lede}</p>}
       {x.prose && paras(x.prose)}
       {x.facts && (asCards(x)
         ? <ul className="col-cards">{x.facts.map(([a, b]) => <li key={a}><strong>{a}</strong><span>{b}</span></li>)}</ul>
-        : <ul className="col-rows">{x.facts.map(([a, b]) => <li key={a}><strong>{a}</strong><span>{b}</span></li>)}</ul>)}
+        : table(x.facts, isModule(x) ? ['Day', 'What we cover'] : null))}
       {x.list && <ul className="col-list">{x.list.map((l) => <li key={l}>{l}</li>)}</ul>}
       {x.outro && paras(x.outro)}
       {x.pull && <p className="col-pull">{x.pull}</p>}
@@ -232,11 +258,18 @@ export default function Register() {
         </nav>
       </header>
 
+      {/* the index, fixed at the left on wide screens, as benji.org/stageshow has it: where you are is dark */}
+      <aside className="col-index" aria-label="On this page">
+        <a href="/" className="col-index-name">{cohort.name}</a>
+        <nav>
+          {index.map((it) => <a key={it.id} href={`#${it.id}`} aria-current={here === it.id ? 'true' : undefined}>{it.label}</a>)}
+        </nav>
+      </aside>
+
       <main>
         <section className="col-hero" data-band="a">
-          <Showcase />
           <div className="col-hero-text" data-in>
-            <p className="col-kicker">{SECTIONS[0].kicker}</p>
+            <p className="col-kicker">{cohort.name} · {SECTIONS[0].kicker}</p>
             <h1 className="col-h1">{HERO.title}</h1>
             <p className="col-lead">{HERO.lead}</p>
             <p className="col-by">
@@ -247,12 +280,16 @@ export default function Register() {
             </p>
             {cohort.open && <p className="col-hero-cta"><button type="button" className="ct-pill ct-cta" onClick={toForm}><Roll>{JOIN.button}</Roll></button></p>}
           </div>
+          <figure className="col-figure">
+            <Showcase />
+            <figcaption>The kind of interface you’ll learn to design and build. Drawn in code, and played by itself.</figcaption>
+          </figure>
         </section>
 
         <section className="col-sec col-status" data-band="a">
-          <h2 className="col-h2">Registration is {cohort.open ? 'open' : 'closed'}</h2>
+          <h2 className="col-h2"><span>Registration is {cohort.open ? 'open' : 'closed'}</span></h2>
           <p className="col-lede">{cohort.open ? `${which} of ${cohort.name}: ${TOP_FACTS[1].toLowerCase()}. ${JOIN.note}` : `Registration for ${which} is closed. The next cohort will be announced here.`}</p>
-          {details.length > 0 && <ul className="col-rows">{details.map(([a, b]) => <li key={a}><strong>{a}</strong><span>{b}</span></li>)}</ul>}
+          {details.length > 0 && table(details)}
         </section>
 
         {SECTIONS.map((x, i) => Section(i === 0 ? { ...x, kicker: undefined } : x))}
@@ -261,8 +298,7 @@ export default function Register() {
 
         <section ref={join} id="join" className="col-sec col-join" data-band={nextBand()}>
           <div className="col-join-card">
-            <p className="col-kicker">Join {which}</p>
-            <h2 className="col-h2">{JOIN.title}</h2>
+            <h2 className="col-h2"><span>{JOIN.title}</span></h2>
           {state === 'done' ? (
             <div role="status">
               <p className="col-big">You’re registered. Thanks, {v.full_name.trim().split(/\s+/)[0] || 'friend'}. Your place on {cohort.name}, {which}, is noted. We’ll reach you on {v.email.trim()} and WhatsApp with what happens next.</p>
@@ -329,8 +365,7 @@ export default function Register() {
         </section>
 
         <section id="faq" className="col-sec" data-band={nextBand()}>
-          <p className="col-kicker">Frequently asked questions</p>
-          <h2 className="col-h2">{FAQ_TITLE}</h2>
+          <h2 className="col-h2"><span>{FAQ_TITLE}</span></h2>
           <div className="ct-faq"><Faq /></div>
         </section>
         {Section(CLOSING)}
