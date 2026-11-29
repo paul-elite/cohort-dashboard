@@ -712,3 +712,24 @@ html:has(.ar) {
 .ar .gd-dir h4 { font-weight: 600; -webkit-text-stroke: 0; letter-spacing: -0.02em; }
 .ar .gd-sc-stand { font-weight: 500; -webkit-text-stroke: 0; }
 .ar .gd-step > span:last-child { font-weight: 500; }
+
+/* Hedvig Letters Sans from top to bottom (the user, 2026-11-28: "lets use the sans serif hedvig for version of
+   the handbook that comes from the cohort page, top to bottom"): the template's serif text and headings are set
+   in the sans here, with the sans's own spacing. The text examples stay in Inter. */
+.ar {
+  --serif: var(--sans);
+}
+.ar-article {
+  letter-spacing: -0.006em;
+}
+.ar-article h2,
+.ar-article h3 {
+  letter-spacing: -0.012em;
+  -webkit-text-stroke: 0.4px currentColor;
+}
+.ar-article h3 {
+  -webkit-text-stroke: 0.3px currentColor;
+}
+.ar-article :where(p, li) {
+  -webkit-text-stroke: 0;
+}
