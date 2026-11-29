@@ -9,6 +9,8 @@
      { list: [...] }               { table: { head: [a, b], rows: [[a, b], ...] } }
      { code }  code or a prompt, shown as written       { pull }  the line the chapter turns on
      { fig, caption }  a live specimen drawn by the page (see Specimen in Guide.jsx)
+     { fix }  the rule just stated, as a one-line prompt to paste into an AI tool, with a copy button (the user,
+              2026-11-28: "give the fix in a short one liner prompt with a copy button")
    and `keys`: the words in its paragraphs and lists that need special attention. The first time each appears in
    the chapter it is set in the serif (the user, 2026-11-28). Each must match the text exactly. */
 
@@ -80,6 +82,7 @@ export const CHAPTERS = [
         'Numbers. For prices and tables you want figures that share one width, so columns line up.',
         'Licence. Free for commercial use, or paid? Check before you ship, not after.',
       ] },
+      { fix: 'Check whether this font has ₦, ẹ, ọ and ṣ, and tell me any character that falls back to another font.' },
       { pull: 'Test a typeface with your own words at the real size. Never with “The quick brown fox” at 80 pixels.' },
       { h: 'With AI' },
       { p: 'Name the typeface, say where it comes from and say how it should load. Otherwise the tool will “helpfully” go back to its favourite.' },
@@ -97,10 +100,13 @@ export const CHAPTERS = [
       { fig: 'leading', caption: 'The same words at three line heights. The first is a block, the last is drifting apart, the middle one you simply read.' },
       { h: 'Size' },
       { p: 'For reading on a screen, start body text at 16 to 18 pixels. Smaller than 16 and people lean in. On phones, a form field under 16 pixels makes iPhones zoom the page when you tap it, which nobody wants.' },
+      { fix: 'Set body text to 17px, and every input, select and textarea to at least 16px.' },
       { h: 'Line height' },
       { p: 'Body text is comfortable at about 1.4 to 1.6 times its size. Tight lines blur into a block. Loose ones stop reading as a paragraph. Headings are the opposite: the bigger the type, the tighter the lines, down to about 1.05 to 1.2.' },
+      { fix: 'Set line-height to 1.5 on body text and 1.1 on headings.' },
       { h: 'Line length' },
       { p: 'Aim for 45 to 75 characters a line, around 65 if you can. Longer and the eye loses its place on the way back. In CSS you can say it directly: max-width: 65ch.' },
+      { fix: 'Limit every paragraph to max-width: 65ch.' },
       { pull: 'Longer lines need more line height. Shorter lines need less. That’s the whole relationship.' },
       { fig: 'measure', caption: 'One paragraph at three widths. Count the characters in a line: the middle one has about sixty-five.' },
       { h: 'With AI' },
@@ -117,6 +123,7 @@ export const CHAPTERS = [
     blocks: [
       { p: 'Open the code of an AI-built page and search for font sizes. You’ll find 14, 15, 16, 17, 18, 20, 22. Seven sizes where three would do, and half of them so close that nobody can tell them apart.' },
       { p: 'If two sizes look the same, the difference between them is doing no work. Hierarchy comes from sizes that are clearly different.' },
+      { fix: 'List every font-size in this project and merge any that are within 2px of each other.' },
       { h: 'Build a scale' },
       { p: 'Pick a base size and multiply by one ratio to get each step up. That’s a modular scale. With a base of 16 and a ratio of 1.25 you get 16, 20, 25, 31, 39. Every size is related to the next, and the page feels like one voice.' },
       { fig: 'scale', caption: 'A scale from one base and one ratio. Small ratios are calm and suit dense interfaces. Large ones are dramatic and suit marketing pages.' },
@@ -129,6 +136,7 @@ export const CHAPTERS = [
       ] } },
       { h: 'Size is not the only tool' },
       { p: 'Weight and colour make hierarchy too, more quietly. A label in a softer grey steps back without shrinking. A heading at the body’s size, only heavier, can be enough. The strongest pages often use few sizes and let weight and tone do the rest.' },
+      { fix: 'Use at most three font sizes on this screen. Do the rest of the hierarchy with weight and a softer text colour.' },
       { h: 'With AI' },
       { p: 'Don’t ask for sizes one at a time. Ask for the system, as named values, and tell it to use nothing else.' },
       { code: 'Define a type scale as CSS variables: base 16px, ratio 1.25, five steps\n(--text-sm, --text-base, --text-lg, --text-xl, --text-2xl).\nUse only these variables for font-size anywhere in the project.\nTwo weights only: 400 and 600.' },
@@ -148,6 +156,7 @@ export const CHAPTERS = [
       { fig: 'rhythm', caption: 'Every gap is a part or a multiple of the 24px line. Nothing is spaced by feel.' },
       { h: 'Closer means related' },
       { p: 'A heading belongs to the text under it, not the text above it. So the space above a heading should be bigger than the space below it, at least double. This one rule fixes a surprising number of generated pages, where headings float exactly halfway between two paragraphs like they can’t decide.' },
+      { fix: 'Give every heading at least twice as much space above it as below it.' },
       { pull: 'Space is how you show what belongs together. Tight means same thing. Loose means new thing.' },
       { h: 'With AI' },
       { code: 'Spacing scale as CSS variables: 4, 8, 12, 24, 48, 72, 96px.\nUse only these for margin, padding and gap.\nHeadings: 48px above, 12px below.\nParagraphs: 24px apart. Sections: 96px apart.' },
@@ -161,6 +170,7 @@ export const CHAPTERS = [
     title: 'Pairing typefaces, and when not to',
     blocks: [
       { p: 'Here’s the advice nobody wants: you probably need one typeface. One good family with a few weights can carry an entire product. Most of the sites you admire do exactly this.' },
+      { fix: 'Use one typeface family across the whole project and remove any others.' },
       { p: 'Add a second only when it has a job the first can’t do.' },
       { h: 'Jobs a second typeface can have' },
       { list: [
@@ -194,6 +204,7 @@ export const CHAPTERS = [
         'Keep inputs at 16px or more on phones.',
         'Long words break layouts. A headline with one very long word will overflow a narrow screen. Test with your longest real word.',
       ] },
+      { fix: 'Check every page at 375px wide and fix anything that overflows or scrolls sideways.' },
       { pull: 'Design the type on a phone first. It’s easier to give type more room than to take room away.' },
       { h: 'With AI' },
       { p: 'AI tools usually build for a wide screen and treat phones as an afterthought. Reverse the order in your brief, then look at the result at 375 pixels wide before anything else.' },
@@ -220,6 +231,7 @@ export const CHAPTERS = [
       ] } },
       { h: 'The currency sign is a detail too' },
       { p: 'If you’re building for Nigeria, set a price with ₦ in your chosen font and look hard at it. In many fonts the sign is missing and comes from a different font, slightly the wrong size and weight. If it does, pick a font that has it or style it on purpose.' },
+      { fix: 'Render ₦1,500 in our body font and tell me if the ₦ comes from a fallback font.' },
       { h: 'With AI' },
       { p: 'These make a perfect last pass, because they’re mechanical and a model can apply them everywhere at once.' },
       { code: 'Typography polish pass, change nothing else:\n- curly quotes and apostrophes in all visible text\n- a real ellipsis character\n- tabular-nums on all prices, tables and counters\n- text-wrap: balance on headings, text-wrap: pretty on paragraphs\n- letter-spacing 0.05em on uppercase labels, -0.02em on headings over 32px' },
@@ -246,6 +258,7 @@ export const CHAPTERS = [
         'Sans-serifs mostly don’t need them. Their f is short enough to miss the i. If nothing collides, there is nothing to fix.',
         'Search and copy still work. A ligature is only a drawing, the text underneath is still two letters. That is true for a font’s own ligatures. It is not true if somebody pasted in the single ligature character, so never do that.',
       ] },
+      { fix: 'Remove letter-spacing from all body text. Keep it only on uppercase labels and large headings.' },
       { pull: 'A good ligature is one nobody notices. If you can see it, it’s decoration.' },
       { h: 'With AI' },
       { p: 'An AI won’t think about ligatures at all, which is mostly fine because the default is right. What you’re checking for is the two ways it breaks them: tracking on body text, and decorative ligatures switched on because it “looked premium”.' },
@@ -266,6 +279,7 @@ export const CHAPTERS = [
       { fig: 'smallcaps', caption: 'Full capitals, then capitals simply shrunk, then a stand-in for a font with no small caps: smaller, slightly heavier, tracked out.' },
       { h: 'If your font has none' },
       { p: 'Most interface fonts don’t. So do what the third line does. Set the label in capitals, a size or two under the text, add a little tracking and step the weight up one notch. It isn’t small caps. It does the same job honestly.' },
+      { fix: 'Set section labels in uppercase at 12px, weight 500, letter-spacing 0.06em. Don’t use font-variant-caps.' },
       { h: 'Numbers have cases too' },
       { p: 'Some fonts carry two sets of numbers. Lining figures are all the height of capitals, 2026 standing tall. Old-style figures rise and drop like lowercase letters, so a year sits quietly in a sentence. Use old-style in running text if your font has them, lining in headings and interfaces, and tabular wherever numbers stack in a column.' },
       { pull: 'Capitals for the start of things. Small caps for things in the middle that shouldn’t interrupt.' },
@@ -323,6 +337,7 @@ export const CHAPTERS = [
       { pull: 'Constraints beat adjectives. Give the model numbers and a list of things it must not do.' },
       { h: 'Keep it where the tool will read it' },
       { p: 'Put the spec in a file in your project, DESIGN.md or the tool’s own rules file, so it’s read at the start of every session. A spec you paste once is forgotten by the tenth message. A spec in the project is applied every time.' },
+      { fix: 'Save this type spec as DESIGN.md in the project root and read it at the start of every session.' },
       { h: 'Show, don’t only tell' },
       { p: 'Models copy what they see. If you have a page you love, attach a screenshot and say exactly what to take from it: “match the heading sizes and spacing in this image, not its colours or layout”. One good reference is worth a paragraph of description.' },
     ],
@@ -347,6 +362,7 @@ export const CHAPTERS = [
         'The tool’s favourite typeface, whatever you asked for.',
         'Straight quotes and three dots.',
       ] },
+      { fix: 'Audit this page’s type for full-width paragraphs, centred body text, near-duplicate sizes, uneven heading spacing, overused bold and pale text. List each one with where it is.' },
       { h: 'A review in four passes' },
       { table: { head: ['Pass', 'What you’re asking'], rows: [
         ['1. Squint', 'With your eyes half closed, is it obvious what’s most important, then second, then the rest?'],

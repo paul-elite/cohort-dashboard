@@ -171,12 +171,44 @@ function keyed(text, left) {
   return out;
 }
 
+/* A button that copies a piece of text, and says so for a moment. Where the clipboard isn't available (an old
+   browser, a page not served securely) the text is selected instead, ready for Cmd/Ctrl+C. */
+function Copy({ text, target }) {
+  const [done, setDone] = useState(false);
+  const timer = useRef(0);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(text); } catch {
+      const el = target?.current; if (el) { const r = document.createRange(); r.selectNodeContents(el); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+      return;
+    }
+    setDone(true); clearTimeout(timer.current); timer.current = setTimeout(() => setDone(false), 1600);
+  };
+  return (
+    <button type="button" className="gd-copy" onClick={copy} data-done={done || undefined} aria-label={done ? 'Copied' : 'Copy the prompt'}>
+      <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        {done ? <path d="m3.5 8.5 3 3 6-7" /> : <><rect x="5.5" y="5.5" width="8" height="8" rx="2" /><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1H3.5a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h.5" /></>}
+      </svg>
+      <span aria-live="polite">{done ? 'Copied' : 'Copy'}</span>
+    </button>
+  );
+}
+function Fix({ text }) {
+  const ref = useRef(null);
+  return <div className="gd-fix"><span className="gd-fix-tag">Prompt</span><p ref={ref}>{text}</p><Copy text={text} target={ref} /></div>;
+}
+function Code({ text }) {
+  const ref = useRef(null);
+  return <div className="gd-codewrap"><pre className="gd-code"><code ref={ref}>{text}</code></pre><Copy text={text} target={ref} /></div>;
+}
+
 function Block({ b, left }) {
+  if (b.fix) return <Fix text={b.fix} />;
   if (b.p) return <p>{keyed(b.p, left)}</p>;
   if (b.h) return <h3 className="gd-h3">{b.h}</h3>;
   if (b.pull) return <p><mark>{b.pull}</mark></p>;
   if (b.list) return <ul className="col-list">{b.list.map((l) => <li key={l}>{keyed(l, left)}</li>)}</ul>;
-  if (b.code) return <pre className="gd-code"><code>{b.code}</code></pre>;
+  if (b.code) return <Code text={b.code} />;
   if (b.table) {
     const three = b.table.head.length === 3;
     return (
@@ -290,7 +322,7 @@ export default function Guide() {
             </ul>
             <h3 className="gd-h3">{SKILL.howTitle}</h3>
             <p>{SKILL.how}</p>
-            <pre className="gd-code"><code>{SKILL.code}</code></pre>
+            <Code text={SKILL.code} />
             <p>{SKILL.outro}</p>
           </section>
 

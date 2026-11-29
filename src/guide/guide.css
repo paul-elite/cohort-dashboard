@@ -763,3 +763,74 @@ html:has(.ar) {
   color: #111;
   -webkit-text-stroke: 0.15px currentColor;
 }
+
+/* ---- a fix, as a one-line prompt you can copy: a white chip in the text column ---- */
+.ar .gd-fix {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 10px;
+  margin: 1.1rem 0;
+  padding: 9px 9px 9px 12px;
+  border-radius: 10px;
+  background: #fffefb;
+  box-shadow: 0 0 0 0.5px rgba(130, 100, 20, 0.24);
+}
+.ar .gd-fix-tag {
+  padding-top: 3px;
+  color: rgba(0, 0, 0, 0.4);
+  font-size: 11px;
+  line-height: 18px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.ar .gd-fix p {
+  margin: 0;
+  padding-top: 2px;
+  color: #111;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0;
+  -webkit-text-stroke: 0;
+}
+.ar .gd-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 7px;
+  background: rgba(0, 0, 0, 0.05);
+  color: #545454;
+  font: 12px/16px 'Hedvig Letters Sans', system-ui, sans-serif;
+  letter-spacing: 0;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease, transform 120ms ease-out;
+}
+.ar .gd-copy:hover { background: rgba(0, 0, 0, 0.09); color: #111; }
+.ar .gd-copy:active { transform: scale(0.97); }
+.ar .gd-copy[data-done] { color: #1f7a3d; }
+.ar .gd-copy:focus-visible { outline: 2px solid #1084fe; outline-offset: 2px; }
+/* the longer prompts and code: the same button at the top right */
+.ar .gd-codewrap {
+  position: relative;
+  margin: 1.1rem 0;
+}
+.ar .gd-codewrap pre {
+  margin: 0;
+  padding-right: 84px;
+}
+.ar .gd-codewrap .gd-copy {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: rgba(0, 0, 0, 0.06);
+}
+@media (max-width: 520px) {
+  .ar .gd-fix { grid-template-columns: minmax(0, 1fr) auto; }
+  .ar .gd-fix-tag { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ar .gd-copy { transition: none; }
+}
