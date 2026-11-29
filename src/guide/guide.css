@@ -743,3 +743,12 @@ html:has(.ar) {
 .ar-article h3 {
   letter-spacing: 0.004em;
 }
+
+/* and on the body text (the user, 2026-11-28): from -0.006em to 0.006em. Tables and the cards follow. */
+.ar-article {
+  letter-spacing: 0.006em;
+}
+.ar .col-table,
+.ar ul.gd-sheets {
+  letter-spacing: 0.004em;
+}
