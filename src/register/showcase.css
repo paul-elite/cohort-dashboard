@@ -5,7 +5,7 @@
   --sw-ground: #f4f4f3;
   --sw-grid: rgba(0, 0, 0, 0.055);
   --sw-ink: #1f1f1f;
-  --sw-quiet: #7a7a78;
+  --sw-quiet: #696967; /* 5:1 on the grid paper; #7a7a78 was 3.9:1 */
   --sw-well: #ececea;
   --sw-edge: rgba(0, 0, 0, 0.1);
   --sw-shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 6px 16px -8px rgba(0, 0, 0, 0.16);
@@ -23,6 +23,7 @@
   user-select: none;
 }
 html.lp-doc[data-tone="neutral"] .sw {
+  --sw-up: #4ade80; /* the rise figure, light enough for the dark sheet */
   --sw-surface: #1e1e1e;
   --sw-ground: #151515;
   --sw-grid: rgba(255, 255, 255, 0.05);
@@ -495,7 +496,7 @@ html.lp-doc[data-tone="neutral"] .sw {
   margin-left: 0.25em;
   font-style: normal;
   font-size: 0.72em;
-  color: #16a34a;
+  color: var(--sw-up, #15803d);
 }
 .sw-chart svg {
   position: absolute;
@@ -544,7 +545,7 @@ html.lp-doc[data-tone="neutral"] .sw {
   display: inline-flex;
   align-items: center;
   gap: 0.35em;
-  color: #16a34a;
+  color: var(--sw-up, #15803d);
 }
 .sw-caret {
   width: 1.5px;
@@ -646,3 +647,6 @@ html.lp-doc[data-tone="neutral"] .sw {
     animation: none !important;
   }
 }
+
+/* on the dark sheet the chosen tab wears the brighter orange, as links do: the deep one was 3.5:1 there */
+html.lp-doc[data-tone="neutral"] .sw-tabs > span[data-on] { color: #f26a2e; }
