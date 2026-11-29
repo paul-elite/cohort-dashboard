@@ -123,7 +123,7 @@ const Tells = () => (
       <span className="gd-note">Directed</span>
       <h4>Design it. Then build it yourself.</h4>
       <p>A two-week cohort for designers who want to ship real products with AI.</p>
-      <small>Starts in January. 14 days.</small>
+      <small>Six sessions: four classes, two practicals.</small>
     </div>
   </div>
 );

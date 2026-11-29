@@ -22,7 +22,8 @@ export const CONTENTS = [
   { label: 'About', href: '#about' },
   { label: 'FAQ', href: '#faq' },
 ];
-export const TOP_FACTS = ['Paul Elite', 'Online, 14 days'];
+// The format (the user, 2026-11-28): six sessions in two weeks, four classes and two practicals.
+export const TOP_FACTS = ['Paul Elite', 'Online, 6 sessions in 2 weeks'];
 
 /* The page, top to bottom. Each section: a title, then any of
      kicker  a small line above the title
@@ -44,7 +45,7 @@ export const SECTIONS = [
     nav: 'The idea',
     points: [
       'AI is changing what one person can accomplish. Learn to use it to design better products, build functional applications, automate your work, find clients and create new opportunities.',
-      'Two weeks. Practical sessions. Real projects. A completely different way to approach your work.',
+      'Two weeks. Six sessions: four classes and two practicals. Real projects. A completely different way to approach your work.',
       'No prior AI expertise required. Just curiosity and a willingness to build.',
     ],
   },
@@ -89,7 +90,7 @@ export const SECTIONS = [
   },
   {
     id: 'curriculum',
-    kicker: '14 days · 3 phases · one practical experience',
+    kicker: '2 weeks · 6 sessions · 4 classes, 2 practicals',
     title: 'A little theory. A lot of practice.',
     nav: 'The curriculum',
     prose: [
@@ -241,8 +242,8 @@ export const SECTIONS = [
     title: 'Everything you need to know before joining.',
     nav: 'The details',
     facts: [
-      ['Duration', '14 days of intensive learning, practical sessions and project development.'],
-      ['Format', 'Online, with live teaching sessions, demonstrations, guided exercises and independent project work.'],
+      ['Duration', 'Two weeks: six sessions, made up of four classes and two practicals.'],
+      ['Format', 'Online. Classes are live teaching and demonstrations. Practicals are guided, hands-on sessions. Project work continues between them.'],
       ['Access', 'You’ll have access to the learning resources, assignments and cohort community throughout the programme.'],
       ['Experience level', 'Designed for beginners and experienced designers alike. No previous AI or coding experience is required.'],
       ['What you’ll need', 'A computer, an internet connection, curiosity and a willingness to experiment.'],
@@ -261,8 +262,8 @@ export const JOIN = {
     'Join a group of designers learning to work differently, build independently and create opportunities with AI.',
   ],
   included: [
-    '14 days of intensive learning.',
-    'Live practical sessions.',
+    'Six sessions over two weeks.',
+    'Four live classes and two practicals.',
     'Guided assignments and projects.',
     'Access to the cohort community.',
     'Practical resources and workflows.',
