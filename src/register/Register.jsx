@@ -89,29 +89,26 @@ export default function Register() {
       .then(({ data }) => { if (Array.isArray(data)) setSessions(data); });
   }, []);
   useEffect(() => { document.title = `${cohort.name}${cohort.number ? ' · Cohort #' + cohort.number : ''}`; }, [cohort]);
-  // The page's background follows the section under the middle of the window, as piqy.eu's does (measured there
-  // 2026-11-28): pale blue over the headline, the warmer neutral once the first row passes the middle. The colour
-  // itself, and its 0.4s change, are in the style sheet (html[data-tone]).
+  // Light and dark (the user, 2026-11-28: "lets have a light and dark mode"). The page opens in the visitor's own
+  // choice if they made one here before, else in their system's setting (main.jsx sets it before anything is
+  // drawn), and follows the system if it changes while no choice is saved. The button in the bar switches it and
+  // remembers. (Before this the page went dark as it scrolled past the opening; that is gone.)
+  const [dark, setDark] = useState(() => document.documentElement.dataset.tone === 'neutral');
   useEffect(() => {
-    const root = document.documentElement;
-    let frame = 0;
-    const read = () => {
-      frame = 0;
-      let tone = 'tint';
-      for (const el of document.querySelectorAll('.ct [data-tone]')) if (el.getBoundingClientRect().top <= window.innerHeight / 2) tone = el.dataset.tone;
-      if (root.dataset.tone !== tone) root.dataset.tone = tone;
-    };
-    const ask = () => { if (!frame) frame = requestAnimationFrame(read); };
-    // the top row's height, for the first screen (the hero fills the rest of the window)
-    const top = document.querySelector('.ct-top');
-    const size = () => { if (top) root.style.setProperty('--top', `${top.offsetHeight}px`); };
-    size();
-    window.addEventListener('resize', size);
-    read();
-    window.addEventListener('scroll', ask, { passive: true });
-    window.addEventListener('resize', ask);
-    return () => { window.removeEventListener('scroll', ask); window.removeEventListener('resize', ask); cancelAnimationFrame(frame); window.removeEventListener('resize', size); root.style.removeProperty('--top'); delete root.dataset.tone; };
-  }, [sessions.length, state]);
+    document.documentElement.dataset.tone = dark ? 'neutral' : 'tint';
+  }, [dark]);
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const follow = (e) => { let saved = null; try { saved = localStorage.getItem('cohort-theme'); } catch { /* none */ } if (!saved) setDark(e.matches); };
+    mq.addEventListener('change', follow);
+    return () => mq.removeEventListener('change', follow);
+  }, []);
+  const switchTheme = () => {
+    setDark((d) => {
+      try { localStorage.setItem('cohort-theme', d ? 'light' : 'dark'); } catch { /* storage unavailable */ }
+      return !d;
+    });
+  };
 
   // each block rises in as it arrives
   useEffect(() => {
@@ -167,7 +164,7 @@ export default function Register() {
   const letter = (i) => `(${String.fromCharCode(65 + i)})`;
   // a section: a hairline, a large title at the left, its content from the middle of the page
   const Row = (title, children, extra = {}, kicker = null) => (
-    <section key={title} className="ct-row-sec" data-in data-tone="neutral" {...extra}>
+    <section key={title} className="ct-row-sec" data-in {...extra}>
       <div className="ct-row-head">
         {kicker && <p className="ct-kicker">{kicker}</p>}
         <h2 className="ct-l">{title}</h2>
@@ -195,8 +192,13 @@ export default function Register() {
   const isModule = (x) => /^(Phase|The implementation)/.test(x.kicker || '');
   // short sets of four or six read best as cards, two across; longer or odd ones as a list
   const asCards = (x) => x.facts && !isModule(x) && (x.facts.length === 4 || x.facts.length === 6);
+  // The page is banded (the user, 2026-11-28): sections alternate between two grounds, white and grey in light
+  // mode, two darks in dark mode. The opening and "Registration is open" share the first; every section after
+  // takes the other one from the section before it, except a curriculum phase, which stays on its parent's.
+  let band = 'a';
+  const nextBand = (stay = false) => { if (!stay) band = band === 'a' ? 'b' : 'a'; return band; };
   const Section = (x, extra = {}) => (
-    <section key={x.title} className={'col-sec' + (isModule(x) ? ' col-module' : '')} data-in data-tone="neutral" {...(x.id ? { id: x.id } : {})} {...extra}>
+    <section key={x.title} className={'col-sec' + (isModule(x) ? ' col-module' : '')} data-band={nextBand(isModule(x))} {...(x.id ? { id: x.id } : {})} {...extra}>
       {x.kicker && <p className="col-kicker">{x.kicker}</p>}
       {isModule(x) ? <h3 className="col-h3">{x.title}</h3> : <h2 className="col-h2">{x.title}</h2>}
       {x.points && paras(x.points)}
@@ -218,37 +220,46 @@ export default function Register() {
       <header className="col-bar">
         <a href="/" className="ct-link ct-name"><Roll>{cohort.name}</Roll></a>
         <nav className="col-nav" aria-label="Site">
-          <a href="/dashboard" className="ct-link"><Roll>Cohort space</Roll></a>
+          <button type="button" className="col-theme" onClick={switchTheme} aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'} aria-pressed={dark}>
+            <svg viewBox="0 0 24 24" aria-hidden="true" data-dark={dark || undefined}>
+              <circle className="col-sun" cx="12" cy="12" r="4.2" />
+              <g className="col-rays"><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" /></g>
+              <path className="col-moon" d="M20 14.2A8 8 0 0 1 9.8 4a8 8 0 1 0 10.2 10.2z" />
+            </svg>
+          </button>
+          <a href="/dashboard" className="col-ghost"><Roll>Cohort space</Roll></a>
           <button type="button" className="ct-pill" onClick={toForm}><Roll>{JOIN.button}</Roll></button>
         </nav>
       </header>
 
       <main>
-        <section className="col-hero" data-tone="tint">
+        <section className="col-hero" data-band="a">
           <Showcase />
           <div className="col-hero-text" data-in>
             <p className="col-kicker">{SECTIONS[0].kicker}</p>
             <h1 className="col-h1">{HERO.title}</h1>
             <p className="col-lead">{HERO.lead}</p>
             <p className="col-by">
-              <span className="col-dot" aria-hidden="true" />
-              Taught by <a href="https://paulelite.com" target="_blank" rel="noreferrer" className="ct-link"><Roll>{TOP_FACTS[0]}</Roll></a>
+              <a href="https://paulelite.com" target="_blank" rel="noreferrer" className="col-byline">
+                <span className="col-dot" aria-hidden="true" />
+                <span>by {TOP_FACTS[0]}</span>
+              </a>
             </p>
+            {cohort.open && <p className="col-hero-cta"><button type="button" className="ct-pill ct-cta" onClick={toForm}><Roll>{JOIN.button}</Roll></button></p>}
           </div>
         </section>
 
-        <section className="col-sec col-status" data-in data-tone="tint">
+        <section className="col-sec col-status" data-band="a">
           <h2 className="col-h2">Registration is {cohort.open ? 'open' : 'closed'}</h2>
           <p className="col-lede">{cohort.open ? `${which} of ${cohort.name}: ${TOP_FACTS[1].toLowerCase()}. ${JOIN.note}` : `Registration for ${which} is closed. The next cohort will be announced here.`}</p>
           {details.length > 0 && <ul className="col-rows">{details.map(([a, b]) => <li key={a}><strong>{a}</strong><span>{b}</span></li>)}</ul>}
-          {cohort.open && <p className="col-cta"><button type="button" className="ct-pill ct-cta" onClick={toForm}><Roll>{JOIN.button}</Roll></button></p>}
         </section>
 
         {SECTIONS.map((x, i) => Section(i === 0 ? { ...x, kicker: undefined } : x))}
         {sessions.length > 0 && Section({ title: `${sessions.length} ${sessions.length === 1 ? 'session' : 'sessions'}`, facts: sessions.map((x) => [dayOf(x.date), x.title]) })}
         {QUOTES.length > 0 && Section({ title: 'What people said', prose: QUOTES.map((q) => `“${plain(q.text)}” ${q.name}, ${q.role}`) })}
 
-        <section ref={join} id="join" className="col-sec col-join" data-in data-tone="neutral">
+        <section ref={join} id="join" className="col-sec col-join" data-band={nextBand()}>
           <div className="col-join-card">
             <p className="col-kicker">Join {which}</p>
             <h2 className="col-h2">{JOIN.title}</h2>
@@ -317,7 +328,7 @@ export default function Register() {
           </div>
         </section>
 
-        <section id="faq" className="col-sec" data-in data-tone="neutral">
+        <section id="faq" className="col-sec" data-band={nextBand()}>
           <p className="col-kicker">Frequently asked questions</p>
           <h2 className="col-h2">{FAQ_TITLE}</h2>
           <div className="ct-faq"><Faq /></div>

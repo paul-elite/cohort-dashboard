@@ -25,7 +25,7 @@ html.lp-doc body {
    itself on the dark. It replaced seyi.dev's orange #cb450c. */
 /* 2026-11-28, the user: the first background is piqy's warm neutral #f4f4f4 (was its pale blue #eef3ff), and the
    accent is seyi.dev's orange #cb450c (was piqy's blue #255af6); a brighter orange for links on the dark. */
-html.lp-doc { background: #f4f4f4; transition: background-color 0.4s cubic-bezier(0.32, 0.72, 0, 1); }
+html.lp-doc { background: #f4f4f4; }
 /* Scrolled, the page takes seyi.dev's colours (the user, 2026-11-28; measured there): its near-black #111, its
    #777 for the large type and the quiet text, its #aaa for the reading text. Before this it was a warm dark grey
    #2d2923, and before that piqy's #f4f4f4. */

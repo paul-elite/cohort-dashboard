@@ -26,6 +26,14 @@ function Notice({ title, body, action }) {
 if (path === '' || path === '/register') {
   // a long page that scrolls, unlike the dashboard's window (workspace.css locks html and body to the screen)
   document.documentElement.classList.add('lp-doc');
+  // light or dark (2026-11-28): the visitor's own choice if they made one, else their system's. The style
+  // sheet's dark rules hang on data-tone="neutral", a name left from when the page darkened as it scrolled.
+  {
+    let saved = null;
+    try { saved = localStorage.getItem('cohort-theme'); } catch { /* storage unavailable */ }
+    const dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.dataset.tone = dark ? 'neutral' : 'tint';
+  }
   import('./register/Register.jsx').then(({ default: Register }) => root.render(<React.StrictMode><Register /></React.StrictMode>));
 } else if (path === '/admin' || path.startsWith('/admin/')) {
   import('./admin/Admin.jsx').then(({ default: Admin }) => root.render(<React.StrictMode><Admin /></React.StrictMode>));

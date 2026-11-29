@@ -4,39 +4,78 @@
    top right). This file is the layout; the colours, the links, the buttons, the form's fields, the questions and
    the showcase are still register.css, whose old two-column rules no longer have anything to apply to. */
 .ct.col {
-  --column: 700px;
-  --card: #fff;
+  --column: 720px;
   /* the sizes register.css reads, fixed here: this layout doesn't scale its type with the window */
-  --xl: 48px;
-  --l: 26px;
-  --body: 17px;
+  /* interfaces.dev's scale: 18/29 reading text, 24/32 headings, 14px labels */
+  --xl: 52px;
+  --l: 24px;
+  --body: 18px;
   --small: 14px;
   --pad: 20px;
-  padding: 0 var(--pad);
+  /* the sections run edge to edge, as bands, and hold their own side padding */
+  padding: 0;
   font-size: var(--body);
-  line-height: 1.6;
+  line-height: 1.625;
   letter-spacing: -0.008em;
   word-spacing: normal;
 }
-html.lp-doc[data-tone="neutral"] .ct.col {
-  --card: rgba(255, 255, 255, 0.045);
-  --dark: #ededed;
-  --ink: #a6a6a6;
-  --dim: #777;
-  --name: #ededed;
+/* LIGHT AND DARK (the user, 2026-11-28: "use this to refine what we already have, lets have a light and dark
+   mode", interfaces.dev; its values measured there in both modes). The page no longer darkens as it scrolls: it is
+   one or the other, by the visitor's choice or their system's. Dark still hangs on data-tone="neutral".
+
+   The greys, strongest first (three steps, as before, now interfaces.dev's):
+     --dark  headings and emphasis          #1f1f1f   dark mode #eeeeee
+     --ink   reading text                   #454545             #cfcfcf
+     --dim   labels, hints, the footer      #707070             #8c8c8c
+   The orange stays the accent.
+
+   BANDS (the user, same day: "let the light mode alternate between white and grey and the dark mode, in its own
+   right"): sections alternate between two grounds, data-band a and b (set in the page).
+     light   a #ffffff   b #f4f4f4        dark   a #101010   b #181818
+   A card always takes the other ground's tone, so it stands off whichever band it is on. */
+html.lp-doc {
+  background: #fff;
+  color-scheme: light;
 }
-/* The order of the greys (the user, 2026-11-28: "the hierarchy of the color usage feels quite a bit off"; it was:
-   headings in the pale #777 and the reading text in the strong grey, upside down). Now three steps, strongest
-   first, as animations.dev has them:
-     --dark  headings, and whatever a paragraph leans on: card and row titles, a section's closing line, the
-             questions, what is typed into the form            #1f1f1f on the light ground, #ededed on the dark
-     --ink   the reading text                                   #5a5a5a, #a6a6a6
-     --dim   labels, captions, hints, the footer                #777 on both (seyi.dev's grey) */
+html.lp-doc[data-tone="neutral"] {
+  background: #101010;
+  color-scheme: dark;
+}
 .ct.col {
   --dark: #1f1f1f;
-  --ink: #5a5a5a;
-  --dim: #777;
+  --ink: #454545;
+  --dim: #707070;
   --name: #1f1f1f;
+  --line: rgba(0, 0, 0, 0.09);
+  --a: #fff;
+  --b: #f4f4f4;
+  --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px -16px rgba(0, 0, 0, 0.12);
+  --bar: rgba(255, 255, 255, 0.82);
+  --link: #c9440c;
+}
+html.lp-doc[data-tone="neutral"] .ct.col {
+  --dark: #eeeeee;
+  --ink: #cfcfcf;
+  --dim: #8c8c8c;
+  --name: #eeeeee;
+  --line: rgba(255, 255, 255, 0.1);
+  --a: #101010;
+  --b: #181818;
+  --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --bar: rgba(16, 16, 16, 0.82);
+  --link: #f26a2e;
+}
+.ct.col [data-band="a"] {
+  --band: var(--a);
+  --card: var(--b);
+}
+.ct.col [data-band="b"] {
+  --band: var(--b);
+  --card: var(--a);
+}
+/* the bar's quiet buttons sit on the first ground */
+.ct.col .col-bar {
+  --card: var(--b);
 }
 .ct.col .col-cards strong,
 .ct.col .col-rows strong,
@@ -60,10 +99,13 @@ html.lp-doc[data-tone="neutral"] .ct.col {
 .ct.col .ct-form-lead > p:first-child {
   color: var(--ink);
 }
+/* a band: the full width of the window in its ground, its contents held to the column by its own padding */
 .ct.col main > section,
 .ct.col .col-foot {
-  max-width: var(--column);
-  margin-inline: auto;
+  --side: max(var(--pad), calc((100% - var(--column)) / 2));
+  margin: 0;
+  padding: 96px var(--side);
+  background: var(--band, var(--a));
 }
 /* register.css zeroes the margins of p, ul, h1 and h2 inside .ct with one class and one element; h3 joins them
    here, and every spacing rule below is written from .ct.col so that it outranks that reset */
@@ -86,18 +128,77 @@ html.lp-doc[data-tone="neutral"] .ct.col {
   padding: 14px 20px;
   font-size: var(--small);
   /* the page's own ground, a little see-through with a blur, so the writing passes under it unread */
-  background: rgba(244, 244, 244, 0.86);
+  background: var(--bar);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
-  transition: background-color 0.4s cubic-bezier(0.32, 0.72, 0, 1);
-}
-html.lp-doc[data-tone="neutral"] .col-bar {
-  background: rgba(17, 17, 17, 0.86);
 }
 .ct.col .col-nav {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 8px;
+}
+/* the quiet button beside the orange one, and the light/dark switch: a card's surface with a hairline */
+.ct.col .col-ghost,
+.ct.col .col-theme {
+  display: inline-grid;
+  place-items: center;
+  height: 32px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--line), 0 1px 2px rgba(0, 0, 0, 0.04);
+  color: var(--dark);
+  font-size: var(--small);
+  line-height: 24px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 120ms ease-out, box-shadow 160ms ease;
+}
+.ct.col .col-ghost:hover,
+.ct.col .col-theme:hover {
+  box-shadow: 0 0 0 1px var(--dim), 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+.ct.col .col-ghost:active,
+.ct.col .col-theme:active {
+  transform: scale(0.97);
+}
+.ct.col .col-ghost:hover .ct-roll > span {
+  transform: translateY(-100%);
+}
+.ct.col .col-theme {
+  width: 32px;
+  padding: 0;
+}
+.ct.col .col-theme svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  overflow: visible;
+}
+/* the sun turns and shrinks away as the moon comes round, and back */
+.ct.col .col-sun,
+.ct.col .col-rays,
+.ct.col .col-moon {
+  transform-origin: 12px 12px;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease;
+}
+.ct.col .col-moon {
+  opacity: 0;
+  transform: rotate(-70deg) scale(0.6);
+}
+.ct.col svg[data-dark] .col-sun,
+.ct.col svg[data-dark] .col-rays {
+  opacity: 0;
+  transform: rotate(70deg) scale(0.5);
+}
+.ct.col svg[data-dark] .col-moon {
+  opacity: 1;
+  transform: none;
 }
 .ct.col .col-nav .ct-link {
   color: var(--dim);
@@ -126,6 +227,7 @@ html.lp-doc[data-tone="neutral"] .col-bar {
   line-height: 24px;
 }
 .ct.col .col-nav .ct-pill {
+  height: 32px;
   padding: 4px 14px;
   font-size: var(--small);
 }
@@ -148,8 +250,9 @@ html.lp-doc[data-tone="neutral"] .col-bar {
 
 /* ---- the opening: the showcase, then everything centred under it ---- */
 .ct.col main > .col-hero {
-  max-width: 1040px;
+  --side: max(var(--pad), calc((100% - 1040px) / 2));
   padding-top: 104px;
+  padding-bottom: 0;
   text-align: center;
 }
 .ct.col .col-hero .sc {
@@ -170,7 +273,7 @@ html.lp-doc[data-tone="neutral"] .col-bar {
 .ct.col .col-h1 {
   margin-top: 14px;
   color: var(--dark);
-  font-size: clamp(34px, 4.4vw, 48px);
+  font-size: clamp(34px, 4.6vw, var(--xl));
   font-weight: 400;
   -webkit-text-stroke: 0.0125em currentColor;
   line-height: 1.08;
@@ -194,6 +297,29 @@ html.lp-doc[data-tone="neutral"] .col-bar {
   color: var(--dim);
   font-size: var(--small);
 }
+/* "by Paul Elite" as a small pill, as interfaces.dev sets its author */
+.ct.col .col-byline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px 5px 6px;
+  border-radius: 999px;
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--line), 0 1px 2px rgba(0, 0, 0, 0.04);
+  color: var(--dark);
+  text-decoration: none;
+  transition: box-shadow 160ms ease;
+}
+.ct.col .col-byline:hover {
+  box-shadow: 0 0 0 1px var(--dim), 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+.ct.col .col-hero-cta {
+  margin-top: 22px;
+}
+.ct.col .col-hero-cta .ct-pill {
+  padding: 9px 22px;
+  font-size: 16px;
+}
 .ct.col .col-dot {
   width: 18px;
   height: 18px;
@@ -203,14 +329,18 @@ html.lp-doc[data-tone="neutral"] .col-bar {
 
 /* ---- a section: a heading and what follows it, each piece a step under the last ---- */
 .ct.col .col-sec {
-  margin-top: 104px;
-  scroll-margin-top: 72px;
+  scroll-margin-top: 40px;
 }
+/* "Registration is open" shares the opening's band and sits close under it */
 .ct.col main > .col-status {
-  margin-top: 80px;
+  padding-top: 72px;
 }
+/* a curriculum phase stays on its parent's band, so the two close up */
 .ct.col main > .col-module {
-  margin-top: 60px;
+  padding-top: 0;
+}
+.ct.col main > section:has(+ .col-module) {
+  padding-bottom: 60px;
 }
 .ct.col .col-sec > * + * {
   margin-top: 18px;
@@ -228,14 +358,14 @@ html.lp-doc[data-tone="neutral"] .col-bar {
   text-wrap: balance;
 }
 .ct.col .col-h2 {
-  max-width: 22em;
+  max-width: 24em;
   font-size: var(--l);
-  line-height: 1.2;
+  line-height: 32px;
 }
 .ct.col .col-h3,
 .ct.col .col-big {
-  font-size: 20px;
-  line-height: 1.25;
+  font-size: 19px;
+  line-height: 28px;
 }
 .ct.col .col-prose {
   display: grid;
@@ -272,10 +402,10 @@ html.lp-doc[data-tone="neutral"] .col-bar {
   align-content: start;
   gap: 6px;
   padding: 20px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
+  border: 0;
+  border-radius: 12px;
   background: var(--card);
-  transition: background-color 0.4s cubic-bezier(0.32, 0.72, 0, 1);
+  box-shadow: 0 0 0 1px var(--line), var(--card-shadow);
 }
 .ct.col .col-cards strong,
 .ct.col .col-rows strong {
@@ -285,8 +415,8 @@ html.lp-doc[data-tone="neutral"] .col-bar {
 .ct.col .col-cards span,
 .ct.col .col-rows span {
   color: var(--ink);
-  font-size: 15px;
-  line-height: 1.5;
+  font-size: 15.5px;
+  line-height: 1.55;
 }
 /* rows: a name and its line, a hairline between */
 .ct.col .col-rows {
@@ -328,10 +458,10 @@ html.lp-doc[data-tone="neutral"] .col-bar {
 /* ---- joining: the form in a card ---- */
 .ct.col .col-join-card {
   padding: 32px;
-  border: 1px solid var(--line);
-  border-radius: 18px;
+  border: 0;
+  border-radius: 16px;
   background: var(--card);
-  transition: background-color 0.4s cubic-bezier(0.32, 0.72, 0, 1);
+  box-shadow: 0 0 0 1px var(--line), var(--card-shadow);
 }
 .ct.col .col-join-card > * + * {
   margin-top: 18px;
@@ -352,8 +482,8 @@ html.lp-doc[data-tone="neutral"] .col-bar {
   align-items: center;
   justify-content: space-between;
   gap: 10px 24px;
-  margin-top: 120px;
-  padding: 0 0 28px;
+  padding-block: 28px;
+  border-top: 1px solid var(--line);
   color: var(--dim);
   font-size: var(--small);
 }
@@ -364,9 +494,9 @@ html.lp-doc[data-tone="neutral"] .col-bar {
 
 @media (max-width: 860px) {
   .ct.col {
-    --xl: 34px;
-    --l: 23px;
-    --body: 16.5px;
+    --xl: 36px;
+    --l: 22px;
+    --body: 17px;
     --small: 13.5px;
     --pad: 16px;
   }
@@ -384,11 +514,20 @@ html.lp-doc[data-tone="neutral"] .col-bar {
     font-size: 18px;
     line-height: 26px;
   }
-  .ct.col .col-sec {
-    margin-top: 76px;
+  .ct.col main > section {
+    padding-block: 68px;
+  }
+  .ct.col main > .col-hero {
+    padding-bottom: 0;
   }
   .ct.col main > .col-status {
-    margin-top: 60px;
+    padding-top: 56px;
+  }
+  .ct.col main > .col-module {
+    padding-top: 0;
+  }
+  .ct.col main > section:has(+ .col-module) {
+    padding-bottom: 44px;
   }
   .ct.col .col-cards {
     grid-template-columns: 1fr;
@@ -396,13 +535,57 @@ html.lp-doc[data-tone="neutral"] .col-bar {
   .ct.col .col-join-card {
     padding: 22px 18px;
   }
-  .ct.col .col-foot {
-    margin-top: 88px;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .ct.col .col-cards li,
   .ct.col .col-join-card {
+    transition: none;
+  }
+}
+
+/* ---- the showcase in dark mode: its cards take the dark card surface, with light words ---- */
+html.lp-doc[data-tone="neutral"] .ct.col .sc {
+  --dark: #eeeeee;
+  --dim: #8c8c8c;
+}
+html.lp-doc[data-tone="neutral"] .ct.col .sc-card {
+  background: #181818;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+/* switched on, the "Dark mode" card is the darker of the two in either mode */
+html.lp-doc[data-tone="neutral"] .ct.col .sc-card[data-dark="true"] {
+  background: #000;
+}
+html.lp-doc[data-tone="neutral"] .ct.col .sc-tabs,
+html.lp-doc[data-tone="neutral"] .ct.col .sc-track {
+  background: rgba(255, 255, 255, 0.1);
+}
+html.lp-doc[data-tone="neutral"] .ct.col .sc-chip {
+  background: #2a2a2a;
+}
+html.lp-doc[data-tone="neutral"] .ct.col .sc-switch:not([data-on="true"]) {
+  background: rgba(255, 255, 255, 0.18);
+}
+html.lp-doc[data-tone="neutral"] .ct.col .sc-box {
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.3);
+}
+html.lp-doc[data-tone="neutral"] .ct.col .sc-check[data-on="true"] .sc-box {
+  box-shadow: inset 0 0 0 1.5px var(--fill);
+}
+html.lp-doc[data-tone="neutral"] .ct.col .sc-save[data-on="true"] {
+  background: #eeeeee;
+  color: #101010;
+}
+/* in light mode the showcase's white cards sit on the white first band: a hairline holds their edge */
+.ct.col .sc-card {
+  box-shadow: 0 0 0 1px var(--line), 0 8px 24px -14px rgba(0, 0, 0, 0.16);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ct.col .col-sun,
+  .ct.col .col-rays,
+  .ct.col .col-moon,
+  .ct.col .col-ghost,
+  .ct.col .col-theme {
     transition: none;
   }
 }
