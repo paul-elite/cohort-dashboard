@@ -1,15 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { GUIDE, CHAPTERS, SHEETS, SKILL } from './typography.js';
-import '../register/register.css';
-import '../register/column.css';
 import './guide.css';
 
-/* The typography handbook's page (cohort.paulelite.com/typography). It uses the front page's layout and style
-   sheets as they are (the index at the left, the column, the bands, light and dark); guide.css adds only what a
-   handbook needs: chapter numbers, code and prompt blocks, and the live specimens. The words are in
-   ./typography.js. */
+/* The typography handbook's page (cohort.paulelite.com/typography), in the portfolio's article template (the
+   user, 2026-11-28: "the individual blogs should use our article template"; components/home/reader.module.css
+   there): the cream page, Back and a ruler of contents fixed at the far left, a 600px reading column, the title
+   in the sans and the text in Hedvig Letters Serif, sections set apart by space, a yellow marker for the line a
+   chapter turns on. Light only, as the template is. The specimens are unchanged. The words are in
+   ./typography.js; guide.css holds the template's styles and the specimens'. */
 
-const Roll = ({ children }) => <span className="ct-roll"><span data-text={children}>{children}</span></span>;
 
 /* ---- specimens: small pieces of real type, set by the page, that show what a chapter is saying ---- */
 const SAMPLE = 'Line height is the room between lines of text. Too little and the lines pile into one grey block. Too much and they stop reading as a paragraph at all.';
@@ -20,7 +19,7 @@ function Anatomy() {
   useEffect(() => {
     const read = () => {
       const c = document.createElement('canvas').getContext('2d');
-      c.font = `400 200px ${getComputedStyle(document.querySelector('.ct')).fontFamily}`;
+      c.font = `400 200px ${getComputedStyle(document.querySelector('.gd-anatomy')).fontFamily}`;
       const g = (ch, k) => c.measureText(ch)[k] / 200;
       setM({ cap: g('H', 'actualBoundingBoxAscent'), x: g('x', 'actualBoundingBoxAscent'), asc: g('d', 'actualBoundingBoxAscent'), desc: g('p', 'actualBoundingBoxDescent') });
     };
@@ -155,7 +154,7 @@ const SPECIMENS = { anatomy: Anatomy, leading: Leading, measure: Measure, scale:
 function Block({ b }) {
   if (b.p) return <p>{b.p}</p>;
   if (b.h) return <h3 className="gd-h3">{b.h}</h3>;
-  if (b.pull) return <p className="col-pull">{b.pull}</p>;
+  if (b.pull) return <p><mark>{b.pull}</mark></p>;
   if (b.list) return <ul className="col-list">{b.list.map((l) => <li key={l}>{l}</li>)}</ul>;
   if (b.code) return <pre className="gd-code"><code>{b.code}</code></pre>;
   if (b.table) {
@@ -180,119 +179,101 @@ function Block({ b }) {
 }
 
 export default function Guide() {
-  // light and dark, as on the front page (main.jsx sets the first one before anything is drawn)
-  const [dark, setDark] = useState(() => document.documentElement.dataset.tone === 'neutral');
-  useEffect(() => { document.documentElement.dataset.tone = dark ? 'neutral' : 'tint'; }, [dark]);
-  const switchTheme = () => setDark((d) => { try { localStorage.setItem('cohort-theme', d ? 'light' : 'dark'); } catch { /* storage unavailable */ } return !d; });
-  useEffect(() => { document.title = `${GUIDE.name}: ${GUIDE.kicker}`; }, []);
+  useEffect(() => { document.title = `${GUIDE.name}: ${GUIDE.kicker}`; document.documentElement.dataset.tone = 'tint'; }, []);
 
-  // where the reader is, for the index
-  const [here, setHere] = useState('');
+  // where the reader is, for the contents: what's been read, where they are, what's still to come
+  const index = [...CHAPTERS.map((c) => ({ id: c.id, label: c.nav })), { id: 'sheets', label: 'Cheat sheets' }, { id: 'skill', label: 'The skill' }];
+  const [at, setAt] = useState(-1);
   const frame = useRef(0);
   useEffect(() => {
     const read = () => {
       frame.current = 0;
-      let now = '';
-      for (const el of document.querySelectorAll('.col main > section[id]')) if (el.getBoundingClientRect().top <= window.innerHeight * 0.35) now = el.id;
-      setHere(now);
+      let now = -1;
+      document.querySelectorAll('.ar-article > section[id]').forEach((el, i) => { if (el.getBoundingClientRect().top <= window.innerHeight * 0.35) now = i; });
+      setAt(now);
     };
     const ask = () => { if (!frame.current) frame.current = requestAnimationFrame(read); };
     read();
     window.addEventListener('scroll', ask, { passive: true });
     return () => { window.removeEventListener('scroll', ask); cancelAnimationFrame(frame.current); };
   }, []);
+  const stateOf = (i) => (i === at ? 'current' : i < at ? 'read' : 'ahead');
 
-  const index = [...CHAPTERS.map((c) => ({ id: c.id, label: c.nav })), { id: 'sheets', label: 'Cheat sheets' }, { id: 'skill', label: 'The skill' }];
+  // on phones Back tucks away while scrolling down and returns on the way up, as the template's does
+  const [tucked, setTucked] = useState(false);
+  useEffect(() => {
+    let last = window.scrollY;
+    const on = () => { const y = window.scrollY; if (Math.abs(y - last) > 6) { setTucked(y > last && y > 80); last = y; } };
+    window.addEventListener('scroll', on, { passive: true });
+    return () => window.removeEventListener('scroll', on);
+  }, []);
+
   return (
-    <div className="ct col gd">
-      <header className="col-bar">
-        <a href="/typography" className="ct-link ct-name"><Roll>{GUIDE.name}</Roll></a>
-        <nav className="col-nav" aria-label="Site">
-          <button type="button" className="col-theme" onClick={switchTheme} aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'} aria-pressed={dark}>
-            <svg viewBox="0 0 24 24" aria-hidden="true" data-dark={dark || undefined}>
-              <circle className="col-sun" cx="12" cy="12" r="4.2" />
-              <g className="col-rays"><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" /></g>
-              <path className="col-moon" d="M20 14.2A8 8 0 0 1 9.8 4a8 8 0 1 0 10.2 10.2z" />
-            </svg>
-          </button>
-          <a href="/" className="col-ghost"><Roll>The cohort</Roll></a>
-          <a href="/#join" className="ct-pill"><Roll>Join the cohort</Roll></a>
-        </nav>
-      </header>
+    <main className="ar">
+      <div className="ar-topbar" data-hidden={tucked || undefined}>
+        <a href="/" className="ar-back">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 5 3.5 9.5 8 14" /><path d="M3.5 9.5H15a5.5 5.5 0 0 1 0 11h-4" /></svg>
+          Back
+        </a>
+      </div>
+      <div className="ar-wrap">
+        <aside className="ar-toc" aria-label="Contents">
+          <nav className="ar-toc-nav">
+            {index.map((it, i) => <a key={it.id} href={`#${it.id}`} className="ar-toc-link" data-state={stateOf(i)} aria-current={i === at ? 'true' : undefined}><i aria-hidden="true" />{it.label}</a>)}
+          </nav>
+        </aside>
+        <article className="ar-article">
+          <h1 className="ar-title">{GUIDE.name}</h1>
+          <span className="ar-date">{GUIDE.kicker} · by {GUIDE.by}</span>
+          <p><mark>{GUIDE.title}</mark></p>
+          <p>{GUIDE.lead}</p>
 
-      <aside className="col-index" aria-label="Chapters">
-        <a href="/typography" className="col-index-name">{GUIDE.name}</a>
-        <nav>
-          {index.map((it) => <a key={it.id} href={`#${it.id}`} aria-current={here === it.id ? 'true' : undefined}>{it.label}</a>)}
-        </nav>
-      </aside>
+          {CHAPTERS.map((c) => (
+            <section key={c.id} id={c.id} className="gd-chapter">
+              <h2>{c.title}</h2>
+              {c.blocks.map((b, k) => <Block key={k} b={b} />)}
+            </section>
+          ))}
 
-      <main>
-        <section className="col-hero gd-hero" data-band="a">
-          <div className="col-hero-text">
-            <p className="col-kicker">{GUIDE.name} · {GUIDE.kicker}</p>
-            <h1 className="col-h1">{GUIDE.title}</h1>
-            <p className="col-lead">{GUIDE.lead}</p>
-            <p className="col-by">
-              <a href="https://paulelite.com" target="_blank" rel="noreferrer" className="col-byline">
-                <span className="col-dot" aria-hidden="true" />
-                <span>by {GUIDE.by}</span>
-              </a>
-            </p>
-          </div>
-        </section>
-
-        {CHAPTERS.map((c, i) => (
-          <section key={c.id} id={c.id} className="col-sec gd-chapter" data-band={i % 2 ? 'a' : 'b'}>
-            <h2 className="col-h2"><span><em className="gd-no">{String(i + 1).padStart(2, '0')}</em>{c.title}</span></h2>
-            {c.blocks.map((b, k) => <Block key={k} b={b} />)}
+          <section id="sheets">
+            <h2>Cheat sheets</h2>
+            <p>Four single pages to keep beside you while you build. Each one opens as a PDF you can print.</p>
+            <ul className="gd-sheets">
+              {SHEETS.map((s) => (
+                <li key={s.href}>
+                  <a href={s.href} target="_blank" rel="noreferrer">
+                    <strong>{s.title}</strong>
+                    <span>{s.text}</span>
+                    <em>PDF · 1 page ↗</em>
+                  </a>
+                </li>
+              ))}
+            </ul>
           </section>
-        ))}
 
-        <section id="sheets" className="col-sec" data-band={CHAPTERS.length % 2 ? 'a' : 'b'}>
-          <h2 className="col-h2"><span>Cheat sheets</span></h2>
-          <p>Four single pages to keep beside you while you build. Each one opens as a PDF you can print.</p>
-          <ul className="col-cards gd-sheets">
-            {SHEETS.map((s) => (
-              <li key={s.href}>
-                <a href={s.href} target="_blank" rel="noreferrer">
-                  <strong>{s.title}</strong>
-                  <span>{s.text}</span>
-                  <em>PDF · 1 page ↗</em>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
+          <section id="skill">
+            <h2>{SKILL.title}</h2>
+            {SKILL.text.map((t) => <p key={t}>{t}</p>)}
+            <ul className="gd-sheets">
+              {SKILL.links.map((s) => (
+                <li key={s.href}>
+                  <a href={s.href} target="_blank" rel="noreferrer">
+                    <strong>{s.title}</strong>
+                    <span>{s.text}</span>
+                    <em>{s.tag}</em>
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <h3 className="gd-h3">{SKILL.howTitle}</h3>
+            <p>{SKILL.how}</p>
+            <pre className="gd-code"><code>{SKILL.code}</code></pre>
+            <p>{SKILL.outro}</p>
+          </section>
 
-        <section id="skill" className="col-sec" data-band={CHAPTERS.length % 2 ? 'b' : 'a'}>
-          <h2 className="col-h2"><span>{SKILL.title}</span></h2>
-          {SKILL.text.map((t) => <p key={t}>{t}</p>)}
-          <ul className="col-cards gd-sheets">
-            {SKILL.links.map((s) => (
-              <li key={s.href}>
-                <a href={s.href} target="_blank" rel="noreferrer">
-                  <strong>{s.title}</strong>
-                  <span>{s.text}</span>
-                  <em>{s.tag}</em>
-                </a>
-              </li>
-            ))}
-          </ul>
-          <h3 className="gd-h3">{SKILL.howTitle}</h3>
-          <p>{SKILL.how}</p>
-          <pre className="gd-code"><code>{SKILL.code}</code></pre>
-          <p>{SKILL.outro}</p>
-        </section>
-      </main>
-
-      <footer className="col-foot" data-band={CHAPTERS.length % 2 ? 'b' : 'a'}>
-        <span>©{new Date().getFullYear()} {GUIDE.name}. Written for the AI for Designers cohort.</span>
-        <span className="col-foot-links">
-          <a href="/" className="ct-link"><Roll>The cohort</Roll></a>
-          <a href="https://paulelite.com" target="_blank" rel="noreferrer" className="ct-link"><Roll>paulelite.com</Roll></a>
-        </span>
-      </footer>
-    </div>
+          <p className="ar-end">Written for the <a href="/">AI for Designers</a> cohort. <a href="/#join">Join it</a>.</p>
+        </article>
+      </div>
+    </main>
   );
 }

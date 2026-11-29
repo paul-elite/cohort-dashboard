@@ -1,15 +1,299 @@
-/* What the typography handbook adds to the front page's layout (see Guide.jsx): chapter numbers, code and prompt
-   blocks, figures, and the specimens. Scoped to .gd; colours come from the page's own tokens, so light, dark and
-   the two bands all work. */
-.ct.col.gd .gd-hero {
+/* The handbook's page in the portfolio's article template (see Guide.jsx): first the template itself, taken
+   from the portfolio's reader.module.css (the user's own), then what a handbook adds to it (tables, code, the
+   cheat-sheet cards), then the specimens. Light only. */
+@font-face { font-family: 'Hedvig Letters Sans'; src: url('/fonts/HedvigLettersSans.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: block; }
+@font-face { font-family: 'Hedvig Letters Serif'; src: url('/fonts/HedvigLettersSerif-latin.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Hedvig Letters Serif'; src: url('/fonts/HedvigLettersSerif-latin-ext.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+html.lp-doc,
+html.lp-doc body {
+  height: auto;
+  overflow: visible;
+}
+html:has(.ar),
+html:has(.ar) body {
+  margin: 0;
+  background: #fefcf5;
+}
+html:has(.ar) {
+  scroll-behavior: smooth;
+}
+.ar {
+  --sans: 'Hedvig Letters Sans', ui-sans-serif, system-ui, sans-serif;
+  --serif: 'Hedvig Letters Serif', Georgia, 'Times New Roman', serif;
+  /* the names the specimens were written with, in the template's colours */
+  --dark: #111;
+  --ink: #545454;
+  --dim: rgba(0, 0, 0, 0.4);
+  --line: rgba(130, 100, 20, 0.16);
+  --a: #fefcf5;
+  --band: #fefcf5;
+  --card: #f4f2ea;
+  --fill: #b98a1c;
+  --link: #111;
+  --body: 15px;
+  position: relative;
+  min-height: 100svh;
+  background: #fefcf5;
+  color: #1f1f1f;
+  -webkit-font-smoothing: antialiased;
+}
+.ar *,
+.ar *::before,
+.ar *::after {
+  box-sizing: border-box;
+}
+.ar-wrap {
+  max-width: 62rem;
+  margin: 0 auto;
+  padding: 4.5rem 1.5rem 7rem;
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr);
+  gap: 3.5rem;
+}
+.ar-toc {
+  font-family: var(--sans);
+  font-size: 13px;
+  letter-spacing: -0.01em;
+}
+.ar-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 8px;
+  font-family: var(--sans);
+  font-size: 13px;
+  letter-spacing: -0.01em;
+  background: #fefcf5;
+  color: rgba(0, 0, 0, 0.4);
+  text-decoration: none;
+  transition: color 0.18s ease, transform 0.15s ease-out;
+}
+.ar-back:hover { color: #111; }
+.ar-back:active { transform: scale(0.97); }
+.ar-toc-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding-left: 22px;
+}
+.ar-toc-link {
+  position: relative;
+  color: rgba(0, 0, 0, 0.4);
+  text-decoration: none;
+  transition: color 0.18s ease;
+}
+.ar-toc-link:hover { color: #111; }
+.ar-toc-link[data-state="ahead"] { color: rgba(0, 0, 0, 0.26); }
+.ar-toc-link[data-state="ahead"]:hover { color: rgba(0, 0, 0, 0.6); }
+.ar-toc-link[data-state="read"] { color: rgba(0, 0, 0, 0.55); }
+.ar-toc-link[data-state="current"] { color: #111; }
+/* the ruler: a tick level with each label, in its label's state */
+.ar-toc-link i {
+  position: absolute;
+  left: -22px;
+  top: 50%;
+  width: 8px;
+  height: 1px;
+  background: rgba(130, 110, 60, 0.18);
+  transition: background-color 0.18s ease, width 0.18s ease-out;
+}
+.ar-toc-link[data-state="read"] i { background: rgba(0, 0, 0, 0.35); }
+.ar-toc-link[data-state="current"] i { width: 10px; background: #111; }
+@media (hover: hover) { .ar-toc-link:hover i { background: #1084fe; } }
+
+.ar-article {
+  max-width: 600px;
+  font-family: var(--serif);
+  font-size: 15px;
+  line-height: 1.6;
+  letter-spacing: 0.45px;
+  color: #222;
+}
+.ar-title {
+  font-family: var(--sans);
+  font-size: 21px;
+  font-weight: 400;
+  -webkit-text-stroke: 0.35px currentColor;
+  letter-spacing: 0;
+  color: #111;
+  margin: 0;
+}
+.ar-date {
+  display: block;
+  font-family: var(--sans);
+  font-size: 14px;
+  letter-spacing: -0.006em;
+  color: rgba(0, 0, 0, 0.4);
+  margin: 0 0 2.5rem;
+}
+.ar-article p { margin: 1.1rem 0; }
+.ar-article p,
+.ar-article li { text-wrap: pretty; }
+.ar-article :where(p, li) {
+  -webkit-text-stroke: 0.125px currentColor;
+  color: #545454;
+}
+/* sections set apart by white space alone, as the template's 'no-rules' articles are */
+.ar-article h2,
+.ar-article h3 {
+  font-family: var(--serif);
+  font-weight: 400;
+  -webkit-text-stroke: 0.45px currentColor;
+  color: #111;
+  font-size: 16px;
+  line-height: 1.6;
+  letter-spacing: 0.5px;
+  margin: 3.5rem 0 0.25rem;
+  text-wrap: balance;
+}
+.ar-article section {
+  scroll-margin-top: 1rem;
+}
+/* a small heading inside a chapter: the text's own size */
+.ar-article h3 {
+  font-size: 15px;
+  -webkit-text-stroke: 0.35px currentColor;
+  margin-top: 2rem;
+}
+.ar-article mark {
+  color: #000;
+  -webkit-text-stroke: 0.125px #000;
+  padding: 0.12em 0.4em;
+  margin: 0 -0.25em;
+  background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 227 26%22 preserveAspectRatio=%22none%22%3E%3Cpath d=%22M10 13.1052C10.701 13.1052 11.4019 13.1052 16.1572 12.6334C20.9125 12.1615 29.7009 11.2178 37.0078 10.7317C44.3147 10.2455 49.8739 10.2455 52.9946 10.2125C56.1154 10.1795 56.6293 10.1135 65.4538 10.0458C74.2782 9.97813 91.3977 9.91077 103.39 10.4318C115.383 10.9528 121.729 12.0642 127.039 13.1275C132.348 14.1907 136.428 15.1721 141.627 15.6588C146.827 16.1456 153.021 16.1078 160.269 15.5691C167.517 15.0303 175.631 13.9916 182.365 13.3693C194.208 12.5726 201.637 12.0729 206.727 11.5881C209.652 11.4233 213.271 11.4233 217 11.4233%22 fill=%22none%22 stroke=%22%23FFD200%22 stroke-width=%2220%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.ar-article :where(ul, ol) { padding-left: 1.3rem; margin: 1.1rem 0; }
+.ar-article li { margin: 0.35rem 0; }
+.ar-article a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: #cfcfcf;
+  text-underline-offset: 2px;
+  transition: text-decoration-color 0.18s ease;
+}
+.ar-article a:hover { text-decoration-color: #666; }
+.ar-article figure { margin: 1.75rem 0; }
+.ar-article figcaption {
+  font-family: var(--sans);
+  font-size: 13px;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+  color: rgba(0, 0, 0, 0.4);
+  margin-top: 0.6rem;
+  text-align: center;
+  text-wrap: balance;
+}
+.ar-article pre {
+  margin: 1.1rem 0;
+  background: #f1f1f1;
+  padding: 14px 16px;
+  border-radius: 10px;
+  overflow-x: auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  line-height: 1.55;
+  letter-spacing: 0;
+  color: #222;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.ar-end {
+  margin-top: 3.5rem !important;
+  font-family: var(--sans);
+  font-size: 13px;
+  letter-spacing: -0.01em;
+}
+.ar .ar-end { color: rgba(0, 0, 0, 0.4); -webkit-text-stroke: 0; }
+
+/* ---- what a handbook adds: tables, the cards that open a file ---- */
+.ar .col-table {
+  margin: 1.4rem 0;
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 1.45;
+  letter-spacing: -0.006em;
+}
+.ar .col-tr {
+  display: grid;
+  grid-template-columns: 34% 1fr;
+  padding: 9px 0;
+  border-bottom: 0.5px solid rgba(130, 100, 20, 0.22);
+  color: #545454;
+}
+.ar .col-tr > span:first-child { padding-right: 12px; color: #111; }
+.ar .col-th { color: #111; -webkit-text-stroke: 0.3px currentColor; border-bottom-color: rgba(0, 0, 0, 0.3); }
+.ar .gd-three-cols .col-tr { grid-template-columns: 16% 38% 1fr; }
+.ar .gd-three-cols .col-tr > span { padding: 0 12px 0 0; }
+.ar ul.gd-sheets {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 1.4rem 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--sans);
+  letter-spacing: -0.006em;
+}
+.ar .gd-sheets li { margin: 0; }
+.ar .gd-sheets a {
+  display: grid;
+  gap: 3px;
+  height: 100%;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: #fffefb;
+  box-shadow: 0 0 0 0.5px rgba(130, 100, 20, 0.22);
+  text-decoration: none;
+  transition: box-shadow 160ms ease;
+}
+.ar .gd-sheets a:hover { box-shadow: 0 0 0 0.5px rgba(130, 100, 20, 0.22), 0 2px 10px 2px rgba(130, 100, 20, 0.1); }
+.ar .gd-sheets strong { font-weight: 400; font-size: 14px; color: #111; -webkit-text-stroke: 0.3px currentColor; }
+.ar .gd-sheets span { font-size: 13px; line-height: 1.45; color: #545454; }
+.ar .gd-sheets em { margin-top: 8px; font-style: normal; font-size: 12px; color: rgba(0, 0, 0, 0.4); }
+/* the specimens are interface type, so they stay in the sans; a little wider than the text on wide screens,
+   as the template's demos are */
+.ar .gd-panel {
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.5;
+  letter-spacing: -0.006em;
+  border-radius: 10px;
+}
+.ar .gd-panel p { -webkit-text-stroke: 0; margin: 0; }
+@media (min-width: 861px) {
+  .ar .gd-fig { width: calc(100% + 48px); margin-left: -24px; margin-right: -24px; }
+  .ar-toc { position: fixed; top: 9.25rem; left: 2rem; width: 190px; max-height: calc(100svh - 11rem); overflow: auto; }
+  .ar-article { grid-column: 2; }
+  .ar-topbar { position: fixed; top: 81px; left: 28px; z-index: 5; }
+  .ar-wrap { padding-top: 77px; }
+}
+@media (max-width: 860px) {
+  .ar-topbar { position: fixed; top: 2.5rem; left: 1.5rem; z-index: 5; transition: transform 220ms cubic-bezier(0.2, 0, 0, 1), opacity 180ms ease-out; }
+  .ar-topbar[data-hidden] { transform: translateY(calc(-100% - 2.5rem)); opacity: 0; pointer-events: none; }
+  .ar-wrap { grid-template-columns: minmax(0, 1fr); gap: 2rem; padding: 7rem 1.25rem 5rem; }
+  .ar-toc { display: none; }
+  .ar-article { max-width: none; }
+  .ar ul.gd-sheets { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:has(.ar) { scroll-behavior: auto; }
+  .ar-topbar, .ar-topbar[data-hidden] { transform: none; transition: opacity 140ms ease-out; }
+}
+
+/* ==== the specimens (written for the earlier layout; the names above give them the template's colours) ==== */
+
+.ar .gd-hero {
   padding-bottom: 64px;
 }
-.ct.col.gd a.ct-pill {
+.ar a.ct-pill {
   display: inline-grid;
   place-items: center;
   text-decoration: none;
 }
-.ct.col .gd-no {
+.ar .gd-no {
   margin-right: 10px;
   color: var(--dim);
   font-style: normal;
@@ -17,25 +301,25 @@
   -webkit-text-stroke: 0;
 }
 /* a small heading inside a chapter: the text's size, heavier, with more room above than below */
-.ct.col .col-sec > .gd-h3 {
+.ar .col-sec > .gd-h3 {
   margin-top: 30px;
   color: var(--dark);
   font-size: var(--body);
   line-height: 23px;
   -webkit-text-stroke: 0.025em currentColor;
 }
-.ct.col .col-sec > .gd-h3 + * {
+.ar .col-sec > .gd-h3 + * {
   margin-top: 8px;
 }
-.ct.col .gd-chapter > p {
+.ar .gd-chapter > p {
   color: var(--ink);
 }
-.ct.col .gd-chapter > .col-pull {
+.ar .gd-chapter > .col-pull {
   color: var(--dark);
 }
 
 /* code and prompts, shown as written */
-.ct.col .gd-code {
+.ar .gd-code {
   margin: 16px 0 0;
   padding: 14px 16px;
   border-radius: 12px;
@@ -47,28 +331,28 @@
   overflow-wrap: anywhere;
   tab-size: 2;
 }
-.ct.col .gd-three-cols .col-tr {
+.ar .gd-three-cols .col-tr {
   grid-template-columns: 16% 38% 1fr;
 }
-.ct.col .gd-three-cols .col-tr > span {
+.ar .gd-three-cols .col-tr > span {
   padding: 0 12px 0 0;
 }
 
 /* a figure: a flat panel and its caption */
-.ct.col .gd-fig {
+.ar .gd-fig {
   margin: 28px 0 0;
 }
-.ct.col .gd-fig + * {
+.ar .gd-fig + * {
   margin-top: 28px;
 }
-.ct.col .gd-panel {
+.ar .gd-panel {
   padding: 24px;
   border-radius: 12px;
   background: var(--card);
   color: var(--dark);
   overflow: hidden;
 }
-.ct.col .gd-fig figcaption {
+.ar .gd-fig figcaption {
   max-width: 420px;
   margin: 16px auto 0;
   color: var(--dim);
@@ -76,13 +360,13 @@
   line-height: 18px;
   text-align: center;
 }
-.ct.col .gd-note {
+.ar .gd-note {
   display: block;
   color: var(--dim);
   font: 11px/16px ui-monospace, "SF Mono", Menlo, monospace;
   letter-spacing: 0;
 }
-.ct.col .gd-panel p {
+.ar .gd-panel p {
   margin: 0;
   color: var(--ink);
 }
@@ -150,7 +434,7 @@
   border-radius: 10px;
   background: color-mix(in srgb, var(--dark) 7%, transparent);
 }
-.ct.col .gd-seg button {
+.ar .gd-seg button {
   padding: 5px 11px;
   border: 0;
   border-radius: 8px;
@@ -163,12 +447,12 @@
   cursor: pointer;
   transition: background-color 160ms ease, color 160ms ease, transform 120ms ease-out;
 }
-.ct.col .gd-seg button[aria-pressed="true"] {
+.ar .gd-seg button[aria-pressed="true"] {
   background: var(--band, var(--a));
   color: var(--dark);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
 }
-.ct.col .gd-seg button:active {
+.ar .gd-seg button:active {
   transform: scale(0.97);
 }
 .gd-steps {
@@ -260,7 +544,7 @@
   font: 700 19px/1.25 Inter, system-ui, sans-serif;
   letter-spacing: 0;
 }
-.ct.col .gd-gen p {
+.ar .gd-gen p {
   margin-top: 13px;
   color: #a3a3a3;
   font: 14px/1.3 Inter, system-ui, sans-serif;
@@ -279,7 +563,7 @@
   -webkit-text-stroke: 0.02em currentColor;
   text-wrap: balance;
 }
-.ct.col .gd-dir p {
+.ar .gd-dir p {
   max-width: 30ch;
   margin-top: 8px;
   font-size: 14px;
@@ -310,7 +594,7 @@
   display: grid;
   gap: 16px;
 }
-.ct.col .gd-sc p {
+.ar .gd-sc p {
   color: var(--dark);
   font-size: 17px;
   line-height: 24px;
@@ -325,7 +609,7 @@
 }
 
 /* a drop cap, three lines tall */
-.ct.col .gd-drop p {
+.ar .gd-drop p {
   max-width: 44ch;
   margin: 0 auto;
   color: var(--dark);
@@ -334,14 +618,14 @@
   letter-spacing: 0;
 }
 /* the page's own advice: ::first-letter and initial-letter; a floated letter where that isn't supported */
-.ct.col .gd-drop p::first-letter {
+.ar .gd-drop p::first-letter {
   float: left;
   margin: 6px 8px 0 0;
   font-size: 96px;
   line-height: 70px;
 }
 @supports (initial-letter: 3) or (-webkit-initial-letter: 3) {
-  .ct.col .gd-drop p::first-letter {
+  .ar .gd-drop p::first-letter {
     float: none;
     margin: 0 8px 0 0;
     font-size: inherit;
@@ -352,13 +636,13 @@
 }
 
 /* the cheat sheets: three panels that open a PDF */
-.ct.col.gd .gd-sheets {
+.ar .gd-sheets {
   grid-template-columns: repeat(2, 1fr);
 }
-.ct.col.gd .gd-sheets li {
+.ar .gd-sheets li {
   padding: 0;
 }
-.ct.col .gd-sheets a {
+.ar .gd-sheets a {
   display: grid;
   gap: 4px;
   height: 100%;
@@ -368,10 +652,10 @@
   text-decoration: none;
   transition: box-shadow 160ms ease;
 }
-.ct.col .gd-sheets a:hover {
+.ar .gd-sheets a:hover {
   box-shadow: 0 0 0 1px var(--dim);
 }
-.ct.col .gd-sheets em {
+.ar .gd-sheets em {
   margin-top: 10px;
   color: var(--link);
   font-style: normal;
@@ -381,10 +665,10 @@
 @media (max-width: 860px) {
   .gd-three,
   .gd-tells,
-  .ct.col.gd .gd-sheets {
+  .ar .gd-sheets {
     grid-template-columns: 1fr;
   }
-  .ct.col .gd-panel {
+  .ar .gd-panel {
     padding: 18px;
   }
   /* smaller, and hard left, so the labels at the right have room beside the word */
@@ -401,14 +685,14 @@
   .gd-gap b {
     right: 18px;
   }
-  .ct.col .gd-three-cols .col-tr {
+  .ar .gd-three-cols .col-tr {
     grid-template-columns: 18% 36% 1fr;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ct.col .gd-seg button,
+  .ar .gd-seg button,
   .gd-step > span:last-child,
-  .ct.col .gd-sheets a {
+  .ar .gd-sheets a {
     transition: none;
   }
 }
