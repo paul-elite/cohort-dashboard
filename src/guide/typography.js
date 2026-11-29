@@ -8,7 +8,9 @@
      { p }  a paragraph            { h }  a small heading inside the chapter
      { list: [...] }               { table: { head: [a, b], rows: [[a, b], ...] } }
      { code }  code or a prompt, shown as written       { pull }  the line the chapter turns on
-     { fig, caption }  a live specimen drawn by the page (see Specimen in Guide.jsx) */
+     { fig, caption }  a live specimen drawn by the page (see Specimen in Guide.jsx)
+   and `keys`: the words in its paragraphs and lists that need special attention. The first time each appears in
+   the chapter it is set in the serif (the user, 2026-11-28). Each must match the text exactly. */
 
 export const GUIDE = {
   name: 'Directing Type',
@@ -21,6 +23,7 @@ export const GUIDE = {
 export const CHAPTERS = [
   {
     id: 'why',
+    keys: ['most likely answer', 'Average type'],
     nav: 'Why type, why now',
     title: 'Why type is the part AI gets wrong',
     blocks: [
@@ -35,6 +38,7 @@ export const CHAPTERS = [
   },
   {
     id: 'vocabulary',
+    keys: ['x-height', 'leading', 'Serifs', 'Sans-serifs', 'Monospace', 'Display faces'],
     nav: 'The words',
     title: 'The words you need before you can ask',
     blocks: [
@@ -60,6 +64,7 @@ export const CHAPTERS = [
   },
   {
     id: 'choosing',
+    keys: ['reading face', 'interface face', 'x-height', 'variable font', 'Licence'],
     nav: 'Choosing a typeface',
     title: 'Choosing a typeface, and making it stick',
     blocks: [
@@ -84,6 +89,7 @@ export const CHAPTERS = [
   },
   {
     id: 'paragraph',
+    keys: ['the size of the text', 'the space between its lines', 'the length of those lines', '16 to 18 pixels', '1.4 to 1.6', '45 to 75 characters'],
     nav: 'The paragraph',
     title: 'The paragraph: three settings that depend on each other',
     blocks: [
@@ -105,6 +111,7 @@ export const CHAPTERS = [
   },
   {
     id: 'scale',
+    keys: ['clearly different', 'modular scale', 'Weight and colour'],
     nav: 'Scale and hierarchy',
     title: 'Scale and hierarchy: fewer sizes, further apart',
     blocks: [
@@ -130,6 +137,7 @@ export const CHAPTERS = [
   },
   {
     id: 'rhythm',
+    keys: ['Rhythm', 'the unit', 'at least double'],
     nav: 'Rhythm and spacing',
     title: 'Rhythm: the space between things',
     blocks: [
@@ -148,6 +156,7 @@ export const CHAPTERS = [
   },
   {
     id: 'pairing',
+    keys: ['one typeface', 'clear contrast or none', 'x-height'],
     nav: 'Pairing typefaces',
     title: 'Pairing typefaces, and when not to',
     blocks: [
@@ -170,6 +179,7 @@ export const CHAPTERS = [
   },
   {
     id: 'responsive',
+    keys: ['scale smoothly', 'clamp()', '375 pixels wide'],
     nav: 'Every screen',
     title: 'Type on every screen',
     blocks: [
@@ -192,6 +202,7 @@ export const CHAPTERS = [
   },
   {
     id: 'details',
+    keys: ['text that was typed', 'text that was set', '₦'],
     nav: 'The details',
     title: 'The details that separate set type from typed text',
     blocks: [
@@ -216,6 +227,7 @@ export const CHAPTERS = [
   },
   {
     id: 'ligatures',
+    keys: ['ligature', 'Tracking', 'Sans-serifs'],
     nav: 'Ligatures',
     title: 'Ligatures: when two letters become one',
     blocks: [
@@ -242,6 +254,7 @@ export const CHAPTERS = [
   },
   {
     id: 'small-caps',
+    keys: ['Small caps', 'Real small caps', 'Shrunk capitals', 'Lining figures', 'Old-style figures', 'tabular'],
     nav: 'Small caps and figures',
     title: 'Small caps, and the numbers that go with them',
     blocks: [
@@ -264,6 +277,7 @@ export const CHAPTERS = [
   },
   {
     id: 'drop-caps',
+    keys: ['drop cap', 'initial-letter', '::first-letter', 'Long reading only'],
     nav: 'Drop caps',
     title: 'Drop caps: one big letter, used once',
     blocks: [
@@ -291,6 +305,7 @@ export const CHAPTERS = [
   },
   {
     id: 'briefing',
+    keys: ['specification', 'DESIGN.md', 'One good reference'],
     nav: 'Briefing the AI',
     title: 'Briefing the AI: a type spec',
     blocks: [
@@ -314,6 +329,7 @@ export const CHAPTERS = [
   },
   {
     id: 'reviewing',
+    keys: ['the editor', 'One problem per message'],
     nav: 'Reviewing the output',
     title: 'Reviewing what comes back',
     blocks: [

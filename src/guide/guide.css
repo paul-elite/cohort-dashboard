@@ -752,3 +752,14 @@ html:has(.ar) {
 .ar ul.gd-sheets {
   letter-spacing: 0.004em;
 }
+
+/* the words that need special attention, in the serif (the user, 2026-11-28): darker than the text around
+   them, upright, with the serif's own looser spacing */
+.ar .ar-key {
+  font-family: 'Hedvig Letters Serif', Georgia, 'Times New Roman', serif;
+  font-style: normal;
+  font-size: 1.02em;
+  letter-spacing: 0.02em;
+  color: #111;
+  -webkit-text-stroke: 0.15px currentColor;
+}

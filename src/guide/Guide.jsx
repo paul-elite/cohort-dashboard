@@ -153,11 +153,29 @@ const DropCap = () => (
 
 const SPECIMENS = { anatomy: Anatomy, leading: Leading, measure: Measure, scale: Scale, rhythm: Rhythm, details: Details, tells: Tells, ligatures: Ligatures, smallcaps: SmallCaps, dropcap: DropCap };
 
-function Block({ b }) {
-  if (b.p) return <p>{b.p}</p>;
+/* The words that need special attention, set in the serif: the first time each of a chapter's `keys` appears in
+   its paragraphs and lists. `left` is the chapter's keys not yet used; it is emptied as they are found. */
+function keyed(text, left) {
+  if (!left || !left.length) return text;
+  const out = [];
+  let rest = text;
+  for (;;) {
+    let at = -1, key = '';
+    for (const k of left) { const i = rest.indexOf(k); if (i >= 0 && (at < 0 || i < at || (i === at && k.length > key.length))) { at = i; key = k; } }
+    if (at < 0) break;
+    out.push(rest.slice(0, at), <em key={out.length} className="ar-key">{key}</em>);
+    rest = rest.slice(at + key.length);
+    left.splice(left.indexOf(key), 1);
+  }
+  out.push(rest);
+  return out;
+}
+
+function Block({ b, left }) {
+  if (b.p) return <p>{keyed(b.p, left)}</p>;
   if (b.h) return <h3 className="gd-h3">{b.h}</h3>;
   if (b.pull) return <p><mark>{b.pull}</mark></p>;
-  if (b.list) return <ul className="col-list">{b.list.map((l) => <li key={l}>{l}</li>)}</ul>;
+  if (b.list) return <ul className="col-list">{b.list.map((l) => <li key={l}>{keyed(l, left)}</li>)}</ul>;
   if (b.code) return <pre className="gd-code"><code>{b.code}</code></pre>;
   if (b.table) {
     const three = b.table.head.length === 3;
@@ -230,12 +248,15 @@ export default function Guide() {
           <p><mark>{GUIDE.title}</mark></p>
           <p>{GUIDE.lead}</p>
 
-          {CHAPTERS.map((c) => (
-            <section key={c.id} id={c.id} className="gd-chapter">
-              <h2>{c.title}</h2>
-              {c.blocks.map((b, k) => <Block key={k} b={b} />)}
-            </section>
-          ))}
+          {CHAPTERS.map((c) => {
+            const left = [...(c.keys || [])];
+            return (
+              <section key={c.id} id={c.id} className="gd-chapter">
+                <h2>{c.title}</h2>
+                {c.blocks.map((b, k) => <Block key={k} b={b} left={left} />)}
+              </section>
+            );
+          })}
 
           <section id="sheets">
             <h2>Cheat sheets</h2>
