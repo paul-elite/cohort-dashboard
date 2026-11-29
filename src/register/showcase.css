@@ -1,0 +1,648 @@
+/* The showcase: one stage of interface on grid paper (see Showcase.jsx). Everything inside is placed and sized
+   in em on a sheet 65 across and 24 down; the sheet's em is a 65th of the stage's width, so it scales as one. */
+.sw {
+  --sw-surface: #fff;
+  --sw-ground: #f4f4f3;
+  --sw-grid: rgba(0, 0, 0, 0.055);
+  --sw-ink: #1f1f1f;
+  --sw-quiet: #7a7a78;
+  --sw-well: #ececea;
+  --sw-edge: rgba(0, 0, 0, 0.1);
+  --sw-shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 6px 16px -8px rgba(0, 0, 0, 0.16);
+  --sw-e: cubic-bezier(0.22, 1, 0.36, 1);
+  position: relative;
+  width: 100%;
+  aspect-ratio: 65 / 24;
+  border-radius: 20px;
+  overflow: hidden;
+  container-type: inline-size;
+  background-color: var(--sw-ground);
+  box-shadow: inset 0 0 0 1px var(--sw-edge);
+  text-align: left;
+  pointer-events: none;
+  user-select: none;
+}
+html.lp-doc[data-tone="neutral"] .sw {
+  --sw-surface: #1e1e1e;
+  --sw-ground: #151515;
+  --sw-grid: rgba(255, 255, 255, 0.05);
+  --sw-ink: #eeeeee;
+  --sw-quiet: #8e8e8c;
+  --sw-well: #2a2a2a;
+  --sw-edge: rgba(255, 255, 255, 0.1);
+  --sw-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+.sw-canvas {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 65em;
+  height: 24em;
+  font-size: calc(100cqw / 65);
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: var(--sw-ink);
+  /* grid paper */
+  background-image: linear-gradient(var(--sw-grid) 1px, transparent 1px), linear-gradient(90deg, var(--sw-grid) 1px, transparent 1px);
+  background-size: 1.5em 1.5em;
+  background-position: -1px -1px;
+}
+.sw-canvas > * {
+  position: absolute;
+}
+.sw i {
+  display: block;
+  font-style: normal;
+}
+.sw svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* a control's surface: white, a hairline, a soft drop, a generous corner */
+.sw-part {
+  display: flex;
+  align-items: center;
+  border-radius: 1.15em;
+  background: var(--sw-surface);
+  box-shadow: 0 0 0 1px var(--sw-edge), var(--sw-shadow);
+  font-size: 1em;
+}
+.sw-part > *,
+.sw-quiet,
+.sw-val,
+.sw-figure {
+  font-size: 1.3em;
+}
+.sw-quiet {
+  color: var(--sw-quiet);
+}
+.sw-mono {
+  font: 0.86em/1 ui-monospace, "SF Mono", Menlo, monospace;
+  letter-spacing: 0;
+  color: var(--sw-quiet);
+}
+.sw-tick {
+  width: 0.8em;
+  height: 0.8em;
+  stroke-width: 1.9;
+}
+
+/* ---- tabs ---- */
+.sw-tabs {
+  left: 1.5em;
+  top: 1.5em;
+  width: 22em;
+  height: 4em;
+  display: grid;
+  padding: 0.4em;
+}
+.sw-tabs > span {
+  position: relative;
+  text-align: center;
+  color: var(--sw-quiet);
+  transition: color 200ms ease;
+}
+.sw-tabs > span[data-on] {
+  color: var(--sw-accent);
+}
+.sw-tabs .sw-chip {
+  position: absolute;
+  top: 0.4em;
+  bottom: 0.4em;
+  border-radius: 0.8em;
+  background: color-mix(in srgb, var(--sw-accent) 13%, transparent);
+  font-size: 1em;
+  /* it slides and resizes to the chosen tab (its place and width come from the page) */
+  transition: left 340ms var(--sw-e), width 340ms var(--sw-e), background-color 300ms ease;
+}
+
+/* ---- switch ---- */
+.sw-switch {
+  left: 24.8em;
+  top: 2em;
+  width: 5.2em;
+  height: 3em;
+  padding: 0.3em;
+  border-radius: 2em;
+  background: var(--sw-well);
+  box-shadow: inset 0 0 0 1px var(--sw-edge);
+  transition: background-color 260ms ease;
+}
+.sw-switch i {
+  width: 2.4em;
+  height: 2.4em;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
+  transition: transform 300ms var(--sw-e);
+}
+.sw-switch[data-on] {
+  background: var(--sw-accent);
+}
+.sw-switch[data-on] i {
+  transform: translateX(2.2em);
+}
+
+/* ---- stepper ---- */
+.sw-stepper {
+  left: 31.4em;
+  top: 1.5em;
+  width: 13.6em;
+  height: 4em;
+  padding: 0 0.7em 0 1.3em;
+  gap: 0.5em;
+}
+.sw-stepper .sw-quiet {
+  margin-right: auto;
+}
+.sw-step {
+  display: grid;
+  place-items: center;
+  width: 1.7em;
+  height: 1.7em;
+  border-radius: 0.5em;
+}
+.sw-step svg {
+  width: 0.72em;
+  height: 0.72em;
+  stroke-width: 2;
+}
+.sw-num {
+  min-width: 1.5em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  animation: sw-count 260ms var(--sw-e);
+}
+@keyframes sw-count {
+  from { transform: translateY(0.35em); opacity: 0; }
+}
+
+/* ---- people ---- */
+.sw-people {
+  left: 46em;
+  top: 1.9em;
+  display: flex;
+}
+.sw-people span {
+  display: grid;
+  place-items: center;
+  width: 3.2em;
+  height: 3.2em;
+  margin-left: -1em;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: 0 0 0 0.22em var(--sw-ground);
+  color: #fff;
+  font-size: 1em;
+}
+.sw-people span:first-child {
+  margin-left: 0;
+}
+.sw-people .sw-more {
+  background: var(--sw-surface);
+  box-shadow: 0 0 0 0.22em var(--sw-ground), inset 0 0 0 1px var(--sw-edge);
+  color: var(--sw-quiet);
+}
+
+/* ---- publish: its words roll over to "Live" ---- */
+.sw-publish {
+  left: 56.6em;
+  top: 1.5em;
+  width: 10em;
+  height: 4em;
+  overflow: hidden;
+  border-radius: 1.15em;
+  background: linear-gradient(color-mix(in srgb, var(--sw-accent) 86%, #fff) 0%, var(--sw-accent) 100%);
+  box-shadow: inset 0 0 1px 1px rgba(255, 255, 255, 0.16), 0 0 0 1px color-mix(in srgb, var(--sw-accent) 88%, #000), var(--sw-shadow);
+  color: #fff;
+  transition: background 300ms ease;
+}
+.sw-publish > span {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35em;
+  font-size: 1.3em;
+  transition: transform 380ms var(--sw-e);
+}
+.sw-publish > span:last-child {
+  transform: translateY(100%);
+}
+.sw-publish[data-on] > span:first-child {
+  transform: translateY(-100%);
+}
+.sw-publish[data-on] > span:last-child {
+  transform: none;
+}
+
+/* ---- search ---- */
+.sw-search {
+  left: 1.5em;
+  top: 6.9em;
+  width: 22em;
+  height: 4.2em;
+  padding: 0 0.9em 0 1.2em;
+  gap: 0.8em;
+}
+.sw-glass {
+  width: 1.5em;
+  height: 1.5em;
+  color: var(--sw-quiet);
+}
+.sw-search kbd {
+  margin-left: auto;
+  padding: 0.3em 0.5em;
+  border-radius: 0.5em;
+  background: var(--sw-well);
+  color: var(--sw-quiet);
+  font: inherit;
+  font-size: 1em;
+}
+
+/* ---- checklist: runs off the foot of the stage ---- */
+.sw-checks {
+  left: 1.5em;
+  top: 12.5em;
+  width: 22em;
+  height: 14em;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  padding: 0.9em 1.2em;
+}
+.sw-check {
+  display: flex;
+  align-items: center;
+  gap: 0.75em;
+  height: 2.3em;
+  color: var(--sw-quiet);
+  transition: color 220ms ease;
+}
+.sw-check[data-on] {
+  color: var(--sw-ink);
+}
+.sw-check i {
+  display: grid;
+  place-items: center;
+  width: 1.35em;
+  height: 1.35em;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--sw-edge);
+  color: #fff;
+  transition: background-color 200ms ease, box-shadow 200ms ease, transform 260ms var(--sw-e);
+}
+.sw-check i svg {
+  stroke-dasharray: 12;
+  stroke-dashoffset: 12;
+  transition: stroke-dashoffset 260ms ease-out 60ms;
+}
+.sw-check[data-on] i {
+  background: #22c55e;
+  box-shadow: none;
+}
+.sw-check[data-on] i svg {
+  stroke-dashoffset: 0;
+}
+
+/* ---- the frame ---- */
+.sw-frame-name {
+  left: 25.2em;
+  top: 7.1em;
+}
+.sw-frame {
+  left: 25em;
+  top: 8.4em;
+  width: 11.4em;
+  height: 8.6em;
+}
+.sw-frame i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  border: 1.5px dashed transparent;
+  border-radius: 2px;
+  background: transparent;
+  transition: width 900ms cubic-bezier(0.45, 0, 0.2, 1), height 900ms cubic-bezier(0.45, 0, 0.2, 1), border-color 120ms ease, background-color 300ms ease;
+}
+.sw-frame[data-on] i {
+  width: 94%;
+  height: 90%;
+  border-color: var(--sw-accent);
+  background: color-mix(in srgb, var(--sw-accent) 7%, transparent);
+}
+.sw-frame .sw-mono {
+  position: absolute;
+  left: 0;
+  top: calc(90% + 0.5em);
+  padding: 0.28em 0.5em;
+  border-radius: 0.4em;
+  background: var(--sw-accent);
+  color: #fff;
+  opacity: 0;
+  transition: opacity 200ms ease 700ms;
+}
+.sw-frame[data-on] .sw-mono {
+  opacity: 1;
+}
+
+/* ---- slider, and the shape it rounds ---- */
+.sw-slider {
+  left: 39em;
+  top: 7.3em;
+  width: 15em;
+}
+.sw-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.sw-val {
+  font-variant-numeric: tabular-nums;
+}
+.sw-track {
+  position: relative;
+  display: block;
+  height: 0.5em;
+  margin-top: 1.5em;
+  border-radius: 1em;
+  background: var(--sw-well);
+}
+.sw-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--v) * 1%);
+  border-radius: 1em;
+  background: var(--sw-accent);
+  transition: width 820ms cubic-bezier(0.45, 0, 0.2, 1), background-color 300ms ease;
+}
+.sw-knob {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--v) * 1%);
+  width: 2em;
+  height: 2em;
+  margin: -1em 0 0 -1em;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1), 0 2px 6px rgba(0, 0, 0, 0.22);
+  transition: left 820ms cubic-bezier(0.45, 0, 0.2, 1);
+}
+.sw-shape {
+  left: 39em;
+  top: 13em;
+  width: 5.2em;
+  height: 5.2em;
+  border-radius: calc(var(--v) * 0.5%);
+  background: var(--sw-accent);
+  transition: border-radius 820ms cubic-bezier(0.45, 0, 0.2, 1), background-color 300ms ease;
+}
+
+/* ---- colours ---- */
+.sw-swatches {
+  left: 46em;
+  top: 14.1em;
+  display: flex;
+  gap: 0.7em;
+}
+.sw-swatches span {
+  width: 2.5em;
+  height: 2.5em;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: 0 0 0 0.24em var(--sw-ground), 0 0 0 0.24em transparent;
+  transition: box-shadow 220ms ease;
+}
+.sw-swatches span[data-on] {
+  box-shadow: 0 0 0 0.24em var(--sw-ground), 0 0 0 0.42em var(--c);
+}
+
+/* ---- the menu ---- */
+.sw-select {
+  left: 25em;
+  top: 19em;
+  width: 13em;
+  height: 4em;
+  justify-content: space-between;
+  padding: 0 1em 0 1.2em;
+}
+.sw-select > span {
+  animation: sw-count 260ms var(--sw-e);
+}
+.sw-select svg {
+  width: 1.1em;
+  height: 1.1em;
+  color: var(--sw-quiet);
+  transition: transform 220ms var(--sw-e);
+}
+.sw-select[data-open] svg {
+  transform: rotate(180deg);
+}
+/* it opens upward, growing from the button under it */
+.sw-menu {
+  left: 25em;
+  top: 8.1em;
+  width: 13em;
+  padding: 0.4em;
+  border-radius: 1.15em;
+  background: var(--sw-surface);
+  box-shadow: 0 0 0 1px var(--sw-edge), 0 1em 2.4em -0.8em rgba(0, 0, 0, 0.3);
+  display: grid;
+  transform-origin: 50% 100%;
+  opacity: 0;
+  transform: scale(0.95) translateY(0.4em);
+  transition: opacity 160ms ease-out, transform 160ms ease-out;
+  z-index: 2;
+}
+.sw-menu[data-open] {
+  opacity: 1;
+  transform: none;
+  transition: opacity 200ms ease-out, transform 220ms var(--sw-e);
+}
+.sw-menu span {
+  padding: 0.75em 0.9em;
+  border-radius: 0.8em;
+  font-size: 1.3em;
+}
+.sw-menu span[data-on] {
+  background: var(--sw-well);
+}
+
+/* ---- a small chart, running off the right edge ---- */
+.sw-chart {
+  left: 56.6em;
+  top: 6.9em;
+  width: 12em;
+  height: 9.6em;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 1em 1.1em 0;
+  overflow: hidden;
+}
+.sw-chart .sw-quiet {
+  font-size: 1.05em;
+}
+.sw-figure {
+  margin-top: 0.45em;
+  font-variant-numeric: tabular-nums;
+}
+.sw-figure em {
+  margin-left: 0.25em;
+  font-style: normal;
+  font-size: 0.72em;
+  color: #16a34a;
+}
+.sw-chart svg {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 3.6em;
+  font-size: 1em;
+}
+.sw-area {
+  fill: color-mix(in srgb, var(--sw-accent) 14%, transparent);
+  stroke: none;
+  transition: fill 300ms ease;
+}
+.sw-line {
+  stroke: var(--sw-accent);
+  stroke-width: 1.6;
+  vector-effect: non-scaling-stroke;
+  transition: stroke 300ms ease;
+}
+
+/* ---- the prompt box, running off the right edge ---- */
+.sw-prompt {
+  left: 39.8em;
+  top: 19em;
+  width: 27em;
+  height: 4em;
+  padding: 0 0.6em 0 1.2em;
+  gap: 0.8em;
+  transition: box-shadow 200ms ease;
+}
+.sw-prompt[data-focus] {
+  box-shadow: 0 0 0 1.5px var(--sw-accent), 0 0 0 0.3em color-mix(in srgb, var(--sw-accent) 16%, transparent), var(--sw-shadow);
+}
+.sw-typed {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+}
+.sw-typed .sw-quiet,
+.sw-sent {
+  font-size: 1em;
+}
+.sw-sent {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  color: #16a34a;
+}
+.sw-caret {
+  width: 1.5px;
+  height: 1.15em;
+  margin-left: 1px;
+  background: var(--sw-accent);
+  animation: sw-blink 1s steps(2) infinite;
+}
+@keyframes sw-blink {
+  50% { opacity: 0; }
+}
+.sw-send {
+  display: grid;
+  place-items: center;
+  width: 2.1em;
+  height: 2.1em;
+  margin-left: auto;
+  /* the stage crops the box, so the button keeps to what is seen of it */
+  margin-right: 2.2em;
+  border-radius: 50%;
+  background: var(--sw-well);
+  color: var(--sw-quiet);
+  transition: background-color 200ms ease, color 200ms ease;
+}
+.sw-send svg {
+  width: 0.9em;
+  height: 0.9em;
+  stroke-width: 2;
+}
+.sw-send[data-ready] {
+  background: var(--sw-accent);
+  color: #fff;
+}
+
+/* ---- the hand, and the crosshair it becomes to draw the frame ---- */
+.sw-hand {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  z-index: 3;
+  opacity: 0;
+  transition: opacity 240ms ease;
+  will-change: transform;
+}
+.sw-hand[data-shown] {
+  opacity: 1;
+}
+.sw-hand svg {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  overflow: visible;
+  stroke: none;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.3));
+  transition: transform 140ms ease-out, opacity 140ms ease;
+}
+/* the fingertip (10.4, 2.6 of 24) is the point that is placed */
+.sw-hand-hand {
+  left: -11.3px;
+  top: -2.8px;
+  transform-origin: 43% 11%;
+}
+.sw-hand-cross {
+  left: -13px;
+  top: -13px;
+  opacity: 0;
+}
+.sw-hand[data-kind="cross"] .sw-hand-hand {
+  opacity: 0;
+}
+.sw-hand[data-kind="cross"] .sw-hand-cross {
+  opacity: 1;
+}
+.sw-hand[data-pressed] .sw-hand-hand {
+  transform: scale(0.88);
+}
+
+/* On a phone the stage is taller for its width and shows the left of the sheet, larger */
+@media (max-width: 860px) {
+  .sw {
+    aspect-ratio: 358 / 290;
+    border-radius: 16px;
+  }
+  .sw-canvas {
+    font-size: calc(100cqw / 31);
+  }
+  .sw-hand svg {
+    width: 22px;
+    height: 22px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sw *,
+  .sw *::before,
+  .sw *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

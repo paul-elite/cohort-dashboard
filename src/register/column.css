@@ -255,12 +255,8 @@ html.lp-doc[data-tone="neutral"] .ct.col {
   padding-bottom: 0;
   text-align: center;
 }
-.ct.col .col-hero .sc {
-  width: 100%;
+.ct.col .col-hero .sw {
   margin: 0 0 64px;
-  padding: 0;
-  font-size: clamp(10px, 0.86vw, 12.5px);
-  text-align: left;
 }
 .ct.col .col-hero-text {
   max-width: var(--column);
@@ -506,9 +502,8 @@ html.lp-doc[data-tone="neutral"] .ct.col {
   .ct.col main > .col-hero {
     padding-top: 84px;
   }
-  .ct.col .col-hero .sc {
+  .ct.col .col-hero .sw {
     margin-bottom: 44px;
-    font-size: max(11px, 3.1vw);
   }
   .ct.col .col-lead {
     font-size: 18px;
@@ -543,43 +538,6 @@ html.lp-doc[data-tone="neutral"] .ct.col {
   }
 }
 
-/* ---- the showcase in dark mode: its cards take the dark card surface, with light words ---- */
-html.lp-doc[data-tone="neutral"] .ct.col .sc {
-  --dark: #eeeeee;
-  --dim: #8c8c8c;
-}
-html.lp-doc[data-tone="neutral"] .ct.col .sc-card {
-  background: #181818;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1);
-}
-/* switched on, the "Dark mode" card is the darker of the two in either mode */
-html.lp-doc[data-tone="neutral"] .ct.col .sc-card[data-dark="true"] {
-  background: #000;
-}
-html.lp-doc[data-tone="neutral"] .ct.col .sc-tabs,
-html.lp-doc[data-tone="neutral"] .ct.col .sc-track {
-  background: rgba(255, 255, 255, 0.1);
-}
-html.lp-doc[data-tone="neutral"] .ct.col .sc-chip {
-  background: #2a2a2a;
-}
-html.lp-doc[data-tone="neutral"] .ct.col .sc-switch:not([data-on="true"]) {
-  background: rgba(255, 255, 255, 0.18);
-}
-html.lp-doc[data-tone="neutral"] .ct.col .sc-box {
-  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.3);
-}
-html.lp-doc[data-tone="neutral"] .ct.col .sc-check[data-on="true"] .sc-box {
-  box-shadow: inset 0 0 0 1.5px var(--fill);
-}
-html.lp-doc[data-tone="neutral"] .ct.col .sc-save[data-on="true"] {
-  background: #eeeeee;
-  color: #101010;
-}
-/* in light mode the showcase's white cards sit on the white first band: a hairline holds their edge */
-.ct.col .sc-card {
-  box-shadow: 0 0 0 1px var(--line), 0 8px 24px -14px rgba(0, 0, 0, 0.16);
-}
 @media (prefers-reduced-motion: reduce) {
   .ct.col .col-sun,
   .ct.col .col-rays,
