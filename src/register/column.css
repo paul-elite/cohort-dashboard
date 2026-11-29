@@ -485,7 +485,8 @@ html.lp-doc[data-tone="neutral"] .ct.col {
 }
 .ct.col .col-foot-links {
   display: flex;
-  gap: 20px;
+  flex-wrap: wrap;
+  gap: 8px 20px;
 }
 
 @media (max-width: 860px) {
