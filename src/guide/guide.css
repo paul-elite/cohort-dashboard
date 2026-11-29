@@ -353,7 +353,7 @@
 
 /* the cheat sheets: three panels that open a PDF */
 .ct.col.gd .gd-sheets {
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
 }
 .ct.col.gd .gd-sheets li {
   padding: 0;

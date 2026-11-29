@@ -352,4 +352,24 @@ export const SHEETS = [
   { title: 'Scale and rhythm', text: 'Ratios, the sizes they give, line height by size and the spacing steps, on one page.', href: '/guides/scale-and-rhythm-cheat-sheet.pdf' },
   { title: 'Type review checklist', text: 'Twenty-four checks for an AI-built page, in the order to run them.', href: '/guides/type-review-checklist.pdf' },
   { title: 'Naming type', text: 'The families of typefaces, how to recognise each and the words to ask for it by.', href: '/guides/naming-type-cheat-sheet.pdf' },
+  { title: 'Ligatures, small caps, drop caps', text: 'The three finishing touches: what right looks like, the rules and the CSS for each.', href: '/guides/finishing-touches-cheat-sheet.pdf' },
 ];
+
+/* The skill: the handbook's rules written for the AI itself, so it applies them without being told each time
+   (the user, 2026-11-28: "add a cheat sheet for the new chapters, and a skill"). The file is
+   public/guides/directing-type/SKILL.md; the zip beside it holds the same file in its folder. */
+export const SKILL = {
+  title: 'The skill',
+  text: [
+    'The cheat sheets are for you. This one is for the AI.',
+    'A skill is a file of instructions an AI tool reads before it starts work. This one holds the rules from this handbook, written as defaults: the paragraph settings, the scale, the spacing, the details and a list of checks to run before it says it’s done. Install it once and you stop repeating yourself in every prompt.',
+  ],
+  links: [
+    { title: 'Download the skill', text: 'A zip with one folder, directing-type, ready to install.', href: '/guides/directing-type-skill.zip', tag: 'ZIP ↓' },
+    { title: 'Read it first', text: 'The same file, opened in the browser. It’s plain text.', href: '/guides/directing-type/SKILL.md', tag: 'SKILL.md ↗' },
+  ],
+  howTitle: 'Installing it',
+  how: 'In Claude Code, unzip it into your skills folder. In the Claude apps, upload the zip under Settings, then Skills. In any other tool, paste the file’s contents into its rules file.',
+  code: 'unzip directing-type-skill.zip -d ~/.claude/skills/',
+  outro: 'Your own type spec still wins. The skill tells the AI to look for one in your project first and use these rules only where you haven’t decided.',
+};

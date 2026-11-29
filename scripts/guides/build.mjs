@@ -6,7 +6,7 @@ import path from 'node:path';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const out = path.resolve(here, '../../public/guides');
 const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' });
-for (const name of ['scale-and-rhythm-cheat-sheet', 'type-review-checklist', 'naming-type-cheat-sheet']) {
+for (const name of ['scale-and-rhythm-cheat-sheet', 'type-review-checklist', 'naming-type-cheat-sheet', 'finishing-touches-cheat-sheet']) {
   const p = await b.newPage();
   await p.goto(pathToFileURL(path.join(here, name + '.html')).href, { waitUntil: 'load' });
   await p.evaluate(() => document.fonts.ready);

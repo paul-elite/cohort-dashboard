@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { GUIDE, CHAPTERS, SHEETS } from './typography.js';
+import { GUIDE, CHAPTERS, SHEETS, SKILL } from './typography.js';
 import '../register/register.css';
 import '../register/column.css';
 import './guide.css';
@@ -202,7 +202,7 @@ export default function Guide() {
     return () => { window.removeEventListener('scroll', ask); cancelAnimationFrame(frame.current); };
   }, []);
 
-  const index = [...CHAPTERS.map((c) => ({ id: c.id, label: c.nav })), { id: 'sheets', label: 'Cheat sheets' }];
+  const index = [...CHAPTERS.map((c) => ({ id: c.id, label: c.nav })), { id: 'sheets', label: 'Cheat sheets' }, { id: 'skill', label: 'The skill' }];
   return (
     <div className="ct col gd">
       <header className="col-bar">
@@ -251,7 +251,7 @@ export default function Guide() {
 
         <section id="sheets" className="col-sec" data-band={CHAPTERS.length % 2 ? 'a' : 'b'}>
           <h2 className="col-h2"><span>Cheat sheets</span></h2>
-          <p>Three single pages to keep beside you while you build. Each one opens as a PDF you can print.</p>
+          <p>Four single pages to keep beside you while you build. Each one opens as a PDF you can print.</p>
           <ul className="col-cards gd-sheets">
             {SHEETS.map((s) => (
               <li key={s.href}>
@@ -264,9 +264,29 @@ export default function Guide() {
             ))}
           </ul>
         </section>
+
+        <section id="skill" className="col-sec" data-band={CHAPTERS.length % 2 ? 'b' : 'a'}>
+          <h2 className="col-h2"><span>{SKILL.title}</span></h2>
+          {SKILL.text.map((t) => <p key={t}>{t}</p>)}
+          <ul className="col-cards gd-sheets">
+            {SKILL.links.map((s) => (
+              <li key={s.href}>
+                <a href={s.href} target="_blank" rel="noreferrer">
+                  <strong>{s.title}</strong>
+                  <span>{s.text}</span>
+                  <em>{s.tag}</em>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <h3 className="gd-h3">{SKILL.howTitle}</h3>
+          <p>{SKILL.how}</p>
+          <pre className="gd-code"><code>{SKILL.code}</code></pre>
+          <p>{SKILL.outro}</p>
+        </section>
       </main>
 
-      <footer className="col-foot" data-band={CHAPTERS.length % 2 ? 'a' : 'b'}>
+      <footer className="col-foot" data-band={CHAPTERS.length % 2 ? 'b' : 'a'}>
         <span>©{new Date().getFullYear()} {GUIDE.name}. Written for the AI for Designers cohort.</span>
         <span className="col-foot-links">
           <a href="/" className="ct-link"><Roll>The cohort</Roll></a>

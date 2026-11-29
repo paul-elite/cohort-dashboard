@@ -1,0 +1,97 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Ligatures, small caps and drop caps cheat sheet</title><link rel="stylesheet" href="sheet.css">
+<style>
+main { grid-template-columns: 1fr 1fr; gap: 3.6mm 8mm; margin-top: 5mm; }
+.wide { grid-column: 1 / -1; }
+.serif { font-family: 'Hoefler Text', 'Iowan Old Style', Baskerville, Georgia, serif; letter-spacing: 0; color: #1f1f1f; }
+.spec { padding: 3mm 4mm; border-radius: 2.4mm; background: #f4f4f3; margin-bottom: 2.6mm; }
+.liga { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+.liga b { display: block; font-weight: 400; font-size: 25pt; line-height: 1.1; }
+.note { display: block; margin-top: 0.6mm; font: 6.8pt/1.3 ui-monospace, 'SF Mono', Menlo, monospace; color: #707070; letter-spacing: 0; }
+.sc p { margin: 0; font-size: 10.5pt; line-height: 1.3; color: #1f1f1f; }
+.sc p + p { margin-top: 1.8mm; }
+.fake { font-size: 0.74em; }
+.stand { font-size: 0.78em; letter-spacing: 0.06em; -webkit-text-stroke: 0.018em currentColor; }
+.drop p { margin: 0; font-size: 10.5pt; line-height: 1.42; }
+.drop p::first-letter { -webkit-initial-letter: 3; initial-letter: 3; margin-right: 1.4mm; }
+li { display: grid; grid-template-columns: 4.6mm 1fr; padding: 1.1mm 0; border-bottom: 0.2mm solid #e3e3e3; font-size: 8.6pt; line-height: 1.32; }
+li::before { content: ''; width: 2.8mm; height: 2.8mm; margin-top: 0.5mm; border: 0.3mm solid #8a8a8a; border-radius: 0.7mm; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+</style></head><body>
+<header><h1>Ligatures, small caps, drop caps</h1><p>Directing Type · cheat sheet 4 of 4<br>cohort.paulelite.com/typography</p></header>
+<p class="lead">Three finishing touches, each easy to ask for and easy to get wrong.</p>
+<main>
+  <section>
+    <h2>Ligatures</h2>
+    <div class="spec liga serif">
+      <div><b style="font-variant-ligatures:none">office</b><span class="note">Off: the f hits the i</span></div>
+      <div><b style="font-variant-ligatures:common-ligatures">office</b><span class="note">On: one joined shape</span></div>
+    </div>
+    <table><tbody>
+      <tr><td>Standard</td><td>fi, fl, ff, ffi. Repair collisions. <span class="o">Always on</span> in running text.</td></tr>
+      <tr><td>Discretionary</td><td>Decorative ct, st. A headline or logo at most, <span class="o">never body text</span>.</td></tr>
+      <tr><td>Code</td><td>!= and =&gt; as one symbol. Taste. <span class="o">Off</span> where people copy code.</td></tr>
+    </tbody></table>
+  </section>
+  <section>
+    <h2>Ligature rules</h2>
+    <ul>
+      <li><span>No letter-spacing on body text. Tracking and ligatures don’t mix.</span></li>
+      <li><span>Tracked-out capitals and labels: ligatures off.</span></li>
+      <li><span>Sans-serifs rarely need them. No collision, nothing to fix.</span></li>
+      <li><span>Never paste the single ligature character. Let the font do the joining, so search and copy still work.</span></li>
+      <li><span>If you can see the ligature, it’s decoration. Take it out.</span></li>
+    </ul>
+  </section>
+  <section>
+    <h2>Small caps</h2>
+    <div class="spec sc">
+      <p>Founded with UNESCO and NASA.<span class="note">Full capitals: they shout</span></p>
+      <p>Founded with <span class="fake">UNESCO</span> and <span class="fake">NASA</span>.<span class="note">Shrunk capitals (the browser’s fake): thin, pinched</span></p>
+      <p>Founded with <span class="stand">UNESCO</span> and <span class="stand">NASA</span>.<span class="note">Stand-in: smaller, a notch heavier, tracked 0.06em</span></p>
+    </div>
+    <ul>
+      <li><span>Does the font have real small caps? Check before you ask for them.</span></li>
+      <li><span>If yes: <span class="o">font-variant-caps: all-small-caps</span>. Strokes should match the lowercase.</span></li>
+      <li><span>If no: use the stand-in, and set <span class="o">font-synthesis: none</span> so nothing is faked.</span></li>
+    </ul>
+  </section>
+  <section>
+    <h2>Figures</h2>
+    <table><thead><tr><th>Kind</th><th>Where</th><th>CSS</th></tr></thead><tbody>
+      <tr><td>Lining</td><td>Headings, interfaces, beside capitals</td><td class="o">lining-nums</td></tr>
+      <tr><td>Old-style</td><td>Running text, if the font has them</td><td class="o">oldstyle-nums</td></tr>
+      <tr><td>Tabular</td><td>Tables, prices, timers, anything stacked</td><td class="o">tabular-nums</td></tr>
+      <tr><td>Proportional</td><td>Numbers inside a sentence</td><td class="o">proportional-nums</td></tr>
+    </tbody></table>
+    <p class="note" style="margin-top:2mm">All four are values of font-variant-numeric and can be combined: lining-nums tabular-nums.</p>
+  </section>
+  <section>
+    <h2>Drop caps</h2>
+    <div class="spec drop serif"><p>Once the type is set, read it. Not as its designer, as somebody who has never seen it and has somewhere else to be. The big letter says where to begin, then gets out of the way.</p></div>
+    <ul>
+      <li><span>Spans whole lines: two, three or four.</span></li>
+      <li><span>Top meets the first line’s capitals. Foot sits on a baseline.</span></li>
+    </ul>
+  </section>
+  <section>
+    <h2>Drop cap rules</h2>
+    <ul>
+      <li><span>Long reading only. Never in an interface or on a card.</span></li>
+      <li><span>Once per piece. It marks the start.</span></li>
+      <li><span>Use ::first-letter with <span class="o">initial-letter: 3</span>. No wrapper tag, no float.</span></li>
+      <li><span>Browsers without initial-letter show a normal letter. That’s fine.</span></li>
+      <li><span>Test with A, W and a quote mark as the first character.</span></li>
+    </ul>
+  </section>
+  <section class="wide"><h2>Say it to the AI</h2>
+    <div class="box two"><pre>Standard ligatures on for running text; none in code blocks.
+No discretionary ligatures. No letter-spacing on body text.
+This font has no small caps: do not use font-variant-caps.
+font-synthesis: none.</pre><pre>Labels: uppercase, 12px, weight 500, letter-spacing 0.06em.
+Tables and prices: lining-nums tabular-nums.
+Drop cap on the article's first paragraph only, with
+::first-letter and initial-letter: 3. No wrapper, no float.</pre></div>
+  </section>
+</main>
+<footer><span>Directing Type, a typography handbook for designers who build with AI</span><span>Samples are set in fonts that ship with macOS · AI for Designers · Paul Elite</span></footer>
+</body></html>
