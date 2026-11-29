@@ -834,3 +834,70 @@ html:has(.ar) {
 @media (prefers-reduced-motion: reduce) {
   .ar .gd-copy { transition: none; }
 }
+
+/* the handbook's own lists hang their bullets, as it tells you to */
+.ar-article ul.col-list {
+  padding-left: 0;
+}
+/* the specimen: one list indented, one hanging, each with a line down the text's left edge */
+.gd-bullets {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+.gd-bullets > div {
+  position: relative;
+  padding-left: 22px;
+}
+.gd-bullets > div::before {
+  content: "";
+  position: absolute;
+  left: 22px;
+  top: -6px;
+  bottom: 22px;
+  width: 1px;
+  background: color-mix(in srgb, var(--fill) 60%, transparent);
+}
+.gd-bullets strong {
+  display: block;
+  color: var(--dark);
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 24px;
+}
+.ar .gd-bullets ul {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 22px;
+}
+.ar .gd-bullets li {
+  position: relative;
+  margin: 0;
+  padding-left: 14px;
+  -webkit-text-stroke: 0;
+}
+.gd-bullets li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 9px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--dim);
+}
+.ar .gd-bullets [data-hang] li {
+  padding-left: 0;
+}
+.gd-bullets [data-hang] li::before {
+  left: -12px;
+}
+.gd-bullets .gd-note {
+  margin-top: 10px;
+}
+@media (max-width: 520px) {
+  .gd-bullets { grid-template-columns: 1fr; }
+}

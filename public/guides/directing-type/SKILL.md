@@ -70,6 +70,7 @@ Generated pages look generated mostly because of their type: the default typefac
 | Numbers in columns | `font-variant-numeric: tabular-nums` |
 | Headings | `text-wrap: balance` |
 | Paragraphs | `text-wrap: pretty` |
+| Lists | Hang the bullets or numbers in the margin so the list's text lines up with the paragraph above. Check they aren't clipped on a 375px screen. |
 | Uppercase labels | `letter-spacing` about 0.05em |
 | Headings over ~32px | `letter-spacing` about -0.02em |
 | Body text | No letter-spacing |

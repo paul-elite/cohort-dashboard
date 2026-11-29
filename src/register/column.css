@@ -1244,3 +1244,20 @@ html.lp-doc[data-tone="neutral"] .ct.col {
     padding-bottom: 0;
   }
 }
+
+/* Hanging bullets (the user, 2026-11-28, of the "Work, not notes." list: "i want the bullets to be an indent"):
+   the dot sits out in the margin and the words of the list start on the same edge as the heading and the
+   paragraphs around them, so the column keeps one straight left edge. */
+.ct.col .col-list li {
+  padding-left: 0;
+}
+.ct.col .col-list li::before {
+  left: -0.95em;
+  top: 0.68em;
+}
+@media (max-width: 860px) {
+  /* the phone's margin is 16px: the dot sits in the middle of it */
+  .ct.col .col-list li::before {
+    left: -0.65em;
+  }
+}

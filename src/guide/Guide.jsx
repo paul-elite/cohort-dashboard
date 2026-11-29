@@ -151,7 +151,19 @@ const DropCap = () => (
   </div>
 );
 
-const SPECIMENS = { anatomy: Anatomy, leading: Leading, measure: Measure, scale: Scale, rhythm: Rhythm, details: Details, tells: Tells, ligatures: Ligatures, smallcaps: SmallCaps, dropcap: DropCap };
+const Bullets = () => (
+  <div className="gd-bullets">
+    {[['Indented', false], ['Hanging', true]].map(([name, hang]) => (
+      <div key={name} data-hang={hang || undefined}>
+        <strong>Work, not notes.</strong>
+        <ul><li>A working, deployed application.</li><li>A multi-screen prototype.</li><li>An automated workflow.</li></ul>
+        <span className="gd-note">{name}</span>
+      </div>
+    ))}
+  </div>
+);
+
+const SPECIMENS = { anatomy: Anatomy, leading: Leading, measure: Measure, scale: Scale, rhythm: Rhythm, details: Details, tells: Tells, ligatures: Ligatures, smallcaps: SmallCaps, dropcap: DropCap, bullets: Bullets };
 
 /* The words that need special attention, set in the serif: the first time each of a chapter's `keys` appears in
    its paragraphs and lists. `left` is the chapter's keys not yet used; it is emptied as they are found. */
