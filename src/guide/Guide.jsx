@@ -128,7 +128,29 @@ const Tells = () => (
   </div>
 );
 
-const SPECIMENS = { anatomy: Anatomy, leading: Leading, measure: Measure, scale: Scale, rhythm: Rhythm, details: Details, tells: Tells };
+const SERIF = '"Hoefler Text", "Iowan Old Style", Baskerville, Georgia, "Times New Roman", serif';
+const Ligatures = () => (
+  <div className="gd-liga" style={{ fontFamily: SERIF }}>
+    <div><span style={{ fontVariantLigatures: 'none' }}>office flight</span><i className="gd-note">Ligatures off</i></div>
+    <div><span style={{ fontVariantLigatures: 'common-ligatures' }}>office flight</span><i className="gd-note">Ligatures on</i></div>
+  </div>
+);
+
+const SmallCaps = () => (
+  <div className="gd-sc">
+    <p>Founded with <span>UNESCO</span> and <span>NASA</span> in 1998.<i className="gd-note">Full capitals</i></p>
+    <p>Founded with <span className="gd-sc-fake">UNESCO</span> and <span className="gd-sc-fake">NASA</span> in 1998.<i className="gd-note">Shrunk capitals: thin and pinched</i></p>
+    <p>Founded with <span className="gd-sc-stand">UNESCO</span> and <span className="gd-sc-stand">NASA</span> in 1998.<i className="gd-note">The stand-in: smaller, heavier, tracked</i></p>
+  </div>
+);
+
+const DropCap = () => (
+  <div className="gd-drop" style={{ fontFamily: SERIF }}>
+    <p>Once the type is set, read it. Not as its designer, as somebody who has never seen it and has somewhere else to be. The big letter tells them where to begin, and then it gets out of the way so the words can do the rest of the work.</p>
+  </div>
+);
+
+const SPECIMENS = { anatomy: Anatomy, leading: Leading, measure: Measure, scale: Scale, rhythm: Rhythm, details: Details, tells: Tells, ligatures: Ligatures, smallcaps: SmallCaps, dropcap: DropCap };
 
 function Block({ b }) {
   if (b.p) return <p>{b.p}</p>;

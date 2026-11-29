@@ -291,6 +291,66 @@
   font-size: 12px;
 }
 
+/* ligatures: one word, set twice */
+.gd-liga {
+  display: grid;
+  gap: 14px;
+  font-size: min(64px, 13vw);
+  line-height: 1.1;
+  letter-spacing: 0;
+}
+.gd-liga i,
+.gd-sc i {
+  margin-top: 4px;
+  font-style: normal;
+}
+
+/* small caps: full capitals, shrunk ones, and the stand-in */
+.gd-sc {
+  display: grid;
+  gap: 16px;
+}
+.ct.col .gd-sc p {
+  color: var(--dark);
+  font-size: 17px;
+  line-height: 24px;
+}
+.gd-sc-fake {
+  font-size: 0.74em;
+}
+.gd-sc-stand {
+  font-size: 0.78em;
+  letter-spacing: 0.06em;
+  -webkit-text-stroke: 0.018em currentColor;
+}
+
+/* a drop cap, three lines tall */
+.ct.col .gd-drop p {
+  max-width: 44ch;
+  margin: 0 auto;
+  color: var(--dark);
+  font-size: 17px;
+  line-height: 26px;
+  letter-spacing: 0;
+}
+/* the page's own advice: ::first-letter and initial-letter; a floated letter where that isn't supported */
+.ct.col .gd-drop p::first-letter {
+  float: left;
+  margin: 6px 8px 0 0;
+  font-size: 96px;
+  line-height: 70px;
+}
+@supports (initial-letter: 3) or (-webkit-initial-letter: 3) {
+  .ct.col .gd-drop p::first-letter {
+    float: none;
+    margin: 0 8px 0 0;
+    font-size: inherit;
+    line-height: inherit;
+    -webkit-initial-letter: 3;
+    initial-letter: 3;
+  }
+}
+
 /* the cheat sheets: three panels that open a PDF */
 .ct.col.gd .gd-sheets {
   grid-template-columns: repeat(3, 1fr);
