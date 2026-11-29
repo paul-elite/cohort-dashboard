@@ -1261,3 +1261,18 @@ html.lp-doc[data-tone="neutral"] .ct.col {
     left: -0.65em;
   }
 }
+
+/* The handbook's tracking, here too (the user, 2026-11-29: "lets fix the tracking on the homepage like we did
+   on the article page"): this typeface reads better a touch open than tight. Running text from -0.01em to
+   0.006em, section headings from -0.025em to 0.004em, and the 48px title from -0.025em to 0 (a title that
+   large needs less than the small ones do). */
+.ct.col {
+  letter-spacing: 0.006em;
+}
+.ct.col .col-h2,
+.ct.col .col-h3 {
+  letter-spacing: 0.004em;
+}
+.ct.col .col-h1 {
+  letter-spacing: 0;
+}
