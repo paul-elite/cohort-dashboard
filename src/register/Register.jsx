@@ -136,16 +136,12 @@ export default function Register() {
   const set = (k) => (e) => { setV((o) => ({ ...o, [k]: e.target.value })); if (errors[k]) setErrors((o) => ({ ...o, [k]: '' })); };
   const toForm = () => {
     join.current?.scrollIntoView({ behavior: still() ? 'auto' : 'smooth', block: 'start' });
-    setTimeout(() => document.getElementById('rg-full_name')?.focus({ preventScroll: true }), 550);
+    setTimeout(() => document.getElementById('rg-email')?.focus({ preventScroll: true }), 550);
   };
 
   const check = () => {
     const e = {};
-    if (v.full_name.trim().length < 2) e.full_name = 'Tell us your name.';
     if (!EMAIL.test(v.email.trim())) e.email = 'Enter an email address we can reach you on.';
-    if (v.whatsapp.replace(/[^\d]/g, '').length < 7) e.whatsapp = 'Enter a WhatsApp number, with the country code.';
-    if (!v.level) e.level = 'Pick the one closest to you.';
-    if (v.link.trim() && !/^(https?:\/\/)?[^\s.]+\.[^\s]+$/i.test(v.link.trim())) e.link = 'That doesn’t look like a link.';
     return e;
   };
   const submit = async (ev) => {
@@ -155,10 +151,7 @@ export default function Register() {
     setErrors(e);
     if (Object.values(e).some(Boolean)) { const first = Object.keys(e).find((k) => e[k]); document.getElementById('rg-' + first)?.focus(); return; }
     setState('sending'); setFailure('');
-    const row = {
-      cohort_number: cohort.number, full_name: v.full_name.trim(), email: v.email.trim().toLowerCase(), whatsapp: v.whatsapp.trim(),
-      location: v.location.trim() || null, level: v.level, link: v.link.trim() || null, goals: v.goals.trim() || null, heard_from: v.heard_from || null,
-    };
+    const row = { cohort_number: cohort.number, full_name: '', email: v.email.trim().toLowerCase(), whatsapp: '' };
     const { error } = await supabase.from('cohort_registrations').insert(row);
     if (!error) { setState('done'); return; }
     setState('failed');
@@ -258,13 +251,7 @@ export default function Register() {
         </nav>
       </header>
 
-      {/* the index, fixed at the left on wide screens, as benji.org/stageshow has it: where you are is dark */}
-      <aside className="col-index" aria-label="On this page">
-        <a href="/" className="col-index-name">{cohort.name}</a>
-        <nav>
-          {index.map((it) => <a key={it.id} href={`#${it.id}`} aria-current={here === it.id ? 'true' : undefined}>{it.label}</a>)}
-        </nav>
-      </aside>
+      {/* no index at the side here (the user, 2026-11-28: "i dont need a sidebar on the cohort homepage"); the handbook keeps its own */}
 
       <main>
         <section className="col-hero" data-band="a">
@@ -301,7 +288,7 @@ export default function Register() {
             <h2 className="col-h2"><span>{JOIN.title}</span></h2>
           {state === 'done' ? (
             <div role="status">
-              <p className="col-big">You’re registered. Thanks, {v.full_name.trim().split(/\s+/)[0] || 'friend'}. Your place on {cohort.name}, {which}, is noted. We’ll reach you on {v.email.trim()} and WhatsApp with what happens next.</p>
+              <p className="col-big">You’re in. Your place on {cohort.name}, {which}, is noted. We’ll write to {v.email.trim()} with what happens next.</p>
             </div>
           ) : !cohort.open ? (
             <div className="ct-stack">
@@ -314,44 +301,12 @@ export default function Register() {
                 {JOIN.lead.map((t) => <p key={t}>{t}</p>)}
                 <ul>{JOIN.included.map((t) => <li key={t}>{t}</li>)}</ul>
                 {details.length > 0 && <ul className="ct-facts">{details.map(([a, b]) => <li key={a}><strong>{a}</strong><span>{b}</span></li>)}</ul>}
-                <p>Leave your details to join {which}. We’ll reach you by email and WhatsApp with {[...pending, 'what happens next'].join(pending.length > 1 ? ', ' : ' and ').replace(/, ([^,]*)$/, ' and $1')}.</p>
+                <p>Leave your email to join {which}. We’ll write to you with {[...pending, 'what happens next'].join(pending.length > 1 ? ', ' : ' and ').replace(/, ([^,]*)$/, ' and $1')}.</p>
                 <p>{JOIN.note}</p>
               </div>
-              <Field id="rg-full_name" label="Full name" error={errors.full_name}>
-                <input id="rg-full_name" autoComplete="name" value={v.full_name} onChange={set('full_name')} aria-invalid={!!errors.full_name} aria-describedby={errors.full_name ? 'rg-full_name-err' : undefined} />
-              </Field>
-              <div className="ct-row">
-                <Field id="rg-email" label="Email" error={errors.email}>
-                  <input id="rg-email" type="email" autoComplete="email" inputMode="email" value={v.email} onChange={set('email')} aria-invalid={!!errors.email} aria-describedby={errors.email ? 'rg-email-err' : undefined} />
-                </Field>
-                <Field id="rg-whatsapp" label="WhatsApp number" error={errors.whatsapp}>
-                  <input id="rg-whatsapp" type="tel" autoComplete="tel" inputMode="tel" placeholder="+234 …" value={v.whatsapp} onChange={set('whatsapp')} aria-invalid={!!errors.whatsapp} aria-describedby={errors.whatsapp ? 'rg-whatsapp-err' : undefined} />
-                </Field>
-              </div>
-              <div className="ct-row">
-                <Field id="rg-location" label="Where are you based?" hint="Optional">
-                  <input id="rg-location" autoComplete="address-level2" placeholder="City, country" value={v.location} onChange={set('location')} />
-                </Field>
-                <Field id="rg-level" label="Where are you in design?" error={errors.level}>
-                  <select id="rg-level" value={v.level} onChange={set('level')} aria-invalid={!!errors.level} aria-describedby={errors.level ? 'rg-level-err' : undefined}>
-                    <option value="" disabled>Choose one</option>
-                    {LEVELS.map((l) => <option key={l}>{l}</option>)}
-                  </select>
-                </Field>
-              </div>
-              <div className="ct-row">
-                <Field id="rg-link" label="Portfolio, Behance or X link" hint="Optional" error={errors.link}>
-                  <input id="rg-link" type="url" inputMode="url" placeholder="https://" value={v.link} onChange={set('link')} aria-invalid={!!errors.link} aria-describedby={errors.link ? 'rg-link-err' : undefined} />
-                </Field>
-                <Field id="rg-heard_from" label="How did you hear about it?" hint="Optional">
-                  <select id="rg-heard_from" value={v.heard_from} onChange={set('heard_from')}>
-                    <option value="">Choose one</option>
-                    {HEARD.map((h) => <option key={h}>{h}</option>)}
-                  </select>
-                </Field>
-              </div>
-              <Field id="rg-goals" label="What do you want to get out of the cohort?" hint="Optional">
-                <textarea id="rg-goals" rows={3} maxLength={2000} value={v.goals} onChange={set('goals')} />
+              {/* the email address is all it takes to join (the user, 2026-11-28); the other columns stay in the table, empty */}
+              <Field id="rg-email" label="Email" error={errors.email}>
+                <input id="rg-email" type="email" autoComplete="email" inputMode="email" placeholder="you@example.com" value={v.email} onChange={set('email')} aria-invalid={!!errors.email} aria-describedby={errors.email ? 'rg-email-err' : undefined} />
               </Field>
               <div className="ct-trap" aria-hidden="true"><label>Company<input tabIndex={-1} autoComplete="off" value={v.company} onChange={set('company')} /></label></div>
               {state === 'failed' && <p className="ct-failure" role="alert">{failure}</p>}

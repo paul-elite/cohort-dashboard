@@ -433,7 +433,7 @@ function Registrations({ toast }) {
   useEffect(() => { load(); }, [load]);
   const remove = async (r) => {
     const { error } = await supabase.from('cohort_registrations').delete().eq('id', r.id);
-    if (error) toast({ tone: 'error', text: errText(error) }); else { toast({ tone: 'ok', text: r.full_name + ' removed' }); load(); }
+    if (error) toast({ tone: 'error', text: errText(error) }); else { toast({ tone: 'ok', text: (r.full_name || r.email) + ' removed' }); load(); }
   };
   const csv = () => {
     const cols = ['created_at', 'cohort_number', 'full_name', 'email', 'whatsapp', 'location', 'level', 'link', 'goals', 'heard_from'];
@@ -461,7 +461,7 @@ function Registrations({ toast }) {
             <li key={r.id} className="adm-row">
               <span className="adm-row-main static">
                 <span className="adm-row-text">
-                  <span className="adm-row-title">{r.full_name} · {r.email}</span>
+                  <span className="adm-row-title">{[r.full_name, r.email].filter(Boolean).join(' · ')}</span>
                   <span className="adm-row-meta">{[r.whatsapp, r.level, r.location, r.cohort_number ? '#' + r.cohort_number : null, new Date(r.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })].filter(Boolean).join(' · ')}</span>
                 </span>
               </span>

@@ -81,9 +81,10 @@ function where(t, filters, extra = []) {
 /* The registration form's rules (they were checks on the Supabase table) */
 function checkRegistration(v) {
   const len = (s) => (s == null ? 0 : String(s).length);
-  if (len(v.full_name) < 2 || len(v.full_name) > 120) return 'Tell us your name.';
+  // only the email is asked for on the front page now (2026-11-28); name and WhatsApp may be empty
+  if (len(v.full_name) > 120) return 'That name is too long.';
   if (len(v.email) > 200 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.email || '')) return 'Enter a valid email.';
-  if (len(v.whatsapp) < 6 || len(v.whatsapp) > 40) return 'Enter a WhatsApp number.';
+  if (len(v.whatsapp) > 40) return 'That number is too long.';
   if (len(v.location) > 120 || len(v.level) > 60 || len(v.link) > 300 || len(v.goals) > 2000 || len(v.heard_from) > 120) return 'One of the answers is too long.';
   return null;
 }
