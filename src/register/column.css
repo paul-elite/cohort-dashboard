@@ -69,9 +69,11 @@ html.lp-doc[data-tone="neutral"] .ct.col {
   --band: var(--a);
   --card: var(--b);
 }
+/* One ground for the whole page (the user, 2026-11-29: "let the entire background be one color, just cards have
+   color, not sections changing color"): band b now reads the same as band a, so only the cards carry the grey. */
 .ct.col [data-band="b"] {
-  --band: var(--b);
-  --card: var(--a);
+  --band: var(--a);
+  --card: var(--b);
 }
 /* the bar's quiet buttons sit on the first ground */
 .ct.col .col-bar {
@@ -1146,8 +1148,9 @@ html.lp-doc[data-tone="neutral"] .ct.col {
 .ct.col .col-join-card > .col-h2 + * {
   margin-top: 16px;
 }
+/* with one ground there is no band edge between sections, so two paddings meet as one gap: 48 + 48 */
 .ct.col main > section {
-  padding-block: 80px;
+  padding-block: 48px;
 }
 .ct.col main > .col-hero {
   padding-bottom: 0;
@@ -1238,7 +1241,7 @@ html.lp-doc[data-tone="neutral"] .ct.col {
     line-height: 27.2px;
   }
   .ct.col main > section {
-    padding-block: 60px;
+    padding-block: 36px;
   }
   .ct.col main > .col-hero {
     padding-bottom: 0;
