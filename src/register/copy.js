@@ -93,6 +93,21 @@ export const SECTIONS = [
       ['Not included: paid tools', 'Some tools have paid plans. We’ll point to free alternatives wherever they exist.'],
     ],
   },
+  /* "You'll also get…" (the user, 2026-11-28, from a screenshot of animations.dev's section of that name): four
+     bordered cards, a sentence each with the thing itself in bold, and a small drawing under it. `art` names the
+     drawing (see Extras in Register.jsx); `href` makes the whole card a link. The handbook card goes to
+     /typography. Only things the cohort really has. */
+  {
+    title: 'You’ll also get…',
+    nav: 'Extras',
+    lede: 'Joining the cohort also gets you a few things to keep using after the two weeks.',
+    extras: [
+      { art: 'community', text: 'A **community** of designers doing the same work, for questions and feedback.' },
+      { art: 'handbook', text: '**Directing Type**, a typography handbook for building with AI, with four cheat sheets.', href: '/typography', go: 'Read it' },
+      { art: 'files', text: 'The **prompts, workflows and templates** used in class, yours to keep.' },
+      { art: 'skill', text: 'An **AI skill** built from the handbook, so your tools set type properly.', href: '/typography#skill', go: 'Get it' },
+    ],
+  },
   {
     title: 'Who it’s for.',
     nav: 'Who it’s for',

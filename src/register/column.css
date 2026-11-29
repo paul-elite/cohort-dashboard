@@ -860,3 +860,235 @@ html.lp-doc[data-tone="neutral"] .ct.col {
     line-height: 24px;
   }
 }
+
+/* ------------------------------------------------------------------ "YOU'LL ALSO GET…"
+   Four bordered cards, two across: a sentence with the thing in bold, then a small drawing that runs off the
+   card's bottom edge (from the user's screenshot of animations.dev, 2026-11-28). Wider than the text column on
+   wide screens, as the figure is, so the drawings have room. */
+.ct.col .col-extras {
+  --wide: max(100%, min(720px, 100vw - 48px));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+  width: var(--wide);
+  margin: 20px 0 0 calc((100% - var(--wide)) / 2);
+  padding: 0;
+  list-style: none;
+}
+.ct.col .col-extras li {
+  min-width: 0;
+}
+.ct.col .col-extras li > * {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  height: 100%;
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: inherit;
+  text-decoration: none;
+  overflow: hidden;
+}
+.ct.col .col-extras a {
+  transition: box-shadow 160ms ease;
+}
+.ct.col .col-extras a:hover {
+  box-shadow: inset 0 0 0 1px var(--dim);
+}
+.ct.col .col-extras a:active .ex-art {
+  transform: scale(0.985);
+}
+.ct.col .col-extras p {
+  margin: 0;
+  padding: 20px 20px 0;
+  color: var(--dim);
+  font-size: 14px;
+  line-height: 21px;
+  text-wrap: pretty;
+}
+.ct.col .col-extras strong {
+  color: var(--dark);
+  font-weight: 400;
+  -webkit-text-stroke: 0.025em currentColor;
+}
+.ct.col .col-extras em {
+  color: var(--link);
+  font-style: normal;
+  white-space: nowrap;
+}
+.ex-art {
+  position: relative;
+  height: 150px;
+  margin-top: 20px;
+  align-self: end;
+  transition: transform 140ms ease-out;
+}
+.ex-art span,
+.ex-art b,
+.ex-art li,
+.ex-art em,
+.ex-art i {
+  font-style: normal;
+}
+/* a chat window, cut off at the right and bottom */
+.ex-chat {
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  margin-left: 20px;
+  border-radius: 12px 0 0 0;
+  background: var(--band);
+  box-shadow: inset 1px 1px 0 var(--line);
+}
+.ex-chat-side {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 12px;
+  padding-top: 18px;
+  box-shadow: inset -1px 0 0 var(--line);
+}
+.ex-chat-side i {
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  background: var(--line);
+}
+.ex-chat-side i[data-on] {
+  background: var(--fill);
+}
+.ex-chat-main {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  padding: 18px 0 0 18px;
+}
+.ex-chat-main b {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--dim);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 18px;
+  white-space: nowrap;
+}
+.ex-chat-main em {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--fill);
+}
+.ex-chat-main span,
+.ex-files span {
+  display: block;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--line);
+}
+/* the handbook: a large specimen with its lines, and a few chapters */
+.ex-type {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: start;
+  padding: 0 20px;
+}
+.ex-type > span {
+  color: var(--dark);
+  font-size: 112px;
+  line-height: 132px;
+  letter-spacing: -0.04em;
+}
+.ex-type > i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: color-mix(in srgb, var(--fill) 55%, transparent);
+}
+.ct.col .ex-type ol {
+  display: grid;
+  gap: 6px;
+  margin: 26px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: ch;
+  color: var(--dim);
+  font: 11px/16px ui-monospace, "SF Mono", Menlo, monospace;
+  letter-spacing: 0;
+}
+.ex-type li::before {
+  counter-increment: ch;
+  content: "0" counter(ch) "  ";
+  white-space: pre;
+  opacity: 0.6;
+}
+/* three sheets, fanned */
+.ex-files {
+  display: flex;
+  justify-content: center;
+  padding-top: 16px;
+}
+.ex-files div {
+  display: grid;
+  align-content: start;
+  gap: 9px;
+  width: 108px;
+  height: 170px;
+  margin: 0 -5px;
+  padding: 14px;
+  border-radius: 10px;
+  background: var(--band);
+  box-shadow: 0 0 0 1px var(--line), 0 6px 16px rgba(0, 0, 0, 0.06);
+}
+.ex-files div:nth-child(1) { transform: rotate(-7deg) translateY(10px); }
+.ex-files div:nth-child(2) { transform: translateY(-2px); z-index: 1; }
+.ex-files div:nth-child(3) { transform: rotate(7deg) translateY(10px); }
+.ex-files b {
+  color: var(--dark);
+  font: 400 11px/16px ui-monospace, "SF Mono", Menlo, monospace;
+  letter-spacing: 0;
+}
+/* rows of what the skill enforces, running off both sides */
+.ex-chips {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+}
+.ex-chips div {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+.ex-chips div:nth-child(2) { transform: translateX(26px); }
+.ex-chips div:nth-child(3) { transform: translateX(-18px); }
+.ex-chips span {
+  flex: 0 0 auto;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--band);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--ink);
+  font-size: 12.5px;
+  line-height: 18px;
+  white-space: nowrap;
+}
+.ex-chips span[data-on] {
+  color: var(--link);
+}
+@media (max-width: 700px) {
+  .ct.col .col-extras {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ct.col .col-extras a,
+  .ex-art {
+    transition: none;
+  }
+}
+/* the specimen's two lines, placed from the typeface's own measures (x-height 0.53em, ascent 1.02em at 112px) */
+.ex-type > i[data-line="x"] { top: 46px; }
+.ex-type > i[data-line="base"] { top: 105px; }

@@ -62,6 +62,53 @@ function Faq() {
   });
 }
 
+/* "You'll also get…": four cards, each a sentence over a small drawing made of markup (no images), cut off by
+   the card's bottom edge as the reference's are. A card with an href is one link. */
+const CHIPS = [
+  ['two weights', '/directing-type', 'max-width: 65ch', 'one scale'],
+  ['48 above, 12 below', 'tabular-nums', 'text-wrap: balance'],
+  ['clamp()', 'curly quotes', 'font-synthesis: none', '16px inputs'],
+];
+function ExtraArt({ art, name }) {
+  if (art === 'community') return (
+    <div className="ex-art ex-chat" aria-hidden="true">
+      <div className="ex-chat-side"><i /><i data-on /><i /></div>
+      <div className="ex-chat-main">
+        <b><em />{name}</b>
+        <span style={{ width: '88%' }} /><span style={{ width: '52%' }} /><span style={{ width: '70%' }} /><span style={{ width: '60%' }} />
+      </div>
+    </div>
+  );
+  if (art === 'handbook') return (
+    <div className="ex-art ex-type" aria-hidden="true">
+      <span>Aa</span><i data-line="x" /><i data-line="base" />
+      <ol><li>The paragraph</li><li>Scale</li><li>Rhythm</li><li>Details</li></ol>
+    </div>
+  );
+  if (art === 'files') return (
+    <div className="ex-art ex-files" aria-hidden="true">
+      {['Prompt', 'Workflow', 'Template'].map((t) => <div key={t}><b>{t}</b><span style={{ width: '80%' }} /><span style={{ width: '56%' }} /><span style={{ width: '68%' }} /></div>)}
+    </div>
+  );
+  if (art === 'skill') return (
+    <div className="ex-art ex-chips" aria-hidden="true">
+      {CHIPS.map((row, i) => <div key={i}>{row.map((c) => <span key={c} data-on={c.startsWith('/') || undefined}>{c}</span>)}</div>)}
+    </div>
+  );
+  return null;
+}
+function Extras({ items, name }) {
+  const words = (t) => t.split('**').map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part));
+  return (
+    <ul className="col-extras">
+      {items.map((it) => {
+        const inner = <><p>{words(it.text)}{it.go && <em> {it.go} →</em>}</p><ExtraArt art={it.art} name={name} /></>;
+        return <li key={it.art}>{it.href ? <a href={it.href}>{inner}</a> : <div>{inner}</div>}</li>;
+      })}
+    </ul>
+  );
+}
+
 export default function Register() {
   // starts from what this browser last saw, so "Cohort #1" doesn't pop in a moment after the page draws
   const [cohort, setCohort] = useState(() => {
@@ -226,6 +273,7 @@ export default function Register() {
       {x.facts && (asCards(x)
         ? <ul className="col-cards">{x.facts.map(([a, b]) => <li key={a}><strong>{a}</strong><span>{b}</span></li>)}</ul>
         : table(x.facts, isModule(x) ? ['Day', 'What we cover'] : null))}
+      {x.extras && <Extras items={x.extras} name={cohort.name} />}
       {x.list && <ul className="col-list">{x.list.map((l) => <li key={l}>{l}</li>)}</ul>}
       {x.outro && paras(x.outro)}
       {x.pull && <p className="col-pull">{x.pull}</p>}
