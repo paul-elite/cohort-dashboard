@@ -221,7 +221,7 @@ export const CHAPTERS = [
     blocks: [
       { p: 'Set the word “office” in a serif and look at the f and the i. In a lot of typefaces the top of the f reaches over and bumps into the dot of the i. It’s a tiny collision, and once you’ve seen it you can’t stop seeing it.' },
       { p: 'A ligature is the fix. The type designer draws the pair as a single shape, fi, fl, ff, ffi, and the font swaps it in whenever those letters meet. You type two letters. You get one drawing.' },
-      { fig: 'ligatures', caption: 'The same word twice. Above, the letters are set one by one. Below, the font is allowed to join them.' },
+      { fig: 'ligatures', caption: 'The same words twice, in a serif. Above, the letters are set one by one. Below, the font is allowed to join them.' },
       { h: 'Three kinds' },
       { table: { head: ['Kind', 'What it is', 'Use it'], rows: [
         ['Standard', 'fi, fl, ff and friends. They repair collisions.', 'Always. Browsers turn them on by default.'],

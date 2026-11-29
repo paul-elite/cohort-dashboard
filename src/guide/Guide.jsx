@@ -23,7 +23,8 @@ function Anatomy() {
       const g = (ch, k) => c.measureText(ch)[k] / 200;
       setM({ cap: g('H', 'actualBoundingBoxAscent'), x: g('x', 'actualBoundingBoxAscent'), asc: g('d', 'actualBoundingBoxAscent'), desc: g('p', 'actualBoundingBoxDescent') });
     };
-    (document.fonts?.ready || Promise.resolve()).then(read);
+    // the specimen's typeface may still be on its way: ask for it, then measure
+    (document.fonts?.load ? document.fonts.load('400 200px Inter', 'Hxdp') : Promise.resolve()).then(read, read);
   }, []);
   const line = (name, y, left) => <i className="gd-an-line" data-left={left || undefined} style={{ top: `calc(var(--base) - ${y}em)` }}><b>{name}</b></i>;
   return (
@@ -127,6 +128,7 @@ const Tells = () => (
   </div>
 );
 
+// the one example not in Inter: its f doesn't reach the i, so there is no collision or ligature to show
 const SERIF = '"Hoefler Text", "Iowan Old Style", Baskerville, Georgia, "Times New Roman", serif';
 const Ligatures = () => (
   <div className="gd-liga" style={{ fontFamily: SERIF }}>
@@ -144,7 +146,7 @@ const SmallCaps = () => (
 );
 
 const DropCap = () => (
-  <div className="gd-drop" style={{ fontFamily: SERIF }}>
+  <div className="gd-drop">
     <p>Once the type is set, read it. Not as its designer, as somebody who has never seen it and has somewhere else to be. The big letter tells them where to begin, and then it gets out of the way so the words can do the rest of the work.</p>
   </div>
 );

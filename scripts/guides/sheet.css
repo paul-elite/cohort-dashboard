@@ -1,5 +1,6 @@
 /* The cheat sheets' shared look: one A4 page each, the cohort's typeface and orange. */
 @font-face { font-family: 'Hedvig Letters Sans'; src: url('../../public/fonts/HedvigLettersSans.woff2') format('woff2'); }
+@font-face { font-family: 'Inter'; src: url('../../public/fonts/Inter-latin.woff2') format('woff2'); font-weight: 100 900; }
 @page { size: A4; margin: 0; }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
@@ -21,3 +22,9 @@ td.n, th.n { font-variant-numeric: tabular-nums; white-space: nowrap; }
 pre { margin: 0; font: 7.6pt/1.45 ui-monospace, 'SF Mono', Menlo, monospace; color: #1f1f1f; white-space: pre-wrap; letter-spacing: 0; }
 ul { margin: 0; padding: 0; list-style: none; }
 footer { display: flex; justify-content: space-between; padding-top: 3mm; border-top: 0.2mm solid #d8d8d8; font-size: 7.6pt; color: #707070; }
+
+/* the text examples are in Inter, as on the handbook's page */
+.ladder b { font-family: 'Inter', sans-serif; font-weight: 500 !important; }
+.sc p { font-family: 'Inter', sans-serif; }
+.stand { font-weight: 500; -webkit-text-stroke: 0 !important; }
+.drop.serif p { font-family: 'Inter', sans-serif; letter-spacing: -0.005em; }
