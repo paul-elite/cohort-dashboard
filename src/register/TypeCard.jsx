@@ -6,27 +6,30 @@ import './typecard.css';
    nothing else; hover picks up from there. On hover it plays like a showcase
    ("the first step is just the A and u starting from around the middle, then August translates left in stops… not
    linearly, in steps, scrolling very smoothly"; "like a hand reducing the kerning"):
-     1. where it rests, "Au": cap height (the A, cap line to baseline, in blue)
-     2. a smooth step left, "Aug": x-height (the band between the x-line and the baseline)
-     3. a step, "gus": descender (the g's tail below the baseline)
-     4. a step, "ust": kerning. The s starts too far from the u; a hand grabs it and pulls it in
-     5. tracking (Figma 19:6048): the space between the u and the s is marked in pink, with a lever under each edge;
-        two hands take the levers and pull them apart, and every gap in the word opens by the same amount
-   then it glides back to the start and goes round again. Each idea is named by the yellow tag once the word stops.
+   and a hand tells each idea ("the hand should tell the entire story, x-height should be the hand drawing up the
+   x-height"):
+     1. where it rests, "Au": cap height. The hand takes the baseline under the A, draws the fill up to the top of the
+        capital, then draws the cap line across
+     2. a smooth step left, "Aug": x-height. The same, up to the top of the u
+     3. a step, "gus": descender. The hand draws down from the baseline to the bottom of the g's tail
+     4. a step, "ust": kerning (Figma 19:6048). The space between the u and the s is in pink, too wide, with a lever
+        under each edge; one hand holds the u's lever, the other pulls the s's lever in, and only that pair closes
+     5. tracking: the hand takes the end of the word and drags it, every gap opening by the same amount
+   then it glides back to the start and goes round again. Each idea's pill appears once the hand has shown it.
    The picked-out letters are a dark grey and each idea's pill has its own colour (the user, 2026-11-30).
    The guide lines come from the typeface's own measures, and the stops from where each letter actually sits. */
 const SIZE = 210; // px
 const WORD = 'August';
 const MOVE = 1300; // one step of the scroll (slowed, the user, 2026-11-30)
 const STOPS = [
-  { id: 'cap', label: 'cap height', pill: ['#fdc705', '#000'], letter: 0, at: 0.21, hold: 2400 }, // where the word rests (Figma 17:6020)
-  { id: 'x', label: 'x-height', pill: ['#2a9efd', '#fff'], letter: 0, at: 0.05, hold: 2400 },
-  { id: 'desc', label: 'descender', pill: ['#ff6fae', '#000'], letter: 2, at: 0.12, hold: 2400 },
+  { id: 'cap', label: 'cap height', pill: ['#fdc705', '#000'], letter: 0, at: 0.21, hold: 3200 }, // where the word rests (Figma 17:6020)
+  { id: 'x', label: 'x-height', pill: ['#2a9efd', '#fff'], letter: 0, at: 0.05, hold: 3200 },
+  { id: 'desc', label: 'descender', pill: ['#ff6fae', '#000'], letter: 2, at: 0.12, hold: 3200 },
   { id: 'kern', label: 'kerning', pill: ['#22c55e', '#000'], letter: 3, at: 0.1, hold: 3800 },
   { id: 'track', label: 'tracking', pill: ['#ff8a3d', '#000'], letter: 3, at: 0.03, hold: 3800 },
 ];
 const KERN = 30; // px the s starts too far out
-const TRACK = 24; // px each gap opens
+const TRACK = 16; // px each gap opens
 
 const GUESS = { asc: 0.98, desc: 0.27, x: 0.49, cap: 0.7, dsc: 0.24, uR: 0.52, sL: -0.03 };
 function measure() {
@@ -50,6 +53,8 @@ export default function TypeCard() {
   const gapEl = useRef(null);
   const leverL = useRef(null);
   const leverR = useRef(null);
+  const ink = useRef(null);
+  const blue = useRef(null);
   const [m, setM] = useState(GUESS);
   const [w, setW] = useState(354);
   const [offs, setOffs] = useState(null); // each letter's left and width in the word, px
@@ -57,6 +62,7 @@ export default function TypeCard() {
   const [step, setStep] = useState(-1);
   const [still, setStill] = useState(false); // the word has stopped at this step
   const [grab, setGrab] = useState(false);
+  const [told, setTold] = useState(false); // the hand has shown this step's idea: its pill can show
   const [frozen, setFrozen] = useState(null); // where the word was when the pointer left, px
   const onRef = useRef(false);
   onRef.current = on;
@@ -135,84 +141,99 @@ export default function TypeCard() {
   // from stem to stem (the letters sit tight, so the space between their ink alone is a sliver)
   const gap = [o[3][0] + (m.uR - 0.07) * SIZE, o[4][0] + (0.05 - m.sL) * SIZE];
 
-  // the hand's demonstrations, once the word has stopped
+  // the hand's demonstrations, once the word has stopped. A demonstration left half-way is paused with the pointer
+  // and carries on when it comes back.
   useEffect(() => {
     const h = handEl.current;
-    if (!still || !h || (cur !== 'kern' && cur !== 'track') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!still || !h || !cur) return;
     const T = STOPS[step].hold;
-    const grabAt = (anims) => {
-      const done = anims[0].currentTime || 0;
-      return [setTimeout(() => setGrab(true), Math.max(0, T * 0.33 - done)), setTimeout(() => setGrab(false), Math.max(0, T * 0.8 - done))];
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // when the hand closes on its handle, lets go, and when the idea is told (the pill), as fractions of the hold
+    const beats = { kern: [0.3, 0.78, 0.72], track: [0.3, 0.8, 0.72] }[cur] || [0.18, 0.56, 0.56];
+    const timeline = (anims) => {
+      const done = anims[0]?.currentTime || 0;
+      const at = (f, fn) => setTimeout(fn, Math.max(0, T * f - done));
+      return [at(beats[0], () => setGrab(true)), at(beats[1], () => setGrab(false)), at(beats[2], () => setTold(true))];
     };
     const end = (anims, timers) => () => {
       timers.forEach(clearTimeout);
-      if (!onRef.current) { anims.forEach((a) => a.pause()); paused.current = { id: cur, anims }; return; } // left mid-demonstration: hold it
-      anims.forEach((a) => a.cancel()); setGrab(false);
+      if (!onRef.current) { anims.forEach((a) => a.pause()); paused.current = { id: cur, anims }; return; } // left mid-way: hold it
+      anims.forEach((a) => a.cancel()); setGrab(false); setTold(false);
     };
-    // coming back to the same demonstration: carry on from where it was paused
     if (paused.current?.id === cur) {
       const { anims } = paused.current; paused.current = null;
       anims.forEach((a) => a.play());
-      return end(anims, grabAt(anims));
+      return end(anims, timeline(anims));
     }
     paused.current?.anims.forEach((a) => a.cancel()); paused.current = null;
+    if (reduce) { // no hand: the idea is simply shown
+      const a = blue.current.animate([{ clipPath: clip(...FINAL[cur]) }, { clipPath: clip(...FINAL[cur]) }], { duration: T, fill: 'forwards' });
+      setTold(true);
+      return end([a], []);
+    }
     const letters = (n) => [...show.current.querySelectorAll(`[data-ch="${n}"]`)];
-    const hy = (y.x + y.base) / 2 - 6;
     const opts = { duration: T, easing: 'ease-in-out', fill: 'forwards' };
     const anims = [];
-    // grab at hx, drag by dx, let go
-    const glide = (hx, dx) => h.animate([
-      { transform: `translate(${hx + 40}px, ${hy + 70}px)`, opacity: 0 },
-      { transform: `translate(${hx}px, ${hy}px)`, opacity: 1, offset: 0.25 },
-      { transform: `translate(${hx}px, ${hy}px)`, opacity: 1, offset: 0.35 },
-      { transform: `translate(${hx + dx}px, ${hy}px)`, opacity: 1, offset: 0.72 },
-      { transform: `translate(${hx + dx}px, ${hy}px)`, opacity: 1, offset: 0.82 },
-      { transform: `translate(${hx + dx + 30}px, ${hy + 50}px)`, opacity: 0 },
+    // the hand's fingertip is at (14, 4) of its 30px drawing; `tip` puts it on a point
+    const tip = (x, yy, flip = 1) => `translate(${x - 14}px, ${yy - 4}px) scaleX(${flip})`;
+    // a hand's path: [x, y, offset] points, coming in from below and leaving downwards, faded in and out
+    const path = (el, pts, flip = 1) => el.animate([
+      { transform: tip(pts[0][0] + 30 * flip, pts[0][1] + 60, flip), opacity: 0, offset: 0 },
+      ...pts.map(([x, yy, off]) => ({ transform: tip(x, yy, flip), opacity: 1, offset: off })),
+      { transform: tip(pts.at(-1)[0] + 30 * flip, pts.at(-1)[1] + 50, flip), opacity: 0, offset: 1 },
     ], opts);
-    const drag = (n, from, to) => { for (const el of letters(n)) anims.push(el.animate([
-      { transform: `translateX(${from}px)` }, { transform: `translateX(${from}px)`, offset: 0.35 }, { transform: `translateX(${to}px)`, offset: 0.72 }, { transform: `translateX(${to}px)` },
-    ], opts)); };
-    if (cur === 'kern') {
-      anims.push(glide(X(4) + o[4][1] * 0.3 + KERN, -KERN));
-      drag(4, KERN, 0); drag(5, KERN, 0);
-    } else {
-      // two hands, one on each lever's tab, pull apart; the space between u and s widens, and every other gap with it
-      const half = TRACK / 2, ty = y.base + 30;
-      const pull = (el, x0, dx, flip) => el.animate([
-        { transform: `translate(${x0 + dx * 2 - 15}px, ${ty + 60}px) scaleX(${flip})`, opacity: 0 },
-        { transform: `translate(${x0 - 15}px, ${ty}px) scaleX(${flip})`, opacity: 1, offset: 0.25 },
-        { transform: `translate(${x0 - 15}px, ${ty}px) scaleX(${flip})`, opacity: 1, offset: 0.35 },
-        { transform: `translate(${x0 + dx - 15}px, ${ty}px) scaleX(${flip})`, opacity: 1, offset: 0.72 },
-        { transform: `translate(${x0 + dx - 15}px, ${ty}px) scaleX(${flip})`, opacity: 1, offset: 0.82 },
-        { transform: `translate(${x0 + dx * 2 - 15}px, ${ty + 50}px) scaleX(${flip})`, opacity: 0 },
-      ], opts);
-      const move = (el, dx) => el.animate([
-        { transform: 'none' }, { transform: 'none', offset: 0.35 }, { transform: `translateX(${dx}px)`, offset: 0.72 }, { transform: `translateX(${dx}px)`, offset: 0.86 }, { transform: 'none' },
-      ], opts);
-      anims.push(pull(h, shift + gap[0] - 6, -half, -1), pull(hand2.current, shift + gap[1] + 6, half, 1));
-      for (let n = 0; n < WORD.length; n++) for (const el of letters(n)) anims.push(move(el, (n - 3.5) * TRACK));
-      anims.push(move(leverL.current, -half), move(leverR.current, half));
-      anims.push(gapEl.current.animate([
-        { transform: 'none' }, { transform: 'none', offset: 0.35 }, { transform: `scaleX(${(gap[1] - gap[0] + TRACK) / (gap[1] - gap[0])})`, offset: 0.72 }, { transform: `scaleX(${(gap[1] - gap[0] + TRACK) / (gap[1] - gap[0])})`, offset: 0.86 }, { transform: 'none' },
+
+    if (cur === 'cap' || cur === 'x' || cur === 'desc') {
+      // the hand takes the baseline and draws the fill to the line, then draws the line across
+      const L = { cap: [0, y.cap], x: [1, y.x], desc: [2, y.desc] }[cur];
+      const px = X(L[0]) + o[L[0]][1] * 0.5, to = L[1];
+      anims.push(path(h, [[px, y.base, 0.12], [px, y.base, 0.18], [px, to, 0.5], [px, to, 0.56], [Math.min(w - 20, px + 90), to, 0.8]]));
+      const from = [y.base, y.base];
+      anims.push(blue.current.animate([
+        { clipPath: clip(...from), offset: 0 }, { clipPath: clip(...from), offset: 0.18 },
+        { clipPath: clip(...FINAL[cur]), offset: 0.5 }, { clipPath: clip(...FINAL[cur]), offset: 1 },
       ], opts));
+      // the line the hand draws, growing out from where it reached
+      const el = ink.current;
+      Object.assign(el.style, { top: `${Math.round(to)}px`, left: `${-shift}px`, width: `${w}px`, transformOrigin: `${px}px 0` });
+      anims.push(el.animate([{ transform: 'scaleX(0)', opacity: 1, offset: 0 }, { transform: 'scaleX(0)', opacity: 1, offset: 0.56 }, { transform: 'scaleX(1)', opacity: 1, offset: 0.85 }, { transform: 'scaleX(1)', opacity: 1, offset: 1 }], opts));
+    } else if (cur === 'kern') {
+      // the s sits too far out: one hand holds the u's lever, the other pulls the s's lever in, and the pair closes
+      const ty = y.base + 38;
+      anims.push(path(h, [[shift + gap[0] - 6, ty, 0.22], [shift + gap[0] - 6, ty, 0.82]], -1));
+      anims.push(path(hand2.current, [[shift + gap[1] + KERN + 6, ty, 0.22], [shift + gap[1] + KERN + 6, ty, 0.32], [shift + gap[1] + 6, ty, 0.7], [shift + gap[1] + 6, ty, 0.8]]));
+      const pull = (el, a, b) => el.animate([{ transform: `translateX(${a}px)` }, { transform: `translateX(${a}px)`, offset: 0.32 }, { transform: `translateX(${b}px)`, offset: 0.7 }, { transform: `translateX(${b}px)` }], opts);
+      for (const n of [4, 5]) for (const el of letters(n)) anims.push(pull(el, KERN, 0));
+      anims.push(pull(leverR.current, KERN, 0));
+      const gw = gap[1] - gap[0];
+      anims.push(gapEl.current.animate([{ transform: `scaleX(${(gw + KERN) / gw})` }, { transform: `scaleX(${(gw + KERN) / gw})`, offset: 0.32 }, { transform: 'none', offset: 0.7 }, { transform: 'none' }], opts));
+    } else {
+      // the hand takes the end of the word and drags it: every gap opens by the same amount
+      const hx = X(5) + o[5][1] - 14, hy = (y.x + y.base) / 2;
+      anims.push(path(h, [[hx, hy, 0.22], [hx, hy, 0.32], [hx + 2 * TRACK, hy, 0.7], [hx + 2 * TRACK, hy, 0.82]]));
+      const open = (el, d) => el.animate([{ transform: 'none' }, { transform: 'none', offset: 0.32 }, { transform: `translateX(${d}px)`, offset: 0.7 }, { transform: `translateX(${d}px)` }], opts);
+      for (const n of [4, 5]) for (const el of letters(n)) anims.push(open(el, (n - 3) * TRACK));
     }
-    return end(anims, grabAt(anims));
+    return end(anims, timeline(anims));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [still, cur]);
 
-  // the blue copy shows only a band of the word, [top, bottom] in px (and, by CSS, only some letters)
-  const band = !on ? [y.base, y.base] : { cap: [y.cap - 2, y.base], x: [y.x, y.base], desc: [y.base, y.desc + 3], kern: [0, 240], track: [y.x, y.base] }[cur] || [y.base, y.base];
-  const lit = (on && { cap: ['cap', 'base'], x: ['x', 'base'], desc: ['base', 'desc'] }[cur]) || [];
+  // the dark copy shows only a band of the word: where each idea's fill ends up, [top, bottom] in px
+  const FINAL = { cap: [y.cap - 2, y.base], x: [y.x, y.base], desc: [y.base, y.desc + 3], kern: [y.x, y.base], track: [y.x, y.base] };
+  function clip(a, b) { return `inset(${a}px -2000px calc(100% - ${b}px) -2000px)`; }
+  // between steps and while the hand is on its way, the fill waits at the baseline (kerning and tracking show theirs at once)
+  const band = (cur === 'kern' || cur === 'track') && on ? FINAL[cur] : [y.base, y.base];
+  const lit = (on && { cap: ['base'], x: ['base'], desc: ['base'] }[cur]) || [];
   const tags = {
     cap: [X(0) + o[0][1] * 0.5 - 44, y.base + 30],
-    x: [X(1) - 30, (y.x + y.base) / 2],
+    x: [X(1) - 30, (y.x + y.base) / 2 + 4],
     desc: [X(2) + o[2][1] + 4, y.desc - 14],
-    kern: [X(3) + o[3][1] - 44, y.base + 30],
-    track: [shift + gap[1] + 44, y.base + 40],
+    kern: [shift + gap[1] + 40, y.base + 40],
+    track: [X(4) - 10, y.base + 30],
   };
-  // the tag keeps its words and place while it fades, and takes the next ones only once the word has stopped
+  // the tag keeps its words and place while it fades, and takes the next ones only once the idea has been shown
   const last = useRef({ id: 'cap', at: tags.cap });
-  if (cur && still) last.current = { id: cur, at: tags[cur] };
+  if (cur && still && told) last.current = { id: cur, at: tags[cur] };
   const at = last.current.at;
   const pill = STOPS.find((x) => x.id === last.current.id).pill;
   const top = base - m.asc * SIZE; // the line box's top, with line-height = ascent + descent
@@ -228,14 +249,15 @@ export default function TypeCard() {
       {['cap', 'x', 'base', 'desc'].map((k) => <i key={k} className="tc-line" data-lit={lit.includes(k) || undefined} style={{ top: Math.round(y[k]) }} />)}
       <div className="tc-show" ref={show} data-step={cur} style={{ transform: `translateX(${shift}px)` }}>
         {word('tc-grey')}
-        <div className="tc-blue" style={{ clipPath: `inset(${band[0]}px -2000px calc(100% - ${band[1]}px) -2000px)` }}>{word('')}</div>
-        <div className="tc-track" data-show={(on && still && cur === 'track') || undefined}>
+        <div className="tc-blue" ref={blue} style={{ clipPath: clip(...band) }}>{word('')}</div>
+        <i className="tc-ink" ref={ink} data-show={(on && still && ['cap', 'x', 'desc'].includes(cur)) || undefined} />
+        <div className="tc-track" data-show={(on && still && cur === 'kern') || undefined}>
           <i className="tc-gap" ref={gapEl} style={{ left: gap[0], width: gap[1] - gap[0], top: y.x, height: y.base - y.x }} />
           <svg className="tc-lever" ref={leverL} style={{ left: gap[0] - 12.5, top: y.base }} viewBox="0 0 13 48" width="13" height="48"><path d="M13 46.47c0 .85-.69 1.53-1.53 1.53H6.13A6.13 6.13 0 0 1 0 41.87v-8.74A6.13 6.13 0 0 1 6.13 27H13zM12 0h1v43h-1z" /></svg>
           <svg className="tc-lever" ref={leverR} style={{ left: gap[1] - 0.5, top: y.base }} viewBox="0 0 13 48" width="13" height="48"><path d="M0 46.47c0 .85.69 1.53 1.53 1.53h5.34A6.13 6.13 0 0 0 13 41.87v-8.74A6.13 6.13 0 0 0 6.87 27H0zM0 0h1v43H0z" /></svg>
         </div>
       </div>
-      <b className="tc-tag" data-show={(still && !!cur) || undefined} style={{ transform: `translate(${Math.round(at[0])}px, ${Math.round(at[1] - 16)}px)`, '--pill': pill[0], '--pill-ink': pill[1] }}>
+      <b className="tc-tag" data-show={(still && told && !!cur) || undefined} style={{ transform: `translate(${Math.round(at[0])}px, ${Math.round(at[1] - 16)}px)`, '--pill': pill[0], '--pill-ink': pill[1] }}>
         {STOPS.map((x) => <span key={x.id} data-show={x.id === last.current.id || undefined}>{x.label}</span>)}
       </b>
       <svg className="tc-hand" ref={handEl} viewBox="0 0 26 26" width="30" height="30"><path d={grab ? HOLD : OPEN} /></svg>

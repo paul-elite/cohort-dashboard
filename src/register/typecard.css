@@ -23,7 +23,7 @@
 .tc-word.tc-grey { color: var(--tc-grey); }
 .tc-word > span {
   display: inline-block;
-  transition: opacity 180ms ease-out;
+  transition: opacity 180ms ease-out, transform 900ms cubic-bezier(0.65, 0, 0.35, 1);
 }
 
 /* the word: at rest where Figma has it; playing, it steps left from there, and glides back when the pointer leaves */
@@ -36,8 +36,23 @@
 .tc:not([data-on]) .tc-hand { visibility: hidden; }
 
 /* which letters the blue picks out */
-.tc-show[data-step="cap"] .tc-blue .tc-word > span:not([data-ch="0"]),
-.tc-show[data-step="kern"] .tc-blue .tc-word > span:not([data-ch="3"]):not([data-ch="4"]) { opacity: 0; }
+.tc-show[data-step="cap"] .tc-blue .tc-word > span:not([data-ch="0"]) { opacity: 0; }
+/* paused (the pointer gone): grey, whatever the hand had drawn */
+.tc-blue { opacity: 1; }
+.tc:not([data-on]) .tc-blue { opacity: 0; transition: clip-path 260ms ease-out, opacity 200ms ease-out; }
+/* kerning: the s and t slide out too far as the word arrives, so the hand has a space to close */
+.tc-show[data-step="kern"] .tc-word > span[data-ch="4"],
+.tc-show[data-step="kern"] .tc-word > span[data-ch="5"] { transform: translateX(30px); }
+/* the line the hand draws */
+.tc-ink {
+  position: absolute;
+  height: 0;
+  border-top: 1px solid color-mix(in srgb, var(--tc-blue) 55%, transparent);
+  transform: scaleX(0);
+  opacity: 0;
+  pointer-events: none;
+}
+.tc-ink:not([data-show]) { visibility: hidden; }
 
 /* tracking (Figma 19:6048): the space between two letters in pink, with a lever hanging from each edge */
 .tc-track {
@@ -53,7 +68,7 @@
   background: #febee1;
   border-inline: 1px solid #fd058d;
   mix-blend-mode: multiply;
-  transform-origin: center;
+  transform-origin: left; /* it closes from the s's side: the u's edge stays put */
   will-change: transform;
 }
 .tc-lever {
