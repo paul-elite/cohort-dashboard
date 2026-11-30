@@ -175,7 +175,7 @@ export const CLOSING = {
 // Real quotes only: { text, name, role }
 export const QUOTES = [];
 
-export const FAQ_TITLE = 'Five things people ask.';
+export const FAQ_TITLE = 'Six things people ask.';
 export const FAQ = [
   {
     group: 'The cohort',
@@ -185,6 +185,7 @@ export const FAQ = [
       { q: 'Is it self-paced?', a: 'No. It’s live and instructor-led, with assignments and a shared schedule.' },
       { q: 'Will this get me a job or clients?', a: 'It will teach you how to go after both with AI: positioning, research, outreach and proposals. Neither is guaranteed.' },
       { q: 'I’m just starting out in design. Can I join?', a: 'Yes. A basic understanding of design is enough.' },
+      { q: 'Can my company pay for it?', a: 'Often, yes: many companies have a training budget. There’s a ready-made letter for your boss, with the dates and price filled in.', link: { label: 'A letter for your boss', href: '/letter' } },
     ],
   },
 ];

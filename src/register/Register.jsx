@@ -57,7 +57,7 @@ function Faq() {
           <span>{it.q}</span>
           <span className="ct-plus" aria-hidden="true">+</span>
         </button>
-        <div className="ct-a"><div><p>{it.a}</p></div></div>
+        <div className="ct-a"><div><p>{it.a}{it.link && <> <a href={it.link.href} className="ct-link">{it.link.label} →</a></>}</p></div></div>
       </div>
     );
   });
@@ -387,6 +387,7 @@ export default function Register() {
                 {details.length > 0 && <ul className="ct-facts">{details.map(([a, b]) => <li key={a}><strong>{a}</strong><span>{b}</span></li>)}</ul>}
                 <p>Leave your email to join {which}. We’ll write to you with {[...pending, 'what happens next'].join(pending.length > 1 ? ', ' : ' and ').replace(/, ([^,]*)$/, ' and $1')}.</p>
                 <p>{JOIN.note}</p>
+                <p>Company paying? <a href="/letter" className="ct-link">Here’s a letter for your boss →</a></p>
                 {priceText && <p>You pay on Bachs’ secure checkout, by card or bank transfer. Your place is held from the moment you enter your email.</p>}
               </div>
               {/* the email address is all it takes to join (the user, 2026-11-28); the other columns stay in the table, empty */}
