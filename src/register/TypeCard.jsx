@@ -200,7 +200,7 @@ export default function TypeCard() {
     } else if (cur === 'kern') {
       // the s sits too far out: one hand holds the u's lever, the other pulls the s's lever in, and the pair closes
       const ty = y.base + 38;
-      anims.push(path(h, [[shift + gap[0] - 6, ty, 0.22], [shift + gap[0] - 6, ty, 0.82]], -1));
+      anims.push(path(h, [[shift + gap[0] - 6, y.x - 40, 0.22], [shift + gap[0] - 6, y.x - 40, 0.82]], -1));
       anims.push(path(hand2.current, [[shift + gap[1] + KERN + 6, ty, 0.22], [shift + gap[1] + KERN + 6, ty, 0.32], [shift + gap[1] + 6, ty, 0.7], [shift + gap[1] + 6, ty, 0.8]]));
       const pull = (el, a, b) => el.animate([{ transform: `translateX(${a}px)` }, { transform: `translateX(${a}px)`, offset: 0.32 }, { transform: `translateX(${b}px)`, offset: 0.7 }, { transform: `translateX(${b}px)` }], opts);
       for (const n of [4, 5]) for (const el of letters(n)) anims.push(pull(el, KERN, 0));
@@ -223,7 +223,7 @@ export default function TypeCard() {
   function clip(a, b) { return `inset(${a}px -2000px calc(100% - ${b}px) -2000px)`; }
   // between steps and while the hand is on its way, the fill waits at the baseline (kerning and tracking show theirs at once)
   const band = (cur === 'kern' || cur === 'track') && on ? FINAL[cur] : [y.base, y.base];
-  const lit = (on && { cap: ['base'], x: ['base'], desc: ['base'] }[cur]) || [];
+  const lit = (on && { cap: ['base'], x: ['base'], desc: ['base'], kern: ['x', 'base'] }[cur]) || [];
   const tags = {
     cap: [X(0) + o[0][1] * 0.5 - 44, y.base + 30],
     x: [X(1) - 30, (y.x + y.base) / 2 + 4],
@@ -253,7 +253,7 @@ export default function TypeCard() {
         <i className="tc-ink" ref={ink} data-show={(on && still && ['cap', 'x', 'desc'].includes(cur)) || undefined} />
         <div className="tc-track" data-show={(on && still && cur === 'kern') || undefined}>
           <i className="tc-gap" ref={gapEl} style={{ left: gap[0], width: gap[1] - gap[0], top: y.x, height: y.base - y.x }} />
-          <svg className="tc-lever" ref={leverL} style={{ left: gap[0] - 12.5, top: y.base }} viewBox="0 0 13 48" width="13" height="48"><path d="M13 46.47c0 .85-.69 1.53-1.53 1.53H6.13A6.13 6.13 0 0 1 0 41.87v-8.74A6.13 6.13 0 0 1 6.13 27H13zM12 0h1v43h-1z" /></svg>
+          <svg className="tc-lever" data-up ref={leverL} style={{ left: gap[0] - 12.5, top: y.x - 48 }} viewBox="0 0 13 48" width="13" height="48"><path d="M13 46.47c0 .85-.69 1.53-1.53 1.53H6.13A6.13 6.13 0 0 1 0 41.87v-8.74A6.13 6.13 0 0 1 6.13 27H13zM12 0h1v43h-1z" /></svg>
           <svg className="tc-lever" ref={leverR} style={{ left: gap[1] - 0.5, top: y.base }} viewBox="0 0 13 48" width="13" height="48"><path d="M0 46.47c0 .85.69 1.53 1.53 1.53h5.34A6.13 6.13 0 0 0 13 41.87v-8.74A6.13 6.13 0 0 0 6.87 27H0zM0 0h1v43H0z" /></svg>
         </div>
       </div>

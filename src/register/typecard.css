@@ -1,6 +1,6 @@
 /* The typography handbook's card drawing: see TypeCard.jsx. Sizes from Figma node 17:5970, scaled to the card. */
 .ex-art.tc {
-  --tc-blue: #2e2e2e; /* the picked-out letters: dark grey (was Figma's blue) */
+  --tc-blue: #242a2e; /* the picked-out letters: Figma's dark grey */
   --tc-grey: color-mix(in srgb, var(--dark, #1f1f1f) 10%, var(--card, #fff));
   height: 232px;
   overflow: hidden;
@@ -47,7 +47,7 @@
 .tc-ink {
   position: absolute;
   height: 0;
-  border-top: 1px solid color-mix(in srgb, var(--tc-blue) 55%, transparent);
+  border-top: 1px solid #a9d6fb;
   transform: scaleX(0);
   opacity: 0;
   pointer-events: none;
@@ -90,7 +90,7 @@
 .tc[data-on] .tc-line { opacity: 1; transition-delay: 500ms, 0ms; }
 .tc-line[data-lit] {
   border-top-style: solid;
-  border-color: color-mix(in srgb, var(--tc-blue) 40%, transparent);
+  border-color: #a9d6fb; /* Figma's light blue guide */
 }
 
 /* the name of the idea: a yellow tag, shown once the word stops */
@@ -135,4 +135,48 @@
 
 @media (prefers-reduced-motion: reduce) {
   .tc-show, .tc-blue { transition: opacity 160ms ease; }
+}
+
+/* the u's lever hangs from above, tab up (Figma 19:6048) */
+.tc-lever[data-up] { rotate: 180deg; scale: -1 1; }
+
+/* ---- the card itself, as Figma has it (node 19:6048): white, 16px corners, 410 by 506 at its size, the title at 24px
+   in black and the line under it at 18px in grey, 36px from the top and 24px in; the drawing fills the lower part */
+.ct.col .col-extras a.tc-card {
+  display: flex;
+  flex-direction: column;
+  aspect-ratio: 410 / 506;
+  height: auto;
+  min-height: 100%;
+  border-radius: 16px;
+  background: #fff;
+  /* Figma's card has no edge; the page here is white too, so it keeps the faint ring the other cards have */
+  color: #000;
+}
+.tc-text {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 36px 24px 0;
+  font-family: 'Hedvig Letters Sans', 'Inter', system-ui, sans-serif;
+}
+.tc-text b {
+  color: #000;
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
+.tc-text span {
+  max-width: 339px;
+  color: #808080;
+  font-size: 18px;
+  line-height: 1.1;
+  letter-spacing: 0.015em;
+  text-wrap: pretty;
+}
+.tc-card .ex-art.tc {
+  align-self: stretch;
+  height: 268px;
+  margin-top: auto;
 }
