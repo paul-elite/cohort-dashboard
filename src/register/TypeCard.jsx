@@ -121,7 +121,7 @@ export default function TypeCard() {
     const was = frozen;
     setFrozen(null);
     if (c.left != null) { setStep(c.i); stop(c.left); } // it was stopped at a step: finish that step's hold
-    else go(was == null ? 120 : MOVE); // it was moving (or never started): glide on to the step
+    else go(was == null ? 600 : MOVE); // it was moving (or never started): glide on to the step; a first hover waits a moment (the user, 2026-11-30)
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [on]);
@@ -148,17 +148,28 @@ export default function TypeCard() {
     const T = STOPS[step].hold;
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let toldAt = 0.5; // when the idea has been shown (its pill), as a fraction of the hold
+    // while the hand holds what it's drawing or pulling, it shows as a grabbing hand (the user, 2026-11-30: "when the
+    // hand starts drawing till it finishes, it should be the grab state"): [element, from ms, to ms]
+    let grips = [];
     const timeline = (anims) => {
       const done = anims[0]?.currentTime || 0;
-      return [setTimeout(() => setTold(true), Math.max(0, T * toldAt - done))];
+      const at = (ms, fn) => setTimeout(fn, Math.max(0, ms - done));
+      const timers = [at(T * toldAt, () => setTold(true))];
+      for (const [el, a, b] of grips) {
+        el.toggleAttribute('data-grab', done >= a && done < b);
+        if (done < a) timers.push(at(a, () => el.setAttribute('data-grab', '')));
+        if (done < b) timers.push(at(b, () => el.removeAttribute('data-grab')));
+      }
+      return timers;
     };
     const end = (anims, timers) => () => {
       timers.forEach(clearTimeout);
-      if (!onRef.current) { anims.forEach((a) => a.pause()); paused.current = { id: cur, anims }; return; } // left mid-way: hold it
+      if (!onRef.current) { anims.forEach((a) => a.pause()); paused.current = { id: cur, anims, grips }; return; } // left mid-way: hold it
       anims.forEach((a) => a.cancel()); setTold(false);
+      for (const [el] of grips) el.removeAttribute('data-grab');
     };
     if (paused.current?.id === cur) {
-      const { anims } = paused.current; paused.current = null;
+      const { anims } = paused.current; grips = paused.current.grips; paused.current = null;
       anims.forEach((a) => a.play());
       return end(anims, timeline(anims));
     }
@@ -180,7 +191,7 @@ export default function TypeCard() {
       const marks = [];
       for (const st of steps) {
         if (st.wait) t += st.wait;
-        else if (st.press != null) { t += 110; dip = st.press ? 0.86 : 1; }
+        else if (st.press != null) { if (st.press) grips.push([el, t, T]); else grips.at(-1)[2] = t + 110; t += 110; dip = st.press ? 0.86 : 1; }
         else { t += st.ms ?? glideMs(at, st.to); at = st.to; }
         frames.push({ t, at, dip, op: st.out ? 0 : 1 });
         marks.push(t);
@@ -286,8 +297,8 @@ export default function TypeCard() {
         {STOPS.map((x) => <span key={x.id} data-show={x.id === last.current.id || undefined}>{x.label}</span>)}
       </b>
       <i className="tc-rect" ref={rect} data-down={cur === 'desc' || undefined} data-show={(on && still && ['cap', 'x', 'desc'].includes(cur)) || undefined} />
-      <svg className="tc-hand" ref={handEl} viewBox="0 0 24 24" width="26" height="26"><path d="M8.6 13.2V4.4a1.8 1.8 0 0 1 3.6 0v6.1h.3V9.8a1.75 1.75 0 0 1 3.5 0v1.1h.3v-.5a1.75 1.75 0 0 1 3.5 0v1.3a1.65 1.65 0 0 1 2.4 1.5v3.1c0 3.7-3 6.7-6.7 6.7h-1.4a6.6 6.6 0 0 1-5.6-3.1l-2.8-4.3a1.8 1.8 0 0 1 2.9-2.1z" /></svg>
-      <svg className="tc-hand" ref={hand2} viewBox="0 0 24 24" width="26" height="26"><path d="M8.6 13.2V4.4a1.8 1.8 0 0 1 3.6 0v6.1h.3V9.8a1.75 1.75 0 0 1 3.5 0v1.1h.3v-.5a1.75 1.75 0 0 1 3.5 0v1.3a1.65 1.65 0 0 1 2.4 1.5v3.1c0 3.7-3 6.7-6.7 6.7h-1.4a6.6 6.6 0 0 1-5.6-3.1l-2.8-4.3a1.8 1.8 0 0 1 2.9-2.1z" /></svg>
+      <span className="tc-hand" ref={handEl}><svg className="tc-point" viewBox="0 0 24 24" width="26" height="26"><path d="M8.6 13.2V4.4a1.8 1.8 0 0 1 3.6 0v6.1h.3V9.8a1.75 1.75 0 0 1 3.5 0v1.1h.3v-.5a1.75 1.75 0 0 1 3.5 0v1.3a1.65 1.65 0 0 1 2.4 1.5v3.1c0 3.7-3 6.7-6.7 6.7h-1.4a6.6 6.6 0 0 1-5.6-3.1l-2.8-4.3a1.8 1.8 0 0 1 2.9-2.1z" /></svg><svg className="tc-grab" viewBox="0 0 24 24" width="26" height="26"><path d="M7.4 10.6a1.8 1.8 0 0 1 3.5-.4V9.6a1.75 1.75 0 0 1 3.5 0v.5a1.75 1.75 0 0 1 3.5.2v.6a1.65 1.65 0 0 1 2.9 1.1v4c0 3.7-3 6.7-6.7 6.7h-1.4a6.6 6.6 0 0 1-5.6-3.1L5 16.2a1.8 1.8 0 0 1 2.4-2.5z" /><path className="tc-k" d="M10.9 10.2v2.4M14.4 10.1v2.4M17.9 10.9v2.2" /></svg></span>
+      <span className="tc-hand" ref={hand2}><svg className="tc-point" viewBox="0 0 24 24" width="26" height="26"><path d="M8.6 13.2V4.4a1.8 1.8 0 0 1 3.6 0v6.1h.3V9.8a1.75 1.75 0 0 1 3.5 0v1.1h.3v-.5a1.75 1.75 0 0 1 3.5 0v1.3a1.65 1.65 0 0 1 2.4 1.5v3.1c0 3.7-3 6.7-6.7 6.7h-1.4a6.6 6.6 0 0 1-5.6-3.1l-2.8-4.3a1.8 1.8 0 0 1 2.9-2.1z" /></svg><svg className="tc-grab" viewBox="0 0 24 24" width="26" height="26"><path d="M7.4 10.6a1.8 1.8 0 0 1 3.5-.4V9.6a1.75 1.75 0 0 1 3.5 0v.5a1.75 1.75 0 0 1 3.5.2v.6a1.65 1.65 0 0 1 2.9 1.1v4c0 3.7-3 6.7-6.7 6.7h-1.4a6.6 6.6 0 0 1-5.6-3.1L5 16.2a1.8 1.8 0 0 1 2.4-2.5z" /><path className="tc-k" d="M10.9 10.2v2.4M14.4 10.1v2.4M17.9 10.9v2.2" /></svg></span>
     </div>
   );
 }

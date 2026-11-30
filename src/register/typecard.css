@@ -134,12 +134,19 @@
   will-change: transform, opacity;
   filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.18));
 }
+.tc-hand { width: 26px; height: 26px; }
+.tc-hand svg { position: absolute; inset: 0; overflow: visible; }
+/* holding: the closed hand, its knuckles where the fingertip was */
+.tc-grab { display: none; top: -6px !important; }
+.tc-hand[data-grab] .tc-point { display: none; }
+.tc-hand[data-grab] .tc-grab { display: block; }
 .tc-hand path {
   fill: #fff;
   stroke: #111;
   stroke-width: 1.3;
   stroke-linejoin: round;
 }
+.tc-hand path.tc-k { fill: none; stroke-linecap: round; }
 
 @media (prefers-reduced-motion: reduce) {
   .tc-show, .tc-blue { transition: opacity 160ms ease; }
