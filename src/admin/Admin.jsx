@@ -540,9 +540,15 @@ function Gate({ children }) {
 
 function SignIn() {
   const [email, setEmail] = useState('');
-  const expired = new URLSearchParams(location.search).get('signin') === 'expired';
-  const [state, setState] = useState(expired ? 'error' : 'idle'); // idle | sending | sent | error
-  const [msg, setMsg] = useState(expired ? 'That sign-in link has expired or was already used. Send a new one.' : '');
+  const why = new URLSearchParams(location.search).get('signin');
+  const WHY = {
+    expired: 'That sign-in link has expired or was already used. Send a new one.',
+    not_admin: 'That Google account isn’t on the admins list. Ask an admin to add its email.',
+    google_failed: 'Google sign-in didn’t go through. Try again, or use an email link.',
+    google_off: 'Google sign-in isn’t set up yet. Use an email link.',
+  };
+  const [state, setState] = useState(WHY[why] ? 'error' : 'idle'); // idle | sending | sent | error
+  const [msg, setMsg] = useState(WHY[why] || '');
   const send = async (e) => {
     e.preventDefault();
     const v = email.trim().toLowerCase();
@@ -563,10 +569,15 @@ function SignIn() {
   return (
     <Gate>
       <h1>Sign in to edit</h1>
-      <p>Only admins can sign in. You’ll get a one-time link by email.</p>
+      <p>Only admins can sign in, with Google or a one-time link by email.</p>
+      <a className="ws-btn adm-google" href="/api/auth/google">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.2-2.1 3.5-5.1 3.5-8.7z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6h-4a12 12 0 0 0 0 10.8l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1c.9-2.9 3.6-4.9 6.7-4.9z"/></svg>
+        Continue with Google
+      </a>
+      <p className="adm-or"><span>or</span></p>
       <form onSubmit={send} noValidate className="adm-gate-form">
         <label htmlFor="adm-email">Email</label>
-        <input id="adm-email" className="adm-input" type="email" autoComplete="email" autoFocus value={email}
+        <input id="adm-email" className="adm-input" type="email" autoComplete="email" value={email}
           aria-invalid={state === 'error' || undefined} onChange={(e) => { setEmail(e.target.value); if (state === 'error') setState('idle'); }} />
         {state === 'error' && <p className="adm-hint err" role="alert">{msg}</p>}
         <button type="submit" className="ws-btn primary" disabled={state === 'sending'}>{state === 'sending' ? 'Sending…' : 'Send sign-in link'}</button>

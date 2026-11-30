@@ -16,8 +16,9 @@
   ],
   // admin sign-in links go out through Cloudflare Email Sending, from mail.paulelite.com
   "send_email": [{ "name": "EMAIL" }],
-  // the Bachs product a place on the cohort is sold as (not a secret; the API key and webhook secret are)
-  "vars": { "BACHS_PRODUCT_ID": "prod_d398df09a92643d4aab0" },
+  // the Bachs product a place on the cohort is sold as, and the Google sign-in app's client ID (neither is a
+  // secret; the Bachs keys and GOOGLE_CLIENT_SECRET are Worker secrets)
+  "vars": { "BACHS_PRODUCT_ID": "prod_d398df09a92643d4aab0", "GOOGLE_CLIENT_ID": "27390202816-7mgb4f044qg0arfcig12vj6iuuphm248.apps.googleusercontent.com" },
   "routes": [{ "pattern": "cohort.paulelite.com", "custom_domain": true }],
   "workers_dev": true
 }

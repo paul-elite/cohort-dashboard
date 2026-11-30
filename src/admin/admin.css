@@ -120,3 +120,7 @@
 .adm-app { --ws-rail-w: 230px; grid-template-columns: 230px minmax(0, 1fr); }
 .adm-app .ws-right { width: min(400px, 100vw); }
 @media (max-width: 800px) { .adm-app { grid-template-columns: minmax(0, 1fr); } }
+/* Continue with Google, above the email form, with an "or" rule between them */
+.adm-google { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 8px; text-decoration: none; }
+.adm-or { display: flex; align-items: center; gap: 10px; margin: 6px 0 0; color: var(--ws-label); font-size: 12px; }
+.adm-or::before, .adm-or::after { content: ""; flex: 1; height: 1px; background: currentColor; opacity: 0.25; }

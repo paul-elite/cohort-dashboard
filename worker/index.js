@@ -8,6 +8,7 @@
                          · a signed-in admin: everything else
    /api/auth/link      emails a one-time sign-in link, only to addresses on the admins list
    /api/auth/callback  the link: swaps it for a session cookie and goes to /admin
+   /api/auth/google    signs in with Google instead (admins only; see below)
    /api/auth/session   who is signed in
    /api/auth/logout    signs out
 
@@ -232,13 +233,50 @@ async function callback(url, env) {
   const token = url.searchParams.get('token') || '';
   const row = token && (await env.cohort.prepare('DELETE FROM login_links WHERE token_hash = ? RETURNING email, expires_at').bind(await sha256(token)).first());
   if (!row || row.expires_at < now()) return Response.redirect(`${SITE}/admin?signin=expired`, 302);
+  return startSession(env, row.email);
+}
+
+async function startSession(env, email, extra = []) {
   const id = randomToken();
   await env.cohort.prepare('DELETE FROM admin_sessions WHERE expires_at < ?').bind(now()).run();
-  await env.cohort.prepare('INSERT INTO admin_sessions (id_hash, email, expires_at) VALUES (?, ?, ?)').bind(await sha256(id), row.email, now() + SESSION_DAYS * 86400).run();
-  return new Response(null, {
-    status: 302,
-    headers: { location: '/admin', 'set-cookie': `${COOKIE}=${id}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${SESSION_DAYS * 86400}` },
+  await env.cohort.prepare('INSERT INTO admin_sessions (id_hash, email, expires_at) VALUES (?, ?, ?)').bind(await sha256(id), email, now() + SESSION_DAYS * 86400).run();
+  const h = new Headers({ location: '/admin' });
+  h.append('set-cookie', `${COOKIE}=${id}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${SESSION_DAYS * 86400}`);
+  for (const c of extra) h.append('set-cookie', c);
+  return new Response(null, { status: 302, headers: h });
+}
+
+/* ---- Google sign-in (2026-11-30): admins only, the same admins list as the email link ----
+   /api/auth/google            sends the browser to Google with a one-time state kept in a short cookie
+   /api/auth/google/callback   swaps Google's code for the account's verified email (server to server, with the
+                               secret GOOGLE_CLIENT_SECRET), and signs in if that email is on the admins list */
+const GOOGLE_STATE = 'cohort_gstate';
+const GOOGLE_CB = `${SITE}/api/auth/google/callback`;
+function googleStart(env) {
+  if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) return Response.redirect(`${SITE}/admin?signin=google_off`, 302);
+  const state = randomToken();
+  const q = new URLSearchParams({ client_id: env.GOOGLE_CLIENT_ID, redirect_uri: GOOGLE_CB, response_type: 'code', scope: 'openid email', state, prompt: 'select_account' });
+  return new Response(null, { status: 302, headers: { location: `https://accounts.google.com/o/oauth2/v2/auth?${q}`, 'set-cookie': `${GOOGLE_STATE}=${state}; Path=/api/auth/google; HttpOnly; Secure; SameSite=Lax; Max-Age=600` } });
+}
+async function googleBack(req, url, env) {
+  const clear = `${GOOGLE_STATE}=; Path=/api/auth/google; HttpOnly; Secure; SameSite=Lax; Max-Age=0`;
+  const back = (why) => new Response(null, { status: 302, headers: { location: `${SITE}/admin?signin=${why}`, 'set-cookie': clear } });
+  const code = url.searchParams.get('code'); const state = url.searchParams.get('state');
+  if (!code || !state || state !== cookieOf(req, GOOGLE_STATE)) return back('google_failed');
+  const r = await fetch('https://oauth2.googleapis.com/token', {
+    method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ code, client_id: env.GOOGLE_CLIENT_ID, client_secret: env.GOOGLE_CLIENT_SECRET, redirect_uri: GOOGLE_CB, grant_type: 'authorization_code' }),
   });
+  if (!r.ok) { console.error('google token', r.status, (await r.text()).slice(0, 200)); return back('google_failed'); }
+  const { id_token } = await r.json();
+  // the token came straight from Google over TLS in answer to our secret, so its claims can be read as they are
+  let claims = {};
+  try { claims = JSON.parse(atob(id_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); } catch { return back('google_failed'); }
+  const email = String(claims.email || '').toLowerCase();
+  if (!email || !claims.email_verified || claims.aud !== env.GOOGLE_CLIENT_ID) return back('google_failed');
+  const listed = await env.cohort.prepare('SELECT email FROM admins WHERE lower(email) = ?').bind(email).first();
+  if (!listed) return back('not_admin');
+  return startSession(env, email, [clear]);
 }
 
 async function logout(req, env) {
@@ -361,6 +399,8 @@ export default {
       if (url.pathname === '/api/db' && req.method === 'POST') return await db(req, env);
       if (url.pathname === '/api/auth/link' && req.method === 'POST') return await sendLink(req, env);
       if (url.pathname === '/api/auth/callback' && req.method === 'GET') return await callback(url, env);
+      if (url.pathname === '/api/auth/google' && req.method === 'GET') return googleStart(env);
+      if (url.pathname === '/api/auth/google/callback' && req.method === 'GET') return await googleBack(req, url, env);
       if (url.pathname === '/api/auth/session' && req.method === 'GET') {
         const email = await adminEmail(req, env);
         return json({ data: { session: email ? { user: { email } } : null }, error: null });
