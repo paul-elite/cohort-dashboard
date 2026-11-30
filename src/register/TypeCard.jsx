@@ -15,13 +15,13 @@ import './typecard.css';
    The guide lines come from the typeface's own measures, and the stops from where each letter actually sits. */
 const SIZE = 210; // px
 const WORD = 'August';
-const MOVE = 850; // one step of the scroll
+const MOVE = 1300; // one step of the scroll (slowed, the user, 2026-11-30)
 const STOPS = [
-  { id: 'cap', label: 'cap height', letter: 0, at: 0.21, hold: 1500 }, // where the word rests (Figma 17:6020)
-  { id: 'x', label: 'x-height', letter: 0, at: 0.05, hold: 1500 },
-  { id: 'desc', label: 'descender', letter: 2, at: 0.12, hold: 1500 },
-  { id: 'kern', label: 'kerning', letter: 3, at: 0.1, hold: 2600 },
-  { id: 'track', label: 'tracking', letter: 3, at: 0.03, hold: 2600 },
+  { id: 'cap', label: 'cap height', letter: 0, at: 0.21, hold: 2400 }, // where the word rests (Figma 17:6020)
+  { id: 'x', label: 'x-height', letter: 0, at: 0.05, hold: 2400 },
+  { id: 'desc', label: 'descender', letter: 2, at: 0.12, hold: 2400 },
+  { id: 'kern', label: 'kerning', letter: 3, at: 0.1, hold: 3800 },
+  { id: 'track', label: 'tracking', letter: 3, at: 0.03, hold: 3800 },
 ];
 const KERN = 30; // px the s starts too far out
 const TRACK = 14; // px each gap opens
@@ -51,6 +51,11 @@ export default function TypeCard() {
   const [step, setStep] = useState(-1);
   const [still, setStill] = useState(false); // the word has stopped at this step
   const [grab, setGrab] = useState(false);
+  const [frozen, setFrozen] = useState(null); // where the word was when the pointer left, px
+  const onRef = useRef(false);
+  onRef.current = on;
+  const clock = useRef({ i: 0, stillAt: 0, left: null }); // the step, when it stopped, and how much of its hold was left
+  const paused = useRef(null); // the hand's demonstration, paused with the pointer gone: { id, anims }
 
   useEffect(() => {
     document.fonts?.load(`${SIZE}px "Hedvig Letters Serif"`, WORD).then(() => setM(measure())).catch(() => {});
@@ -87,18 +92,29 @@ export default function TypeCard() {
     };
   }, []);
 
-  // the steps: move, stop, show the idea, move on
+  // the steps: move, stop, show the idea, move on. Leaving pauses it where it is (the user, 2026-11-30: "it should
+  // pause where we leave hover and go to grey without the lines, but not go back to the default"); coming back
+  // carries on from there. The first stop is where the word rests, so a first hover has no entrance.
   useEffect(() => {
-    if (!on) { setStep(-1); setStill(false); return; }
-    // the first stop is where the word already rests, so it starts there: no entrance, the details just appear
-    let i = 0, t, first = true;
-    const go = () => {
-      setStep(i); setStill(false);
-      t = setTimeout(() => { setStill(true); t = setTimeout(() => { i = (i + 1) % STOPS.length; go(); }, STOPS[i].hold); }, first ? 120 : MOVE);
-      first = false;
-    };
-    go();
+    const c = clock.current;
+    if (!on) {
+      if (!c.started) return; // the first render, before any hover: it rests where it rests
+      if (show.current) setFrozen(new DOMMatrix(getComputedStyle(show.current).transform).m41);
+      if (c.stillAt) c.left = Math.max(0, STOPS[c.i].hold - (performance.now() - c.stillAt));
+      c.stillAt = 0;
+      setStill(false);
+      return;
+    }
+    c.started = true;
+    let t;
+    const stop = (hold) => { c.stillAt = performance.now() - (STOPS[c.i].hold - hold); setStill(true); t = setTimeout(() => { c.i = (c.i + 1) % STOPS.length; go(MOVE); }, hold); };
+    const go = (wait) => { c.left = null; c.stillAt = 0; setStep(c.i); setStill(false); t = setTimeout(() => stop(STOPS[c.i].hold), wait); };
+    const was = frozen;
+    setFrozen(null);
+    if (c.left != null) { setStep(c.i); stop(c.left); } // it was stopped at a step: finish that step's hold
+    else go(was == null ? 120 : MOVE); // it was moving (or never started): glide on to the step
     return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [on]);
 
   const base = 164;
@@ -107,16 +123,32 @@ export default function TypeCard() {
   const cur = s?.id;
   const o = offs || [...WORD].map((_, i) => [i * 100, 100]);
   const rest = STOPS[0];
-  const shift = Math.round((s || rest).at * w - o[(s || rest).letter][0]); // at rest: the first stop, in grey
+  const shift = frozen ?? Math.round((s || rest).at * w - o[(s || rest).letter][0]); // at rest: the first stop, in grey
   const X = (i) => shift + o[i][0];
 
   // the hand's demonstrations, once the word has stopped
   useEffect(() => {
     const h = handEl.current;
     if (!still || !h || (cur !== 'kern' && cur !== 'track') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const T = STOPS[step].hold;
+    const grabAt = (anims) => {
+      const done = anims[0].currentTime || 0;
+      return [setTimeout(() => setGrab(true), Math.max(0, T * 0.33 - done)), setTimeout(() => setGrab(false), Math.max(0, T * 0.8 - done))];
+    };
+    const end = (anims, timers) => () => {
+      timers.forEach(clearTimeout);
+      if (!onRef.current) { anims.forEach((a) => a.pause()); paused.current = { id: cur, anims }; return; } // left mid-demonstration: hold it
+      anims.forEach((a) => a.cancel()); setGrab(false);
+    };
+    // coming back to the same demonstration: carry on from where it was paused
+    if (paused.current?.id === cur) {
+      const { anims } = paused.current; paused.current = null;
+      anims.forEach((a) => a.play());
+      return end(anims, grabAt(anims));
+    }
+    paused.current?.anims.forEach((a) => a.cancel()); paused.current = null;
     const letters = (n) => [...show.current.querySelectorAll(`[data-ch="${n}"]`)];
     const hy = (y.x + y.base) / 2 - 6;
-    const T = STOPS[step].hold;
     const opts = { duration: T, easing: 'ease-in-out', fill: 'forwards' };
     const anims = [];
     // grab at hx, drag by dx, let go
@@ -138,14 +170,13 @@ export default function TypeCard() {
       anims.push(glide(X(5) + o[5][1] - 10, 2 * TRACK));
       drag(4, 0, TRACK); drag(5, 0, 2 * TRACK);
     }
-    const timers = [setTimeout(() => setGrab(true), T * 0.33), setTimeout(() => setGrab(false), T * 0.8)];
-    return () => { anims.forEach((a) => a.cancel()); timers.forEach(clearTimeout); setGrab(false); };
+    return end(anims, grabAt(anims));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [still, cur]);
 
   // the blue copy shows only a band of the word, [top, bottom] in px (and, by CSS, only some letters)
-  const band = { cap: [y.cap - 2, y.base], x: [y.x, y.base], desc: [y.base, y.desc + 3], kern: [0, 240], track: [0, 240] }[cur] || [y.base, y.base];
-  const lit = { cap: ['cap', 'base'], x: ['x', 'base'], desc: ['base', 'desc'] }[cur] || [];
+  const band = !on ? [y.base, y.base] : { cap: [y.cap - 2, y.base], x: [y.x, y.base], desc: [y.base, y.desc + 3], kern: [0, 240], track: [0, 240] }[cur] || [y.base, y.base];
+  const lit = (on && { cap: ['cap', 'base'], x: ['x', 'base'], desc: ['base', 'desc'] }[cur]) || [];
   const tags = {
     cap: [X(0) + o[0][1] * 0.5 - 44, y.base + 30],
     x: [X(1) - 30, (y.x + y.base) / 2],
