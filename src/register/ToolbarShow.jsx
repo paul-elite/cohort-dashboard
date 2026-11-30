@@ -46,6 +46,67 @@ const REST = { layout: 'right', v: 'centre', h: 'centre', frame: false, colour: 
 const USED = { layout: 'left', v: 'top', h: 'centre', frame: true, colour: 1, gone: false, active: 'frame' };
 const still = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+// ---- every square holds a small piece of interface (the user, 2026-11-30: "occupied by ui, not necessarily its
+// filled colour"). 24 across, 10 down; chosen by a fixed sequence so neighbours differ, the same on every visit.
+const GLYPHS = {
+  heart: 'M18 30s-11-6.6-11-14a6 6 0 0 1 11-3.3A6 6 0 0 1 29 16c0 7.4-11 14-11 14z',
+  search: 'M16 26a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM30 30l-7-7',
+  bell: 'M10 24V16a8 8 0 0 1 16 0v8l2 3H8zM15 30h6',
+  lock: 'M10 16h16v14H10zM13 16v-4a5 5 0 0 1 10 0v4',
+  arrow: 'M11 25L25 11M14 11h11v11',
+  star: 'M18 6l3.7 7.6 8.3 1.2-6 5.9 1.4 8.3L18 25l-7.4 4 1.4-8.3-6-5.9 8.3-1.2z',
+  plus: 'M18 9v18M9 18h18',
+  chat: 'M8 10h20v13H16l-6 5v-5H8z',
+  image: 'M7 9h22v18H7zM7 23l7-6 5 4 4-3 6 5M23 14a1.6 1.6 0 1 0 0-.1z',
+  sun: 'M18 23a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM18 6v3M18 27v3M6 18h3M27 18h3M9.5 9.5l2 2M24.5 24.5l2 2M9.5 26.5l2-2M24.5 11.5l2-2',
+};
+const KINDS = ['toggle', 'check', 'radio', 'avatar', 'dot', 'icon', 'slider', 'tag', 'bars', 'ring', 'menu', 'icon', 'check', 'stepper', 'icon', 'avatar', 'toggle', 'swatch', 'icon', 'input'];
+const GLYPH_LIST = Object.keys(GLYPHS);
+const FACES = ['A', 'K', 'M', 'T', 'J', 'O'];
+const FACE_TINTS = ['#f5a524', '#16a34a', '#8b5cf6', '#0ea5e9', '#ef4444', '#14b8a6'];
+const TAGS = ['New', 'Beta', 'Draft', 'Live', 'v2'];
+const CELLS = (() => {
+  let seed = 7;
+  const rnd = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+  const out = [];
+  for (let r = 0; r < 10; r++)
+    for (let c = 0; c < 24; c++) {
+      let k;
+      do k = KINDS[Math.floor(rnd() * KINDS.length)]; while (out.length && (k === out[out.length - 1].k || (r && k === out[out.length - 24].k)));
+      out.push({ r, c, k, n: Math.floor(rnd() * 1000), on: rnd() > 0.55, accent: rnd() > 0.86 });
+    }
+  return out;
+})();
+function Cell({ k, n, on, accent }) {
+  switch (k) {
+    case 'toggle': return <span className="tc-toggle" data-on={on || undefined} data-accent={accent || undefined}><i /></span>;
+    case 'check': return <span className="tc-check" data-on={on || undefined} data-accent={accent || undefined}><svg viewBox="0 0 12 12"><path d="M2.6 6.3l2.3 2.3 4.5-5" /></svg></span>;
+    case 'radio': return <span className="tc-radio" data-on={on || undefined} data-accent={accent || undefined}><i /></span>;
+    case 'avatar': return <span className="tc-avatar" style={{ background: FACE_TINTS[n % FACE_TINTS.length] }}>{FACES[n % FACES.length]}</span>;
+    case 'dot': return <span className="tc-dot" data-accent={accent || undefined}><i /><i /><i /></span>;
+    case 'slider': return <span className="tc-slider" data-accent={accent || undefined}><i style={{ width: `${25 + (n % 55)}%` }} /></span>;
+    case 'tag': return <span className="tc-tag" data-accent={accent || undefined}>{TAGS[n % TAGS.length]}</span>;
+    case 'bars': return <span className="tc-bars" data-accent={accent || undefined}>{[0, 1, 2, 3].map((i) => <i key={i} style={{ height: `${30 + ((n >> i) % 7) * 10}%` }} />)}</span>;
+    case 'ring': return <span className="tc-ring" data-accent={accent || undefined} style={{ '--p': `${20 + (n % 70)}%` }} />;
+    case 'menu': return <span className="tc-menu"><i /><i /><i /></span>;
+    case 'stepper': return <span className="tc-stepper"><b>−</b><b>{n % 9}</b><b>+</b></span>;
+    case 'swatch': return <span className="tc-swatch" style={{ background: FACE_TINTS[(n + 2) % FACE_TINTS.length] }} />;
+    case 'input': return <span className="tc-input"><i /></span>;
+    default: return <svg viewBox="0 0 36 36" className="tc-icon" data-accent={accent || undefined}><path d={GLYPHS[GLYPH_LIST[n % GLYPH_LIST.length]]} /></svg>;
+  }
+}
+const Cells = React.memo(function Cells() {
+  return (
+    <div className="tb-cells">
+      {CELLS.map((x) => (
+        <span key={`${x.r}-${x.c}`} className="tb-cell" style={{ left: `${x.c * 80}em`, top: `${x.r * 80}em` }}>
+          <Cell {...x} />
+        </span>
+      ))}
+    </div>
+  );
+});
+
 const Icon = ({ name }) => (
   <svg viewBox="0 0 36 36" className="tb-icon">
     {ICONS[name].map((d) => <path key={d} d={d} />)}
@@ -151,6 +212,7 @@ export default function ToolbarShow() {
   return (
     <div className="tb" ref={stage} aria-hidden="true" style={{ '--tb-accent': accent }}>
       <div className="tb-sheet">
+        <Cells />
         {/* the panel cut out of the lower right, and the card on it */}
         <div className="tb-panel">
           <div className="tb-card" data-layout={s.layout} data-v={s.v} data-h={s.h} data-gone={s.gone || undefined} data-frame={s.frame || undefined}>
