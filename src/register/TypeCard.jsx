@@ -18,7 +18,7 @@ import './typecard.css';
    that idea's pill, and the pill names the idea once it has been shown. The visitor's own pointer is a small dot over
    the card, so it doesn't get in the way.
    Leaving the card pauses everything where it is, in grey; coming back carries on. The first idea is always cap
-   height, where the word rests; after that the order is shuffled each time round. */
+   height, where the word rests; it plays the ideas listed in PLAYING, in that order. */
 const SIZE = 210; // px
 const WORD = 'August';
 const MOVE = 1300; // one step of the word's scroll
@@ -76,11 +76,11 @@ const SCENES = [
   D('columns', 'columns', 'list'),
 ];
 const pillOf = (i) => PILLS[i % PILLS.length];
-const shuffle = () => {
-  const a = SCENES.map((_, i) => i).slice(1);
-  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
-  return a;
-};
+/* What the card plays (the user, 2026-11-30: "lets stick to the typography values we had before, any one i want us
+   to add i'd let you know"): the first five, in their old order. The other thirty-five stay written and can be
+   checked with ?tc=<id>; the full list is on the Figma file for the user to choose from. To add one, put its id here. */
+const PLAYING = ['cap', 'x', 'desc', 'kern', 'track'];
+const shuffle = () => PLAYING.map((id) => SCENES.findIndex((x) => x.id === id)).filter((i) => i >= 0);
 
 const GUESS = { asc: 0.98, desc: 0.27, x: 0.49, cap: 0.7, dsc: 0.24, uR: 0.52, sL: -0.03, t: 0.62 };
 function measure() {
@@ -127,7 +127,7 @@ export default function TypeCard() {
   onRef.current = on;
   // ?tc=<idea id>[,<id>…] plays just those ideas, for checking one
   const only = typeof location !== 'undefined' && new URLSearchParams(location.search).get('tc')?.split(',').map((id) => SCENES.findIndex((x) => x.id === id)).filter((i) => i >= 0);
-  const clock = useRef({ i: 0, order: only?.length ? only : [0, ...shuffle()], stillAt: 0, left: null, only: only?.length ? only : null });
+  const clock = useRef({ i: 0, order: only?.length ? only : shuffle(), stillAt: 0, left: null, only: only?.length ? only : null });
   const paused = useRef(null);
   const lastWord = useRef(0); // the last word scene, for where the word waits during a paragraph or list
   const tagPos = useRef(null);
