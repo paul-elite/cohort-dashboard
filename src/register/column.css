@@ -1380,3 +1380,6 @@ html.lp-doc[data-tone="neutral"] .ct.col .col-ghost:hover, html.lp-doc[data-tone
   .ct.col .col-bar .ct-name { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 }
 @media (max-width: 480px) { .ct.col .col-bar .ct-name { margin-right: 8px; } }
+/* the buttons 6px rounder than accessgrid's (the user, 2026-11-29): 5 → 11px on the blue ones, 6 → 12px on the quiet ones */
+.ct.col .ct-pill, .ct.col .ct-submit { border-radius: 11px; }
+.ct.col .col-ghost, .ct.col .col-theme { border-radius: 12px; }
