@@ -166,10 +166,13 @@
   height: auto;
   min-height: 100%;
   border-radius: 16px;
-  background: #fff;
+  background: var(--card); /* grey at rest, like the other cards; white on hover (the user, 2026-11-30) */
+  transition: background-color 200ms ease, box-shadow 160ms ease;
   /* Figma's card has no edge; the page here is white too, so it keeps the faint ring the other cards have */
   color: #000;
 }
+.ct.col .col-extras a.tc-card:hover,
+.ct.col .col-extras a.tc-card:focus-visible { background: #fff; }
 .tc-text {
   display: flex;
   flex-direction: column;

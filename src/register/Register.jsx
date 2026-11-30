@@ -116,7 +116,7 @@ function Extras({ items, name }) {
       {items.map((it) => {
         // the typography handbook's card is styled as Figma has it (node 19:6048): a title, a grey line under it, white
         if (it.book?.slug === 'typography') return (
-          <li key={it.href}><a href={it.href} className="tc-card"><div className="tc-text"><b>{it.book.name}</b><span>{it.book.line}</span></div><ExtraArt art={it.art} name={name} book={it.book} /></a></li>
+          <li key={it.href}><a href={it.href} className="tc-card"><div className="tc-text"><b>{it.book.card?.title || it.book.name}</b><span>{it.book.card?.line || it.book.line}</span></div><ExtraArt art={it.art} name={name} book={it.book} /></a></li>
         );
         const inner = <><p>{words(it.text)}{it.go && <em> {it.go} →</em>}</p><ExtraArt art={it.art} name={name} book={it.book} /></>;
         return <li key={it.href || it.art}>{it.href ? <a href={it.href}>{inner}</a> : <div>{inner}</div>}</li>;
