@@ -37,8 +37,30 @@
 
 /* which letters the blue picks out */
 .tc-show[data-step="cap"] .tc-blue .tc-word > span:not([data-ch="0"]),
-.tc-show[data-step="kern"] .tc-blue .tc-word > span:not([data-ch="3"]):not([data-ch="4"]),
-.tc-show[data-step="track"] .tc-blue .tc-word > span:not([data-ch="3"]):not([data-ch="4"]):not([data-ch="5"]) { opacity: 0; }
+.tc-show[data-step="kern"] .tc-blue .tc-word > span:not([data-ch="3"]):not([data-ch="4"]) { opacity: 0; }
+
+/* tracking (Figma 19:6048): the space between two letters in pink, with a lever hanging from each edge */
+.tc-track {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 200ms ease-out;
+  pointer-events: none;
+}
+.tc-track[data-show] { opacity: 1; }
+.tc-gap {
+  position: absolute;
+  background: #febee1;
+  border-inline: 1px solid #fd058d;
+  mix-blend-mode: multiply;
+  transform-origin: center;
+  will-change: transform;
+}
+.tc-lever {
+  position: absolute;
+  fill: #fd058d;
+  will-change: transform;
+}
 
 /* the lines: hidden at rest; dashed grey while playing, blue where the idea is */
 .tc-line {
