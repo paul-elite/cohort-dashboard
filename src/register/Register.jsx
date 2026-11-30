@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import ToolbarShow from './ToolbarShow.jsx';
 import { BOOKS } from '../guide/books.js';
+import Toc from './Toc.jsx';
 import { supabase } from '../supabase.js';
 import { NAME, TAGLINE, HERO, CONTENTS, TOP_FACTS, SECTIONS, JOIN, CLOSING, QUOTES, FAQ, FAQ_TITLE, DISCOUNT } from './copy.js';
 import './register.css';
@@ -312,6 +313,7 @@ export default function Register() {
         : table(x.facts, isModule(x) ? ['Day', 'What we cover'] : null))}
       {x.extras && <Extras items={x.extras} name={cohort.name} />}
       {x.books && <Extras items={BOOKS.map((b) => ({ art: 'book', book: b, text: `**${b.name}**. ${b.line}`, href: b.paths[0], go: 'Read it' }))} name={cohort.name} />}
+      {x.books && <Toc />}
       {x.list && <ul className="col-list">{x.list.map((l) => <li key={l}>{l}</li>)}</ul>}
       {x.outro && paras(x.outro)}
       {x.pull && <p className="col-pull">{x.pull}</p>}

@@ -243,7 +243,7 @@ function Block({ b, left }) {
 
 /* One page for all six handbooks (2026-11-30): `book` is a handbook's module (GUIDE, CHAPTERS and, where it has
    them, SHEETS and SKILL). */
-export default function Guide({ book }) {
+export default function Guide({ book, slug }) {
   const { GUIDE, CHAPTERS, SHEETS, SKILL } = book;
   useEffect(() => { document.title = `${GUIDE.name}: ${GUIDE.kicker}`; document.documentElement.dataset.tone = 'tint'; }, []);
 
@@ -257,6 +257,15 @@ export default function Guide({ book }) {
       let now = -1;
       document.querySelectorAll('.ar-article > section[id]').forEach((el, i) => { if (el.getBoundingClientRect().top <= window.innerHeight * 0.35) now = i; });
       setAt(now);
+      // remember the chapters this reader has reached, for the front page's table of contents (Progress)
+      if (slug && now >= 0) {
+        try {
+          const seen = new Set(JSON.parse(localStorage.getItem('cohort-read') || '[]'));
+          const before = seen.size;
+          CHAPTERS.slice(0, now + 1).forEach((c) => seen.add(`${slug}#${c.id}`));
+          if (seen.size !== before) localStorage.setItem('cohort-read', JSON.stringify([...seen]));
+        } catch { /* storage unavailable */ }
+      }
     };
     const ask = () => { if (!frame.current) frame.current = requestAnimationFrame(read); };
     read();
