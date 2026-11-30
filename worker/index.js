@@ -31,6 +31,9 @@ const T = {
   starter_todos: { key: 'id', cols: ['id', 'text', 'done', 'position'], bool: ['done'], read: 'public' },
   cohort_registrations: { key: 'id', cols: ['id', 'created_at', 'cohort_number', 'full_name', 'email', 'whatsapp', 'location', 'level', 'link', 'goals', 'heard_from', 'paid_at', 'payment_ref'], insert: 'public' },
   admins: { key: 'email', cols: ['email', 'created_at'] },
+  // past cohorts' students and their class recordings (2026-11-30): admins only, through the admin page
+  cohort_students: { key: 'id', cols: ['id', 'email', 'cohort_number', 'full_name', 'added_at'] },
+  recordings: { key: 'id', cols: ['id', 'cohort_number', 'title', 'date', 'file_key', 'size', 'duration', 'position', 'published'], bool: ['published'] },
 };
 
 const json = (body, status = 200, headers = {}) =>

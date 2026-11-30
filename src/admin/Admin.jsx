@@ -24,6 +24,34 @@ const errText = (e) => e?.message || String(e);
 
 /* ---------- Collections: one config per table ---------- */
 const COLLECTIONS = {
+  students: {
+    table: 'cohort_students', label: 'Past students', one: 'student',
+    desc: 'Who was in each past cohort. They can sign in to the dashboard and watch their cohort’s recordings. Add one row per person per cohort.',
+    order: [['cohort_number', false], ['email', true]],
+    blank: () => ({ email: '', cohort_number: '1', full_name: '', added_at: new Date().toISOString() }),
+    title: (r) => r.full_name || r.email || 'New student',
+    meta: (r) => [`Cohort ${r.cohort_number}`, r.full_name ? r.email : null].filter(Boolean).join(' · '),
+    fields: [
+      { key: 'email', label: 'Email', type: 'text', required: true, hint: 'The address they’ll sign in with (Google or an email link).' },
+      { key: 'cohort_number', label: 'Cohort', type: 'text', required: true, placeholder: '1' },
+      { key: 'full_name', label: 'Name', type: 'text' },
+    ],
+  },
+  recordings: {
+    table: 'recordings', label: 'Recordings', one: 'recording',
+    desc: 'Class recordings on the dashboard’s Recordings page. Only that cohort’s students (and admins) can play them. The video files themselves are uploaded separately.',
+    order: [['cohort_number', false], ['date', true]],
+    blank: () => ({ title: '', cohort_number: '1', date: '', file_key: '', published: true }),
+    title: (r) => r.title || 'Untitled recording',
+    meta: (r) => [`Cohort ${r.cohort_number}`, r.date ? shortDate(r.date) : null, r.published ? null : 'Hidden'].filter(Boolean).join(' · '),
+    fields: [
+      { key: 'title', label: 'Title', type: 'text', required: true },
+      { key: 'cohort_number', label: 'Cohort', type: 'text', required: true },
+      { key: 'date', label: 'Date', type: 'date' },
+      { key: 'file_key', label: 'Video file', type: 'text', hint: 'Where the video sits in storage, e.g. cohort-1/2026-03-14.mp4.' },
+      { key: 'published', label: 'Show on the dashboard', type: 'bool' },
+    ],
+  },
   sessions: {
     table: 'sessions', label: 'Sessions', one: 'session',
     desc: 'Each session shows on the home page, the calendar and in search. Add a page to give it a long-form reading page.',
@@ -89,6 +117,7 @@ const COLLECTIONS = {
 const NAV = [
   { group: 'Site', items: [['settings', 'Settings']] },
   { group: 'Content', items: [['sessions', 'Sessions'], ['resources', 'Resources'], ['tools', 'Tools'], ['starter_todos', 'Starter to-dos']] },
+  { group: 'Past cohorts', items: [['recordings', 'Recordings'], ['students', 'Past students']] },
   { group: 'People', items: [['registrations', 'Registrations']] },
   { group: 'Access', items: [['admins', 'Admins']] },
 ];
