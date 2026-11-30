@@ -268,8 +268,10 @@ html:has(.ar) {
 .ar .gd-panel p { -webkit-text-stroke: 0; margin: 0; }
 @media (min-width: 861px) {
   .ar .gd-fig { width: calc(100% + 48px); margin-left: -24px; margin-right: -24px; }
-  .ar-toc { position: fixed; top: 9.25rem; left: 2rem; width: 190px; max-height: calc(100svh - 11rem); overflow: auto; }
-  .ar-article { grid-column: 2; }
+  .ar-toc { display: none; }
+  /* no contents column any more: the article sits in the middle */
+  .ar-wrap { grid-template-columns: minmax(0, 38rem); justify-content: center; }
+  .ar-article { grid-column: 1; }
   .ar-topbar { position: fixed; top: 81px; left: 28px; z-index: 5; }
   .ar-wrap { padding-top: 77px; }
 }

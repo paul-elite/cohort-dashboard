@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import './guide.css';
+import './scrollrail.css';
+import ScrollRail from './ScrollRail.jsx';
 
 /* The typography handbook's page (cohort.paulelite.com/typography), in the portfolio's article template (the
    user, 2026-11-28: "the individual blogs should use our article template"; components/home/reader.module.css
@@ -292,11 +294,8 @@ export default function Guide({ book, slug }) {
         </a>
       </div>
       <div className="ar-wrap">
-        <aside className="ar-toc" aria-label="Contents">
-          <nav className="ar-toc-nav">
-            {index.map((it, i) => <a key={it.id} href={`#${it.id}`} className="ar-toc-link" data-state={stateOf(i)} aria-current={i === at ? 'true' : undefined}><i aria-hidden="true" />{it.label}</a>)}
-          </nav>
-        </aside>
+        {/* the contents ruler at the left gave way to a scrollbar at the right (2026-11-30, after makingsoftware.com) */}
+        <ScrollRail sections={index} />
         <article className="ar-article">
           <h1 className="ar-title">{GUIDE.name}</h1>
           <span className="ar-date">{GUIDE.kicker} · by {GUIDE.by}</span>
