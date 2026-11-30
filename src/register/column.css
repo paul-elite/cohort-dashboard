@@ -1292,8 +1292,7 @@ html.lp-doc[data-tone="neutral"] .ct.col {
 
 /* ================= The look of accessgrid.com (the user, 2026-11-29: "lets use the styling of this website include
    the buttons"; measured there the same day) =================
-   What was taken: a white page framed by hairlines (a rule down each side of the column and one between sections);
-   near-black ink #26262b with a cool grey for running text; a blue accent; large headings set tight at a medium
+   What was taken: a white page; near-black ink #26262b with a cool grey for running text; a blue accent; large headings set tight at a medium
    weight; and the buttons, exactly: 36px tall on 5px corners, a blue gradient under a stack of thin shadows, with a
    grey companion. Their headings are ABC Diatype, a licensed face, so it is not copied: Inter, which they use for
    everything else and which this site already serves, carries the headings too. */
@@ -1337,16 +1336,8 @@ html.lp-doc[data-tone="neutral"] { background: #0f0f11; }
 .ct.col h3, .ct.col .col-cards strong, .ct.col .col-rows strong { font-weight: 500; letter-spacing: -0.01em; }
 .ct.col { letter-spacing: -0.006em; }
 @media (min-width: 761px) { .ct.col main > .col-hero .col-h1 { font-size: 52px; } }
-/* the frame: a hairline down each side of the column, and one between sections */
-.ct.col main { position: relative; }
-.ct.col main::before, .ct.col main::after { content: ''; position: absolute; top: 0; bottom: 0; width: 1px; background: var(--line); pointer-events: none; }
-/* they stand outside the widest thing on the page (the showcase, 1040px), so nothing crosses them */
-.ct.col main::before { left: calc(50% - 544px); }
-.ct.col main::after { right: calc(50% - 544px); }
-@media (max-width: 1140px) { .ct.col main::before, .ct.col main::after { display: none; } }
-.ct.col main > section + section { border-top: 1px solid var(--line); }
-.ct.col .col-bar { border-bottom: 1px solid var(--line); }
-.ct.col .col-foot { border-top: 1px solid var(--line); }
+/* (their hairline frame, a rule down each side and one between sections, was tried and taken out the same day at the
+   user's word: "take out the dividers you imported") */
 /* surfaces: white on a ring and a soft drop, as their quiet button and cards are */
 .ct.col .col-cards > *, .ct.col .col-join-card, .ct.col .col-extras > * { border-radius: 10px; }
 /* the buttons */
