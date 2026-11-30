@@ -3,9 +3,8 @@
 .tb {
   /* benji's stage (the user, 2026-11-30: "the boxes are more or less grids"): grid paper, and the parts float
      on it with a hairline edge and a soft shadow; the toolbar keeps the Figma frame's own colours */
-  --tb-ground: #ececec;
-  --tb-box: #fff;
-  --tb-gutter: #ececec;
+  --tb-ground: #fafaf9;
+  --tb-grid: rgba(0, 0, 0, 0.06);
   --tb-surface: #fff;
   --tb-edge: rgba(0, 0, 0, 0.08);
   --tb-shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 8px 22px -10px rgba(0, 0, 0, 0.18);
@@ -30,9 +29,8 @@
   user-select: none;
 }
 html.lp-doc[data-tone="neutral"] .tb {
-  --tb-ground: #262626;
-  --tb-box: #1b1b1b;
-  --tb-gutter: #262626;
+  --tb-ground: #151515;
+  --tb-grid: rgba(255, 255, 255, 0.05);
   --tb-surface: #1e1e1e;
   --tb-edge: rgba(255, 255, 255, 0.1);
   --tb-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.06);
@@ -50,68 +48,16 @@ html.lp-doc[data-tone="neutral"] .tb {
   height: 792em;
   font-size: calc(100cqw / 1912);
   line-height: 1;
-  /* every box filled (the user, 2026-11-30: "fill all the boxes"): the frame's white squares, 72 across, on
-     its grey gutters of 8, with the parts floating on top */
-  background-color: var(--tb-box);
-  background-image: linear-gradient(90deg, var(--tb-gutter) 8em, transparent 8em), linear-gradient(var(--tb-gutter) 8em, transparent 8em);
+  /* grid paper on the frame's rhythm: a fine line every 80 (the frame's 72 squares and their 8 gutters) */
+  background-image: linear-gradient(var(--tb-grid) 1px, transparent 1px), linear-gradient(90deg, var(--tb-grid) 1px, transparent 1px);
   background-size: 80em 80em;
-  background-position: 72em 72em;
+  background-position: 76em 76em;
 }
 .tb i,
 .tb b {
   display: block;
   font-style: normal;
 }
-
-/* ---- the squares' contents: one small piece of interface in each, quiet grey, a few in the card's colour.
-   Each square is 72em; what sits in it is drawn at about half that, centred. ---- */
-.tb-cells { position: absolute; inset: 0; }
-.tb-cell {
-  position: absolute;
-  display: grid;
-  place-items: center;
-  width: 72em;
-  height: 72em;
-  --q: #c3c5ce; /* quiet */
-  --qq: #e7e8ec; /* quieter: wells and tracks */
-  --hot: var(--tb-accent);
-  color: var(--q);
-}
-html.lp-doc[data-tone="neutral"] .tb-cell { --q: #5d5f68; --qq: #303033; }
-.tb-cell [data-accent] { --q: var(--hot); }
-.tb-cell * { transition: background-color 320ms ease, border-color 320ms ease, stroke 320ms ease, color 320ms ease; }
-.tc-icon { width: 34em; height: 34em; fill: none; stroke: var(--q); stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
-.tc-toggle { position: relative; width: 40em; height: 24em; border-radius: 12em; background: var(--qq); }
-.tc-toggle i { position: absolute; top: 3em; left: 3em; width: 18em; height: 18em; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18); }
-.tc-toggle[data-on] { background: var(--q); }
-.tc-toggle[data-on] i { left: 19em; }
-.tc-check { display: grid; place-items: center; width: 24em; height: 24em; border-radius: 6em; border: 2.25em solid var(--q); box-sizing: border-box; }
-.tc-check svg { width: 16em; height: 16em; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
-.tc-check[data-on] { background: var(--q); }
-.tc-check[data-on] svg { opacity: 1; }
-.tc-radio { display: grid; place-items: center; width: 24em; height: 24em; border-radius: 50%; border: 2.25em solid var(--q); box-sizing: border-box; }
-.tc-radio i { width: 10em; height: 10em; border-radius: 50%; background: var(--q); opacity: 0; }
-.tc-radio[data-on] i { opacity: 1; }
-.tc-avatar { display: grid; place-items: center; width: 34em; height: 34em; border-radius: 50%; color: #fff; font: 600 15em/1 system-ui, sans-serif; font-size: 15em; width: 2.27em; height: 2.27em; opacity: 0.9; }
-.tc-dot { display: flex; gap: 6em; }
-.tc-dot i { width: 8em; height: 8em; border-radius: 50%; background: var(--q); }
-.tc-dot i:nth-child(2) { opacity: 0.6; }
-.tc-dot i:nth-child(3) { opacity: 0.3; }
-.tc-slider { position: relative; width: 44em; height: 5em; border-radius: 3em; background: var(--qq); }
-.tc-slider i { height: 100%; border-radius: inherit; background: var(--q); }
-.tc-tag { padding: 0.3em 0.6em; border-radius: 0.5em; background: var(--qq); color: #8a8c96; font: 600 13em/1 system-ui, sans-serif; font-size: 13em; }
-.tc-tag[data-accent] { background: color-mix(in srgb, var(--hot) 14%, transparent); color: var(--hot); }
-.tc-bars { display: flex; align-items: flex-end; gap: 4em; height: 30em; }
-.tc-bars i { width: 7em; border-radius: 2em; background: var(--q); }
-.tc-ring { width: 30em; height: 30em; border-radius: 50%; background: conic-gradient(var(--q) var(--p), var(--qq) 0); -webkit-mask: radial-gradient(circle, transparent 9.5em, #000 10em); mask: radial-gradient(circle, transparent 9.5em, #000 10em); }
-.tc-menu { display: flex; flex-direction: column; gap: 5em; width: 30em; }
-.tc-menu i { height: 3.5em; border-radius: 2em; background: var(--q); }
-.tc-menu i:nth-child(2) { width: 70%; }
-.tc-stepper { display: flex; align-items: center; gap: 0.35em; padding: 0.2em 0.4em; border-radius: 0.5em; background: var(--qq); color: #8a8c96; font: 600 14em/1 system-ui, sans-serif; font-size: 14em; font-variant-numeric: tabular-nums; }
-.tc-stepper b { font-weight: 600; }
-.tc-swatch { width: 30em; height: 30em; border-radius: 8em; opacity: 0.85; }
-.tc-input { display: flex; align-items: center; width: 46em; height: 24em; padding: 0 6em; border-radius: 6em; box-shadow: inset 0 0 0 1.5em var(--qq); box-sizing: border-box; }
-.tc-input i { width: 1.5em; height: 12em; background: var(--q); }
 
 /* ---- the toolbar ---- */
 .tb-bar {
