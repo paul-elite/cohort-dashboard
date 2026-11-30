@@ -52,6 +52,11 @@ export default function TypeCard() {
   const leverL = useRef(null);
   const leverR = useRef(null);
   const rect = useRef(null);
+  const handAt = useRef(null); // where the hand is resting, in the card's px; null until it first comes in
+  const lastShift = useRef(null);
+  const tip = (p) => `translate(${p[0] - 11.3}px, ${p[1] - 2.8}px)`;
+  // leave the hand standing where it is between animations
+  const park = () => { const h = handEl.current; if (h && handAt.current) { h.style.transform = tip(handAt.current); h.style.opacity = '1'; } };
   const blue = useRef(null);
   const [m, setM] = useState(GUESS);
   const [w, setW] = useState(354);
@@ -138,6 +143,25 @@ export default function TypeCard() {
   // from stem to stem (the letters sit tight, so the space between their ink alone is a sliver)
   const gap = [o[3][0] + (m.uR - 0.07) * SIZE, o[4][0] + (0.05 - m.sL) * SIZE];
 
+  // between ideas the word steps along; the hand follows the camera a beat behind and catches up with it (the user:
+  // "following the camera, catching up with it when it should"), dipping as it goes
+  useEffect(() => {
+    const prev = lastShift.current;
+    lastShift.current = shift;
+    const h = handEl.current;
+    if (!on || still || prev == null || !h || !handAt.current || prev === shift) return;
+    const from = handAt.current;
+    const to = [Math.min(w - 16, Math.max(16, from[0] + (shift - prev))), from[1]];
+    handAt.current = to;
+    const a = h.animate([
+      { transform: tip(from), opacity: 1 },
+      { transform: tip([(from[0] + to[0]) / 2, from[1] + 16]), opacity: 1, offset: 0.55 },
+      { transform: tip(to), opacity: 1 },
+    ], { duration: MOVE + 200, delay: 160, easing: 'cubic-bezier(0.45, 0, 0.2, 1)', fill: 'forwards' });
+    a.onfinish = () => { park(); a.cancel(); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step, on]);
+
   // the hand's demonstrations, once the word has stopped, moved as the cohort page's showcase moves its hand (the
   // user, 2026-11-30: "the hand should move fast and in dips, refer to showcase"): quick glides on the showcase's
   // curve, a press that dips the hand, a drag, a release, and away. The yellow squares in the Figma frames mark where
@@ -167,6 +191,7 @@ export default function TypeCard() {
       if (!onRef.current) { anims.forEach((a) => a.pause()); paused.current = { id: cur, anims, grips }; return; } // left mid-way: hold it
       anims.forEach((a) => a.cancel()); setTold(false);
       for (const [el] of grips) el.removeAttribute('data-grab');
+      park();
     };
     if (paused.current?.id === cur) {
       const { anims } = paused.current; grips = paused.current.grips; paused.current = null;
@@ -186,16 +211,25 @@ export default function TypeCard() {
     // a hand's script: from a point below the card, glide to each stop; `press` dips it, `drag` glides while pressed.
     // Returns the times (ms) at which each step finished, so the things it moves can keep time with it.
     const script = (el, steps) => {
-      let t = 0, at = [steps[0].to[0] + 20, y.base + 90], dip = 1;
-      const frames = [{ t: 0, at, dip, op: 0 }];
+      // the hand stays on the card from one idea to the next (the user, 2026-11-30: "let the hand not disappear but
+      // move from place to place in dips"): it starts where it is; only the very first time does it come in from below
+      const from = handAt.current;
+      let t = 0, at = from || [steps[0].to[0] + 20, y.base + 90], dip = 1;
+      const frames = [{ t: 0, at, dip, op: from ? 1 : 0 }];
       const marks = [];
       for (const st of steps) {
         if (st.wait) t += st.wait;
         else if (st.press != null) { if (st.press) grips.push([el, t, T]); else grips.at(-1)[2] = t + 110; t += 110; dip = st.press ? 0.86 : 1; }
-        else { t += st.ms ?? glideMs(at, st.to); at = st.to; }
-        frames.push({ t, at, dip, op: st.out ? 0 : 1 });
+        else {
+          const ms = st.ms ?? glideMs(at, st.to);
+          // a free glide (not a drag) dips on its way, the way a hand arcs between two points
+          if (dip === 1 && Math.hypot(st.to[0] - at[0], st.to[1] - at[1]) > 40) frames.push({ t: t + ms / 2, at: [(at[0] + st.to[0]) / 2, Math.max(at[1], st.to[1]) + 18], dip, op: 1 });
+          t += ms; at = st.to;
+        }
+        frames.push({ t, at, dip, op: 1 });
         marks.push(t);
       }
+      if (el === handEl.current) handAt.current = at;
       anims.push(el.animate(frames.map((f) => ({
         offset: Math.min(1, f.t / T), easing: EASE, opacity: f.op,
         transform: `translate(${f.at[0] - 11.3}px, ${f.at[1] - 2.8}px) scale(${f.dip})`,
@@ -213,7 +247,7 @@ export default function TypeCard() {
       const left = Math.round(w * 0.1), w1 = Math.round(w * 0.2), h1 = Math.abs(y.base - to);
       const [, pressAt, dragEnd] = script(h, [
         { to: [left, y.base] }, { press: true }, { to: [left + w1, to], ms: 900 }, { press: false }, { wait: 380 },
-        { to: [left + w1 + 50, Math.max(to, y.base) + 70], out: true },
+        { to: [left + w1 + 18, down ? to + 16 : to + 26] },
       ]);
       const box = (hh, ww) => ({ top: `${down ? y.base : y.base - hh}px`, height: `${hh}px`, width: `${ww}px` });
       const el = rect.current;
@@ -228,7 +262,7 @@ export default function TypeCard() {
       // the s sits too far out: the hand takes the s's lever (below) and pulls it in; only that pair closes
       const dn = [shift + gap[1] + KERN + 6, y.base + 38];
       // one hand only (the user, 2026-11-30): the one that moves, on the s's lever
-      const [, pressAt, pullEnd] = script(h, [{ to: dn }, { press: true }, { to: [dn[0] - KERN, dn[1]], ms: 750 }, { press: false }, { wait: 300 }, { to: [dn[0] + 20, dn[1] + 60], out: true }]);
+      const [, pressAt, pullEnd] = script(h, [{ to: dn }, { press: true }, { to: [dn[0] - KERN, dn[1]], ms: 750 }, { press: false }, { wait: 300 }, { to: [dn[0] - KERN + 18, dn[1] + 14] }]);
       const slide = (el) => keep(el, 'transform', [[0, `translateX(${KERN}px)`], [pressAt, `translateX(${KERN}px)`], [pullEnd, 'none'], [T, 'none']]);
       for (const n of [4, 5]) letters(n).forEach(slide);
       slide(leverR.current);
@@ -239,7 +273,7 @@ export default function TypeCard() {
       // the hand takes the end of the word and drags it: every gap is marked (the user: "since tracking is many places
       // changing, they should all be active"), and they all open by the same amount
       const a = [X(5) + o[5][1] - 14, (y.x + y.base) / 2];
-      const [, pressAt, dragEnd] = script(h, [{ to: a }, { press: true }, { to: [a[0] + 2 * TRACK, a[1]], ms: 800 }, { press: false }, { wait: 400 }, { to: [a[0] + 2 * TRACK + 30, a[1] + 90], out: true }]);
+      const [, pressAt, dragEnd] = script(h, [{ to: a }, { press: true }, { to: [a[0] + 2 * TRACK, a[1]], ms: 800 }, { press: false }, { wait: 400 }, { to: [a[0] + 2 * TRACK + 14, a[1] + 26] }]);
       // every letter moves from the u's place, so every gap opens by the same amount, and each gap's band with it
       for (let n = 0; n < WORD.length; n++) letters(n).forEach((el) => keep(el, 'transform', [[0, 'none'], [pressAt, 'none'], [dragEnd, `translateX(${(n - 3) * TRACK}px)`], [T, `translateX(${(n - 3) * TRACK}px)`]]));
       show.current.querySelectorAll('.tc-tgap').forEach((el, k) => {
