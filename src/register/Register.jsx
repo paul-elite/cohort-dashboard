@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import Showcase from './Showcase.jsx';
+import ToolbarShow from './ToolbarShow.jsx';
 import { supabase } from '../supabase.js';
 import { NAME, TAGLINE, HERO, CONTENTS, TOP_FACTS, SECTIONS, JOIN, CLOSING, QUOTES, FAQ, FAQ_TITLE } from './copy.js';
 import './register.css';
@@ -341,7 +341,7 @@ export default function Register() {
             {cohort.open && <p className="col-hero-cta"><button type="button" className="ct-pill ct-cta" onClick={toForm}><Roll>{JOIN.button}</Roll></button></p>}
           </div>
           <figure className="col-figure">
-            <Showcase />
+            <ToolbarShow />
             <figcaption>The kind of interface you’ll learn to design and build. Drawn in code, and played by itself.</figcaption>
           </figure>
         </section>

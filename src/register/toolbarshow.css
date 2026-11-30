@@ -1,0 +1,259 @@
+/* The toolbar stage show (see ToolbarShow.jsx; Figma node 10:1289). 1em is one pixel of the Figma frame:
+   the sheet is 1912em across and 792em down, and the stage's font size makes it exactly the stage's width. */
+.tb {
+  --tb-tile: #fff;
+  --tb-gutter: #e6e6e6;
+  --tb-bar: #f2f2f2;
+  --tb-on: #fff;
+  --tb-icon: #a0a3b1;
+  --tb-icon-on: #141b34;
+  --tb-line: #e9e9ee;
+  --tb-e: cubic-bezier(0.22, 1, 0.36, 1);
+  --tb-spring: cubic-bezier(0.3, 1.32, 0.4, 1);
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1912 / 792;
+  border-radius: 20px;
+  overflow: hidden;
+  container-type: inline-size;
+  background: var(--tb-gutter);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06);
+  text-align: left;
+  pointer-events: none;
+  user-select: none;
+}
+html.lp-doc[data-tone="neutral"] .tb {
+  --tb-tile: #1d1d1d;
+  --tb-gutter: #2b2b2b;
+  --tb-bar: #2a2a2a;
+  --tb-on: #3a3a3a;
+  --tb-icon: #8c8e99;
+  --tb-icon-on: #f2f2f2;
+  --tb-line: #343434;
+}
+.tb-sheet {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 1912em;
+  height: 792em;
+  font-size: calc(100cqw / 1912);
+  line-height: 1;
+  /* the squares: 72 across with an 8 gutter, starting at the sheet's corner */
+  background-color: var(--tb-tile);
+  background-image: linear-gradient(90deg, var(--tb-gutter) 8em, transparent 8em), linear-gradient(var(--tb-gutter) 8em, transparent 8em);
+  background-size: 80em 80em;
+  background-position: 72em 72em;
+}
+.tb i,
+.tb b {
+  display: block;
+  font-style: normal;
+}
+
+/* ---- the toolbar ---- */
+.tb-bar {
+  position: absolute;
+  left: 4em;
+  top: 238em;
+  display: flex;
+  gap: 8em;
+  padding: 8em;
+  border-radius: 12em;
+  background: var(--tb-bar);
+}
+.tb-btn {
+  display: grid;
+  place-items: center;
+  width: 56em;
+  height: 56em;
+  border-radius: 8em;
+  background: transparent;
+  transition: background-color 180ms ease, transform 160ms var(--tb-e);
+}
+.tb-btn[data-on] {
+  background: var(--tb-on);
+}
+.tb-btn[data-flash] {
+  background: var(--tb-on);
+  transform: scale(0.94);
+}
+.tb-icon {
+  width: 36em;
+  height: 36em;
+  fill: none;
+  stroke: var(--tb-icon);
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke 180ms ease;
+}
+.tb-btn[data-on] .tb-icon,
+.tb-btn[data-flash] .tb-icon {
+  stroke: var(--tb-icon-on);
+}
+.tb-dot i {
+  width: 32em;
+  height: 32em;
+  border-radius: 50%;
+  background: var(--tb-accent);
+  transition: background-color 320ms ease;
+}
+
+/* ---- the panel and its card ---- */
+.tb-panel {
+  position: absolute;
+  left: var(--tb-panel-x, 1600em);
+  top: 321em;
+  width: 312em;
+  height: 471em;
+  background: var(--tb-tile);
+}
+/* the card is 200 by 80: a picture 80 square and lines of text. Where it sits in the panel comes from its
+   alignment; how its picture and text are arranged, from its layout. Both move on a light spring. */
+.tb-card {
+  --x: 56em;
+  --y: 195.5em;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 200em;
+  height: 80em;
+  transform: translate(var(--x), var(--y));
+  transition: transform 640ms var(--tb-spring), opacity 380ms ease, scale 380ms var(--tb-e);
+}
+.tb-card[data-h="left"] { --x: 24em; }
+.tb-card[data-h="right"] { --x: 88em; }
+.tb-card[data-v="top"] { --y: 32em; }
+.tb-card[data-v="bottom"] { --y: 359em; }
+.tb-card[data-gone] {
+  opacity: 0;
+  scale: 0.88;
+}
+.tb-pic,
+.tb-lines {
+  position: absolute;
+  top: 0;
+  transition: left 560ms var(--tb-spring), width 560ms var(--tb-spring), opacity 260ms ease;
+}
+.tb-pic {
+  left: 0;
+  width: 80em;
+  height: 80em;
+  border-radius: 14em;
+  background: var(--tb-accent);
+  transition: left 560ms var(--tb-spring), background-color 320ms ease;
+}
+.tb-lines {
+  left: 96em;
+  width: 104em;
+  height: 80em;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12em;
+}
+.tb-lines i {
+  height: 12em;
+  border-radius: 6em;
+  background: var(--tb-line);
+}
+.tb-lines i:nth-child(2) { width: 82%; }
+.tb-lines i:nth-child(3) { width: 58%; }
+.tb-lines-b {
+  left: 0;
+  width: 46em;
+  opacity: 0;
+}
+.tb-lines-b i:nth-child(2) { width: 70%; }
+/* text to the left of the picture */
+.tb-card[data-layout="left"] .tb-lines { left: 0; }
+.tb-card[data-layout="left"] .tb-pic { left: 120em; }
+.tb-card[data-layout="left"] .tb-lines-b { opacity: 0; }
+/* the picture in the middle with a little text either side */
+.tb-card[data-layout="middle"] .tb-pic { left: 60em; }
+.tb-card[data-layout="middle"] .tb-lines { left: 154em; width: 46em; }
+.tb-card[data-layout="middle"] .tb-lines-b { opacity: 1; }
+/* the frame tool: a line round the card and a handle at each corner, in the card's colour */
+.tb-card::before {
+  content: "";
+  position: absolute;
+  inset: -10em;
+  border: 2em solid var(--tb-accent);
+  border-radius: 4em;
+  opacity: 0;
+  scale: 1.06;
+  transition: opacity 240ms ease, scale 420ms var(--tb-spring), border-color 320ms ease;
+}
+.tb-handle {
+  position: absolute;
+  width: 12em;
+  height: 12em;
+  border: 2em solid var(--tb-accent);
+  border-radius: 3em;
+  background: var(--tb-tile);
+  opacity: 0;
+  transition: opacity 240ms ease 80ms, border-color 320ms ease;
+}
+.tb-handle[data-c="tl"] { left: -16em; top: -16em; }
+.tb-handle[data-c="tr"] { right: -16em; top: -16em; }
+.tb-handle[data-c="bl"] { left: -16em; bottom: -16em; }
+.tb-handle[data-c="br"] { right: -16em; bottom: -16em; }
+.tb-card[data-frame]::before {
+  opacity: 1;
+  scale: 1;
+}
+.tb-card[data-frame] .tb-handle {
+  opacity: 1;
+}
+
+/* ---- the hand ---- */
+.tb-hand {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  z-index: 3;
+  opacity: 0;
+  transition: opacity 240ms ease;
+  will-change: transform;
+}
+.tb-hand[data-shown] {
+  opacity: 1;
+}
+.tb-hand svg {
+  position: absolute;
+  left: -11.3px;
+  top: -2.8px;
+  width: 26px;
+  height: 26px;
+  overflow: visible;
+  transform-origin: 43% 11%;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.3));
+  transition: transform 140ms ease-out;
+}
+.tb-hand[data-pressed] svg {
+  transform: scale(0.88);
+}
+
+/* On a phone the sheet is shown from its left, larger, and the panel comes in beside the toolbar */
+@media (max-width: 860px) {
+  .tb {
+    aspect-ratio: 1100 / 792;
+    border-radius: 16px;
+  }
+  .tb-sheet {
+    font-size: calc(100cqw / 1100);
+    --tb-panel-x: 760em;
+  }
+  .tb-hand svg {
+    width: 22px;
+    height: 22px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tb *,
+  .tb *::before {
+    transition: none !important;
+  }
+}
