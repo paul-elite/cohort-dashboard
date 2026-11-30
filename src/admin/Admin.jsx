@@ -538,9 +538,11 @@ function Gate({ children }) {
   );
 }
 
+// read once when the page loads: the shell rewrites the address (#view) before the sign-in form shows
+const FIRST_SIGNIN = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('signin') : null;
 function SignIn() {
   const [email, setEmail] = useState('');
-  const why = new URLSearchParams(location.search).get('signin');
+  const why = FIRST_SIGNIN;
   const WHY = {
     expired: 'That sign-in link has expired or was already used. Send a new one.',
     not_admin: 'That Google account isn’t on the admins list. Ask an admin to add its email.',
