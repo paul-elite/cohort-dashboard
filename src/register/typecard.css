@@ -4,6 +4,9 @@
   --tc-grey: color-mix(in srgb, var(--dark, #1f1f1f) 10%, var(--card, #fff));
   height: 232px;
   overflow: hidden;
+  /* the colour of the idea being shown (its pill), for the striped box and the kerning space */
+  --tc-step-ink: color-mix(in srgb, var(--tc-step, #22c55e) 80%, #000);
+  --tc-stripes: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.3) 0 6px, transparent 6px 12px), var(--tc-step, #22c55e);
   font-family: 'Hedvig Letters Serif', Georgia, serif;
 }
 .tc-show,
@@ -43,29 +46,16 @@
 /* kerning: the s and t slide out too far as the word arrives, so the hand has a space to close */
 .tc-show[data-step="kern"] .tc-word > span[data-ch="4"],
 .tc-show[data-step="kern"] .tc-word > span[data-ch="5"] { transform: translateX(30px); }
-/* the box the handle drags out (Figma frames 93-97): green with light stripes, a yellow square at the corner it
-   started from and one at the corner being dragged */
+/* the box the hand drags out (Figma frames 93-97), striped in the colour of the idea being shown (its pill's) */
 .tc-rect {
   position: absolute;
   opacity: 0;
-  background: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.22) 0 6px, transparent 6px 12px), #3fd47f;
+  background: var(--tc-stripes);
   mix-blend-mode: multiply;
   pointer-events: none;
 }
 .tc-rect:not([data-show]) { visibility: hidden; }
-.tc-rect::before,
-.tc-rect::after {
-  content: "";
-  position: absolute;
-  width: 7px;
-  height: 7px;
-  background: #fdc705;
-  mix-blend-mode: normal;
-}
-.tc-rect::before { left: -4px; bottom: -4px; }   /* where the hand started: on the baseline */
-.tc-rect::after { right: -4px; top: -4px; }      /* the hand, now */
-.tc-rect[data-down]::before { bottom: auto; top: -4px; }
-.tc-rect[data-down]::after { top: auto; bottom: -4px; }
+
 
 /* tracking (Figma 19:6048): the space between two letters in pink, with a lever hanging from each edge */
 .tc-track {
@@ -78,15 +68,15 @@
 .tc-track[data-show] { opacity: 1; }
 .tc-gap {
   position: absolute;
-  background: #febee1;
-  border-inline: 1px solid #fd058d;
+  background: var(--tc-stripes);
+  border-inline: 1px solid var(--tc-step-ink);
   mix-blend-mode: multiply;
   transform-origin: left; /* it closes from the s's side: the u's edge stays put */
   will-change: transform;
 }
 .tc-lever {
   position: absolute;
-  fill: #fd058d;
+  fill: var(--tc-step-ink);
   will-change: transform;
 }
 
@@ -135,6 +125,7 @@
 /* the hand that does the kerning and tracking */
 .tc-hand {
   position: absolute;
+  transform-origin: 11.3px 2.8px; /* the fingertip: the press dips around it */
   top: 0;
   left: 0;
   opacity: 0;
@@ -176,23 +167,25 @@
 .tc-text {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
   padding: 36px 24px 0;
-  font-family: 'Hedvig Letters Sans', 'Inter', system-ui, sans-serif;
+  /* the page's own type (the user, 2026-11-30: "should match the overall text on the page"): Inter, its heading
+     weight and colours, its 16px body; the title stays 24px */
+  font-family: inherit;
 }
 .tc-text b {
-  color: #000;
+  color: #26262b;
   font-size: 24px;
-  font-weight: 400;
-  line-height: 1;
-  letter-spacing: 0.02em;
+  font-weight: 500;
+  line-height: 28px;
+  letter-spacing: -0.022em;
+  -webkit-text-stroke: 0.012em currentColor;
 }
 .tc-text span {
-  max-width: 339px;
-  color: #808080;
-  font-size: 18px;
-  line-height: 1.1;
-  letter-spacing: 0.015em;
+  color: #4a4b55;
+  font-size: var(--body, 16px);
+  line-height: 25.6px;
+  letter-spacing: -0.006em;
   text-wrap: pretty;
 }
 .tc-card .ex-art.tc {

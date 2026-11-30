@@ -15,7 +15,8 @@ import './typecard.css';
      3. a step, "gus": descender. The hand draws down from the baseline to the bottom of the g's tail
      4. a step, "ust": kerning (Figma 19:6048). The space between the u and the s is in pink, too wide, with a lever
         under each edge; one hand holds the u's lever, the other pulls the s's lever in, and only that pair closes
-     5. tracking: the hand takes the end of the word and drags it, every gap opening by the same amount
+     5. tracking: every gap between the letters is marked; the hand takes the end of the word and drags it, and
+        every gap opens by the same amount
    then it glides back to the start and goes round again. Each idea's pill appears once the hand has shown it.
    The picked-out letters are a dark grey and each idea's pill has its own colour (the user, 2026-11-30).
    The guide lines come from the typeface's own measures, and the stops from where each letter actually sits. */
@@ -41,10 +42,6 @@ function measure() {
   return { uR: u.actualBoundingBoxRight / 200, sL: s.actualBoundingBoxLeft / 200, asc: x.fontBoundingBoxAscent / 200, desc: x.fontBoundingBoxDescent / 200, x: x.actualBoundingBoxAscent / 200, cap: H.actualBoundingBoxAscent / 200, dsc: g.actualBoundingBoxDescent / 200 };
 }
 
-// a gloved hand, open or holding (only the finger tops differ)
-const hand = ([a, b, c, d]) => `M6 14V${a}a1.6 1.6 0 0 1 3.2 0V12V${b}a1.6 1.6 0 0 1 3.2 0V12V${c}a1.6 1.6 0 0 1 3.2 0V12V${d}a1.6 1.6 0 0 1 3.2 0V18c0 4-2.5 6-6.5 6h-1.5c-2.5 0-3.8-1.2-5-3l-3.2-5a1.6 1.6 0 0 1 2.6-1.9L6 14z`;
-const OPEN = hand([5, 3, 4, 6]);
-const HOLD = hand([10.5, 9.5, 9.5, 10.5]);
 
 export default function TypeCard() {
   const box = useRef(null);
@@ -62,7 +59,6 @@ export default function TypeCard() {
   const [on, setOn] = useState(false);
   const [step, setStep] = useState(-1);
   const [still, setStill] = useState(false); // the word has stopped at this step
-  const [grab, setGrab] = useState(false);
   const [told, setTold] = useState(false); // the hand has shown this step's idea: its pill can show
   const [frozen, setFrozen] = useState(null); // where the word was when the pointer left, px
   const onRef = useRef(false);
@@ -142,24 +138,24 @@ export default function TypeCard() {
   // from stem to stem (the letters sit tight, so the space between their ink alone is a sliver)
   const gap = [o[3][0] + (m.uR - 0.07) * SIZE, o[4][0] + (0.05 - m.sL) * SIZE];
 
-  // the hand's demonstrations, once the word has stopped. A demonstration left half-way is paused with the pointer
-  // and carries on when it comes back.
+  // the hand's demonstrations, once the word has stopped, moved as the cohort page's showcase moves its hand (the
+  // user, 2026-11-30: "the hand should move fast and in dips, refer to showcase"): quick glides on the showcase's
+  // curve, a press that dips the hand, a drag, a release, and away. The yellow squares in the Figma frames mark where
+  // the hand is. A demonstration left half-way is paused with the pointer and carries on when it comes back.
   useEffect(() => {
     const h = handEl.current;
     if (!still || !h || !cur) return;
     const T = STOPS[step].hold;
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    // when the hand closes on its handle, lets go, and when the idea is told (the pill), as fractions of the hold
-    const beats = { kern: [0.3, 0.78, 0.72], track: [0.3, 0.8, 0.72] }[cur] || [0.18, 0.56, 0.56];
+    let toldAt = 0.5; // when the idea has been shown (its pill), as a fraction of the hold
     const timeline = (anims) => {
       const done = anims[0]?.currentTime || 0;
-      const at = (f, fn) => setTimeout(fn, Math.max(0, T * f - done));
-      return [at(beats[0], () => setGrab(true)), at(beats[1], () => setGrab(false)), at(beats[2], () => setTold(true))];
+      return [setTimeout(() => setTold(true), Math.max(0, T * toldAt - done))];
     };
     const end = (anims, timers) => () => {
       timers.forEach(clearTimeout);
       if (!onRef.current) { anims.forEach((a) => a.pause()); paused.current = { id: cur, anims }; return; } // left mid-way: hold it
-      anims.forEach((a) => a.cancel()); setGrab(false); setTold(false);
+      anims.forEach((a) => a.cancel()); setTold(false);
     };
     if (paused.current?.id === cur) {
       const { anims } = paused.current; paused.current = null;
@@ -173,52 +169,73 @@ export default function TypeCard() {
       return end([a], []);
     }
     const letters = (n) => [...show.current.querySelectorAll(`[data-ch="${n}"]`)];
-    const opts = { duration: T, easing: 'ease-in-out', fill: 'forwards' };
+    const EASE = 'cubic-bezier(0.45, 0, 0.2, 1)'; // the showcase's hand curve
+    const glideMs = (a, b) => Math.round(Math.min(700, Math.max(280, Math.hypot(b[0] - a[0], b[1] - a[1]) * 1.4)));
     const anims = [];
-    // the hand's fingertip is at (14, 4) of its 30px drawing; `tip` puts it on a point
-    const tip = (x, yy, flip = 1) => `translate(${x - 14}px, ${yy - 4}px) scaleX(${flip})`;
-    // a hand's path: [x, y, offset] points, coming in from below and leaving downwards, faded in and out
-    const path = (el, pts, flip = 1) => el.animate([
-      { transform: tip(pts[0][0] + 30 * flip, pts[0][1] + 60, flip), opacity: 0, offset: 0 },
-      ...pts.map(([x, yy, off]) => ({ transform: tip(x, yy, flip), opacity: 1, offset: off })),
-      { transform: tip(pts.at(-1)[0] + 30 * flip, pts.at(-1)[1] + 50, flip), opacity: 0, offset: 1 },
-    ], opts);
+    // a hand's script: from a point below the card, glide to each stop; `press` dips it, `drag` glides while pressed.
+    // Returns the times (ms) at which each step finished, so the things it moves can keep time with it.
+    const script = (el, steps) => {
+      let t = 0, at = [steps[0].to[0] + 20, y.base + 90], dip = 1;
+      const frames = [{ t: 0, at, dip, op: 0 }];
+      const marks = [];
+      for (const st of steps) {
+        if (st.wait) t += st.wait;
+        else if (st.press != null) { t += 110; dip = st.press ? 0.86 : 1; }
+        else { t += st.ms ?? glideMs(at, st.to); at = st.to; }
+        frames.push({ t, at, dip, op: st.out ? 0 : 1 });
+        marks.push(t);
+      }
+      anims.push(el.animate(frames.map((f) => ({
+        offset: Math.min(1, f.t / T), easing: EASE, opacity: f.op,
+        transform: `translate(${f.at[0] - 11.3}px, ${f.at[1] - 2.8}px) scale(${f.dip})`,
+      })), { duration: T, fill: 'forwards' }));
+      return marks;
+    };
+    // a property moved in step with the hand: [ms, value] pairs
+    const keep = (el, prop, pts) => anims.push(el.animate(pts.map(([t, v]) => ({ offset: Math.min(1, t / T), easing: EASE, [prop]: v })), { duration: T, fill: 'forwards' }));
 
     if (cur === 'cap' || cur === 'x' || cur === 'desc') {
-      // Figma frames 93-97 ("hand starts here" / "hand is here now"): the hand is the yellow handle. It starts on the
-      // baseline at the left and drags out a green box, the way you'd draw a rectangle in Figma, up to the line (down,
-      // for the descender); the dark fill rises with the box's edge
+      // Figma frames 93-97: the hand starts on the baseline at the left, presses, and drags a green box out to the
+      // line, the way a rectangle is drawn in Figma; the dark fill rises (or, for the descender, drops) with it
       const to = { cap: y.cap, x: y.x, desc: y.desc }[cur];
       const down = cur === 'desc';
-      const left = Math.round(w * 0.1), w0 = 26, w1 = Math.round(w * 0.2), h0 = 14, h1 = Math.abs(y.base - to);
+      const left = Math.round(w * 0.1), w1 = Math.round(w * 0.2), h1 = Math.abs(y.base - to);
+      const [, pressAt, dragEnd] = script(h, [
+        { to: [left, y.base] }, { press: true }, { to: [left + w1, to], ms: 900 }, { press: false }, { wait: 380 },
+        { to: [left + w1 + 50, Math.max(to, y.base) + 70], out: true },
+      ]);
       const box = (hh, ww) => ({ top: `${down ? y.base : y.base - hh}px`, height: `${hh}px`, width: `${ww}px` });
       const el = rect.current;
       el.style.left = `${left}px`;
       anims.push(el.animate([
-        { ...box(h0, w0), opacity: 0, offset: 0 }, { ...box(h0, w0), opacity: 1, offset: 0.08 }, { ...box(h0, w0), opacity: 1, offset: 0.16 },
-        { ...box(h1, w1), opacity: 1, offset: 0.5 }, { ...box(h1, w1), opacity: 1, offset: 0.86 }, { ...box(h1, w1), opacity: 0, offset: 1 },
-      ], opts));
-      const edge = (hh) => (down ? [y.base, y.base + hh] : [y.base - hh, y.base]);
-      anims.push(blue.current.animate([
-        { clipPath: clip(y.base, y.base), offset: 0 }, { clipPath: clip(...edge(h0)), offset: 0.16 },
-        { clipPath: clip(...FINAL[cur]), offset: 0.5 }, { clipPath: clip(...FINAL[cur]), offset: 1 },
-      ], opts));
+        { ...box(0, 0), opacity: 0, offset: 0 }, { ...box(0, 0), opacity: 1, offset: pressAt / T },
+        { ...box(h1, w1), opacity: 1, offset: dragEnd / T, easing: EASE }, { ...box(h1, w1), opacity: 1, offset: 0.9 }, { ...box(h1, w1), opacity: 0, offset: 1 },
+      ].map((f, i, a) => ({ ...f, easing: i === 1 ? EASE : 'linear' })), { duration: T, fill: 'forwards' }));
+      keep(blue.current, 'clipPath', [[0, clip(y.base, y.base)], [pressAt, clip(y.base, y.base)], [dragEnd, clip(...FINAL[cur])], [T, clip(...FINAL[cur])]]);
+      toldAt = dragEnd / T;
     } else if (cur === 'kern') {
-      // the s sits too far out: one hand holds the u's lever, the other pulls the s's lever in, and the pair closes
-      const ty = y.base + 38;
-      anims.push(path(h, [[shift + gap[0] - 6, y.x - 40, 0.22], [shift + gap[0] - 6, y.x - 40, 0.82]], -1));
-      anims.push(path(hand2.current, [[shift + gap[1] + KERN + 6, ty, 0.22], [shift + gap[1] + KERN + 6, ty, 0.32], [shift + gap[1] + 6, ty, 0.7], [shift + gap[1] + 6, ty, 0.8]]));
-      const pull = (el, a, b) => el.animate([{ transform: `translateX(${a}px)` }, { transform: `translateX(${a}px)`, offset: 0.32 }, { transform: `translateX(${b}px)`, offset: 0.7 }, { transform: `translateX(${b}px)` }], opts);
-      for (const n of [4, 5]) for (const el of letters(n)) anims.push(pull(el, KERN, 0));
-      anims.push(pull(leverR.current, KERN, 0));
+      // the s sits too far out: the hand takes the s's lever (below) and pulls it in; only that pair closes
+      const dn = [shift + gap[1] + KERN + 6, y.base + 38];
+      // one hand only (the user, 2026-11-30): the one that moves, on the s's lever
+      const [, pressAt, pullEnd] = script(h, [{ to: dn }, { press: true }, { to: [dn[0] - KERN, dn[1]], ms: 750 }, { press: false }, { wait: 300 }, { to: [dn[0] + 20, dn[1] + 60], out: true }]);
+      const slide = (el) => keep(el, 'transform', [[0, `translateX(${KERN}px)`], [pressAt, `translateX(${KERN}px)`], [pullEnd, 'none'], [T, 'none']]);
+      for (const n of [4, 5]) letters(n).forEach(slide);
+      slide(leverR.current);
       const gw = gap[1] - gap[0];
-      anims.push(gapEl.current.animate([{ transform: `scaleX(${(gw + KERN) / gw})` }, { transform: `scaleX(${(gw + KERN) / gw})`, offset: 0.32 }, { transform: 'none', offset: 0.7 }, { transform: 'none' }], opts));
+      keep(gapEl.current, 'transform', [[0, `scaleX(${(gw + KERN) / gw})`], [pressAt, `scaleX(${(gw + KERN) / gw})`], [pullEnd, 'none'], [T, 'none']]);
+      toldAt = pullEnd / T;
     } else {
-      // the hand takes the end of the word and drags it: every gap opens by the same amount
-      const hx = X(5) + o[5][1] - 14, hy = (y.x + y.base) / 2;
-      anims.push(path(h, [[hx, hy, 0.22], [hx, hy, 0.32], [hx + 2 * TRACK, hy, 0.7], [hx + 2 * TRACK, hy, 0.82]]));
-      const open = (el, d) => el.animate([{ transform: 'none' }, { transform: 'none', offset: 0.32 }, { transform: `translateX(${d}px)`, offset: 0.7 }, { transform: `translateX(${d}px)` }], opts);
-      for (const n of [4, 5]) for (const el of letters(n)) anims.push(open(el, (n - 3) * TRACK));
+      // the hand takes the end of the word and drags it: every gap is marked (the user: "since tracking is many places
+      // changing, they should all be active"), and they all open by the same amount
+      const a = [X(5) + o[5][1] - 14, (y.x + y.base) / 2];
+      const [, pressAt, dragEnd] = script(h, [{ to: a }, { press: true }, { to: [a[0] + 2 * TRACK, a[1]], ms: 800 }, { press: false }, { wait: 400 }, { to: [a[0] + 2 * TRACK + 30, a[1] + 90], out: true }]);
+      // every letter moves from the u's place, so every gap opens by the same amount, and each gap's band with it
+      for (let n = 0; n < WORD.length; n++) letters(n).forEach((el) => keep(el, 'transform', [[0, 'none'], [pressAt, 'none'], [dragEnd, `translateX(${(n - 3) * TRACK}px)`], [T, `translateX(${(n - 3) * TRACK}px)`]]));
+      show.current.querySelectorAll('.tc-tgap').forEach((el, k) => {
+        const gw = el.offsetWidth;
+        keep(el, 'transform', [[0, 'none'], [pressAt, 'none'], [dragEnd, `translateX(${(k - 3) * TRACK}px) scaleX(${(gw + TRACK) / gw})`], [T, `translateX(${(k - 3) * TRACK}px) scaleX(${(gw + TRACK) / gw})`]]);
+      });
+      toldAt = dragEnd / T;
     }
     return end(anims, timeline(anims));
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -251,11 +268,14 @@ export default function TypeCard() {
   );
 
   return (
-    <div className="ex-art tc" ref={box} data-on={on || undefined} aria-hidden="true">
+    <div className="ex-art tc" ref={box} data-on={on || undefined} aria-hidden="true" style={{ '--tc-step': (s || STOPS[0]).pill[0] }}>
       {['cap', 'x', 'base', 'desc'].map((k) => <i key={k} className="tc-line" data-lit={lit.includes(k) ? (['cap', 'x', 'desc'].includes(cur) ? 'mint' : 'blue') : undefined} style={{ top: Math.round(y[k]) }} />)}
       <div className="tc-show" ref={show} data-step={cur} style={{ transform: `translateX(${shift}px)` }}>
         {word('tc-grey')}
         <div className="tc-blue" ref={blue} style={{ clipPath: clip(...band) }}>{word('')}</div>
+        <div className="tc-track" data-show={(on && still && cur === 'track') || undefined}>
+          {o.slice(1).map(([l], k) => <i key={k} className="tc-gap tc-tgap" style={{ left: l - 0.06 * SIZE, width: 0.1 * SIZE, top: y.x, height: y.base - y.x }} />)}
+        </div>
         <div className="tc-track" data-show={(on && still && cur === 'kern') || undefined}>
           <i className="tc-gap" ref={gapEl} style={{ left: gap[0], width: gap[1] - gap[0], top: y.x, height: y.base - y.x }} />
           <svg className="tc-lever" data-up ref={leverL} style={{ left: gap[0] - 12.5, top: y.x - 48 }} viewBox="0 0 13 48" width="13" height="48"><path d="M13 46.47c0 .85-.69 1.53-1.53 1.53H6.13A6.13 6.13 0 0 1 0 41.87v-8.74A6.13 6.13 0 0 1 6.13 27H13zM12 0h1v43h-1z" /></svg>
@@ -266,8 +286,8 @@ export default function TypeCard() {
         {STOPS.map((x) => <span key={x.id} data-show={x.id === last.current.id || undefined}>{x.label}</span>)}
       </b>
       <i className="tc-rect" ref={rect} data-down={cur === 'desc' || undefined} data-show={(on && still && ['cap', 'x', 'desc'].includes(cur)) || undefined} />
-      <svg className="tc-hand" ref={handEl} viewBox="0 0 26 26" width="30" height="30"><path d={grab ? HOLD : OPEN} /></svg>
-      <svg className="tc-hand" ref={hand2} viewBox="0 0 26 26" width="30" height="30"><path d={grab ? HOLD : OPEN} /></svg>
+      <svg className="tc-hand" ref={handEl} viewBox="0 0 24 24" width="26" height="26"><path d="M8.6 13.2V4.4a1.8 1.8 0 0 1 3.6 0v6.1h.3V9.8a1.75 1.75 0 0 1 3.5 0v1.1h.3v-.5a1.75 1.75 0 0 1 3.5 0v1.3a1.65 1.65 0 0 1 2.4 1.5v3.1c0 3.7-3 6.7-6.7 6.7h-1.4a6.6 6.6 0 0 1-5.6-3.1l-2.8-4.3a1.8 1.8 0 0 1 2.9-2.1z" /></svg>
+      <svg className="tc-hand" ref={hand2} viewBox="0 0 24 24" width="26" height="26"><path d="M8.6 13.2V4.4a1.8 1.8 0 0 1 3.6 0v6.1h.3V9.8a1.75 1.75 0 0 1 3.5 0v1.1h.3v-.5a1.75 1.75 0 0 1 3.5 0v1.3a1.65 1.65 0 0 1 2.4 1.5v3.1c0 3.7-3 6.7-6.7 6.7h-1.4a6.6 6.6 0 0 1-5.6-3.1l-2.8-4.3a1.8 1.8 0 0 1 2.9-2.1z" /></svg>
     </div>
   );
 }
