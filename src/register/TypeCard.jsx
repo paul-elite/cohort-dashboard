@@ -1,30 +1,31 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import './typecard.css';
 
-/* The typography handbook's card drawing (the user, 2026-11-30, from Figma "AI for Designers cohort page" node 17:5970:
-   "grey and no details by default, on hover it spells the name august, kinda scroll from the side, stops and shows
-   typography concepts like kerning, tracking and all that").
-   At rest: a large grey "August" in Hedvig Letters Serif, nothing else. On hover (or, on touch screens, when the card
-   scrolls into view) the word scrolls in from the right, stops, and the card steps through six ideas: the band of the
-   x-height filled blue between its two lines, cap height, descender, baseline, kerning (the A and u pulled together)
-   and tracking (the whole word opened up), each named by a yellow tag. The lines come from the typeface's own measures,
-   read once the font has loaded, so they sit on the letters. */
+/* The typography handbook's card drawing (the user, 2026-11-30, from Figma "AI for Designers cohort page" node
+   17:5970). At rest: a large grey "August" in Hedvig Letters Serif, nothing else. On hover it plays like a showcase
+   ("the first step is just the A and u starting from around the middle, then August translates left in stops… not
+   linearly, in steps, scrolling very smoothly"; "like a hand reducing the kerning"):
+     1. "Au" glides in to sit from the middle: cap height (the A, cap line to baseline, in blue)
+     2. a smooth step left, "Aug": x-height (the band between the x-line and the baseline)
+     3. a step, "gus": descender (the g's tail below the baseline)
+     4. a step, "ust": kerning. The s starts too far from the u; a hand grabs it and pulls it in
+     5. tracking: the hand takes the end of the word and drags it, every gap opening by the same amount
+   then it glides back to the start and goes round again. Each idea is named by the yellow tag once the word stops.
+   The guide lines come from the typeface's own measures, and the stops from where each letter actually sits. */
 const SIZE = 210; // px
 const WORD = 'August';
-const STEPS = [
-  { id: 'x', label: 'x-height' },
-  { id: 'cap', label: 'cap height' },
-  { id: 'desc', label: 'descender' },
-  { id: 'base', label: 'baseline' },
-  { id: 'kern', label: 'kerning' },
-  { id: 'track', label: 'tracking' },
+const MOVE = 850; // one step of the scroll
+const STOPS = [
+  { id: 'cap', label: 'cap height', letter: 0, at: 0.5, hold: 1500 },
+  { id: 'x', label: 'x-height', letter: 0, at: 0.05, hold: 1500 },
+  { id: 'desc', label: 'descender', letter: 2, at: 0.12, hold: 1500 },
+  { id: 'kern', label: 'kerning', letter: 3, at: 0.1, hold: 2600 },
+  { id: 'track', label: 'tracking', letter: 3, at: 0.03, hold: 2600 },
 ];
-const ARRIVE = 900; // the scroll in
-const HOLD = 1500; // each idea
+const KERN = 30; // px the s starts too far out
+const TRACK = 14; // px each gap opens
 
-// fallbacks until the font is measured (Hedvig Letters Serif, roughly)
 const GUESS = { asc: 0.98, desc: 0.27, x: 0.49, cap: 0.7, dsc: 0.24 };
-
 function measure() {
   const c = document.createElement('canvas').getContext('2d');
   c.font = `200px "Hedvig Letters Serif"`;
@@ -33,17 +34,40 @@ function measure() {
   return { asc: x.fontBoundingBoxAscent / 200, desc: x.fontBoundingBoxDescent / 200, x: x.actualBoundingBoxAscent / 200, cap: H.actualBoundingBoxAscent / 200, dsc: g.actualBoundingBoxDescent / 200 };
 }
 
+// a gloved hand, open or holding (only the finger tops differ)
+const hand = ([a, b, c, d]) => `M6 14V${a}a1.6 1.6 0 0 1 3.2 0V12V${b}a1.6 1.6 0 0 1 3.2 0V12V${c}a1.6 1.6 0 0 1 3.2 0V12V${d}a1.6 1.6 0 0 1 3.2 0V18c0 4-2.5 6-6.5 6h-1.5c-2.5 0-3.8-1.2-5-3l-3.2-5a1.6 1.6 0 0 1 2.6-1.9L6 14z`;
+const OPEN = hand([5, 3, 4, 6]);
+const HOLD = hand([10.5, 9.5, 9.5, 10.5]);
+
 export default function TypeCard() {
   const box = useRef(null);
+  const show = useRef(null);
+  const handEl = useRef(null);
   const [m, setM] = useState(GUESS);
+  const [w, setW] = useState(354);
+  const [offs, setOffs] = useState(null); // each letter's left and width in the word, px
   const [on, setOn] = useState(false);
   const [step, setStep] = useState(-1);
+  const [still, setStill] = useState(false); // the word has stopped at this step
+  const [grab, setGrab] = useState(false);
 
   useEffect(() => {
     document.fonts?.load(`${SIZE}px "Hedvig Letters Serif"`, WORD).then(() => setM(measure())).catch(() => {});
   }, []);
+  useLayoutEffect(() => {
+    const read = () => {
+      const el = box.current; if (!el) return;
+      setW(el.clientWidth);
+      const spans = [...el.querySelectorAll('.tc-show .tc-grey > span')];
+      setOffs(spans.map((s) => [s.offsetLeft, s.offsetWidth]));
+    };
+    read();
+    document.fonts?.ready.then(read);
+    addEventListener('resize', read);
+    return () => removeEventListener('resize', read);
+  }, [m]);
 
-  // hovering or focusing the card's link plays it; a touch screen plays it once the card is in view
+  // hovering or focusing the card plays it; a touch screen plays it while the card is in view
   useEffect(() => {
     const card = box.current?.closest('a, li');
     if (!card) return;
@@ -62,29 +86,77 @@ export default function TypeCard() {
     };
   }, []);
 
+  // the steps: move, stop, show the idea, move on
   useEffect(() => {
-    if (!on) { setStep(-1); return; }
+    if (!on) { setStep(-1); setStill(false); return; }
     let i = 0, t;
-    const next = () => { setStep(i % STEPS.length); i += 1; t = setTimeout(next, HOLD); };
-    t = setTimeout(next, ARRIVE);
+    const go = () => {
+      setStep(i); setStill(false);
+      t = setTimeout(() => { setStill(true); t = setTimeout(() => { i = (i + 1) % STOPS.length; go(); }, STOPS[i].hold); }, MOVE);
+    };
+    t = setTimeout(go, 30); // a frame at the start position first, so the entrance glides
     return () => clearTimeout(t);
   }, [on]);
 
-  // where the lines are, in px from the top of the drawing
   const base = 164;
   const y = { cap: base - m.cap * SIZE, x: base - m.x * SIZE, base, desc: base + m.dsc * SIZE };
-  const cur = STEPS[step]?.id;
-  // the blue copy shows only a band of the word: [top, bottom] in px
-  const band = { x: [y.x, y.base], cap: [y.cap, y.base], desc: [y.base, y.desc + 2], base: [y.base - 1, y.base + 1], kern: [0, 260], track: [0, 260] }[cur] || [y.base, y.base];
-  const lit = { x: ['x', 'base'], cap: ['cap', 'base'], desc: ['base', 'desc'], base: ['base'] }[cur] || [];
-  const tag = { x: [72, (y.x + y.base) / 2], cap: [12, (y.cap + y.base) / 2], desc: [150, y.desc - 14], base: [190, y.base + 22], kern: [96, y.base + 30], track: [170, y.base + 30] }[cur];
-  const last = useRef(null);
-  if (tag) last.current = tag;
-  const at = tag || last.current;
+  const s = STOPS[step];
+  const cur = s?.id;
+  const o = offs || [...WORD].map((_, i) => [i * 100, 100]);
+  const shift = s ? Math.round(s.at * w - o[s.letter][0]) : Math.round(w * 0.95 - o[0][0]); // before the first step: off at the right
+  const X = (i) => shift + o[i][0];
+
+  // the hand's demonstrations, once the word has stopped
+  useEffect(() => {
+    const h = handEl.current;
+    if (!still || !h || (cur !== 'kern' && cur !== 'track') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const letters = (n) => [...show.current.querySelectorAll(`[data-ch="${n}"]`)];
+    const hy = (y.x + y.base) / 2 - 6;
+    const T = STOPS[step].hold;
+    const opts = { duration: T, easing: 'ease-in-out', fill: 'forwards' };
+    const anims = [];
+    // grab at hx, drag by dx, let go
+    const glide = (hx, dx) => h.animate([
+      { transform: `translate(${hx + 40}px, ${hy + 70}px)`, opacity: 0 },
+      { transform: `translate(${hx}px, ${hy}px)`, opacity: 1, offset: 0.25 },
+      { transform: `translate(${hx}px, ${hy}px)`, opacity: 1, offset: 0.35 },
+      { transform: `translate(${hx + dx}px, ${hy}px)`, opacity: 1, offset: 0.72 },
+      { transform: `translate(${hx + dx}px, ${hy}px)`, opacity: 1, offset: 0.82 },
+      { transform: `translate(${hx + dx + 30}px, ${hy + 50}px)`, opacity: 0 },
+    ], opts);
+    const drag = (n, from, to) => { for (const el of letters(n)) anims.push(el.animate([
+      { transform: `translateX(${from}px)` }, { transform: `translateX(${from}px)`, offset: 0.35 }, { transform: `translateX(${to}px)`, offset: 0.72 }, { transform: `translateX(${to}px)` },
+    ], opts)); };
+    if (cur === 'kern') {
+      anims.push(glide(X(4) + o[4][1] * 0.3 + KERN, -KERN));
+      drag(4, KERN, 0); drag(5, KERN, 0);
+    } else {
+      anims.push(glide(X(5) + o[5][1] - 10, 2 * TRACK));
+      drag(4, 0, TRACK); drag(5, 0, 2 * TRACK);
+    }
+    const timers = [setTimeout(() => setGrab(true), T * 0.33), setTimeout(() => setGrab(false), T * 0.8)];
+    return () => { anims.forEach((a) => a.cancel()); timers.forEach(clearTimeout); setGrab(false); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [still, cur]);
+
+  // the blue copy shows only a band of the word, [top, bottom] in px (and, by CSS, only some letters)
+  const band = { cap: [y.cap - 2, y.base], x: [y.x, y.base], desc: [y.base, y.desc + 3], kern: [0, 240], track: [0, 240] }[cur] || [y.base, y.base];
+  const lit = { cap: ['cap', 'base'], x: ['x', 'base'], desc: ['base', 'desc'] }[cur] || [];
+  const tags = {
+    cap: [Math.max(12, X(0) - 112), (y.cap + y.base) / 2],
+    x: [X(1) - 30, (y.x + y.base) / 2],
+    desc: [X(2) + o[2][1] + 4, y.desc - 14],
+    kern: [X(3) + o[3][1] - 44, y.base + 30],
+    track: [X(4) - 10, y.base + 30],
+  };
+  // the tag keeps its words and place while it fades, and takes the next ones only once the word has stopped
+  const last = useRef({ id: 'cap', at: tags.cap });
+  if (cur && still) last.current = { id: cur, at: tags[cur] };
+  const at = last.current.at;
   const top = base - m.asc * SIZE; // the line box's top, with line-height = ascent + descent
 
-  const word = (
-    <span className="tc-word" data-step={cur} style={{ top, lineHeight: `${m.asc + m.desc}em` }}>
+  const word = (cls) => (
+    <span className={`tc-word ${cls}`} style={{ top, lineHeight: `${m.asc + m.desc}em` }}>
       {[...WORD].map((ch, i) => <span key={i} data-ch={i}>{ch}</span>)}
     </span>
   );
@@ -92,14 +164,15 @@ export default function TypeCard() {
   return (
     <div className="ex-art tc" ref={box} data-on={on || undefined} aria-hidden="true">
       {['cap', 'x', 'base', 'desc'].map((k) => <i key={k} className="tc-line" data-lit={lit.includes(k) || undefined} style={{ top: Math.round(y[k]) }} />)}
-      <div className="tc-slide">
-        {word}
-        <div className="tc-blue" style={{ clipPath: `inset(${band[0]}px -40px calc(100% - ${band[1]}px) -40px)` }}>{word}</div>
+      <div className="tc-rest">{word('tc-grey')}</div>
+      <div className="tc-show" ref={show} data-step={cur} data-first={step === -1 || undefined} style={{ transform: `translateX(${shift}px)` }}>
+        {word('tc-grey')}
+        <div className="tc-blue" style={{ clipPath: `inset(${band[0]}px -2000px calc(100% - ${band[1]}px) -2000px)` }}>{word('')}</div>
       </div>
-      <i className="tc-rule" style={{ left: 120, top: y.x, height: y.base - y.x }} data-show={cur === 'x' || undefined} />
-      <b className="tc-tag" data-show={!!tag || undefined} style={at ? { transform: `translate(${at[0]}px, ${at[1] - 16}px)` } : undefined}>
-        {STEPS.map((s) => <span key={s.id} data-show={s.id === cur || undefined}>{s.label}</span>)}
+      <b className="tc-tag" data-show={(still && !!cur) || undefined} style={{ transform: `translate(${Math.round(at[0])}px, ${Math.round(at[1] - 16)}px)` }}>
+        {STOPS.map((x) => <span key={x.id} data-show={x.id === last.current.id || undefined}>{x.label}</span>)}
       </b>
+      <svg className="tc-hand" ref={handEl} viewBox="0 0 26 26" width="30" height="30"><path d={grab ? HOLD : OPEN} /></svg>
     </div>
   );
 }
