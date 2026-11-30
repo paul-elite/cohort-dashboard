@@ -161,6 +161,43 @@ export default function ToolbarShow() {
           </div>
         </div>
 
+        {/* the rest of the stage (the user, 2026-11-30: "fill it up"): simple parts scattered on the paper, in
+            the toolbar's colours, some cropped at the edges; the layers, swatches and sizes follow the card */}
+        <div className="tb-part tb-layers">
+          <span className="tb-label">Layers</span>
+          <span className="tb-row"><i className="tb-glyph tb-g-frame" />Panel</span>
+          <span className="tb-row tb-row-in" data-on={!s.gone || undefined} data-gone={s.gone || undefined}><i className="tb-glyph tb-g-group" />Card</span>
+          <span className="tb-row tb-row-in2"><i className="tb-glyph tb-g-pic" />Picture</span>
+          <span className="tb-row tb-row-in2"><i className="tb-glyph tb-g-text" />Text</span>
+        </div>
+
+        <div className="tb-part tb-swatches">
+          {['#fd2205', '#2e9bff', '#16a34a', '#f5a524', '#141b34'].map((c) => <i key={c} style={{ background: c }} data-on={c === accent || undefined} />)}
+        </div>
+
+        <div className="tb-part tb-slider">
+          <span className="tb-quiet">Radius</span>
+          <span className="tb-track"><i style={{ width: '42%' }} /><b style={{ left: '42%' }} /></span>
+          <span className="tb-num">14</span>
+        </div>
+
+        <div className="tb-part tb-zoom"><span className="tb-quiet">−</span><span>100%</span><span className="tb-quiet">+</span></div>
+
+        <div className="tb-part tb-auto"><span>Auto layout</span><span className="tb-switch" data-on><i /></span></div>
+
+        <div className="tb-part tb-type"><span className="tb-aa">Aa</span><span>Inter</span><span className="tb-quiet">Medium · 16</span></div>
+
+        <div className="tb-part tb-size"><span className="tb-quiet">W</span><span>200</span><span className="tb-quiet">H</span><span>80</span></div>
+
+        <div className="tb-peer">
+          <svg viewBox="0 0 24 24"><path d="M5 3l14 7.5-6.2 1.7L10 18.5z" /></svg>
+          <span>Ada</span>
+        </div>
+
+        <div className="tb-part tb-comment"><i className="tb-face">T</i><span>Can the picture sit on the right?</span></div>
+
+        <div className="tb-part tb-export"><span>Export</span></div>
+
         <div className="tb-bar">
           {BAR.map((b) => (
             <span key={b.t} className="tb-btn" data-t={b.t} data-on={s.active === b.t || undefined} data-flash={flash === b.t || undefined}>
