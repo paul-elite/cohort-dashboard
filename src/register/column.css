@@ -1389,3 +1389,19 @@ html.lp-doc[data-tone="neutral"] .ct.col .col-ghost:hover, html.lp-doc[data-tone
   line-height: 132px;
   white-space: nowrap;
 }
+/* the discount: the regular price struck through, the price now, and the saving as a small blue tag */
+.col-deal s { color: var(--dim); text-decoration-thickness: 1px; }
+.col-deal b { font-weight: inherit; color: var(--dark); }
+.col-deal em,
+.col-deal-note em {
+  display: inline-block;
+  padding: 0.12em 0.5em 0.16em;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--link) 12%, transparent);
+  color: var(--link);
+  font-style: normal;
+  font-size: 0.86em;
+  white-space: nowrap;
+}
+.col-deal-or { color: var(--dim); }
+.ct.col .col-deal-note { margin: 14px 0 0; color: var(--dark); }

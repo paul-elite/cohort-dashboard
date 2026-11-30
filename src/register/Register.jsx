@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import ToolbarShow from './ToolbarShow.jsx';
 import { BOOKS } from '../guide/books.js';
 import { supabase } from '../supabase.js';
-import { NAME, TAGLINE, HERO, CONTENTS, TOP_FACTS, SECTIONS, JOIN, CLOSING, QUOTES, FAQ, FAQ_TITLE } from './copy.js';
+import { NAME, TAGLINE, HERO, CONTENTS, TOP_FACTS, SECTIONS, JOIN, CLOSING, QUOTES, FAQ, FAQ_TITLE, DISCOUNT } from './copy.js';
 import './register.css';
 import './column.css';
 
@@ -141,6 +141,10 @@ export default function Register() {
   }, []);
   const money = (a, c) => { try { return new Intl.NumberFormat(c === 'NGN' ? 'en-NG' : 'en-US', { style: 'currency', currency: c, maximumFractionDigits: 0 }).format(Number(a)); } catch { return `${c} ${a}`; } };
   const priceText = price ? [money(price.amount, price.currency), ...price.other.map((o) => money(o.amount, o.currency))].join(' · or ') : '';
+  // the discount, where Bachs' price is under the regular one (copy.js DISCOUNT)
+  const regular = price && DISCOUNT.regular[price.currency];
+  const deal = regular && Number(price.amount) < regular ? { now: money(price.amount, price.currency), was: money(regular, price.currency), off: Math.round((1 - Number(price.amount) / regular) * 100), others: price.other.map((o) => money(o.amount, o.currency)) } : null;
+  const dealLine = deal && <span className="col-deal"><s>{deal.was}</s> <b>{deal.now}</b> <em>{deal.off}% off</em>{deal.others.length > 0 && <span className="col-deal-or"> · or {deal.others.join(' · or ')}</span>}</span>;
   const join = useRef(null);
 
   useEffect(() => {
@@ -245,7 +249,7 @@ export default function Register() {
     ...JOIN.details,
     cohort.start && ['Cohort starts', longDay(cohort.start)],
     cohort.close && ['Enrollment closes', longDay(cohort.close)],
-    (cohort.price || priceText) && ['Investment', cohort.price || priceText],
+    (cohort.price || priceText) && ['Investment', deal ? dealLine : cohort.price || priceText],
   ].filter(Boolean);
   const pending = [!cohort.start && 'the start date', !cohort.price && !priceText && 'the price'].filter(Boolean);
   const letter = (i) => `(${String.fromCharCode(65 + i)})`;
@@ -358,6 +362,7 @@ export default function Register() {
         <section className="col-sec col-status" data-band="a">
           <h2 className="col-h2"><span>Registration is {cohort.open ? 'open' : 'closed'}</span></h2>
           <p className="col-lede">{cohort.open ? `${which} of ${cohort.name}: ${TOP_FACTS[1].toLowerCase()}. ${JOIN.note}` : `Registration for ${which} is closed. The next cohort will be announced here.`}</p>
+          {deal && cohort.open && <p className="col-deal-note"><em>{deal.off}% off</em> {DISCOUNT.label}: {deal.now} instead of {deal.was}.</p>}
           {details.length > 0 && table(details)}
         </section>
 
@@ -398,7 +403,7 @@ export default function Register() {
               {paid === 'cancelled' && state === 'idle' && <p className="ct-failure" role="status">The payment was cancelled and nothing was charged. Enter your email again when you’re ready.</p>}
               {state === 'failed' && <p className="ct-failure" role="alert">{failure}</p>}
               <button type="submit" className="ct-submit" disabled={state === 'sending'}>
-                <Roll>{state === 'sending' ? 'Opening payment…' : priceText ? `Join and pay ${priceText.split(' · ')[0]}` : JOIN.button}</Roll>
+                <Roll>{state === 'sending' ? 'Opening payment…' : priceText ? `Join and pay ${priceText.split(' · ')[0]}${deal ? ` · ${deal.off}% off` : ''}` : JOIN.button}</Roll>
                 <span aria-hidden="true">↗</span>
               </button>
             </form>

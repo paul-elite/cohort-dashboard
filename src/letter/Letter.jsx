@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '../supabase.js';
-import { NAME, SECTIONS } from '../register/copy.js';
+import { NAME, SECTIONS, DISCOUNT } from '../register/copy.js';
 import '../guide/guide.css';
 import './letter.css';
 
@@ -33,7 +33,10 @@ export default function Letter() {
       .then(({ data }) => { if (data) setCohort((o) => ({ ...o, name: data.programme_name || NAME, start: data.start_date || null, close: data.close_date || null, price: data.price || '' })); });
     fetch('/api/pay/info').then((r) => r.json()).then((j) => {
       const p = j.data;
-      if (p?.ready) setPrice([money(p.amount, p.currency), ...(p.other || []).map((o) => money(o.amount, o.currency))].join(' (or ') + (p.other?.length ? ')' : ''));
+      if (!p?.ready) return;
+      const reg = DISCOUNT.regular[p.currency];
+      const now = money(p.amount, p.currency) + (reg && Number(p.amount) < reg ? ` (discounted from ${money(reg, p.currency)})` : '');
+      setPrice([now, ...(p.other || []).map((o) => money(o.amount, o.currency))].join(', or '));
     }).catch(() => {});
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

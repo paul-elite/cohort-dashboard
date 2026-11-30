@@ -175,6 +175,11 @@ export const CLOSING = {
 // Real quotes only: { text, name, role }
 export const QUOTES = [];
 
+/* The discount (the user, 2026-11-30: "it should be obvious that a discount is being applied"): the regular
+   price per currency. Where Bachs' price is below it, the site shows the regular price struck through, the
+   saving as a percentage and `label`. Remove a currency (or raise Bachs' price back) to end the discount. */
+export const DISCOUNT = { regular: { NGN: 100000 }, label: 'for this cohort' };
+
 export const FAQ_TITLE = 'Six things people ask.';
 export const FAQ = [
   {
