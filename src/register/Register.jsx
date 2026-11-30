@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import ToolbarShow from './ToolbarShow.jsx';
 import { BOOKS } from '../guide/books.js';
 import Toc from './Toc.jsx';
+import TypeCard from './TypeCard.jsx';
 import { supabase } from '../supabase.js';
 import { NAME, TAGLINE, HERO, CONTENTS, TOP_FACTS, SECTIONS, JOIN, CLOSING, QUOTES, FAQ, FAQ_TITLE, DISCOUNT } from './copy.js';
 import './register.css';
@@ -73,6 +74,8 @@ const CHIPS = [
 ];
 function ExtraArt({ art, name, book }) {
   // a handbook's card: its mark, and the first of its chapters (the six handbooks, 2026-11-30)
+  // the typography handbook's card has its own drawing: "August", and the ideas it teaches on hover
+  if (art === 'book' && book.slug === 'typography') return <TypeCard />;
   if (art === 'book') return (
     <div className="ex-art ex-type ex-book" aria-hidden="true">
       <span>{book.glyph}</span><i data-line="x" /><i data-line="base" />
