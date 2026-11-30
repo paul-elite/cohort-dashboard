@@ -55,8 +55,16 @@ if (path === '' || path === '/register' || guide || letter) {
 /* Paint straight away from the last copy this browser saw, then refresh from Supabase.
    A first visit waits for the network; if that fails it says so instead of showing stale content. */
 async function boot() {
+  // students sign in first (2026-11-30): only a paid student, or an admin, sees the cohort space
+  let me = null;
+  try { me = (await (await fetch('/api/me', { credentials: 'same-origin' })).json()).data; } catch { /* offline: the gate says so */ }
+  if (!me) {
+    const { default: StudentGate } = await import('./StudentGate.jsx');
+    root.render(<React.StrictMode><StudentGate /></React.StrictMode>);
+    return;
+  }
   const { default: App } = await import('./App.jsx');
-  const render = (v) => root.render(<React.StrictMode><App key={v} /></React.StrictMode>);
+  const render = (v) => root.render(<React.StrictMode><App key={v} me={me} /></React.StrictMode>);
   const cached = readCache();
   if (cached) { hydrate(cached); render('cache'); }
   else root.render(<Notice title="Loading the cohort…" />);

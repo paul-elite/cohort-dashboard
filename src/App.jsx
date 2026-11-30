@@ -454,7 +454,7 @@ function viewOf(pathname) {
   return VIEWS[k] && k !== 'overview' ? k : null;
 }
 
-export default function App() {
+export default function App({ me }) {
   const todayKey = keyOf(new Date());
   // The URL is the source of truth. `depth` counts in-app steps, so Back only shows when there is one.
   const [route, setRoute] = useState(() => ({ view: viewOf(location.pathname) || 'overview', depth: history.state?.depth || 0 }));
@@ -602,7 +602,13 @@ export default function App() {
   return (
     <ToastCtx.Provider value={toast}>
     <div className="ws-app">
-      <LeftRail groups={groups} open={railOpen} onClose={() => setRailOpen(false)} />
+      <LeftRail groups={groups} open={railOpen} onClose={() => setRailOpen(false)} foot={me && (
+        <div className="ws-me">
+          <span className="ws-me-face" aria-hidden="true">{(me.name || me.email).trim()[0].toUpperCase()}</span>
+          <span className="ws-me-text"><b>{me.name || me.email.split('@')[0]}</b><i>{me.role === 'admin' ? 'Admin' : me.cohort ? `Cohort ${me.cohort}` : me.email}</i></span>
+          <button type="button" className="ws-me-out" onClick={async () => { await fetch(me.role === 'admin' ? '/api/auth/logout' : '/api/me/logout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' }); location.href = '/dashboard'; }}>Sign out</button>
+        </div>
+      )} />
 
       <main className="ws-center main">
         <TopBar canBack={route.depth > 0 && view !== 'overview'} onBack={back} crumbs={crumbs} onSearch={() => setSearchOpen(true)} onMenu={() => setRailOpen(true)} />

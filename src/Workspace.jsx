@@ -58,7 +58,7 @@ export function Meta({ rows }) {
 }
 
 /* ---------- Left rail ---------- */
-export function LeftRail({ groups, meta, prefs, open, onClose }) {
+export function LeftRail({ groups, meta, prefs, foot, open, onClose }) {
   const [prefsOpen, setPrefsOpen] = useState(false);
   const prefsRef = useRef(null);
   useDismiss(prefsOpen, prefsRef, () => setPrefsOpen(false));
@@ -92,8 +92,9 @@ export function LeftRail({ groups, meta, prefs, open, onClose }) {
         </div>
       </div>
 
-      {(meta?.length > 0 || prefs) && <div className="ws-rail-foot">
-        <Meta rows={meta} />
+      {(meta?.length > 0 || prefs || foot) && <div className="ws-rail-foot">
+        {foot}
+        {meta?.length > 0 && <Meta rows={meta} />}
         {prefs && <div className="ws-prefs-wrap" ref={prefsRef}>
           {prefsOpen && <div className="ws-pop" role="dialog" aria-label="Preferences">{prefs}</div>}
           <button type="button" className="ws-prefs" aria-expanded={prefsOpen} onClick={() => setPrefsOpen((v) => !v)}>

@@ -8,7 +8,8 @@
                          · a signed-in admin: everything else
    /api/auth/link      emails a one-time sign-in link, only to addresses on the admins list
    /api/auth/callback  the link: swaps it for a session cookie and goes to /admin
-   /api/auth/google    signs in with Google instead (admins only; see below)
+   /api/auth/google    signs in with Google instead (?as=student for the dashboard; see below)
+   /api/me             the signed-in student (or admin) the dashboard is for; /api/me/logout signs a student out
    /api/auth/session   who is signed in
    /api/auth/logout    signs out
 
@@ -47,6 +48,47 @@ async function adminEmail(req, env) {
   if (!id) return null;
   const row = await env.cohort.prepare('SELECT s.email FROM admin_sessions s JOIN admins a ON lower(a.email) = lower(s.email) WHERE s.id_hash = ? AND s.expires_at > ?').bind(await sha256(id), now()).first();
   return row ? row.email : null;
+}
+
+/* ---- students (2026-11-30) ----
+   Who may open the dashboard: an admin, or anyone whose registration is paid. A student's session cookie is
+   separate from an admin's and only ever answers /api/me; it gives no access to the admin API. */
+const STUDENT_COOKIE = 'cohort_student';
+async function standing(env, email) {
+  if (await env.cohort.prepare('SELECT email FROM admins WHERE lower(email) = ?').bind(email).first()) return { ok: true, role: 'admin' };
+  const reg = await env.cohort.prepare('SELECT full_name, cohort_number, paid_at FROM cohort_registrations WHERE lower(email) = ? ORDER BY paid_at IS NULL, created_at DESC').bind(email).first();
+  if (!reg) return { ok: false, why: 'not_registered' };
+  if (!reg.paid_at) return { ok: false, why: 'unpaid' };
+  return { ok: true, role: 'student', name: reg.full_name, cohort: reg.cohort_number };
+}
+async function studentEmail(req, env) {
+  const id = cookieOf(req, STUDENT_COOKIE);
+  if (id) {
+    const row = await env.cohort.prepare('SELECT email FROM student_sessions WHERE id_hash = ? AND expires_at > ?').bind(await sha256(id), now()).first();
+    if (row) return row.email;
+  }
+  return adminEmail(req, env); // an admin signed in on /admin can open the dashboard too
+}
+async function me(req, env) {
+  const email = await studentEmail(req, env);
+  if (!email) return json({ data: null, error: null });
+  const s = await standing(env, email.toLowerCase());
+  if (!s.ok) return json({ data: null, error: null });
+  return json({ data: { email, role: s.role, name: s.name || null, cohort: s.cohort || null }, error: null });
+}
+async function studentLogout(req, env) {
+  const id = cookieOf(req, STUDENT_COOKIE);
+  if (id) await env.cohort.prepare('DELETE FROM student_sessions WHERE id_hash = ?').bind(await sha256(id)).run();
+  return json({ data: null, error: null }, 200, { 'set-cookie': `${STUDENT_COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0` });
+}
+async function startStudent(env, email, extra = []) {
+  const id = randomToken();
+  await env.cohort.prepare('DELETE FROM student_sessions WHERE expires_at < ?').bind(now()).run();
+  await env.cohort.prepare('INSERT INTO student_sessions (id_hash, email, expires_at) VALUES (?, ?, ?)').bind(await sha256(id), email, now() + SESSION_DAYS * 86400).run();
+  const h = new Headers({ location: '/dashboard' });
+  h.append('set-cookie', `${STUDENT_COOKIE}=${id}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${SESSION_DAYS * 86400}`);
+  for (const c of extra) h.append('set-cookie', c);
+  return new Response(null, { status: 302, headers: h });
 }
 
 /* ---- rows in and out ---- */
@@ -203,22 +245,23 @@ async function sendMail(env, to, { subject, text, html }) {
 
 /* ---- sign-in ---- */
 async function sendLink(req, env) {
-  const { email: raw } = await req.json().catch(() => ({}));
+  const { email: raw, as } = await req.json().catch(() => ({}));
   const email = String(raw || '').trim().toLowerCase();
+  const role = as === 'student' ? 'student' : 'admin';
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return fail('Enter a valid email address.');
   const ok = json({ data: null, error: null });
-  const listed = await env.cohort.prepare('SELECT email FROM admins WHERE lower(email) = ?').bind(email).first();
-  // the same answer either way, so the form doesn't reveal who is an admin
+  // the same answer either way, so the form doesn't reveal who is an admin or a student
+  const listed = role === 'student' ? (await standing(env, email)).ok : await env.cohort.prepare('SELECT email FROM admins WHERE lower(email) = ?').bind(email).first();
   if (!listed) return ok;
   if (!env.RESEND_API_KEY && !env.EMAIL) return fail('Email sign-in isn’t switched on yet.', 'email_off', 503);
   const token = randomToken();
   await env.cohort.prepare('DELETE FROM login_links WHERE expires_at < ?').bind(now()).run();
-  await env.cohort.prepare('INSERT INTO login_links (token_hash, email, expires_at) VALUES (?, ?, ?)').bind(await sha256(token), email, now() + LINK_MINUTES * 60).run();
+  await env.cohort.prepare('INSERT INTO login_links (token_hash, email, expires_at, role) VALUES (?, ?, ?, ?)').bind(await sha256(token), email, now() + LINK_MINUTES * 60, role).run();
   const link = `${SITE}/api/auth/callback?token=${token}`;
   const mail = {
-    subject: 'Your sign-in link for the cohort admin',
-    text: `Open this link to sign in to the DesignTales cohort admin:\n\n${link}\n\nIt works once and expires in ${LINK_MINUTES} minutes. If you didn’t ask for it, ignore this email.`,
-    html: `<p>Open this link to sign in to the DesignTales cohort admin:</p><p><a href="${link}">Sign in</a></p><p style="color:#666">It works once and expires in ${LINK_MINUTES} minutes. If you didn’t ask for it, ignore this email.</p>`,
+    subject: role === 'student' ? 'Your sign-in link for the cohort' : 'Your sign-in link for the cohort admin',
+    text: `Open this link to sign in to the DesignTales ${role === 'student' ? 'cohort' : 'cohort admin'}:\n\n${link}\n\nIt works once and expires in ${LINK_MINUTES} minutes. If you didn’t ask for it, ignore this email.`,
+    html: `<p>Open this link to sign in to the DesignTales ${role === 'student' ? 'cohort' : 'cohort admin'}:</p><p><a href="${link}">Sign in</a></p><p style="color:#666">It works once and expires in ${LINK_MINUTES} minutes. If you didn’t ask for it, ignore this email.</p>`,
   };
   try {
     await sendMail(env, email, mail);
@@ -231,7 +274,8 @@ async function sendLink(req, env) {
 
 async function callback(url, env) {
   const token = url.searchParams.get('token') || '';
-  const row = token && (await env.cohort.prepare('DELETE FROM login_links WHERE token_hash = ? RETURNING email, expires_at').bind(await sha256(token)).first());
+  const row = token && (await env.cohort.prepare('DELETE FROM login_links WHERE token_hash = ? RETURNING email, expires_at, role').bind(await sha256(token)).first());
+  if (row && row.role === 'student') return row.expires_at < now() ? Response.redirect(`${SITE}/dashboard?signin=expired`, 302) : startStudent(env, row.email);
   if (!row || row.expires_at < now()) return Response.redirect(`${SITE}/admin?signin=expired`, 302);
   return startSession(env, row.email);
 }
@@ -252,16 +296,19 @@ async function startSession(env, email, extra = []) {
                                secret GOOGLE_CLIENT_SECRET), and signs in if that email is on the admins list */
 const GOOGLE_STATE = 'cohort_gstate';
 const GOOGLE_CB = `${SITE}/api/auth/google/callback`;
-function googleStart(env) {
-  if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) return Response.redirect(`${SITE}/admin?signin=google_off`, 302);
-  const state = randomToken();
+function googleStart(env, url) {
+  const as = url.searchParams.get('as') === 'student' ? 'student' : 'admin';
+  const home = as === 'student' ? 'dashboard' : 'admin';
+  if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) return Response.redirect(`${SITE}/${home}?signin=google_off`, 302);
+  const state = `${as}.${randomToken()}`;
   const q = new URLSearchParams({ client_id: env.GOOGLE_CLIENT_ID, redirect_uri: GOOGLE_CB, response_type: 'code', scope: 'openid email', state, prompt: 'select_account' });
   return new Response(null, { status: 302, headers: { location: `https://accounts.google.com/o/oauth2/v2/auth?${q}`, 'set-cookie': `${GOOGLE_STATE}=${state}; Path=/api/auth/google; HttpOnly; Secure; SameSite=Lax; Max-Age=600` } });
 }
 async function googleBack(req, url, env) {
   const clear = `${GOOGLE_STATE}=; Path=/api/auth/google; HttpOnly; Secure; SameSite=Lax; Max-Age=0`;
-  const back = (why) => new Response(null, { status: 302, headers: { location: `${SITE}/admin?signin=${why}`, 'set-cookie': clear } });
   const code = url.searchParams.get('code'); const state = url.searchParams.get('state');
+  const as = String(state || '').startsWith('student.') ? 'student' : 'admin';
+  const back = (why) => new Response(null, { status: 302, headers: { location: `${SITE}/${as === 'student' ? 'dashboard' : 'admin'}?signin=${why}`, 'set-cookie': clear } });
   if (!code || !state || state !== cookieOf(req, GOOGLE_STATE)) return back('google_failed');
   const r = await fetch('https://oauth2.googleapis.com/token', {
     method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' },
@@ -274,6 +321,10 @@ async function googleBack(req, url, env) {
   try { claims = JSON.parse(atob(id_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); } catch { return back('google_failed'); }
   const email = String(claims.email || '').toLowerCase();
   if (!email || !claims.email_verified || claims.aud !== env.GOOGLE_CLIENT_ID) return back('google_failed');
+  if (as === 'student') {
+    const s = await standing(env, email);
+    return s.ok ? startStudent(env, email, [clear]) : back(s.why);
+  }
   const listed = await env.cohort.prepare('SELECT email FROM admins WHERE lower(email) = ?').bind(email).first();
   if (!listed) return back('not_admin');
   return startSession(env, email, [clear]);
@@ -399,7 +450,9 @@ export default {
       if (url.pathname === '/api/db' && req.method === 'POST') return await db(req, env);
       if (url.pathname === '/api/auth/link' && req.method === 'POST') return await sendLink(req, env);
       if (url.pathname === '/api/auth/callback' && req.method === 'GET') return await callback(url, env);
-      if (url.pathname === '/api/auth/google' && req.method === 'GET') return googleStart(env);
+      if (url.pathname === '/api/auth/google' && req.method === 'GET') return googleStart(env, url);
+      if (url.pathname === '/api/me' && req.method === 'GET') return await me(req, env);
+      if (url.pathname === '/api/me/logout' && req.method === 'POST') return await studentLogout(req, env);
       if (url.pathname === '/api/auth/google/callback' && req.method === 'GET') return await googleBack(req, url, env);
       if (url.pathname === '/api/auth/session' && req.method === 'GET') {
         const email = await adminEmail(req, env);
