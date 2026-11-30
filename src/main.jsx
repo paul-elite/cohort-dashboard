@@ -4,6 +4,7 @@ import './styles.css';
 import './workspace.css';
 import { hydrate } from './data.js';
 import { fetchContent, readCache, writeCache } from './content.js';
+import { bookAt } from './guide/books.js';
 
 const root = createRoot(document.getElementById('root'));
 const path = location.pathname.replace(/\/+$/, '');
@@ -24,7 +25,9 @@ function Notice({ title, body, action }) {
 // The front page is the cohort's public page (laid out after aiforui.dev); /register is the same page.
 // The cohort space (the dashboard) is at /dashboard; its old addresses (/calendar, /sessions/…) move there.
 // The typography handbook (2026-11-28) is a public page of its own, in the front page's layout.
-const guide = path === '/typography' || path === '/type';
+// Six handbooks since 2026-11-30, each at its own address (src/guide/books.js).
+const book = bookAt(path);
+const guide = !!book;
 if (path === '' || path === '/register' || guide) {
   // a long page that scrolls, unlike the dashboard's window (workspace.css locks html and body to the screen)
   document.documentElement.classList.add('lp-doc');
@@ -36,7 +39,7 @@ if (path === '' || path === '/register' || guide) {
     const dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
     document.documentElement.dataset.tone = dark ? 'neutral' : 'tint';
   }
-  if (guide) import('./guide/Guide.jsx').then(({ default: Guide }) => root.render(<React.StrictMode><Guide /></React.StrictMode>));
+  if (guide) Promise.all([import('./guide/Guide.jsx'), book.load()]).then(([{ default: Guide }, data]) => root.render(<React.StrictMode><Guide book={data} /></React.StrictMode>));
   else import('./register/Register.jsx').then(({ default: Register }) => root.render(<React.StrictMode><Register /></React.StrictMode>));
 } else if (path === '/admin' || path.startsWith('/admin/')) {
   import('./admin/Admin.jsx').then(({ default: Admin }) => root.render(<React.StrictMode><Admin /></React.StrictMode>));

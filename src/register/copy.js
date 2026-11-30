@@ -103,10 +103,19 @@ export const SECTIONS = [
     lede: 'Joining the cohort also gets you a few things to keep using after the two weeks.',
     extras: [
       { art: 'community', text: 'A **community** of designers doing the same work, for questions and feedback.' },
-      { art: 'handbook', text: '**Directing Type**, a typography handbook for building with AI, with four cheat sheets.', href: '/typography', go: 'Read it' },
+      { art: 'handbook', text: '**Six handbooks**, one for each part of the course, from typography to getting paid.', href: '#handbooks', go: 'See them' },
       { art: 'files', text: 'The **prompts, workflows and templates** used in class, yours to keep.' },
       { art: 'skill', text: 'An **AI skill** built from the handbook, so your tools set type properly.', href: '/typography#skill', go: 'Get it' },
     ],
+  },
+  /* The six handbooks (the user, 2026-11-30: "there should be 6 handbooks on the cohort home, one of them should be
+     about building design systems"): one card each, from src/guide/books.js. */
+  {
+    id: 'handbooks',
+    title: 'Six handbooks.',
+    nav: 'Handbooks',
+    lede: 'One for each part of the course. Short and practical, and every chapter ends with a prompt you can copy straight into your AI tools.',
+    books: true,
   },
   {
     title: 'Who it’s for.',

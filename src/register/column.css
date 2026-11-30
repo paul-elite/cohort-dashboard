@@ -1383,3 +1383,9 @@ html.lp-doc[data-tone="neutral"] .ct.col .col-ghost:hover, html.lp-doc[data-tone
 /* the buttons 6px rounder than accessgrid's (the user, 2026-11-29): 5 → 11px on the blue ones, 6 → 12px on the quiet ones */
 .ct.col .ct-pill, .ct.col .ct-submit { border-radius: 11px; }
 .ct.col .col-ghost, .ct.col .col-theme { border-radius: 12px; }
+/* the six handbooks' cards: each one's mark, a little smaller than the type card's Aa so every mark fits */
+.ex-book > span {
+  font-size: 92px;
+  line-height: 132px;
+  white-space: nowrap;
+}

@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { GUIDE, CHAPTERS, SHEETS, SKILL } from './typography.js';
 import './guide.css';
 
 /* The typography handbook's page (cohort.paulelite.com/typography), in the portfolio's article template (the
@@ -242,11 +241,14 @@ function Block({ b, left }) {
   return null;
 }
 
-export default function Guide() {
+/* One page for all six handbooks (2026-11-30): `book` is a handbook's module (GUIDE, CHAPTERS and, where it has
+   them, SHEETS and SKILL). */
+export default function Guide({ book }) {
+  const { GUIDE, CHAPTERS, SHEETS, SKILL } = book;
   useEffect(() => { document.title = `${GUIDE.name}: ${GUIDE.kicker}`; document.documentElement.dataset.tone = 'tint'; }, []);
 
   // where the reader is, for the contents: what's been read, where they are, what's still to come
-  const index = [...CHAPTERS.map((c) => ({ id: c.id, label: c.nav })), { id: 'sheets', label: 'Cheat sheets' }, { id: 'skill', label: 'The skill' }];
+  const index = [...CHAPTERS.map((c) => ({ id: c.id, label: c.nav })), ...(SHEETS ? [{ id: 'sheets', label: 'Cheat sheets' }] : []), ...(SKILL ? [{ id: 'skill', label: 'The skill' }] : [])];
   const [at, setAt] = useState(-1);
   const frame = useRef(0);
   useEffect(() => {
@@ -302,7 +304,7 @@ export default function Guide() {
             );
           })}
 
-          <section id="sheets">
+          {SHEETS && <section id="sheets">
             <h2>Cheat sheets</h2>
             <p>Four single pages to keep beside you while you build. Each one opens as a PDF you can print.</p>
             <ul className="gd-sheets">
@@ -316,9 +318,9 @@ export default function Guide() {
                 </li>
               ))}
             </ul>
-          </section>
+          </section>}
 
-          <section id="skill">
+          {SKILL && <section id="skill">
             <h2>{SKILL.title}</h2>
             {SKILL.text.map((t) => <p key={t}>{t}</p>)}
             <ul className="gd-sheets">
@@ -336,9 +338,9 @@ export default function Guide() {
             <p>{SKILL.how}</p>
             <Code text={SKILL.code} />
             <p>{SKILL.outro}</p>
-          </section>
+          </section>}
 
-          <p className="ar-end">Written for the <a href="/">AI for Designers</a> cohort. <a href="/#join">Join it</a>.</p>
+          <p className="ar-end">Written for the <a href="/">AI for Designers</a> cohort, one of <a href="/#handbooks">six handbooks</a>. <a href="/#join">Join it</a>.</p>
         </article>
       </div>
     </main>

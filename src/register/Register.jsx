@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import ToolbarShow from './ToolbarShow.jsx';
+import { BOOKS } from '../guide/books.js';
 import { supabase } from '../supabase.js';
 import { NAME, TAGLINE, HERO, CONTENTS, TOP_FACTS, SECTIONS, JOIN, CLOSING, QUOTES, FAQ, FAQ_TITLE } from './copy.js';
 import './register.css';
@@ -69,7 +70,14 @@ const CHIPS = [
   ['48 above, 12 below', 'tabular-nums', 'text-wrap: balance'],
   ['clamp()', 'curly quotes', 'font-synthesis: none', '16px inputs'],
 ];
-function ExtraArt({ art, name }) {
+function ExtraArt({ art, name, book }) {
+  // a handbook's card: its mark, and the first of its chapters (the six handbooks, 2026-11-30)
+  if (art === 'book') return (
+    <div className="ex-art ex-type ex-book" aria-hidden="true">
+      <span>{book.glyph}</span><i data-line="x" /><i data-line="base" />
+      <ol>{book.toc.map((t) => <li key={t}>{t}</li>)}</ol>
+    </div>
+  );
   if (art === 'community') return (
     <div className="ex-art ex-chat" aria-hidden="true">
       <div className="ex-chat-side"><i /><i data-on /><i /></div>
@@ -102,8 +110,8 @@ function Extras({ items, name }) {
   return (
     <ul className="col-extras">
       {items.map((it) => {
-        const inner = <><p>{words(it.text)}{it.go && <em> {it.go} →</em>}</p><ExtraArt art={it.art} name={name} /></>;
-        return <li key={it.art}>{it.href ? <a href={it.href}>{inner}</a> : <div>{inner}</div>}</li>;
+        const inner = <><p>{words(it.text)}{it.go && <em> {it.go} →</em>}</p><ExtraArt art={it.art} name={name} book={it.book} /></>;
+        return <li key={it.href || it.art}>{it.href ? <a href={it.href}>{inner}</a> : <div>{inner}</div>}</li>;
       })}
     </ul>
   );
@@ -299,6 +307,7 @@ export default function Register() {
         ? <ul className="col-cards">{x.facts.map(([a, b]) => <li key={a}><strong>{a}</strong><span>{b}</span></li>)}</ul>
         : table(x.facts, isModule(x) ? ['Day', 'What we cover'] : null))}
       {x.extras && <Extras items={x.extras} name={cohort.name} />}
+      {x.books && <Extras items={BOOKS.map((b) => ({ art: 'book', book: b, text: `**${b.name}**. ${b.line}`, href: b.paths[0], go: 'Read it' }))} name={cohort.name} />}
       {x.list && <ul className="col-list">{x.list.map((l) => <li key={l}>{l}</li>)}</ul>}
       {x.outro && paras(x.outro)}
       {x.pull && <p className="col-pull">{x.pull}</p>}
