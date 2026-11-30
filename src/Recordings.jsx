@@ -1,0 +1,52 @@
+import React, { useEffect, useState } from 'react';
+import { Block } from './Workspace.jsx';
+
+/* Class recordings (2026-11-30: "upload all this videos on the cohort dashboard, only students of past cohorts can
+   access this, lets have a way to seperate them"). One section per cohort, newest first. Everyone sees what each
+   cohort covered; only that cohort's students (and admins) can play its recordings. The Worker checks again on
+   every byte of video, so hiding the player here is a courtesy, not the lock. */
+const mins = (s) => (s ? `${Math.floor(s / 3600) ? `${Math.floor(s / 3600)}h ` : ''}${Math.round((s % 3600) / 60)}m` : '');
+const day = (k) => (k ? new Date(k + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : '');
+
+export default function Recordings({ me }) {
+  const [data, setData] = useState(null);
+  const [err, setErr] = useState(false);
+  const [playing, setPlaying] = useState(null);
+  useEffect(() => {
+    fetch('/api/recordings', { credentials: 'same-origin' }).then((r) => r.json()).then((j) => setData(j.data)).catch(() => setErr(true));
+  }, []);
+  if (err) return <Block id="blk-rec" title="Recordings" desc="Couldn’t load the recordings. Check your connection and try again." />;
+  if (!data) return <Block id="blk-rec" title="Recordings" desc="Loading…" />;
+  const cohorts = [...new Set(data.rows.map((r) => r.cohort_number))];
+  return (
+    <Block id="blk-rec" title="Recordings" wide
+      desc={data.signedIn ? 'Each cohort’s classes, recorded. You can watch the cohorts you were in.' : 'Each cohort’s classes, recorded. Students of a cohort can watch its recordings once they sign in.'}>
+      {!data.signedIn && <a className="rec-signin" href="/dashboard?signin=start">Sign in to watch</a>}
+      {cohorts.length === 0 && <p className="rec-none">No recordings yet.</p>}
+      {cohorts.map((c) => {
+        const rows = data.rows.filter((r) => r.cohort_number === c);
+        const open = rows.some((r) => r.open);
+        return (
+          <section key={c} className="rec-cohort" aria-label={`Cohort ${c}`}>
+            <header><h3>Cohort {c}</h3><span>{rows.length} {rows.length === 1 ? 'class' : 'classes'}{!open && ' · for its students'}</span></header>
+            <ol>
+              {rows.map((r) => (
+                <li key={r.id} data-open={r.open || undefined}>
+                  {playing === r.id ? (
+                    <video className="rec-video" src={`/api/recordings/${r.id}/video`} controls autoPlay playsInline controlsList="nodownload" onContextMenu={(e) => e.preventDefault()} />
+                  ) : (
+                    <button type="button" className="rec-row" disabled={!r.open} onClick={() => setPlaying(r.id)} aria-label={r.open ? `Play ${r.title}` : `${r.title}, for cohort ${c} students`}>
+                      <span className="rec-icon" aria-hidden="true">{r.open ? '▶' : '🔒'}</span>
+                      <span className="rec-text"><b>{r.title}</b><i>{[day(r.date), mins(r.duration)].filter(Boolean).join(' · ')}</i></span>
+                    </button>
+                  )}
+                </li>
+              ))}
+            </ol>
+          </section>
+        );
+      })}
+      {me && !data.rows.some((r) => r.open) && data.rows.length > 0 && <p className="rec-none">You’re signed in as {me.email}, which isn’t on a past cohort’s list. If you were in one with another email, sign in with that.</p>}
+    </Block>
+  );
+}

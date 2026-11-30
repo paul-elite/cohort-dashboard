@@ -1,3 +1,4 @@
+import Recordings from './Recordings.jsx';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import {
@@ -18,7 +19,7 @@ import FileManager from './FileManager.jsx';
 
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const DOW = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
-const VIEWS = { overview: 'Overview', calendar: 'Calendar', resources: 'Resources', todos: 'To-dos', tools: 'Tools', elements: 'UI elements', anatomy: 'Type anatomy', inputs: 'Input playground' };
+const VIEWS = { overview: 'Overview', calendar: 'Calendar', recordings: 'Recordings', resources: 'Resources', todos: 'To-dos', tools: 'Tools', elements: 'UI elements', anatomy: 'Type anatomy', inputs: 'Input playground' };
 const pad = (n) => String(n).padStart(2, '0');
 const keyOf = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const fromKey = (k) => new Date(k + 'T12:00:00');
@@ -549,7 +550,7 @@ export default function App({ me }) {
   const shortD = (k) => fromKey(k).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 
   /* Left rail: a basic menu, then recents. */
-  const MENU = [['overview', 'Overview'], ['calendar', 'Calendar'], ['resources', 'Resources'], ['todos', 'To-dos'], ['tools', 'Tools'],
+  const MENU = [['overview', 'Overview'], ['calendar', 'Calendar'], ['recordings', 'Recordings'], ['resources', 'Resources'], ['todos', 'To-dos'], ['tools', 'Tools'],
     ['elements', 'UI elements'], ['anatomy', 'Type anatomy'], ['inputs', 'Input playground']];
   const recentItems = recents.map((id) => {
     const i = id.indexOf(':'); const kind = id.slice(0, i); const key = id.slice(i + 1);
@@ -618,11 +619,12 @@ export default function App({ me }) {
           {isSession && SESSION_PAGES[sessionKey] && (
             <SessionPage dayKey={sessionKey} onOpenDay={showDay} onOpenSession={openSession} onBack={() => go('overview')} />
           )}
+          {view === 'recordings' && <Recordings me={me} />}
           {view === 'elements' && <ElementsPage />}
           {view === 'anatomy' && <Block id="blk-anatomy" title="Type anatomy" desc="The named parts of a letter, measured from the live font. Pick a term to see it drawn." wide><TypeAnatomy query="" selected={anatomyTerm} onSelect={setAnatomyTerm} /></Block>}
           {view === 'inputs' && <Block id="blk-inputs" title="Input playground" desc="Every input in one place. Change the settings and the preview updates." wide><InputPlayground query="" /></Block>}
           {/* Tools and the lobby are apps, not articles: their panels sit straight in the column. */}
-          {!isSession && !['elements', 'anatomy', 'inputs'].includes(view) && blocks.filter(([k]) => visible(k)).map(([k, node]) => (
+          {!isSession && !['elements', 'anatomy', 'inputs', 'recordings'].includes(view) && blocks.filter(([k]) => visible(k)).map(([k, node]) => (
             <div key={k} className="ws-app-panel" id={'blk-' + k}>{node}</div>
           ))}
         </div>

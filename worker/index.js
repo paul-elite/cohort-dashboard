@@ -57,6 +57,8 @@ const STUDENT_COOKIE = 'cohort_student';
 async function standing(env, email) {
   if (await env.cohort.prepare('SELECT email FROM admins WHERE lower(email) = ?').bind(email).first()) return { ok: true, role: 'admin' };
   const reg = await env.cohort.prepare('SELECT full_name, cohort_number, paid_at FROM cohort_registrations WHERE lower(email) = ? ORDER BY paid_at IS NULL, created_at DESC').bind(email).first();
+  const past = await env.cohort.prepare('SELECT full_name, cohort_number FROM cohort_students WHERE lower(email) = ? ORDER BY cohort_number DESC').bind(email).first();
+  if (past && !reg?.paid_at) return { ok: true, role: 'student', name: past.full_name, cohort: past.cohort_number };
   if (!reg) return { ok: false, why: 'not_registered' };
   if (!reg.paid_at) return { ok: false, why: 'unpaid' };
   return { ok: true, role: 'student', name: reg.full_name, cohort: reg.cohort_number };
@@ -89,6 +91,65 @@ async function startStudent(env, email, extra = []) {
   h.append('set-cookie', `${STUDENT_COOKIE}=${id}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${SESSION_DAYS * 86400}`);
   for (const c of extra) h.append('set-cookie', c);
   return new Response(null, { status: 302, headers: h });
+}
+
+/* ---- class recordings (2026-11-30): past cohorts only ----
+   /api/recordings            every published recording, by cohort, each marked whether this person may watch it
+   /api/recordings/:id/video  the video itself from R2 (binding RECORDINGS), with byte ranges so it streams and seeks,
+                              only for an admin or a student of that recording's cohort
+   /api/admin/upload/*        multipart upload into R2 in parts under 90 MB (a Worker request can't carry more),
+                              for a signed-in admin or with the UPLOAD_TOKEN secret */
+async function cohortsOf(env, email) {
+  if (!email) return { admin: false, cohorts: [] };
+  const e = email.toLowerCase();
+  if (await env.cohort.prepare('SELECT email FROM admins WHERE lower(email) = ?').bind(e).first()) return { admin: true, cohorts: [] };
+  const a = await env.cohort.prepare('SELECT cohort_number FROM cohort_students WHERE lower(email) = ?').bind(e).all();
+  const b = await env.cohort.prepare('SELECT cohort_number FROM cohort_registrations WHERE lower(email) = ? AND paid_at IS NOT NULL').bind(e).all();
+  return { admin: false, cohorts: [...new Set([...a.results, ...b.results].map((r) => String(r.cohort_number)))] };
+}
+async function recordingsList(req, env) {
+  const who = await cohortsOf(env, await studentEmail(req, env));
+  const rows = (await env.cohort.prepare('SELECT id, cohort_number, title, date, size, duration FROM recordings WHERE published = 1 ORDER BY cohort_number DESC, date, position').all()).results;
+  return json({ data: { signedIn: who.admin || who.cohorts.length > 0, rows: rows.map((r) => ({ ...r, open: who.admin || who.cohorts.includes(String(r.cohort_number)) })) }, error: null });
+}
+async function recordingVideo(req, env, id) {
+  const rec = await env.cohort.prepare('SELECT cohort_number, file_key FROM recordings WHERE id = ? AND published = 1').bind(id).first();
+  if (!rec) return fail('Not found', 'not_found', 404);
+  const who = await cohortsOf(env, await studentEmail(req, env));
+  if (!who.admin && !who.cohorts.includes(String(rec.cohort_number))) return fail('This recording is for its cohort’s students.', 'forbidden', 403);
+  if (!env.RECORDINGS) return fail('Recordings aren’t switched on yet.', 'off', 503);
+  const range = req.headers.get('range');
+  const m = range && range.match(/bytes=(\d*)-(\d*)/);
+  const head = await env.RECORDINGS.head(rec.file_key);
+  if (!head) return fail('Not found', 'not_found', 404);
+  const total = head.size;
+  const base = { 'content-type': 'video/mp4', 'accept-ranges': 'bytes', 'cache-control': 'private, no-store', 'content-disposition': 'inline' };
+  if (m) {
+    const start = m[1] ? Number(m[1]) : Math.max(0, total - Number(m[2]));
+    const end = m[1] && m[2] ? Math.min(Number(m[2]), total - 1) : total - 1;
+    if (start >= total) return new Response(null, { status: 416, headers: { 'content-range': `bytes */${total}` } });
+    const obj = await env.RECORDINGS.get(rec.file_key, { range: { offset: start, length: end - start + 1 } });
+    return new Response(obj.body, { status: 206, headers: { ...base, 'content-length': String(end - start + 1), 'content-range': `bytes ${start}-${end}/${total}` } });
+  }
+  const obj = await env.RECORDINGS.get(rec.file_key);
+  return new Response(obj.body, { status: 200, headers: { ...base, 'content-length': String(total) } });
+}
+async function uploader(req, env) {
+  const tok = req.headers.get('x-upload-token');
+  if (env.UPLOAD_TOKEN && tok && tok === env.UPLOAD_TOKEN) return true;
+  return !!(await adminEmail(req, env));
+}
+async function upload(req, env, url) {
+  if (!(await uploader(req, env))) return fail('Admins only', 'forbidden', 403);
+  if (!env.RECORDINGS) return fail('R2 isn’t bound yet', 'off', 503);
+  const key = url.searchParams.get('key');
+  if (!key || !/^[a-z0-9][a-z0-9/_.-]{2,120}$/.test(key)) return fail('Bad key');
+  const step = url.pathname.split('/').pop();
+  if (step === 'start') { const u = await env.RECORDINGS.createMultipartUpload(key, { httpMetadata: { contentType: 'video/mp4' } }); return json({ data: { uploadId: u.uploadId }, error: null }); }
+  const up = env.RECORDINGS.resumeMultipartUpload(key, url.searchParams.get('uploadId'));
+  if (step === 'part') { const p = await up.uploadPart(Number(url.searchParams.get('n')), req.body); return json({ data: p, error: null }); }
+  if (step === 'finish') { const { parts } = await req.json(); const o = await up.complete(parts); return json({ data: { size: o.size, key }, error: null }); }
+  return fail('Not found', 'not_found', 404);
 }
 
 /* ---- rows in and out ---- */
@@ -446,12 +507,15 @@ export default {
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(req);
     // writes only as JSON from this site: a form on another site can't send that without asking first
     if (req.method === 'POST' && !(req.headers.get('content-type') || '').includes('application/json')) return fail('Bad request', 'error', 415);
+    if (url.pathname.startsWith('/api/admin/upload/') && (req.method === 'PUT' || req.method === 'POST')) return await upload(req, env, url).catch((e) => { console.error(e); return fail('Upload failed', 'error', 500); });
     try {
       if (url.pathname === '/api/db' && req.method === 'POST') return await db(req, env);
       if (url.pathname === '/api/auth/link' && req.method === 'POST') return await sendLink(req, env);
       if (url.pathname === '/api/auth/callback' && req.method === 'GET') return await callback(url, env);
       if (url.pathname === '/api/auth/google' && req.method === 'GET') return googleStart(env, url);
       if (url.pathname === '/api/me' && req.method === 'GET') return await me(req, env);
+      if (url.pathname === '/api/recordings' && req.method === 'GET') return await recordingsList(req, env);
+      { const m = url.pathname.match(/^\/api\/recordings\/([a-z0-9-]+)\/video$/); if (m && req.method === 'GET') return await recordingVideo(req, env, m[1]); }
       if (url.pathname === '/api/me/logout' && req.method === 'POST') return await studentLogout(req, env);
       if (url.pathname === '/api/auth/google/callback' && req.method === 'GET') return await googleBack(req, url, env);
       if (url.pathname === '/api/auth/session' && req.method === 'GET') {
