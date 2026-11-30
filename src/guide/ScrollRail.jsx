@@ -46,6 +46,10 @@ export default function ScrollRail({ sections }) {
     scrollTo({ top: f * span, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   };
   const y = (f) => Math.round(f * (h - 1));
+  // the names keep 15px apart so short sections near each other don't overprint; each tick stays at its place
+  const placed = marks.map((m) => ({ ...m, ty: y(m.at), ly: y(m.at) }));
+  for (let i = 1; i < placed.length; i++) placed[i].ly = Math.max(placed[i].ly, placed[i - 1].ly + 15);
+  for (let i = placed.length - 1; i >= 0; i--) placed[i].ly = Math.min(placed[i].ly, (i === placed.length - 1 ? h - 1 : placed[i + 1].ly - 15));
 
   return (
     <nav className="sr" aria-label="Sections">
@@ -53,8 +57,8 @@ export default function ScrollRail({ sections }) {
         {h > 0 && Array.from({ length: n }, (_, i) => (
           <span key={i} className="sr-tick" style={{ top: i * GAP }} onClick={() => goTo(i / (n - 1))} aria-hidden="true"><i /></span>
         ))}
-        {marks.map((m) => (
-          <a key={m.id} href={`#${m.id}`} className="sr-mark" style={{ top: y(m.at) }}><span>{m.label}</span><i /></a>
+        {placed.map((m) => (
+          <a key={m.id} href={`#${m.id}`} className="sr-mark" style={{ top: m.ly }}><span>{m.label}</span><i style={{ transform: `translateY(${m.ty - m.ly}px)` }} /></a>
         ))}
         {h > 0 && <span className="sr-now" style={{ transform: `translateY(${y(p)}px)` }} aria-hidden="true"><b>{p.toFixed(2)}</b><i /></span>}
       </div>
