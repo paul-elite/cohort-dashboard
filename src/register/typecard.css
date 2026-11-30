@@ -1,6 +1,6 @@
 /* The typography handbook's card drawing: see TypeCard.jsx. Sizes from Figma node 17:5970, scaled to the card. */
 .ex-art.tc {
-  --tc-blue: #2a9efd;
+  --tc-blue: #2e2e2e; /* the picked-out letters: dark grey (was Figma's blue) */
   --tc-grey: color-mix(in srgb, var(--dark, #1f1f1f) 10%, var(--card, #fff));
   height: 232px;
   overflow: hidden;
@@ -53,7 +53,7 @@
 .tc[data-on] .tc-line { opacity: 1; transition-delay: 500ms, 0ms; }
 .tc-line[data-lit] {
   border-top-style: solid;
-  border-color: color-mix(in srgb, var(--tc-blue) 45%, transparent);
+  border-color: color-mix(in srgb, var(--tc-blue) 40%, transparent);
 }
 
 /* the name of the idea: a yellow tag, shown once the word stops */
@@ -66,14 +66,14 @@
   height: 32px;
   padding: 0 8px;
   border-radius: 8px;
-  background: #fdc705;
-  color: #000;
+  background: var(--pill, #fdc705);
+  color: var(--pill-ink, #000);
   font: 400 15px/1 'Hedvig Letters Serif', Georgia, serif;
   letter-spacing: -0.02em;
   white-space: nowrap;
   opacity: 0;
   scale: 0.95;
-  transition: opacity 160ms ease-out, scale 160ms ease-out;
+  transition: opacity 160ms ease-out, scale 160ms ease-out, background-color 240ms ease, color 240ms ease;
 }
 .tc-tag[data-show] { opacity: 1; scale: 1; transition-duration: 200ms; }
 .tc-tag > span:not([data-show]) { display: none; }

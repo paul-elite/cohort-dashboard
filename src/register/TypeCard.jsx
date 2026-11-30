@@ -12,16 +12,17 @@ import './typecard.css';
      4. a step, "ust": kerning. The s starts too far from the u; a hand grabs it and pulls it in
      5. tracking: the hand takes the end of the word and drags it, every gap opening by the same amount
    then it glides back to the start and goes round again. Each idea is named by the yellow tag once the word stops.
+   The picked-out letters are a dark grey and each idea's pill has its own colour (the user, 2026-11-30).
    The guide lines come from the typeface's own measures, and the stops from where each letter actually sits. */
 const SIZE = 210; // px
 const WORD = 'August';
 const MOVE = 1300; // one step of the scroll (slowed, the user, 2026-11-30)
 const STOPS = [
-  { id: 'cap', label: 'cap height', letter: 0, at: 0.21, hold: 2400 }, // where the word rests (Figma 17:6020)
-  { id: 'x', label: 'x-height', letter: 0, at: 0.05, hold: 2400 },
-  { id: 'desc', label: 'descender', letter: 2, at: 0.12, hold: 2400 },
-  { id: 'kern', label: 'kerning', letter: 3, at: 0.1, hold: 3800 },
-  { id: 'track', label: 'tracking', letter: 3, at: 0.03, hold: 3800 },
+  { id: 'cap', label: 'cap height', pill: ['#fdc705', '#000'], letter: 0, at: 0.21, hold: 2400 }, // where the word rests (Figma 17:6020)
+  { id: 'x', label: 'x-height', pill: ['#2a9efd', '#fff'], letter: 0, at: 0.05, hold: 2400 },
+  { id: 'desc', label: 'descender', pill: ['#ff6fae', '#000'], letter: 2, at: 0.12, hold: 2400 },
+  { id: 'kern', label: 'kerning', pill: ['#22c55e', '#000'], letter: 3, at: 0.1, hold: 3800 },
+  { id: 'track', label: 'tracking', pill: ['#ff8a3d', '#000'], letter: 3, at: 0.03, hold: 3800 },
 ];
 const KERN = 30; // px the s starts too far out
 const TRACK = 14; // px each gap opens
@@ -188,6 +189,7 @@ export default function TypeCard() {
   const last = useRef({ id: 'cap', at: tags.cap });
   if (cur && still) last.current = { id: cur, at: tags[cur] };
   const at = last.current.at;
+  const pill = STOPS.find((x) => x.id === last.current.id).pill;
   const top = base - m.asc * SIZE; // the line box's top, with line-height = ascent + descent
 
   const word = (cls) => (
@@ -203,7 +205,7 @@ export default function TypeCard() {
         {word('tc-grey')}
         <div className="tc-blue" style={{ clipPath: `inset(${band[0]}px -2000px calc(100% - ${band[1]}px) -2000px)` }}>{word('')}</div>
       </div>
-      <b className="tc-tag" data-show={(still && !!cur) || undefined} style={{ transform: `translate(${Math.round(at[0])}px, ${Math.round(at[1] - 16)}px)` }}>
+      <b className="tc-tag" data-show={(still && !!cur) || undefined} style={{ transform: `translate(${Math.round(at[0])}px, ${Math.round(at[1] - 16)}px)`, '--pill': pill[0], '--pill-ink': pill[1] }}>
         {STOPS.map((x) => <span key={x.id} data-show={x.id === last.current.id || undefined}>{x.label}</span>)}
       </b>
       <svg className="tc-hand" ref={handEl} viewBox="0 0 26 26" width="30" height="30"><path d={grab ? HOLD : OPEN} /></svg>
