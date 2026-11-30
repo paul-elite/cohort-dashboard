@@ -3,8 +3,9 @@
 .tb {
   /* benji's stage (the user, 2026-11-30: "the boxes are more or less grids"): grid paper, and the parts float
      on it with a hairline edge and a soft shadow; the toolbar keeps the Figma frame's own colours */
-  --tb-ground: #fafaf9;
-  --tb-grid: rgba(0, 0, 0, 0.06);
+  --tb-ground: #ececec;
+  --tb-box: #fff;
+  --tb-gutter: #ececec;
   --tb-surface: #fff;
   --tb-edge: rgba(0, 0, 0, 0.08);
   --tb-shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 8px 22px -10px rgba(0, 0, 0, 0.18);
@@ -29,8 +30,9 @@
   user-select: none;
 }
 html.lp-doc[data-tone="neutral"] .tb {
-  --tb-ground: #151515;
-  --tb-grid: rgba(255, 255, 255, 0.05);
+  --tb-ground: #262626;
+  --tb-box: #1b1b1b;
+  --tb-gutter: #262626;
   --tb-surface: #1e1e1e;
   --tb-edge: rgba(255, 255, 255, 0.1);
   --tb-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.06);
@@ -48,10 +50,12 @@ html.lp-doc[data-tone="neutral"] .tb {
   height: 792em;
   font-size: calc(100cqw / 1912);
   line-height: 1;
-  /* grid paper on the frame's rhythm: a fine line every 80 (the frame's 72 squares and their 8 gutters) */
-  background-image: linear-gradient(var(--tb-grid) 1px, transparent 1px), linear-gradient(90deg, var(--tb-grid) 1px, transparent 1px);
+  /* every box filled (the user, 2026-11-30: "fill all the boxes"): the frame's white squares, 72 across, on
+     its grey gutters of 8, with the parts floating on top */
+  background-color: var(--tb-box);
+  background-image: linear-gradient(90deg, var(--tb-gutter) 8em, transparent 8em), linear-gradient(var(--tb-gutter) 8em, transparent 8em);
   background-size: 80em 80em;
-  background-position: 76em 76em;
+  background-position: 72em 72em;
 }
 .tb i,
 .tb b {
