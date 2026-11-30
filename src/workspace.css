@@ -961,3 +961,5 @@ body { background: var(--ws-bg); color: var(--ws-ink); }
 .ws-me-text i { font-size: 11px; font-style: normal; color: var(--ws-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ws-me-out { flex: none; height: 28px; padding: 0 8px; border: 0; border-radius: 8px; background: none; color: var(--ws-muted); font-size: 12px; cursor: pointer; }
 .ws-me-out:hover { background: var(--ws-btn); color: var(--ws-value); }
+.ws-me-in { border-radius: 10px; text-decoration: none; }
+.ws-me-in:hover { background: var(--ws-btn); }

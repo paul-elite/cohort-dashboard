@@ -602,7 +602,9 @@ export default function App({ me }) {
   return (
     <ToastCtx.Provider value={toast}>
     <div className="ws-app">
-      <LeftRail groups={groups} open={railOpen} onClose={() => setRailOpen(false)} foot={me && (
+      <LeftRail groups={groups} open={railOpen} onClose={() => setRailOpen(false)} foot={!me ? (
+        <a className="ws-me ws-me-in" href="/dashboard?signin=start"><span className="ws-me-face" aria-hidden="true">→</span><span className="ws-me-text"><b>Sign in</b><i>with Google or email</i></span></a>
+      ) : (
         <div className="ws-me">
           <span className="ws-me-face" aria-hidden="true">{(me.name || me.email).trim()[0].toUpperCase()}</span>
           <span className="ws-me-text"><b>{me.name || me.email.split('@')[0]}</b><i>{me.role === 'admin' ? 'Admin' : me.cohort ? `Cohort ${me.cohort}` : me.email}</i></span>

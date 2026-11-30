@@ -55,10 +55,11 @@ if (path === '' || path === '/register' || guide || letter) {
 /* Paint straight away from the last copy this browser saw, then refresh from Supabase.
    A first visit waits for the network; if that fails it says so instead of showing stale content. */
 async function boot() {
-  // students sign in first (2026-11-30): only a paid student, or an admin, sees the cohort space
+  // students can sign in (2026-11-30), but the space stays open to everyone for now (the user's call the same
+  // day): the sign-in page shows only when asked for (?signin=…, from the rail's Sign in or a sign-in outcome)
   let me = null;
-  try { me = (await (await fetch('/api/me', { credentials: 'same-origin' })).json()).data; } catch { /* offline: the gate says so */ }
-  if (!me) {
+  try { me = (await (await fetch('/api/me', { credentials: 'same-origin' })).json()).data; } catch { /* offline: open anyway */ }
+  if (!me && new URLSearchParams(location.search).has('signin')) {
     const { default: StudentGate } = await import('./StudentGate.jsx');
     root.render(<React.StrictMode><StudentGate /></React.StrictMode>);
     return;
