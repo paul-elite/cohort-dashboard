@@ -2,10 +2,11 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import './typecard.css';
 
 /* The typography handbook's card drawing (the user, 2026-11-30, from Figma "AI for Designers cohort page" node
-   17:5970). At rest: a large grey "August" in Hedvig Letters Serif, nothing else. On hover it plays like a showcase
+   17:5970; its rest state 17:6020). At rest: a large grey "Au…" in Hedvig Letters Serif, the A a fifth of the way in,
+   nothing else; hover picks up from there. On hover it plays like a showcase
    ("the first step is just the A and u starting from around the middle, then August translates left in stops… not
    linearly, in steps, scrolling very smoothly"; "like a hand reducing the kerning"):
-     1. "Au" glides in to sit from the middle: cap height (the A, cap line to baseline, in blue)
+     1. where it rests, "Au": cap height (the A, cap line to baseline, in blue)
      2. a smooth step left, "Aug": x-height (the band between the x-line and the baseline)
      3. a step, "gus": descender (the g's tail below the baseline)
      4. a step, "ust": kerning. The s starts too far from the u; a hand grabs it and pulls it in
@@ -16,7 +17,7 @@ const SIZE = 210; // px
 const WORD = 'August';
 const MOVE = 850; // one step of the scroll
 const STOPS = [
-  { id: 'cap', label: 'cap height', letter: 0, at: 0.5, hold: 1500 },
+  { id: 'cap', label: 'cap height', letter: 0, at: 0.21, hold: 1500 }, // where the word rests (Figma 17:6020)
   { id: 'x', label: 'x-height', letter: 0, at: 0.05, hold: 1500 },
   { id: 'desc', label: 'descender', letter: 2, at: 0.12, hold: 1500 },
   { id: 'kern', label: 'kerning', letter: 3, at: 0.1, hold: 2600 },
@@ -89,12 +90,14 @@ export default function TypeCard() {
   // the steps: move, stop, show the idea, move on
   useEffect(() => {
     if (!on) { setStep(-1); setStill(false); return; }
-    let i = 0, t;
+    // the first stop is where the word already rests, so it starts there: no entrance, the details just appear
+    let i = 0, t, first = true;
     const go = () => {
       setStep(i); setStill(false);
-      t = setTimeout(() => { setStill(true); t = setTimeout(() => { i = (i + 1) % STOPS.length; go(); }, STOPS[i].hold); }, MOVE);
+      t = setTimeout(() => { setStill(true); t = setTimeout(() => { i = (i + 1) % STOPS.length; go(); }, STOPS[i].hold); }, first ? 120 : MOVE);
+      first = false;
     };
-    t = setTimeout(go, 30); // a frame at the start position first, so the entrance glides
+    go();
     return () => clearTimeout(t);
   }, [on]);
 
@@ -103,7 +106,8 @@ export default function TypeCard() {
   const s = STOPS[step];
   const cur = s?.id;
   const o = offs || [...WORD].map((_, i) => [i * 100, 100]);
-  const shift = s ? Math.round(s.at * w - o[s.letter][0]) : Math.round(w * 0.95 - o[0][0]); // before the first step: off at the right
+  const rest = STOPS[0];
+  const shift = Math.round((s || rest).at * w - o[(s || rest).letter][0]); // at rest: the first stop, in grey
   const X = (i) => shift + o[i][0];
 
   // the hand's demonstrations, once the word has stopped
@@ -143,7 +147,7 @@ export default function TypeCard() {
   const band = { cap: [y.cap - 2, y.base], x: [y.x, y.base], desc: [y.base, y.desc + 3], kern: [0, 240], track: [0, 240] }[cur] || [y.base, y.base];
   const lit = { cap: ['cap', 'base'], x: ['x', 'base'], desc: ['base', 'desc'] }[cur] || [];
   const tags = {
-    cap: [Math.max(12, X(0) - 112), (y.cap + y.base) / 2],
+    cap: [X(0) + o[0][1] * 0.5 - 44, y.base + 30],
     x: [X(1) - 30, (y.x + y.base) / 2],
     desc: [X(2) + o[2][1] + 4, y.desc - 14],
     kern: [X(3) + o[3][1] - 44, y.base + 30],
@@ -164,8 +168,7 @@ export default function TypeCard() {
   return (
     <div className="ex-art tc" ref={box} data-on={on || undefined} aria-hidden="true">
       {['cap', 'x', 'base', 'desc'].map((k) => <i key={k} className="tc-line" data-lit={lit.includes(k) || undefined} style={{ top: Math.round(y[k]) }} />)}
-      <div className="tc-rest">{word('tc-grey')}</div>
-      <div className="tc-show" ref={show} data-step={cur} data-first={step === -1 || undefined} style={{ transform: `translateX(${shift}px)` }}>
+      <div className="tc-show" ref={show} data-step={cur} style={{ transform: `translateX(${shift}px)` }}>
         {word('tc-grey')}
         <div className="tc-blue" style={{ clipPath: `inset(${band[0]}px -2000px calc(100% - ${band[1]}px) -2000px)` }}>{word('')}</div>
       </div>

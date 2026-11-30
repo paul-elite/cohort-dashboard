@@ -6,7 +6,6 @@
   overflow: hidden;
   font-family: 'Hedvig Letters Serif', Georgia, serif;
 }
-.tc-rest,
 .tc-show,
 .tc-blue {
   position: absolute;
@@ -22,21 +21,16 @@
   font-weight: 400;
 }
 .tc-word.tc-grey { color: var(--tc-grey); }
-.tc-rest .tc-word { left: -0.13em; }
 .tc-word > span {
   display: inline-block;
   transition: opacity 300ms ease;
 }
 
-/* at rest only the grey word; playing, the moving word takes its place */
-.tc-rest { transition: opacity 220ms ease-out; }
-.tc[data-on] .tc-rest { opacity: 0; }
+/* the word: at rest where Figma has it; playing, it steps left from there, and glides back when the pointer leaves */
 .tc-show {
-  opacity: 0;
   will-change: transform;
-  transition: transform 850ms cubic-bezier(0.65, 0, 0.35, 1), opacity 220ms ease-out;
+  transition: transform 850ms cubic-bezier(0.65, 0, 0.35, 1);
 }
-.tc[data-on] .tc-show { opacity: 1; }
 .tc-blue { transition: clip-path 450ms ease-in-out; }
 
 /* which letters the blue picks out */
