@@ -11,7 +11,8 @@
    /api/auth/session   who is signed in
    /api/auth/logout    signs out
 
-   Email goes out through Cloudflare Email Sending (binding `EMAIL`, from mail.paulelite.com). */
+   Email goes out through Resend (secret RESEND_API_KEY), or else Cloudflare Email Sending (binding `EMAIL`),
+   from mail.paulelite.com. */
 
 const SITE = 'https://cohort.paulelite.com';
 const FROM = { name: 'DesignTales', email: 'signin@mail.paulelite.com' };
@@ -180,6 +181,25 @@ async function db(req, env) {
   }
 }
 
+/* ---- email: Resend first (secret RESEND_API_KEY, 2026-11-30), then Cloudflare Email Sending (binding EMAIL) ----
+   Resend only sends from a domain verified on its account; until mail.paulelite.com is, its attempt fails and the
+   Cloudflare binding is tried instead. */
+async function sendMail(env, to, { subject, text, html }) {
+  let first;
+  if (env.RESEND_API_KEY) {
+    const r = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ from: `${FROM.name} <${FROM.email}>`, to: [to], subject, text, html }),
+    });
+    if (r.ok) return;
+    first = new Error(`resend ${r.status} ${(await r.text()).slice(0, 200)}`);
+    console.error('email', first.message);
+  }
+  if (env.EMAIL) return env.EMAIL.send({ from: FROM, to, subject, text, html });
+  throw first || new Error('no email transport');
+}
+
 /* ---- sign-in ---- */
 async function sendLink(req, env) {
   const { email: raw } = await req.json().catch(() => ({}));
@@ -189,19 +209,18 @@ async function sendLink(req, env) {
   const listed = await env.cohort.prepare('SELECT email FROM admins WHERE lower(email) = ?').bind(email).first();
   // the same answer either way, so the form doesn't reveal who is an admin
   if (!listed) return ok;
-  if (!env.EMAIL) return fail('Email sign-in isn’t switched on yet.', 'email_off', 503);
+  if (!env.RESEND_API_KEY && !env.EMAIL) return fail('Email sign-in isn’t switched on yet.', 'email_off', 503);
   const token = randomToken();
   await env.cohort.prepare('DELETE FROM login_links WHERE expires_at < ?').bind(now()).run();
   await env.cohort.prepare('INSERT INTO login_links (token_hash, email, expires_at) VALUES (?, ?, ?)').bind(await sha256(token), email, now() + LINK_MINUTES * 60).run();
   const link = `${SITE}/api/auth/callback?token=${token}`;
+  const mail = {
+    subject: 'Your sign-in link for the cohort admin',
+    text: `Open this link to sign in to the DesignTales cohort admin:\n\n${link}\n\nIt works once and expires in ${LINK_MINUTES} minutes. If you didn’t ask for it, ignore this email.`,
+    html: `<p>Open this link to sign in to the DesignTales cohort admin:</p><p><a href="${link}">Sign in</a></p><p style="color:#666">It works once and expires in ${LINK_MINUTES} minutes. If you didn’t ask for it, ignore this email.</p>`,
+  };
   try {
-    await env.EMAIL.send({
-      from: FROM,
-      to: email,
-      subject: 'Your sign-in link for the cohort admin',
-      text: `Open this link to sign in to the DesignTales cohort admin:\n\n${link}\n\nIt works once and expires in ${LINK_MINUTES} minutes. If you didn’t ask for it, ignore this email.`,
-      html: `<p>Open this link to sign in to the DesignTales cohort admin:</p><p><a href="${link}">Sign in</a></p><p style="color:#666">It works once and expires in ${LINK_MINUTES} minutes. If you didn’t ask for it, ignore this email.</p>`,
-    });
+    await sendMail(env, email, mail);
   } catch (e) {
     console.error('email', e);
     return fail('We couldn’t send the email just now. Try again in a minute.', 'email_failed', 502);
