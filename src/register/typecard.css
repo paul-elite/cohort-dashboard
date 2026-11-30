@@ -32,8 +32,13 @@
 /* the word: at rest where Figma has it; playing, it steps left from there, and glides back when the pointer leaves */
 .tc-show {
   will-change: transform;
-  transition: transform 1300ms cubic-bezier(0.65, 0, 0.35, 1);
+  transition: transform 1300ms cubic-bezier(0.65, 0, 0.35, 1), opacity 300ms ease;
 }
+/* between two word scenes the cursor takes hold of the word first and drags it: the move waits for it */
+.tc[data-on][data-drag] .tc-show { transition-delay: 620ms, 0ms; }
+/* a paragraph or list scene: the word steps out of the way and the document comes in */
+.tc[data-kind="doc"] .tc-show { opacity: 0; }
+.tc[data-kind="doc"] .tc-line { opacity: 0 !important; }
 .tc-blue { transition: clip-path 260ms ease-out; } /* the fill: quick (the user, 2026-11-30) */
 /* paused: grey, no lines, no tag, the hand gone */
 .tc:not([data-on]) .tc-hand { visibility: hidden; }
@@ -43,20 +48,6 @@
 /* paused (the pointer gone): grey, whatever the hand had drawn */
 .tc-blue { opacity: 1; }
 .tc:not([data-on]) .tc-blue { opacity: 0; transition: clip-path 260ms ease-out, opacity 200ms ease-out; }
-/* kerning: the s and t slide out too far as the word arrives, so the hand has a space to close */
-.tc-show[data-step="kern"] .tc-word > span[data-ch="4"],
-.tc-show[data-step="kern"] .tc-word > span[data-ch="5"] { transform: translateX(30px); }
-/* the box the hand drags out (Figma frames 93-97), striped in the colour of the idea being shown (its pill's) */
-.tc-rect {
-  position: absolute;
-  opacity: 0;
-  background: var(--tc-stripes);
-  mix-blend-mode: multiply;
-  pointer-events: none;
-}
-.tc-rect:not([data-show]) { visibility: hidden; }
-
-
 /* tracking (Figma 19:6048): the space between two letters in pink, with a lever hanging from each edge */
 .tc-track {
   position: absolute;
@@ -100,11 +91,12 @@
   border-color: #5fd3a6; /* the frames' mint baseline */
 }
 
-/* the name of the idea: a yellow tag, shown once the word stops */
+/* the name of the idea: a pill that pops up beside the cursor once the idea has been shown */
 .tc-tag {
   position: absolute;
   top: 0;
   left: 0;
+  z-index: 2;
   display: flex;
   align-items: center;
   height: 32px;
@@ -116,40 +108,145 @@
   letter-spacing: -0.02em;
   white-space: nowrap;
   opacity: 0;
-  scale: 0.95;
-  transition: opacity 160ms ease-out, scale 160ms ease-out, background-color 240ms ease, color 240ms ease;
+  transform-origin: 0 0;
+  transition: opacity 140ms ease-out;
+  pointer-events: none;
 }
-.tc-tag[data-show] { opacity: 1; scale: 1; transition-duration: 200ms; }
-.tc-tag > span:not([data-show]) { display: none; }
+.tc-tag[data-show] { opacity: 1; animation: tc-pop 380ms cubic-bezier(0.34, 1.7, 0.6, 1) both; }
+@keyframes tc-pop {
+  from { scale: 0.4; opacity: 0; }
+  60% { opacity: 1; }
+  to { scale: 1; opacity: 1; }
+}
 
-/* the hand that does the kerning and tracking */
+/* the cursor: a fat arrow most of the time, a palm just before it takes hold, a closed hand while it drags. Each
+   drawing has its hot spot at the element's origin, so a press dips around the point it presses */
 .tc-hand {
   position: absolute;
-  transform-origin: 11.3px 2.8px; /* the fingertip: the press dips around it */
   top: 0;
   left: 0;
+  z-index: 3;
+  width: 0;
+  height: 0;
   opacity: 0;
   pointer-events: none;
-  overflow: visible;
+  transform-origin: 0 0;
   will-change: transform, opacity;
-  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.18));
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.22));
 }
-.tc-hand { width: 26px; height: 26px; }
-.tc-hand svg { position: absolute; inset: 0; overflow: visible; }
-/* holding: the closed hand, its knuckles where the fingertip was */
-.tc-grab { display: none; top: -6px !important; }
-.tc-hand[data-grab] .tc-point { display: none; }
-.tc-hand[data-grab] .tc-grab { display: block; }
-.tc-hand path {
-  fill: #fff;
-  stroke: #111;
-  stroke-width: 1.3;
-  stroke-linejoin: round;
-}
+.tc-hand svg { position: absolute; display: none; overflow: visible; }
+.tc-arrow { left: -2.4px; top: -2.4px; }
+.tc-palm, .tc-grab { left: -13px; top: -10.8px; }
+.tc-hand[data-kind="arrow"] .tc-arrow,
+.tc-hand[data-kind="palm"] .tc-palm,
+.tc-hand[data-kind="grab"] .tc-grab { display: block; }
+.tc-arrow path { fill: #111; stroke: #fff; stroke-width: 1.4; stroke-linejoin: round; }
+.tc-palm path, .tc-grab path { fill: #fff; stroke: #111; stroke-width: 1.3; stroke-linejoin: round; }
 .tc-hand path.tc-k { fill: none; stroke-linecap: round; }
+
+/* what the cursor draws and handles: striped marks in the idea's colour, small knobs, rails and buttons */
+.tc-over { position: absolute; inset: 0; pointer-events: none; } /* no z-index: its marks multiply onto the text below */
+.tc-mark {
+  position: absolute;
+  background: var(--tc-stripes);
+  mix-blend-mode: multiply;
+}
+.tc-mark.tc-knob { border-radius: 50%; background: var(--tc-step); box-shadow: 0 0 0 2px #fff, 0 1px 3px rgba(0, 0, 0, 0.25); mix-blend-mode: normal; }
+.tc-mark.tc-rail { background: color-mix(in srgb, var(--tc-step-ink) 50%, transparent); mix-blend-mode: normal; }
+.tc-btn {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.08);
+  color: #26262b;
+  font: 400 13px/1 'Hedvig Letters Serif', Georgia, serif;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+.tc-btn svg { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
+.tc-btn[data-on] { background: var(--tc-step); color: var(--pill-ink, #000); }
+
+/* the paragraph and list scenes */
+.tc-doc {
+  position: absolute;
+  inset: 18px 24px 0;
+  color: var(--tc-blue);
+  opacity: 0;
+  translate: 24px 0;
+  transition: opacity 300ms ease, translate 500ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+.tc-doc[data-show] { opacity: 1; translate: 0 0; transition-delay: 200ms; }
+.tc:not([data-on]) .tc-doc { color: var(--tc-grey); }
+.tc-p { margin: 0; font-size: 15px; line-height: 1.3; letter-spacing: -0.005em; hyphens: manual; }
+.tc-narrow { width: 62%; text-align: justify; }
+.tc-quote { padding-left: 0; }
+.tc-two .tc-p + .tc-p { margin-top: 0; }
+.tc-h { margin: 0 0 6px; font-size: 22px; font-weight: 400; line-height: 1.1; letter-spacing: -0.02em; width: 82%; }
+.tc-h.tc-h2 { font-size: 15px; width: auto; margin-bottom: 4px; }
+.tc-p.tc-drop::first-letter { float: left; font-size: 3.15em; line-height: 0.82; margin: 0.05em 0.08em 0 0; }
+.tc-list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; font-size: 15px; line-height: 1.32; }
+.ct.col .col-extras .ex-art.tc .tc-list li {
+  /* the page's own card and list rules don't apply in here */
+  display: block;
+  width: auto;
+  height: auto;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+}
+.ct.col .col-extras .ex-art.tc .tc-list li::before,
+.ct.col .col-extras .ex-art.tc .tc-list li::after { content: none; }
+.ct.col .col-extras .ex-art.tc .tc-list li > * { display: inline; height: auto; background: none; box-shadow: none; border-radius: 0; }
+.ct.col .col-extras .ex-art.tc .tc-list li em { display: none; font-style: normal; color: color-mix(in srgb, var(--tc-blue) 45%, transparent); margin-right: 8px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ct.col .col-extras .ex-art.tc .tc-list[data-marked] li em,
+.ct.col .col-extras .ex-art.tc .tc-list[data-kind="list2"] li em { display: inline; }
+.ct.col .col-extras .ex-art.tc .tc-list[data-kind="list2"] li { width: 80%; }
+.tc-list[data-cols] { display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: column; grid-template-rows: repeat(4, auto); }
+.tc-figs { border-collapse: collapse; font: 15px/1.32 Inter, system-ui, sans-serif; font-variant-numeric: proportional-nums; width: 70%; }
+.tc-figs td { padding: 0; }
+.tc-figs td + td { text-align: left; padding-left: 16px; }
+.tc-figs[data-right] td + td { text-align: right; }
+
+/* the readout that counts what the cursor changes (Figma 23:6277): Victor Mono, bold, small capitals' worth of size,
+   on a pale wash of the idea's colour */
+@font-face { font-family: 'Victor Mono'; src: url('/fonts/VictorMono-Bold-latin.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
+.tc-read {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  padding: 3px 7px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--tc-step) 32%, #fff);
+  color: color-mix(in srgb, var(--tc-step) 45%, #000);
+  font: 700 9px/1.4 'Victor Mono', ui-monospace, monospace;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  opacity: 0;
+  transition: opacity 140ms ease-out;
+  pointer-events: none;
+}
+.tc-read[data-show] { opacity: 1; }
+.tc:not([data-on]) .tc-read { visibility: hidden; }
+
+/* the visitor's own pointer is a small dot over the card, so it doesn't get in the scripted cursor's way */
+.ct.col .col-extras a.tc-card { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Ccircle cx='6' cy='6' r='4' fill='%23242a2e' stroke='white' stroke-width='1.5'/%3E%3C/svg%3E") 6 6, pointer; }
 
 @media (prefers-reduced-motion: reduce) {
   .tc-show, .tc-blue { transition: opacity 160ms ease; }
+  .tc-hand { display: none; }
+  .tc-tag[data-show] { animation: none; }
 }
 
 /* the u's lever hangs from above, tab up (Figma 19:6048) */
