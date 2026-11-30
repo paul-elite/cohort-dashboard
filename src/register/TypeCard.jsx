@@ -6,7 +6,8 @@ import './typecard.css';
    nothing else; hover picks up from there. On hover it plays like a showcase
    ("the first step is just the A and u starting from around the middle, then August translates left in stops… not
    linearly, in steps, scrolling very smoothly"; "like a hand reducing the kerning"):
-   and a hand tells each idea ("the hand should tell the entire story, x-height should be the hand drawing up the
+   and a hand tells each idea (for the three heights, the hand is a yellow handle dragging out a green box from the
+   baseline, Figma frames 93-97) ("the hand should tell the entire story, x-height should be the hand drawing up the
    x-height"):
      1. where it rests, "Au": cap height. The hand takes the baseline under the A, draws the fill up to the top of the
         capital, then draws the cap line across
@@ -53,7 +54,7 @@ export default function TypeCard() {
   const gapEl = useRef(null);
   const leverL = useRef(null);
   const leverR = useRef(null);
-  const ink = useRef(null);
+  const rect = useRef(null);
   const blue = useRef(null);
   const [m, setM] = useState(GUESS);
   const [w, setW] = useState(354);
@@ -184,19 +185,24 @@ export default function TypeCard() {
     ], opts);
 
     if (cur === 'cap' || cur === 'x' || cur === 'desc') {
-      // the hand takes the baseline and draws the fill to the line, then draws the line across
-      const L = { cap: [0, y.cap], x: [1, y.x], desc: [2, y.desc] }[cur];
-      const px = X(L[0]) + o[L[0]][1] * 0.5, to = L[1];
-      anims.push(path(h, [[px, y.base, 0.12], [px, y.base, 0.18], [px, to, 0.5], [px, to, 0.56], [Math.min(w - 20, px + 90), to, 0.8]]));
-      const from = [y.base, y.base];
+      // Figma frames 93-97 ("hand starts here" / "hand is here now"): the hand is the yellow handle. It starts on the
+      // baseline at the left and drags out a green box, the way you'd draw a rectangle in Figma, up to the line (down,
+      // for the descender); the dark fill rises with the box's edge
+      const to = { cap: y.cap, x: y.x, desc: y.desc }[cur];
+      const down = cur === 'desc';
+      const left = Math.round(w * 0.1), w0 = 26, w1 = Math.round(w * 0.2), h0 = 14, h1 = Math.abs(y.base - to);
+      const box = (hh, ww) => ({ top: `${down ? y.base : y.base - hh}px`, height: `${hh}px`, width: `${ww}px` });
+      const el = rect.current;
+      el.style.left = `${left}px`;
+      anims.push(el.animate([
+        { ...box(h0, w0), opacity: 0, offset: 0 }, { ...box(h0, w0), opacity: 1, offset: 0.08 }, { ...box(h0, w0), opacity: 1, offset: 0.16 },
+        { ...box(h1, w1), opacity: 1, offset: 0.5 }, { ...box(h1, w1), opacity: 1, offset: 0.86 }, { ...box(h1, w1), opacity: 0, offset: 1 },
+      ], opts));
+      const edge = (hh) => (down ? [y.base, y.base + hh] : [y.base - hh, y.base]);
       anims.push(blue.current.animate([
-        { clipPath: clip(...from), offset: 0 }, { clipPath: clip(...from), offset: 0.18 },
+        { clipPath: clip(y.base, y.base), offset: 0 }, { clipPath: clip(...edge(h0)), offset: 0.16 },
         { clipPath: clip(...FINAL[cur]), offset: 0.5 }, { clipPath: clip(...FINAL[cur]), offset: 1 },
       ], opts));
-      // the line the hand draws, growing out from where it reached
-      const el = ink.current;
-      Object.assign(el.style, { top: `${Math.round(to)}px`, left: `${-shift}px`, width: `${w}px`, transformOrigin: `${px}px 0` });
-      anims.push(el.animate([{ transform: 'scaleX(0)', opacity: 1, offset: 0 }, { transform: 'scaleX(0)', opacity: 1, offset: 0.56 }, { transform: 'scaleX(1)', opacity: 1, offset: 0.85 }, { transform: 'scaleX(1)', opacity: 1, offset: 1 }], opts));
     } else if (cur === 'kern') {
       // the s sits too far out: one hand holds the u's lever, the other pulls the s's lever in, and the pair closes
       const ty = y.base + 38;
@@ -246,11 +252,10 @@ export default function TypeCard() {
 
   return (
     <div className="ex-art tc" ref={box} data-on={on || undefined} aria-hidden="true">
-      {['cap', 'x', 'base', 'desc'].map((k) => <i key={k} className="tc-line" data-lit={lit.includes(k) || undefined} style={{ top: Math.round(y[k]) }} />)}
+      {['cap', 'x', 'base', 'desc'].map((k) => <i key={k} className="tc-line" data-lit={lit.includes(k) ? (['cap', 'x', 'desc'].includes(cur) ? 'mint' : 'blue') : undefined} style={{ top: Math.round(y[k]) }} />)}
       <div className="tc-show" ref={show} data-step={cur} style={{ transform: `translateX(${shift}px)` }}>
         {word('tc-grey')}
         <div className="tc-blue" ref={blue} style={{ clipPath: clip(...band) }}>{word('')}</div>
-        <i className="tc-ink" ref={ink} data-show={(on && still && ['cap', 'x', 'desc'].includes(cur)) || undefined} />
         <div className="tc-track" data-show={(on && still && cur === 'kern') || undefined}>
           <i className="tc-gap" ref={gapEl} style={{ left: gap[0], width: gap[1] - gap[0], top: y.x, height: y.base - y.x }} />
           <svg className="tc-lever" data-up ref={leverL} style={{ left: gap[0] - 12.5, top: y.x - 48 }} viewBox="0 0 13 48" width="13" height="48"><path d="M13 46.47c0 .85-.69 1.53-1.53 1.53H6.13A6.13 6.13 0 0 1 0 41.87v-8.74A6.13 6.13 0 0 1 6.13 27H13zM12 0h1v43h-1z" /></svg>
@@ -260,6 +265,7 @@ export default function TypeCard() {
       <b className="tc-tag" data-show={(still && told && !!cur) || undefined} style={{ transform: `translate(${Math.round(at[0])}px, ${Math.round(at[1] - 16)}px)`, '--pill': pill[0], '--pill-ink': pill[1] }}>
         {STOPS.map((x) => <span key={x.id} data-show={x.id === last.current.id || undefined}>{x.label}</span>)}
       </b>
+      <i className="tc-rect" ref={rect} data-down={cur === 'desc' || undefined} data-show={(on && still && ['cap', 'x', 'desc'].includes(cur)) || undefined} />
       <svg className="tc-hand" ref={handEl} viewBox="0 0 26 26" width="30" height="30"><path d={grab ? HOLD : OPEN} /></svg>
       <svg className="tc-hand" ref={hand2} viewBox="0 0 26 26" width="30" height="30"><path d={grab ? HOLD : OPEN} /></svg>
     </div>

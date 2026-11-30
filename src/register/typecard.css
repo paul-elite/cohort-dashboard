@@ -43,16 +43,29 @@
 /* kerning: the s and t slide out too far as the word arrives, so the hand has a space to close */
 .tc-show[data-step="kern"] .tc-word > span[data-ch="4"],
 .tc-show[data-step="kern"] .tc-word > span[data-ch="5"] { transform: translateX(30px); }
-/* the line the hand draws */
-.tc-ink {
+/* the box the handle drags out (Figma frames 93-97): green with light stripes, a yellow square at the corner it
+   started from and one at the corner being dragged */
+.tc-rect {
   position: absolute;
-  height: 0;
-  border-top: 1px solid #a9d6fb;
-  transform: scaleX(0);
   opacity: 0;
+  background: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.22) 0 6px, transparent 6px 12px), #3fd47f;
+  mix-blend-mode: multiply;
   pointer-events: none;
 }
-.tc-ink:not([data-show]) { visibility: hidden; }
+.tc-rect:not([data-show]) { visibility: hidden; }
+.tc-rect::before,
+.tc-rect::after {
+  content: "";
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  background: #fdc705;
+  mix-blend-mode: normal;
+}
+.tc-rect::before { left: -4px; bottom: -4px; }   /* where the hand started: on the baseline */
+.tc-rect::after { right: -4px; top: -4px; }      /* the hand, now */
+.tc-rect[data-down]::before { bottom: auto; top: -4px; }
+.tc-rect[data-down]::after { top: auto; bottom: -4px; }
 
 /* tracking (Figma 19:6048): the space between two letters in pink, with a lever hanging from each edge */
 .tc-track {
@@ -91,6 +104,10 @@
 .tc-line[data-lit] {
   border-top-style: solid;
   border-color: #a9d6fb; /* Figma's light blue guide */
+}
+.tc-line[data-lit="mint"] {
+  border-top-style: dashed;
+  border-color: #5fd3a6; /* the frames' mint baseline */
 }
 
 /* the name of the idea: a yellow tag, shown once the word stops */
