@@ -550,8 +550,8 @@ export default function App({ me }) {
   const shortD = (k) => fromKey(k).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 
   /* Left rail: a basic menu, then pinned items. */
-  const MENU = [['overview', 'Overview'], ['calendar', 'Calendar'], ['recordings', 'Recordings'], ['resources', 'Resources'],
-    ['elements', 'UI elements'], ['inputs', 'Input playground']]; // Type anatomy left out of the menu (the user, 2026-12-03); its page still exists
+  // UI elements, Type anatomy and Input playground left out of the menu (the user, 2026-12-03); their pages still exist
+  const MENU = [['overview', 'Overview'], ['calendar', 'Calendar'], ['recordings', 'Recordings'], ['resources', 'Resources']];
   // To-dos and Tools sit in their own group above Pinned (the user, 2026-12-03)
   const MORE = [['todos', 'To-dos'], ['tools', 'Tools']];
   const menuItem = ([k, label]) => ({ key: k, label, current: view === k, onClick: () => { setPanel(null); go(k); } });
