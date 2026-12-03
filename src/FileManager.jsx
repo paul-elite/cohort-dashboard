@@ -146,11 +146,14 @@ export default function FileManager({ files, selected, onSelect, compact = false
           <span className="fm-title">Shared in {COHORT.name}</span>
         </div>
         <div className="fm-tools">
+          {/* the Overview shows no kind filter or sort (the user, 2026-12-03): only the view switch */}
+          {!compact && <>
           <label className="sr-only" htmlFor="fm-kind">Show</label>
           <select id="fm-kind" className="fm-select" value={kind} onChange={(e) => setKind(e.target.value)}>
             {KINDS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
           </select>
-          {view === 'grid' && (
+          </>}
+          {view === 'grid' && !compact && (
             <>
               <label className="sr-only" htmlFor="fm-sort">Sort by</label>
               <select id="fm-sort" className="fm-select" value={sort.key} onChange={(e) => setSortKey(e.target.value)}>
