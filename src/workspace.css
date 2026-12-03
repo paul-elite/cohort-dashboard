@@ -995,3 +995,14 @@ li[data-open] .rec-icon { background: var(--ws-accent); color: #fff; }
 .fm-tile.on, .fm.flat .fm-tile.on { background: #fff; box-shadow: 0 0 0 0.5px #e6e6e6, 0 1px 3px rgba(0, 0, 0, 0.04); }
 .fm-tile.on .fm-tile-name { background: none; color: #111; }
 .fm-tile.on .fm-tile-meta { color: #444; }
+/* Details panel slides in from the right on desktop too (the user, 2026-12-03), as it already did on smaller screens. */
+@media (min-width: 1281px) {
+  .ws-app { overflow-x: clip; }
+  .ws-right {
+    transform: translateX(100%); opacity: 1;
+    transition: transform 0.28s cubic-bezier(0.2, 0.9, 0.3, 1), visibility 0.28s;
+    will-change: transform;
+  }
+  .ws-right.open { transform: none; }
+}
+@media (min-width: 1281px) and (prefers-reduced-motion: reduce) { .ws-right { transition: none; } }
