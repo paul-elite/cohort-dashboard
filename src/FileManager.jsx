@@ -9,6 +9,9 @@ import { COHORT } from './data.js';
    opens it in the details rail; double-click or Enter opens the file itself.
    ========================================================================== */
 
+// a file can have its own cover, named after its id (public/icons/cover-<id>.svg); the rest use their kind's art
+const COVERS = new Set(['directing-type', 'ai-literacy']);
+const artOf = (f) => (COVERS.has(f.id) ? `/icons/cover-${f.id}.svg` : ART[f.icon] || ART.zip);
 const ART = { recording: '/icons/recording.svg', font: '/icons/font.svg', audio: '/icons/audio.svg', zip: '/icons/zip.svg', book: '/icons/book.svg' };
 const KINDS = [['all', 'All kinds'], ['recording', 'Videos'], ['font', 'Fonts'], ['audio', 'Audio'], ['zip', 'Archives'], ['book', 'Books']];
 const SORTS = { name: 'Name', kind: 'Kind', added: 'Date added' };
@@ -42,14 +45,16 @@ const fullDate = (iso) => (iso ? new Date(iso).toLocaleString('en-US', { month: 
 const openFile = (f) => { if (f.href && f.href !== '#') window.open(f.href, '_blank', 'noreferrer'); };
 
 export default function FileManager({ files, selected, onSelect, compact = false, flat = false }) {
-  const [view, setView] = useState(() => load('cohort-fm-view', 'list'));
+  const [view, setView] = useState(() => load('cohort-fm-view-v2', 'grid'));
   const [sort, setSort] = useState(() => load('cohort-fm-sort', { key: 'added', dir: 'desc' }));
   const [kind, setKind] = useState('all');
-  useEffect(() => save('cohort-fm-view', view), [view]);
+  useEffect(() => save('cohort-fm-view-v2', view), [view]);
   useEffect(() => save('cohort-fm-sort', sort), [sort]);
 
   const shown = useMemo(() => {
     const list = files.filter((f) => kind === 'all' || f.icon === kind);
+    // the Overview keeps the order set in the database (`position`): the typography handbook first (2026-12-03)
+    if (compact) return list;
     const val = (f) => (sort.key === 'added' ? new Date(f.added || 0).getTime()
       : sort.key === 'kind' ? `${kindOf(f)} ${f.name}`.toLowerCase()
         : String(f.name || '').toLowerCase());
@@ -59,7 +64,7 @@ export default function FileManager({ files, selected, onSelect, compact = false
       return sort.dir === 'asc' ? c : -c;
     });
     return list;
-  }, [files, kind, sort]);
+  }, [files, kind, sort, compact]);
 
   // On the Resources page the files are split into sections by the sort: date buckets, kinds,
   // or one "All files" section for A–Z. Sections hold consecutive runs of `shown`, so the DOM
@@ -111,7 +116,7 @@ export default function FileManager({ files, selected, onSelect, compact = false
     if (view === 'grid') {
       return (
         <li key={k} {...props}>
-          <span className="fm-tile-art"><img src={ART[f.icon] || ART.zip} width="59" height="82" alt="" /></span>
+          <span className="fm-tile-art"><img src={artOf(f)} width="59" height="82" alt="" /></span>
           <span className="fm-tile-name">{f.name}</span>
           <span className="fm-tile-meta">{f.when}</span>
         </li>
@@ -119,7 +124,7 @@ export default function FileManager({ files, selected, onSelect, compact = false
     }
     return (
       <li key={k} {...props}>
-        <span className="fm-cell fm-name"><img src={ART[f.icon] || ART.zip} width="16" height="22" alt="" /><span>{f.name}</span></span>
+        <span className="fm-cell fm-name"><img src={artOf(f)} width="16" height="22" alt="" /><span>{f.name}</span></span>
         <span className="fm-cell fm-kind">{f.kind}</span>
         <span className="fm-cell fm-added" title={fullDate(f.added)}>{f.when}</span>
       </li>
