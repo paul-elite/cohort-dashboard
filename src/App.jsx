@@ -551,7 +551,7 @@ export default function App({ me }) {
 
   /* Left rail: a basic menu, then pinned items. */
   const MENU = [['overview', 'Overview'], ['calendar', 'Calendar'], ['recordings', 'Recordings'], ['resources', 'Resources'],
-    ['elements', 'UI elements'], ['anatomy', 'Type anatomy'], ['inputs', 'Input playground']];
+    ['elements', 'UI elements'], ['inputs', 'Input playground']]; // Type anatomy left out of the menu (the user, 2026-12-03); its page still exists
   // To-dos and Tools sit in their own group above Pinned (the user, 2026-12-03)
   const MORE = [['todos', 'To-dos'], ['tools', 'Tools']];
   const menuItem = ([k, label]) => ({ key: k, label, current: view === k, onClick: () => { setPanel(null); go(k); } });
