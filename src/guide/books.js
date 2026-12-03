@@ -8,5 +8,8 @@ export const BOOKS = [
   { slug: 'figma-to-live', paths: ['/figma-to-live'], name: 'From Figma to Live', line: 'Turning a Figma file into a deployed site with AI coding tools.', glyph: '↗', toc: ['The map', 'From the file', 'When it breaks', 'Shipping'], load: () => import('./figma-to-live.js') },
   { slug: 'automations', paths: ['/automations'], name: 'Automations and Agents', line: 'Handing the repetitive to workflows and agents, safely.', glyph: '⟳', toc: ['What to automate', 'Workflows', 'Agents', 'A person in the loop'], load: () => import('./automations.js') },
   { slug: 'getting-paid', paths: ['/getting-paid'], name: 'Getting Paid', line: 'Positioning, outreach, proposals and pricing a service.', glyph: '₦', toc: ['Positioning', 'Finding clients', 'Proposals', 'Pricing'], load: () => import('./getting-paid.js') },
+  // Not one of the six course handbooks: shared as a file on the DesignTales dashboard (2026-12-03), so `listed: false`
+  // keeps it off the front page's cards.
+  { slug: 'ai-literacy', paths: ['/ai-literacy'], name: 'AI Literacy', line: 'The basic words around AI, in plain language.', glyph: 'Ai', toc: ['The basics', 'Talking to a model', 'When it gets it wrong', 'Models that do things'], listed: false, load: () => import('./ai-literacy.js') },
 ];
 export const bookAt = (path) => BOOKS.find((b) => b.paths.includes(path));

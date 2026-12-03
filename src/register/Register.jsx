@@ -319,7 +319,7 @@ export default function Register() {
         ? <ul className="col-cards">{x.facts.map(([a, b]) => <li key={a}><strong>{a}</strong><span>{b}</span></li>)}</ul>
         : table(x.facts, isModule(x) ? ['Day', 'What we cover'] : null))}
       {x.extras && <Extras items={x.extras} name={cohort.name} />}
-      {x.books && <Extras items={BOOKS.map((b) => ({ art: 'book', book: b, text: `**${b.name}**. ${b.line}`, href: b.paths[0], go: 'Read it' }))} name={cohort.name} />}
+      {x.books && <Extras items={BOOKS.filter((b) => b.listed !== false).map((b) => ({ art: 'book', book: b, text: `**${b.name}**. ${b.line}`, href: b.paths[0], go: 'Read it' }))} name={cohort.name} />}
       {x.books && <Toc />}
       {x.list && <ul className="col-list">{x.list.map((l) => <li key={l}>{l}</li>)}</ul>}
       {x.outro && paras(x.outro)}

@@ -348,7 +348,9 @@ export default function Guide({ book, slug }) {
             <p>{SKILL.outro}</p>
           </section>}
 
-          <p className="ar-end">Written for the <a href="/">AI for Designers</a> cohort, one of <a href="/#handbooks">six handbooks</a>. <a href="/#join">Join it</a>.</p>
+          {slug === 'ai-literacy'
+            ? <p className="ar-end">Shared in <a href="/dashboard">DesignTales</a>. Next, the <a href="/#handbooks">six handbooks</a> of the AI for Designers cohort.</p>
+            : <p className="ar-end">Written for the <a href="/">AI for Designers</a> cohort, one of <a href="/#handbooks">six handbooks</a>. <a href="/#join">Join it</a>.</p>}
         </article>
       </div>
     </main>
