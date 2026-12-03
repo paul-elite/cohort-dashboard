@@ -140,7 +140,7 @@ export default function FileManager({ files, selected, onSelect, compact = false
   );
 
   return (
-    <section className={(flat ? 'fm flat' : 'card fm') + (compact ? ' compact' : '')} aria-label="Resources">
+    <section className={(flat || compact ? 'fm flat' : 'card fm') + (compact ? ' compact' : '')} aria-label="Resources">
       <div className="fm-bar">
         <div className="fm-loc">
           <span className="fm-title">Shared in {COHORT.name}</span>
