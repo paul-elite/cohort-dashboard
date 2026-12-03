@@ -138,8 +138,10 @@ const startOfWeek = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate() -
 
 function Calendar({ big, todayKey, onOpenDay, selectedKey }) {
   const today = fromKey(todayKey);
-  const [mode, setMode] = useState(() => load('cohort-cal-view', 'week'));
-  useEffect(() => save('cohort-cal-view', mode), [mode]);
+  // the Calendar page opens on the month (the user, 2026-12-03); smaller calendars keep the week
+  const store = big ? 'cohort-cal-view-page' : 'cohort-cal-view';
+  const [mode, setMode] = useState(() => load(store, big ? 'month' : 'week'));
+  useEffect(() => save(store, mode), [store, mode]);
   // anchor: any date inside the visible week or month
   const [anchor, setAnchor] = useState(today);
 
