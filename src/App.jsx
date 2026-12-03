@@ -550,8 +550,11 @@ export default function App({ me }) {
   const shortD = (k) => fromKey(k).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 
   /* Left rail: a basic menu, then pinned items. */
-  const MENU = [['overview', 'Overview'], ['calendar', 'Calendar'], ['recordings', 'Recordings'], ['resources', 'Resources'], ['todos', 'To-dos'], ['tools', 'Tools'],
+  const MENU = [['overview', 'Overview'], ['calendar', 'Calendar'], ['recordings', 'Recordings'], ['resources', 'Resources'],
     ['elements', 'UI elements'], ['anatomy', 'Type anatomy'], ['inputs', 'Input playground']];
+  // To-dos and Tools sit in their own group above Pinned (the user, 2026-12-03)
+  const MORE = [['todos', 'To-dos'], ['tools', 'Tools']];
+  const menuItem = ([k, label]) => ({ key: k, label, current: view === k, onClick: () => { setPanel(null); go(k); } });
   const pinnedItems = pinned.map((id) => {
     const i = id.indexOf(':'); const kind = id.slice(0, i); const key = id.slice(i + 1);
     if (kind === 'view' && VIEWS[key]) return { key: id, label: VIEWS[key], count: 'Page', current: view === key, onClick: () => { setPanel(null); go(key); } };
@@ -564,7 +567,8 @@ export default function App({ me }) {
     return null;
   }).filter(Boolean);
   const groups = [
-    { label: 'Menu', items: MENU.map(([k, label]) => ({ key: k, label, current: view === k, onClick: () => { setPanel(null); go(k); } })) },
+    { label: 'Menu', items: MENU.map(menuItem) },
+    { label: 'More', showLabel: true, items: MORE.map(menuItem) },
     { label: 'Pinned', showLabel: true, items: pinnedItems, empty: 'Pin a file from its details to keep it here.' },
   ];
 
