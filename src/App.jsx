@@ -514,7 +514,7 @@ export default function App({ me }) {
   };
   const back = () => history.back();
   // The overview (homepage) holds only Resources and To-dos; the other cards live on their own pages.
-  const ON_OVERVIEW = ['calendar', 'resources']; // 2026-12-03: calendar first for the cohort dates; to-dos hidden for now
+  const ON_OVERVIEW = ['resources']; // 2026-12-03: calendar and to-dos hidden for now (the user); add 'calendar' back first once dates exist
   const visible = (k) => (view === 'overview' ? ON_OVERVIEW.includes(k) : view === k);
   const openDay = (key) => setPanel((cur) => (cur?.type === 'day' && cur.key === key ? null : { type: 'day', key }));
   const showDay = (key) => setPanel({ type: 'day', key });
