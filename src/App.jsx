@@ -568,7 +568,7 @@ export default function App({ me }) {
   }).filter(Boolean);
   const groups = [
     { label: 'Menu', items: MENU.map(menuItem) },
-    { label: 'More', showLabel: true, items: MORE.map(menuItem) },
+    { label: 'Workspace', showLabel: true, items: MORE.map(menuItem) },
     { label: 'Pinned', showLabel: true, items: pinnedItems, empty: 'Pin a file from its details to keep it here.' },
   ];
 
