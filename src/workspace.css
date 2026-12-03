@@ -981,3 +981,9 @@ li[data-open] .rec-icon { background: var(--ws-accent); color: #fff; }
 .rec-text i { font-size: 12px; font-style: normal; color: var(--ws-muted); }
 .rec-video { display: block; width: 100%; margin: 8px 0 12px; border-radius: 12px; background: #000; aspect-ratio: 16 / 9; }
 .rec-none { margin-top: 12px; font-size: 13px; color: var(--ws-muted); }
+/* Larger book covers and labels in the icon view (the user, 2026-12-03). */
+.fm-tile-art { height: 140px; }
+.fm-tile-art img { width: 100px; height: 139px; }
+.fm-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+.fm-tile-name { margin-top: 10px; font-size: 14px; line-height: 18px; }
+.fm-tile-meta { margin-top: 3px; font-size: 12px; line-height: 16px; }
