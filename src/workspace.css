@@ -987,3 +987,11 @@ li[data-open] .rec-icon { background: var(--ws-accent); color: #fff; }
 .fm-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
 .fm-tile-name { margin-top: 10px; font-size: 14px; line-height: 18px; }
 .fm-tile-meta { margin-top: 3px; font-size: 12px; line-height: 16px; }
+/* Search bar (the user, 2026-12-03): left-aligned, on a grey a little darker than the page (#fafafa). */
+.ws-search-trigger { justify-content: flex-start; background: #f0f0f0; box-shadow: none; }
+.ws-search-trigger:hover { background: #ebebeb; box-shadow: none; }
+.ws-search-trigger kbd { box-shadow: 0 0 0 0.5px #dcdcdc; }
+/* Selected book (the user, 2026-12-03): a white tile on the grey page, its name in very dark text. */
+.fm-tile.on, .fm.flat .fm-tile.on { background: #fff; box-shadow: 0 0 0 0.5px #e6e6e6, 0 1px 3px rgba(0, 0, 0, 0.04); }
+.fm-tile.on .fm-tile-name { background: none; color: #111; }
+.fm-tile.on .fm-tile-meta { color: #444; }
