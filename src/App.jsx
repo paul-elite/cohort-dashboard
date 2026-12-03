@@ -423,7 +423,7 @@ function DayDetails({ dayKey, onOpenDay, onOpenPage }) {
 }
 
 /* Resource details: shown in the inspector when a file is picked */
-function ResourceDetails({ item }) {
+function ResourceDetails({ item, pinned, onTogglePin }) {
   const [copied, copy] = useCopy();
   const link = item.href && item.href !== '#' ? item.href : location.origin + '/#' + encodeURIComponent(item.name);
   const ext = { recording: 'mp4', font: 'zip', audio: 'wav', zip: 'zip', book: 'pdf' }[item.icon] || 'zip';
@@ -439,6 +439,7 @@ function ResourceDetails({ item }) {
         <button type="button" className="ws-btn" onClick={() => copy(link)}>{copied ? 'Copied' : 'Copy link'}</button>
         <a className="ws-btn primary" href={item.href} target="_blank" rel="noreferrer">Open</a>
       </div>
+      {onTogglePin && <div className="ws-sublinks"><button type="button" className="ws-sublink" onClick={onTogglePin}>{pinned ? 'Unpin from sidebar' : 'Pin to sidebar'}</button></div>}
     </div>
   );
 }
@@ -528,14 +529,11 @@ export default function App({ me }) {
   const markOpened = (item) => setOpened((cur) => (cur.includes(item.name) ? cur : [...cur, item.name]));
   const showResource = (item) => { markOpened(item); setPanel({ type: 'resource', item }); };
 
-  const [recents, setRecents] = useState(() => load('cohort-recents', []));
-  useEffect(() => save('cohort-recents', recents), [recents]);
-  const remember = useCallback((id) => setRecents((cur) => [id, ...cur.filter((x) => x !== id)].slice(0, 12)), []);
-  useEffect(() => { if (view !== 'overview') remember(view.startsWith('session:') ? view : 'view:' + view); }, [view, remember]);
-  useEffect(() => {
-    if (panel?.type === 'resource') remember('res:' + panel.item.name);
-    if (panel?.type === 'day' && SESSIONS[panel.key]) remember('day:' + panel.key);
-  }, [panel, remember]);
+  // Pinned replaces Recents (the user, 2026-12-03): the two handbooks start pinned; files are pinned or unpinned
+  // from their details panel.
+  const [pinned, setPinned] = useState(() => load('cohort-pinned', ['res:Directing Type', 'res:AI Literacy']));
+  useEffect(() => save('cohort-pinned', pinned), [pinned]);
+  const togglePin = useCallback((id) => setPinned((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id])), []);
 
   // Live session announcement, once per browser session
   useEffect(() => {
@@ -551,10 +549,10 @@ export default function App({ me }) {
 
   const shortD = (k) => fromKey(k).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 
-  /* Left rail: a basic menu, then recents. */
+  /* Left rail: a basic menu, then pinned items. */
   const MENU = [['overview', 'Overview'], ['calendar', 'Calendar'], ['recordings', 'Recordings'], ['resources', 'Resources'], ['todos', 'To-dos'], ['tools', 'Tools'],
     ['elements', 'UI elements'], ['anatomy', 'Type anatomy'], ['inputs', 'Input playground']];
-  const recentItems = recents.map((id) => {
+  const pinnedItems = pinned.map((id) => {
     const i = id.indexOf(':'); const kind = id.slice(0, i); const key = id.slice(i + 1);
     if (kind === 'view' && VIEWS[key]) return { key: id, label: VIEWS[key], count: 'Page', current: view === key, onClick: () => { setPanel(null); go(key); } };
     if (kind === 'session' && SESSIONS[key] && SESSION_PAGES[key]) return { key: id, label: SESSIONS[key].title, count: 'Session', current: view === id, onClick: () => openSession(key) };
@@ -564,10 +562,10 @@ export default function App({ me }) {
       if (r) return { key: id, label: r.name, count: 'File', current: panel?.type === 'resource' && panel.item.name === key, onClick: () => showResource(r) };
     }
     return null;
-  }).filter(Boolean).slice(0, 6);
+  }).filter(Boolean);
   const groups = [
     { label: 'Menu', items: MENU.map(([k, label]) => ({ key: k, label, current: view === k, onClick: () => { setPanel(null); go(k); } })) },
-    { label: 'Recents', showLabel: true, items: recentItems, empty: 'Pages, sessions and files you open show up here.' },
+    { label: 'Pinned', showLabel: true, items: pinnedItems, empty: 'Pin a file from its details to keep it here.' },
   ];
 
   const rightMeta = [
@@ -634,7 +632,7 @@ export default function App({ me }) {
 
       <Inspector open={inspectorOpen} onClose={() => setPanel(null)} meta={rightMeta}
         label={panel?.type === 'resource' ? 'Resource details' : panel?.type === 'day' ? 'Session details' : 'Details'}>
-        {panel?.type === 'resource' && <ResourceDetails item={panel.item} />}
+        {panel?.type === 'resource' && <ResourceDetails item={panel.item} pinned={pinned.includes('res:' + panel.item.name)} onTogglePin={() => togglePin('res:' + panel.item.name)} />}
         {panel?.type === 'day' && (
           <DayDetails dayKey={panel.key} onOpenDay={showDay}
             onOpenPage={SESSION_PAGES[panel.key] && view !== 'session:' + panel.key ? () => openSession(panel.key) : null} />
