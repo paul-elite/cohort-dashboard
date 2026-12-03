@@ -196,10 +196,11 @@ export default function FileManager({ files, selected, onSelect, compact = false
         <p className="fm-empty">{files.length ? 'No files of this kind.' : 'No files shared yet.'}</p>
       )}
 
-      <div className="fm-status" aria-live="polite">
+      {/* no item count on the Overview (the user, 2026-12-03) */}
+      {!compact && <div className="fm-status" aria-live="polite">
         <span>{shown.length} {shown.length === 1 ? 'item' : 'items'}{kind !== 'all' ? ` · ${KINDS.find(([k]) => k === kind)[1].toLowerCase()}` : ''}</span>
         {sel && <span className="fm-status-sel">“{sel.name}” selected</span>}
-      </div>
+      </div>}
     </section>
   );
 }
