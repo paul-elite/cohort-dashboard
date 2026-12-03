@@ -30,7 +30,9 @@ const book = bookAt(path);
 const guide = !!book;
 // A letter for your boss (2026-11-30): a public page in the handbooks' template.
 const letter = path === '/letter';
-if (path === '' || path === '/register' || guide || letter) {
+// The cohort timeline (2026-12-03): sessions in order and every handbook chapter, from src/timeline/timeline.js.
+const timeline = path === '/timeline';
+if (path === '' || path === '/register' || guide || letter || timeline) {
   // a long page that scrolls, unlike the dashboard's window (workspace.css locks html and body to the screen)
   document.documentElement.classList.add('lp-doc');
   // light or dark (2026-11-28): the visitor's own choice if they made one, else their system's. The style
@@ -41,7 +43,8 @@ if (path === '' || path === '/register' || guide || letter) {
     const dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
     document.documentElement.dataset.tone = dark ? 'neutral' : 'tint';
   }
-  if (letter) import('./letter/Letter.jsx').then(({ default: Letter }) => root.render(<React.StrictMode><Letter /></React.StrictMode>));
+  if (timeline) import('./timeline/Timeline.jsx').then(({ default: Timeline }) => root.render(<React.StrictMode><Timeline /></React.StrictMode>));
+  else if (letter) import('./letter/Letter.jsx').then(({ default: Letter }) => root.render(<React.StrictMode><Letter /></React.StrictMode>));
   else if (guide) Promise.all([import('./guide/Guide.jsx'), book.load()]).then(([{ default: Guide }, data]) => root.render(<React.StrictMode><Guide book={data} slug={book.slug} /></React.StrictMode>));
   else import('./register/Register.jsx').then(({ default: Register }) => root.render(<React.StrictMode><Register /></React.StrictMode>));
 } else if (path === '/admin' || path.startsWith('/admin/')) {

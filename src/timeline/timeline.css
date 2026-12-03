@@ -1,0 +1,94 @@
+/* The cohort timeline (Timeline.jsx), inside the handbooks' article template (guide.css). Centred, like the letter. */
+.ar-wrap:has(> .tl:only-child) { grid-template-columns: minmax(0, 1fr); }
+.ar-article.tl { margin-inline: auto; }
+
+.tl-list {
+  position: relative;
+  list-style: none;
+  margin: 36px 0 48px;
+  padding: 0 0 0 28px;
+}
+/* the line the sessions hang on */
+.tl-list::before {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 8px;
+  bottom: 8px;
+  width: 1px;
+  background: var(--line);
+}
+.tl-item { position: relative; padding-bottom: 32px; }
+.tl-item:last-child { padding-bottom: 0; }
+.tl-dot {
+  position: absolute;
+  left: -28px;
+  top: 5px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--dark);
+  box-shadow: 0 0 0 4px var(--a);
+}
+.tl-item[data-type='practical'] .tl-dot { background: var(--a); box-shadow: inset 0 0 0 1.5px var(--dark), 0 0 0 4px var(--a); }
+
+.tl-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  font-family: var(--sans);
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+.tl-num { color: var(--dark); }
+.tl-type {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+}
+.ar-article .tl-title {
+  margin: 6px 0 6px;
+  font-family: var(--sans);
+  font-size: 18px;
+  line-height: 24px;
+  color: var(--dark);
+}
+.ar-article .tl-topics { margin: 0; padding-left: 1.1em; }
+.ar-article .tl-topics li { margin: 2px 0; }
+
+.tl-links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.ar-article a.tl-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--dark);
+  font-family: var(--sans);
+  font-size: 13px;
+  line-height: 18px;
+  text-decoration: none;
+  transition: background-color 150ms ease;
+}
+.ar-article a.tl-chip:hover { background: color-mix(in srgb, var(--card), var(--dark) 8%); }
+.ar-article a.tl-chip span { color: var(--dim); }
+
+.ar-article .tl-h { margin-top: 8px; }
+.tl-books {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 28px 32px;
+  margin: 24px 0 40px;
+}
+.ar-article .tl-book h3 { margin: 0 0 8px; font-family: var(--sans); font-size: 15px; }
+.ar-article .tl-book h3 a { color: var(--dark); }
+.ar-article .tl-book ol { margin: 0; padding-left: 1.5em; font-variant-numeric: tabular-nums; }
+.ar-article .tl-book li { margin: 2px 0; font-size: 14px; }
+.ar-article .tl-book li a { color: var(--ink); text-decoration: none; }
+.ar-article .tl-book li a:hover { color: var(--dark); text-decoration: underline; }
+@media (max-width: 640px) { .tl-books { grid-template-columns: minmax(0, 1fr); } }
