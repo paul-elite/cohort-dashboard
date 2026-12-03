@@ -45,10 +45,12 @@ const fullDate = (iso) => (iso ? new Date(iso).toLocaleString('en-US', { month: 
 const openFile = (f) => { if (f.href && f.href !== '#') window.open(f.href, '_blank', 'noreferrer'); };
 
 export default function FileManager({ files, selected, onSelect, compact = false, flat = false }) {
-  const [view, setView] = useState(() => load('cohort-fm-view-v2', 'grid'));
+  const [savedView, setView] = useState(() => load('cohort-fm-view-v2', 'grid'));
+  // the Overview always shows icons, with no list/icon switch (the user, 2026-12-03)
+  const view = compact ? 'grid' : savedView;
   const [sort, setSort] = useState(() => load('cohort-fm-sort', { key: 'added', dir: 'desc' }));
   const [kind, setKind] = useState('all');
-  useEffect(() => save('cohort-fm-view-v2', view), [view]);
+  useEffect(() => save('cohort-fm-view-v2', savedView), [savedView]);
   useEffect(() => save('cohort-fm-sort', sort), [sort]);
 
   const shown = useMemo(() => {
@@ -161,10 +163,10 @@ export default function FileManager({ files, selected, onSelect, compact = false
               </select>
             </>
           )}
-          <div className="fm-seg" role="group" aria-label="View">
+          {!compact && <div className="fm-seg" role="group" aria-label="View">
             <button type="button" aria-pressed={view === 'list'} aria-label="List view" onClick={() => setView('list')}><Icon icon={ListViewIcon} /></button>
             <button type="button" aria-pressed={view === 'grid'} aria-label="Icon view" onClick={() => setView('grid')}><Icon icon={GridViewIcon} /></button>
-          </div>
+          </div>}
         </div>
       </div>
 
