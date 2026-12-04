@@ -309,3 +309,6 @@
 .dt-topic { margin-top: 5.5em !important; }
 .ar-article .dt-toc a { line-height: 26px !important; }
 .ar-article .dt-toc a > span.dt-toc-ico { vertical-align: top; }
+
+/* serif in body text: italic again, a little tighter (user, 2026-12-03) */
+.ar-article.dt-article :is(p, li) :is(em, i) { font-style: italic !important; font-synthesis: style; letter-spacing: -0.5px; }
