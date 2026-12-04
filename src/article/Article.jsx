@@ -154,6 +154,7 @@ export default function Article() {
           <p>Anyone looking to build software products, or make design artifacts, with AI. More precisely:</p>
           <ul className="dt-for">{FOR.map(([icon, a, b], k) => <li key={a}><span className="dt-for-ico" aria-hidden="true"><img src={`/article/icons/for-${k + 1}.svg?v=2`} width="18" height="18" alt="" /></span><span><strong>{a}</strong> {b}</span></li>)}</ul>
 
+          <div className="dt-dots" aria-hidden="true" />
           <section className="dt-boss" aria-labelledby="boss">
             <h2 id="boss">A letter for your boss</h2>
             <p>Many companies have a training budget and are glad to spend it on something their team will use. Fill in a few details and a letter asking your employer to cover the cohort writes itself, with the dates and price already in it. Copy it, or open it straight in your email.</p>

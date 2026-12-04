@@ -470,3 +470,8 @@
 /* Next steps: card outline and row dividers at half a pixel (user, 2026-12-04) */
 .dt-next { box-shadow: 0 0 0 0.5px var(--line); }
 .dt-next .dt-facts > div { border-bottom-width: 0.5px; }
+/* a dotted band before "A letter for your boss" (user, 2026-12-04): more room, 50px high, the column's width */
+.dt-dots { height: 50px; margin: 3.2em 0 0; border-radius: 10px;
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--dark) 22%, transparent) 1px, transparent 1.4px);
+  background-size: 10px 10px; background-position: 0 0; }
+.dt-dots + .dt-boss { margin-top: 3.2em; }
