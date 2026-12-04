@@ -36,8 +36,29 @@ const letterFor = path.startsWith('/letter/for/');
 const timeline = path === '/timeline';
 // the old cohort page at /register is retired (the user, 2026-12-04: "forget about that other site totally"):
 // anyone who still has the link lands on the homepage
+// reloading lands you where you were (the user, 2026-12-04): the public pages build after load, too late for the
+// browser's own scroll restore, so the spot is kept per page in sessionStorage and put back once the page is tall
+// enough to reach it (or after a couple of seconds at most). A link to an #anchor still wins.
+function keepScroll() {
+  const key = 'scroll:' + location.pathname;
+  try { history.scrollRestoration = 'manual'; } catch { /* old browsers */ }
+  let t = 0;
+  addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(() => { try { sessionStorage.setItem(key, String(Math.round(scrollY))); } catch { /* storage off */ } }, 120); }, { passive: true });
+  addEventListener('pagehide', () => { try { sessionStorage.setItem(key, String(Math.round(scrollY))); } catch { /* storage off */ } });
+  let want = 0;
+  try { want = +sessionStorage.getItem(key) || 0; } catch { /* storage off */ }
+  if (!want || location.hash) return;
+  const until = performance.now() + 2500;
+  const tryIt = () => {
+    if (document.documentElement.scrollHeight - innerHeight >= want - 2) { scrollTo({ top: want, behavior: 'instant' }); return; }
+    if (performance.now() < until) requestAnimationFrame(tryIt); else scrollTo({ top: want, behavior: 'instant' });
+  };
+  requestAnimationFrame(tryIt);
+}
+
 if (path === '/register') location.replace('/' + location.search);
 else if (path === '' || guide || letter || letterFor || timeline) {
+  keepScroll();
   // a long page that scrolls, unlike the dashboard's window (workspace.css locks html and body to the screen)
   document.documentElement.classList.add('lp-doc');
   // light or dark (2026-11-28): the visitor's own choice if they made one, else their system's. The style

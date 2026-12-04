@@ -55,17 +55,48 @@ export default function DotBand() {
 
     // how strongly a wave lights the cell at (cx, cy) at time t: a ring (or, for the idle sweep, a vertical band)
     // that travels outward and fades as it goes
+    // how strongly a wave lights the cell at (cx, cy) at time t. Pointer ripples are rings. Swells are trains of a
+    // shape or pattern travelling across (2026-12-04: "let the ascii for different shapes and patterns, series of
+    // triangles, waves and more"): the rolling sweep, triangles, a sine wave, chevrons, diamonds and diagonal stripes.
     const lit = (wv, cx, cy, t) => {
       const age = (t - wv.t0) / 1000;
-      const front = wv.sweep ? -60 + age * wv.speed : age * 220;
-      // the idle swell's edge rolls: each row leads or lags a little, and the roll drifts as it travels
-      const roll = wv.sweep ? Math.sin(cy * 0.09 + age * 4 + wv.phase) * 34 + Math.sin(cx * 0.015 + age * 2) * 14 : 0;
-      const d = wv.sweep ? (wv.dir > 0 ? cx : w - cx) - front - roll : Math.hypot(cx - wv.x, (cy - wv.y) * 1.4) - front;
-      const band = wv.sweep ? 60 : 26;
-      const life = wv.sweep ? 1 : Math.max(0, 1 - age / 1.6);
-      return Math.exp(-(d * d) / (band * band)) * life;
+      if (!wv.sweep) {
+        const front = age * 220, d = Math.hypot(cx - wv.x, (cy - wv.y) * 1.4) - front;
+        return Math.exp(-(d * d) / (26 * 26)) * Math.max(0, 1 - age / 1.6);
+      }
+      const x = wv.dir > 0 ? cx : w - cx;
+      if (wv.kind === 'roll') {
+        const front = -60 + age * wv.speed;
+        const roll = Math.sin(cy * 0.09 + age * 4 + wv.phase) * 34 + Math.sin(cx * 0.015 + age * 2) * 14;
+        const d = x - front - roll;
+        return Math.exp(-(d * d) / (60 * 60));
+      }
+      const pos = x - (-wv.span + age * wv.speed);           // where this cell falls inside the travelling train
+      if (pos < 0 || pos > wv.span) return 0;
+      const edge = Math.min(pos, wv.span - pos);
+      const env = Math.min(1, edge / 40);                     // soft ends to the train
+      const mid = h / 2, half = Math.max(1, h / 2 - 3), ry = (cy - mid) / half;   // -1 top … 1 bottom
+      let v = 0;
+      if (wv.kind === 'tri') {                                // a row of triangles standing on the bottom edge
+        const p = 54, u = (((pos + wv.phase * 10) % p) + p) % p / p, top = 1 - Math.abs(2 * u - 1);
+        const up = (1 - ry) / 2;                              // 0 at the bottom … 1 at the top
+        v = up <= top ? 0.55 + 0.45 * (1 - up / Math.max(top, 0.01)) : 0;
+      } else if (wv.kind === 'wave') {                        // a sine wave
+        const yy = mid + Math.sin(pos * 0.085 + wv.phase) * half * 0.85, d = cy - yy;
+        v = Math.exp(-(d * d) / 22);
+      } else if (wv.kind === 'chev') {                        // chevrons pointing along the way they travel
+        const p = 36, u = (((pos - Math.abs(ry) * 14) % p) + p) % p;
+        v = u < 9 ? 1 - u / 12 : 0;
+      } else if (wv.kind === 'diamond') {                     // a string of diamonds
+        const p = 46, u = ((((pos % p) + p) % p) / p - 0.5) * 2, dd = Math.abs(u) + Math.abs(ry);
+        v = dd < 1 ? 0.5 + 0.5 * (1 - dd) : 0;
+      } else if (wv.kind === 'stripe') {                      // diagonal stripes
+        const p = 26, u = (((pos + (cy - mid) * 1.2) % p) + p) % p;
+        v = u < 10 ? 0.7 + 0.3 * (1 - u / 10) : 0;
+      }
+      return v * env;
     };
-    const alive = (wv, t) => (wv.sweep ? (-60 + ((t - wv.t0) / 1000) * wv.speed) < w + 160 : (t - wv.t0) < 1600);
+    const alive = (wv, t) => (wv.sweep ? (((t - wv.t0) / 1000) * wv.speed) < w + (wv.span || 60) + 160 : (t - wv.t0) < 1600);
 
     // the letter a word puts on cell (r, c) at time t, or null: each letter types in after the one before, flickers
     // through a few random characters, settles, holds, then gives its dot back, first letter first
@@ -125,8 +156,14 @@ export default function DotBand() {
     const kick = () => { if (!raf && visible) raf = requestAnimationFrame(loop); };
 
     // a colour swell: from either side, at its own speed (2026-12-04: "a little more often, more randomly and more rapidly")
-    const swell = () => ({ sweep: true, t0: performance.now(), colour: Math.floor(Math.random() * LOGO.length), phase: Math.random() * 6.3,
-      dir: Math.random() < 0.5 ? 1 : -1, speed: 340 + Math.random() * 240 });
+    const KINDS = ['roll', 'tri', 'wave', 'chev', 'diamond', 'stripe'];
+    const swell = () => {
+      const kind = KINDS[Math.floor(Math.random() * KINDS.length)];
+      return { sweep: true, kind, t0: performance.now(), colour: Math.floor(Math.random() * LOGO.length), phase: Math.random() * 6.3,
+        dir: Math.random() < 0.5 ? 1 : -1,
+        speed: kind === 'roll' ? 340 + Math.random() * 240 : 170 + Math.random() * 120,
+        span: kind === 'roll' ? 60 : 240 + Math.random() * 280 };
+    };
 
     // the idle swell, at irregular intervals, with rests between
     const idle = () => {

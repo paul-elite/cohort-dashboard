@@ -667,3 +667,22 @@ html:has(.dt) { scroll-behavior: smooth; }
    when the Resources styles were replaced, which left the button white with its white label invisible */
 .dt-boss .dt-btn.white { background: #00AC3A !important; color: #fff !important; box-shadow: 0 1px 2px rgba(0, 70, 20, .2); }
 .dt-boss .dt-btn.white:hover, .dt-boss .dt-btn.white:focus-visible { background: color-mix(in srgb, #00AC3A, #000 22%) !important; color: #fff !important; }
+/* the boxed pieces line up with the media (user, 2026-12-04): their edges reach 18px past the text like the figures,
+   and their own inner padding is 18px, so the words inside sit on the main text's left edge; 12px on phones */
+.ar-article .dt-boss, .ar-article .dt-next { margin-left: -18px !important; margin-right: -18px !important; padding-left: 18px !important; padding-right: 18px !important; }
+.ar-article .dt-next .dt-facts { margin-left: -18px !important; margin-right: -18px !important; }
+.ar-article .dt-next .dt-facts > div { padding-left: 18px !important; padding-right: 18px !important; }
+@media (max-width: 760px) {
+  .ar-article .dt-boss, .ar-article .dt-next { margin-left: -12px !important; margin-right: -12px !important; padding-left: 12px !important; padding-right: 12px !important; }
+  .ar-article .dt-next .dt-facts { margin-left: -12px !important; margin-right: -12px !important; }
+  .ar-article .dt-next .dt-facts > div { padding-left: 12px !important; padding-right: 12px !important; }
+}
+/* the letter card's button on the right (user, 2026-12-04) */
+.dt-boss .dt-btn.white { justify-self: end !important; }
+/* the letter button back to white with dark grey text (user, 2026-12-04: "white like before with a dark grey text,
+   not green"); on hover it fills dark grey with a white label */
+.dt-boss .dt-btn.white { background: #fff !important; color: #2A2927 !important; box-shadow: 0 1px 2px rgba(60, 40, 0, .14) !important; }
+.dt-boss .dt-btn.white .dt-roll > span { color: #2A2927 !important; }
+.dt-boss .dt-btn.white:hover, .dt-boss .dt-btn.white:focus-visible { background: #2A2927 !important; color: #fff !important; }
+.dt-boss .dt-btn.white:hover .dt-roll > span, .dt-boss .dt-btn.white:focus-visible .dt-roll > span { color: #fff !important; }
+/* the quote's edges line up with the text again, as before (user, 2026-12-04) */
