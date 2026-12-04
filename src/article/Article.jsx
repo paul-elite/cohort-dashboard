@@ -42,11 +42,11 @@ const FOR = [
 ];
 
 export default function Article() {
-  useEffect(() => { document.title = 'Design Tales: Building Better Software with AI · Paul Elite'; }, []);
+  useEffect(() => { document.title = 'Design Tales 3.0 · Building Better Software with AI · Paul Elite'; }, []);
   return (
     <main className="ar dt">
       <div className="ar-topbar dt-top">
-        <a href="/" className="dt-brand">Design Tales <span>3.0</span></a>
+        <a href="/" className="dt-brand" aria-label="Design Tales"><img src="/brand/designtales.svg" alt="" width="901" height="508" /></a>
         <nav className="dt-nav">
           <a href="/timeline">Timeline</a>
           <a href="/register">Programme</a>
@@ -56,7 +56,7 @@ export default function Article() {
       </div>
       <div className="ar-wrap">
         <article className="ar-article dt-article">
-          <h1 className="ar-title">Design Tales: Building Better Software with AI</h1>
+          <h1 className="ar-title"><span className="dt-series">Design Tales 3.0</span><br />Building Better Software with AI</h1>
           <p className="dt-sub">We are entering an age where anyone can create a software product, but what exactly does this mean? What does it mean for designers and other people in tech?</p>
           <span className="ar-date">Paul Elite · 3 December 2026</span>
 
@@ -94,7 +94,6 @@ export default function Article() {
           </dl>
           <div className="dt-cta">
             <a href={JOIN} className="dt-btn">Join the cohort</a>
-            <a href="/register" className="dt-btn ghost">See the full programme</a>
           </div>
           <p className="ar-end">See you in class 👨‍🏫</p>
         </article>

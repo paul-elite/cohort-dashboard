@@ -174,3 +174,7 @@
 /* the article's own frames, as images */
 .dt-fig img { display: block; width: 100%; height: auto; border-radius: 18px; box-shadow: 0 0 0 1px rgba(130, 100, 20, .12); background: #F8F1E3; }
 .dt-brand span { color: var(--dim); }
+/* the Design Tales wordmark (the user's logo, Figma fDgKp4kC7v769J0BATd1Cg 497:24164) */
+.dt-brand { display: inline-flex; align-items: center; gap: 10px; }
+.dt-brand img { height: 34px; width: auto; display: block; }
+.dt .ar-title .dt-series { color: var(--dim); }   /* "Design Tales 3.0" in grey, the rest of the title black */
