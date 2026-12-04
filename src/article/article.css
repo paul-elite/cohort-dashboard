@@ -373,3 +373,14 @@
 .dt-article > .dt-epi { animation-delay: 800ms; }
 .dt-article > .ar-title ~ :not(.dt-sub):not(.dt-by):not(.dt-epi) { animation-delay: 850ms; }
 @media (prefers-reduced-motion: reduce) { .dt-article > * { animation: none !important; } }
+
+/* the three menu links start on the same line as the article's text (its 40rem column, centred) */
+.dt-top { position: sticky; }
+.dt-nav { position: static; }
+.dt-nav .dt-menu { position: relative; }
+@media (min-width: 761px) {
+  .dt-nav { gap: 22px; }
+  .dt-nav .dt-menu:first-child { position: absolute; left: max(calc(50% - 20rem), 160px); }
+  .dt-nav .dt-menu:nth-child(2) { position: absolute; left: calc(max(calc(50% - 20rem), 160px) + var(--m1, 84px)); }
+  .dt-nav .dt-menu:nth-child(3) { position: absolute; left: calc(max(calc(50% - 20rem), 160px) + var(--m2, 190px)); }
+}

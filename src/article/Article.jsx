@@ -62,6 +62,16 @@ export default function Article() {
     });
     fit(); document.fonts?.ready.then(fit);
   }, []);
+  // the header's three links sit side by side from the text column's left edge: measure their widths for the offsets
+  useEffect(() => {
+    const place = () => {
+      const m = [...document.querySelectorAll('.dt-nav .dt-menu')]; if (m.length < 3) return;
+      const gap = 22, w0 = m[0].offsetWidth, w1 = m[1].offsetWidth;
+      const nav = document.querySelector('.dt-nav');
+      nav.style.setProperty('--m1', w0 + gap + 'px'); nav.style.setProperty('--m2', w0 + w1 + gap * 2 + 'px');
+    };
+    place(); document.fonts?.ready.then(place);
+  }, []);
   // links in the text: on each hover the underline grows, left to right, in a colour picked at random from the logo
   const pick = (e) => { const a = e.target.closest('.dt-article p a, .dt-article li a'); if (a && a.closest('.dt-toc')) return; if (a) a.style.setProperty('--u', LOGO[Math.floor(Math.random() * LOGO.length)]); };
   return (
@@ -78,7 +88,6 @@ export default function Article() {
       <div className="ar-wrap">
         <article className="ar-article dt-article" onMouseOver={pick} onFocus={pick}>
           <h1 className="ar-title" aria-label="Design Tales 3.0: Building Better Software with AI"><span className="dt-series" aria-hidden="true"><Words text="Design Tales 3.0" /></span><br /><span aria-hidden="true"><Words text="Building Better" from={3} /> <span className="dt-nowrap"><Words text="Software with AI" from={5} /></span></span></h1>
-          <p className="dt-sub">We are entering an age where anyone can create a software product, but what exactly does this mean? What does it mean for designers and other people in tech?</p>
           <span className="ar-date dt-by"><a href="https://x.com/elitethedev" className="dt-author" aria-label="Paul Elite on X, @elitethedev">
             <span className="dt-face" aria-hidden="true">
               <img src="/brand/paul.jpg" alt="" width="24" height="24" />
