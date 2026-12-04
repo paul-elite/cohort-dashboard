@@ -475,3 +475,5 @@
   background-image: radial-gradient(circle, color-mix(in srgb, var(--dark) 22%, transparent) 1px, transparent 1.4px);
   background-size: 10px 10px; background-position: 0 0; }
 .dt-dots + .dt-boss { margin-top: 3.2em; }
+/* the dotted band is a canvas now (DotBand.jsx): it draws its own dots */
+canvas.dt-dots { display: block; width: 100%; background: none; cursor: crosshair; touch-action: pan-y; }
