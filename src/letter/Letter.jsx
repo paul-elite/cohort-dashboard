@@ -34,7 +34,7 @@ export default function Letter() {
       ['Over the two weeks we cover six topics:', ...SCOPE.map(([a, b]) => `- ${a}: ${b}`)].join('\n'),
       `${first} will come back able to bring AI into everyday design work, from research and prototyping through to shipping, with workflows the rest of the team can pick up too.`,
       'The time: six live online sessions from Wednesday 9 to Sunday 20 December 2026. Wednesdays are theory classes; on Saturdays and Sundays we build products live in session.',
-      `The fee and registration are here: ${SELAR}. Early access is 33% off until Saturday 6 December 2026.`,
+      `The fee is $80, or ₦100,000, and early access is 33% off until Sunday 6 December 2026. Registration is here: ${SELAR}.`,
       'The full programme is at https://cohort.paulelite.com. If you have any questions, I’m happy to answer them.',
       'Kind regards,\nPaul Elite\nDesign Tales · cohort.paulelite.com',
     ].join('\n\n');

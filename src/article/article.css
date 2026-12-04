@@ -490,3 +490,6 @@ canvas.dt-dots { display: block; width: 100%; background: none; cursor: crosshai
 /* the emptied Directing Type page (guide/TypePage.jsx): the column keeps its full width with nothing under the
    title, so the title sits where the homepage's does */
 .ar-article.tp-article { width: 100%; max-width: 40rem; margin-inline: auto; min-height: 50vh; }
+/* topic underlines: each in its own icon's colour (--tu, set per link), 1px instead of 2px (user, 2026-12-04) */
+.ar-article .dt-toc a .dt-toc-t { background-image: linear-gradient(var(--tu, #FBA523), var(--tu, #FBA523)); background-size: 0% 1px; }
+.ar-article .dt-toc a:hover .dt-toc-t, .ar-article .dt-toc a:focus-visible .dt-toc-t { background-size: 100% 1px; }

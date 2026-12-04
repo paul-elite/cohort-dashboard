@@ -80,6 +80,9 @@ function Resources() {
   );
 }
 
+// each topic's underline takes its icon's main colour (the user, 2026-12-04), from the icons' own fills
+const TOPIC_INK = ['#00AC3A', '#97DDF8', '#FF4D8C', '#CFE82C', '#FBA523', '#FE5722'];
+
 const FOR = [
   [PenTool03Icon, 'UI/UX & Product Designers', 'looking to move beyond designing screens and understand the entire product-building process.'],
   [Rocket01Icon, 'No-Code & Indie Hackers', 'interested in turning ideas into working products with AI-powered tools.'],
@@ -133,15 +136,18 @@ export default function Article() {
 
           <blockquote className="dt-epi">You cannot keep driving forward by staring at the rear-view mirror.</blockquote>
 
-          <p>Many designers are wondering what the future of design will be, whether designers must become builders, or whether design still holds any meaning at all.</p>
+          {/* intro rewritten 2026-12-04 from the user's Design Tales 3.0 announcement, which brings developers and
+              everyone else on the product interface in alongside designers */}
+          <p>Designers, developers and everyone else who works on the product interface are asking the same questions. Must designers become builders? Must developers learn design? Does either role still mean what it used to?</p>
           <p>I noticed that value always follows friction, and AI is going to take the friction out of a lot of procedures we are well acquainted with. That in turn reduces the market value of those procedures, and moves the value to new points of friction.</p>
-          <p>In <a href={LAST}>my last article</a> I spoke about how the role of designers moves from merely generating artifacts to direction and curation, while tasting for quality and keeping the experience intact.</p>
-          <p>In a <strong>6-session, 2-week</strong> cohort I share my AI workflow across the entire product life cycle, <strong>from ideation to launch</strong>. The programme is built to help designers own their process, contribute more in their roles, and use the power of AI while they do it.</p>
-          <p>You will learn how to create and maintain your first, or next, software product to industry standard.</p>
+          <p>The way we design and build products has changed a great deal over the past few years, and faster still in the last few months. Getting the most out of this new way of working takes a fresh point of view, and a new approach altogether. Done well, the reward far outweighs the investment.</p>
+          <p>In <a href={LAST}>my last article</a> I spoke about how the role of designers moves from merely generating artifacts to direction and curation, while tasting for quality and keeping the experience intact. That shift doesn&rsquo;t stop at design: it reaches everyone who builds the interface.</p>
+          <p>In a <strong>6-session, 2-week</strong> cohort I share my AI workflows across the entire product and brand surface, <strong>from ideation to building, presenting and launching</strong> what you make.</p>
+          <p>At its core, the programme helps you get better results with well-engineered prompts and AI literacy, hold on to your creative direction in the products you build and the brands you design, and create AI-first design systems. Whether you design, code or do both, you will learn to create and maintain your first, or next, software product to industry standard.</p>
 
           <h2 id="scope">Scope of work</h2>
           <p className="dt-balance">The programme covers these six topics. There is a more detailed table of contents on <a href="/timeline">the cohort timeline</a>.</p>
-          <ol className="dt-toc">{TOPICS.map((t) => <li key={t.id}><a href={'#' + t.id}><span className="dt-toc-ico" aria-hidden="true"><img src={`/article/icons/topic-${TOPICS.indexOf(t) + 1}.svg?v=3`} width="16" height="16" alt="" /></span><span className="dt-toc-t">{t.name}</span></a></li>)}</ol>
+          <ol className="dt-toc">{TOPICS.map((t) => <li key={t.id}><a href={'#' + t.id} style={{ '--tu': TOPIC_INK[TOPICS.indexOf(t)] }}><span className="dt-toc-ico" aria-hidden="true"><img src={`/article/icons/topic-${TOPICS.indexOf(t) + 1}.svg?v=4`} width="16" height="16" alt="" /></span><span className="dt-toc-t">{t.name}</span></a></li>)}</ol>
 
           {TOPICS.map(({ id, name, img, body }, i) => (
             <section key={id} id={id} className="dt-topic">
@@ -152,8 +158,8 @@ export default function Article() {
           ))}
 
           <h2 id="for">Who is this for?</h2>
-          <p>Anyone looking to build software products, or make design artifacts, with AI. More precisely:</p>
-          <ul className="dt-for">{FOR.map(([icon, a, b], k) => <li key={a}><span className="dt-for-ico" aria-hidden="true"><img src={`/article/icons/for-${k + 1}.svg?v=3`} width="18" height="18" alt="" /></span><span><strong>{a}</strong> {b}</span></li>)}</ul>
+          <p>Designers, developers and anyone else looking to build software products, or make design artifacts, with AI. More precisely:</p>
+          <ul className="dt-for">{FOR.map(([icon, a, b], k) => <li key={a}><span className="dt-for-ico" aria-hidden="true"><img src={`/article/icons/for-${k + 1}.svg?v=4`} width="18" height="18" alt="" /></span><span><strong>{a}</strong> {b}</span></li>)}</ul>
 
           <DotBand />
           <section className="dt-boss" aria-labelledby="boss">
@@ -168,7 +174,8 @@ export default function Article() {
               <div><dt>Dates</dt><dd>Wednesday 9 to Sunday 20 December 2026</dd></div>
               <div><dt>Sessions</dt><dd>6 in total, over two weeks</dd></div>
               <div><dt>When</dt><dd>Wednesdays are theory classes. Saturdays and Sundays we build products live in session.</dd></div>
-              <div><dt>Early access</dt><dd>33% off, until Saturday 6 December 2026</dd></div>
+              <div><dt>Investment</dt><dd>$80, or ₦100,000</dd></div>
+              <div><dt>Early access</dt><dd>33% off, until Sunday 6 December 2026</dd></div>
             </dl>
           </section>
           <div className="dt-cta">
