@@ -638,3 +638,25 @@ html:has(.dt) { scroll-behavior: smooth; }
    phones, where the page margin is 20px */
 .ar-article .dt-fig, .ar-article.dt-article .dt-fig { margin-left: -18px !important; margin-right: -18px !important; }
 @media (max-width: 760px) { .ar-article .dt-fig, .ar-article.dt-article .dt-fig { margin-left: -12px !important; margin-right: -12px !important; } }
+/* showcase v2 (user, 2026-12-04): the frame as drawn, a hand that tours its components, and an inspector selection */
+.sf-row .sf-av b { opacity: 0; }
+.sf-row.on .sf-av b { opacity: 1; transform: none; }
+.sf-cell i.sel { background: rgba(189, 227, 248, .9) !important; box-shadow: inset 0 0 0 1.5px #3B9BE8; }
+.sf-fsel { position: absolute; left: 750px; top: 423px; width: 0; height: 0; z-index: 3; }
+.sf-fsel i, .sf-sel i { position: absolute; width: 16px; height: 16px; background: #fff; box-shadow: inset 0 0 0 1.5px #E85AA8; }
+.sf-sel { position: absolute; left: 0; top: 0; z-index: 3; box-shadow: inset 0 0 0 1.5px #E85AA8; background: rgba(238, 62, 147, .06);
+  transition: transform 460ms cubic-bezier(.65, 0, .35, 1), width 460ms cubic-bezier(.65, 0, .35, 1), height 460ms cubic-bezier(.65, 0, .35, 1), background-color 300ms ease; }
+.sf-sel.band { background: rgba(238, 62, 147, .14); }
+.sf-stage > .sf-chip { z-index: 4; opacity: 0; transform: translateY(-50%) scale(.92); transform-origin: left center;
+  transition: opacity 180ms ease-out, transform 260ms cubic-bezier(.3, 1.4, .5, 1); }
+.sf-stage > .sf-chip.on { opacity: 1; transform: translateY(-50%); }
+.sf-hand { position: absolute; left: -14px; top: -6px; z-index: 6; will-change: transform; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .18)); }
+.sf-hand svg { display: block; transition: transform 130ms ease-out; transform-origin: 40% 20%; }
+.sf-hand.down svg { transform: scale(.86); }
+/* showcase: two cursors, and the spec labels above everything, cursors included (user, 2026-12-04) */
+.sf-cur { position: absolute; left: 0; top: 0; z-index: 6; display: flex; align-items: flex-start; will-change: transform; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .18)); }
+.sf-cur svg { display: block; transition: transform 130ms ease-out; transform-origin: 20% 15%; }
+.sf-human svg.hand { margin: -6px 0 0 -14px; transform-origin: 40% 20%; }
+.sf-cur.down svg { transform: scale(.86); }
+.sf-agent span { margin: 32px 0 0 -4px; padding: 4px 12px; border-radius: 999px; background: #E8479A; color: #fff; font: 600 22px/28px Inter, sans-serif; }
+.sf-stage > .sf-chip { z-index: 20 !important; }

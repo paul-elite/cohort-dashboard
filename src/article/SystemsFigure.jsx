@@ -1,69 +1,92 @@
 import React, { useEffect, useRef, useState } from 'react';
 
-/* The Design Systems topic's figure as a showcase (the user, 2026-12-04: "i want this to be animated using the
-   showcase", after the stage-show demo on the old programme page and benji.org/stageshow). The still frame from Figma
-   ("Design Systems", node 173:1076 in AI for Designers cohort page) rebuilt in its own units (1600 × 1492): a browser
-   window with a sidebar and an "Admin Staff" list inside a pink frame selection.
-   The story is the paragraph's: an agent working from a design system fills the list row by row, and every row comes
-   out the same. A pink "Agent" cursor goes to each placeholder row and clicks; the row fills in (avatar, name, type)
-   and the spec overlay lands on it with the same tokens each time (64PX, 16PX, TEXT-SM, 80PX × 64PX). With every
-   row done it points at the title, the frame's own specs show (32PX, 600PX × 480PX), it holds, and it all resets.
-   It plays like a video: hidden from screen readers, deaf to the pointer, paused off screen, and still (in the
-   finished state, no cursor) with reduced motion. */
+/* The Design Systems topic's figure as a showcase (the user, 2026-12-04): the Figma frame ("Design Systems", node
+   173:1076 in AI for Designers cohort page) rebuilt in its own units (1600 × 1492) exactly as drawn, nothing added: a
+   browser window, the sidebar, and the "Admin Staff" list with one filled row (Osa Fuego) among placeholders.
+   "the hand cursor should just move and show sizes and design system details of the component already there, cursor
+   should move in dips and with easings to match": two cursors take turns, a pink "Agent" arrow and a human one (an arrow that turns into a hand where it points; "lets have two cursors, agent and human, use the hand when you need to"), travelling between the components on a gently dipping curve,
+   eased in and out ("the dip is too much, reduce it by half"); where it stops, a Figma-style selection lands on that
+   component and its specs show (sizes, spacing, type tokens). The tour ends on the frame as drawn in Figma (the third
+   row selected, 64PX / 16PX / TEXT-SM / 80PX X 64PX) and goes round again.
+   It plays like a video: hidden from screen readers, deaf to the pointer, paused off screen, and still on the Figma
+   state with reduced motion. */
 
-const ROWS = [655, 793, 929, 1067, 1204];   // row centres
-const PEOPLE = [
-  ['OF', 'Osa Fuego', 'Refund', '#FBC90A'],
-  ['SR', 'Sam Rivera', 'Payout', '#9FE0C6'],
-  ['AB', 'Ada Balogun', 'Invoice', '#C9B8FB'],
-  ['TK', 'Tunde Kola', 'Refund', '#FFC1D9'],
-  ['LA', 'Lola Ade', 'Transfer', '#BFE3FF'],
+const ROWS = [655, 793, 929, 1067, 1204];
+const SIDE = [[527, 210], [724, 210], [822, 252], [987, 210], [1085, 210]];
+
+// each stop: where the hand points, the selection's box (stage units), and the specs to show [text, x, y, kind]
+const STOPS = [
+  { who: 'agent', hand: [1060, 500], box: [786, 446, 348, 70], chips: [['TEXT-2XL · BOLD', 790, 540, 'blue'], ['32PX', 815, 576, 'pink']] },
+  { who: 'human', hand: [1110, 806], box: [750, 724, 850, 138], chips: [['64PX', 724, 793, 'pink'], ['16PX', 896, 793, 'pink'], ['TEXT-LG', 1000, 840, 'blue'], ['850PX X 138PX', 1080, 888, 'pink']] },
+  { who: 'human', hand: [440, 668], box: [256, 622, 230, 68], chips: [['12PX', 300, 600, 'pink'], ['ICON 24PX', 236, 716, 'pink'], ['TEXT-BASE', 392, 716, 'blue']] },
+  { who: 'agent', hand: [1180, 310], box: [790, 265, 810, 63], chips: [['RADIUS 12PX', 800, 356, 'pink'], ['TEXT-SM', 990, 356, 'blue']] },
+  { who: 'agent', hand: [1420, 1250], box: [750, 423, 850, 889], chips: [['600PX X 480PX', 1414, 1363, 'pink'], ['32PX', 815, 546, 'pink']] },
+  { who: 'human', hand: [1000, 946], box: [750, 868, 850, 131], band: true, chips: [['64PX', 724, 929, 'pink'], ['16PX', 896, 929, 'pink'], ['TEXT-SM', 1048, 966, 'blue'], ['80PX X 64PX', 782, 1017, 'pink']] },
 ];
-const SIDE = [[527, 210], [724, 210], [822, 252], [987, 210], [1085, 210]];   // sidebar placeholders: y, bar width
-const PER = 1300, START = 700, LOOP = START + ROWS.length * PER + 3600;
+const FIGMA = STOPS.length - 1;                           // the frame as drawn
+const HOLD = 1700;
+
+const easeInOut = (u) => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2);
 
 export default function SystemsFigure() {
   const box = useRef(null);
-  const [filled, setFilled] = useState(0);        // rows filled so far
-  const [sel, setSel] = useState(-1);             // row under the spec overlay
-  const [cur, setCur] = useState({ x: 1720, y: 1420, on: false, down: false });
-  const [done, setDone] = useState(false);        // the frame's own specs showing
+  const human = useRef(null);
+  const agent = useRef(null);
+  const [stop, setStop] = useState(FIGMA);
+  const [chips, setChips] = useState(true);
+  const [press, setPress] = useState('');           // which cursor is pressing: '' | 'human' | 'agent'
+  const [pointing, setPointing] = useState(true);   // the human cursor shows the hand while it points at something
 
   useEffect(() => {
     const root = box.current;
     const stage = root.querySelector('.sf-stage');
     const fit = () => stage.style.setProperty('--s', root.clientWidth / 1600);
     const ro = new ResizeObserver(fit); ro.observe(root); fit();
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setFilled(ROWS.length); setSel(2); setDone(true); return () => ro.disconnect(); }
+    const refs = { human, agent };
+    const pos = { human: STOPS[FIGMA].hand, agent: [1440, 560] };
+    const place = (who, [x, y]) => { pos[who] = [x, y]; refs[who].current.style.transform = `translate(${x}px, ${y}px)`; };
+    place('human', pos.human); place('agent', pos.agent);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { human.current.style.opacity = 0; agent.current.style.opacity = 0; return () => ro.disconnect(); }
 
-    let timers = [], visible = false, running = false;
-    const at = (ms, fn) => timers.push(setTimeout(fn, ms));
-    const play = () => {
-      running = true;
-      setFilled(0); setSel(-1); setDone(false); setCur({ x: 1720, y: 1420, on: true, down: false });
-      ROWS.forEach((y, i) => {
-        const t = START + i * PER;
-        at(t, () => setCur({ x: 1130, y: y + 4, on: true, down: false }));
-        at(t + 560, () => setCur((c) => ({ ...c, down: true })));
-        at(t + 680, () => { setCur((c) => ({ ...c, down: false })); setFilled(i + 1); setSel(i); });
-      });
-      const end = START + ROWS.length * PER;
-      at(end, () => { setSel(-1); setCur({ x: 1000, y: 486, on: true, down: false }); });
-      at(end + 520, () => setDone(true));
-      at(end + 2500, () => setCur({ x: 1720, y: 1420, on: false, down: false }));
-      at(LOOP, () => { timers = []; running = false; if (visible) play(); });
+    let raf = 0, timer = 0, visible = false, running = false, at = FIGMA, alive = true;
+    // travel from one point to the next on a curve that dips gently below the straight line, eased in and out
+    const travel = (who, from, to, done) => {
+      const dx = to[0] - from[0], dy = to[1] - from[1], dist = Math.hypot(dx, dy);
+      const dip = Math.min(110, 30 + dist * 0.14);
+      const c = [(from[0] + to[0]) / 2, Math.max(from[1], to[1]) + dip];
+      const dur = 650 + dist * 0.55;
+      const t0 = performance.now();
+      const step = (now) => {
+        if (!alive) return;
+        const u = Math.min(1, (now - t0) / dur), e = easeInOut(u), k = 1 - e;
+        place(who, [k * k * from[0] + 2 * k * e * c[0] + e * e * to[0], k * k * from[1] + 2 * k * e * c[1] + e * e * to[1]]);
+        if (u < 1) raf = requestAnimationFrame(step); else done();
+      };
+      raf = requestAnimationFrame(step);
     };
-    const io = new IntersectionObserver(([e]) => {
-      visible = e.isIntersecting;
-      if (visible && !running) play();
-    }, { threshold: 0.15 });
+    const next = () => {
+      if (!alive) return;
+      if (!visible) { running = false; return; }
+      running = true;
+      const to = (at + 1) % STOPS.length, who = STOPS[to].who;
+      setChips(false);                                   // the old specs go before a cursor moves on
+      if (who === 'human') setPointing(false);           // the human cursor travels as an arrow…
+      timer = setTimeout(() => travel(who, pos[who], STOPS[to].hand, () => {
+        at = to;
+        if (who === 'human') setPointing(true);          // …and turns into the hand when it reaches something
+        setPress(who);
+        timer = setTimeout(() => { setPress(''); setStop(to); timer = setTimeout(() => { setChips(true); timer = setTimeout(next, HOLD); }, 260); }, 140);
+      }), 180);
+    };
+    const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible && !running) timer = setTimeout(next, 900); }, { threshold: 0.15 });
     io.observe(root);
-    return () => { ro.disconnect(); io.disconnect(); timers.forEach(clearTimeout); };
+    return () => { alive = false; ro.disconnect(); io.disconnect(); clearTimeout(timer); cancelAnimationFrame(raf); };
   }, []);
 
-  const y = sel >= 0 ? ROWS[sel] : ROWS[0];
+  const s = STOPS[stop];
+  const [bx, by, bw, bh] = s.box;
   return (
-    <div className="sf" ref={box} role="img" aria-label="A design agent filling an Admin Staff list row by row; each row comes out with the same spacing and type: 64 pixels tall, 16 pixel gaps, small text.">
+    <div className="sf" ref={box} role="img" aria-label="The Admin Staff screen with a design-system inspector: a cursor visits the title, a row, the sidebar, the address bar and the frame, and each shows its sizes, spacing and type tokens.">
       <div className="sf-stage" aria-hidden="true">
         <div className="sf-win">
           <div className="sf-side">
@@ -80,32 +103,32 @@ export default function SystemsFigure() {
             <span className="sf-url">acme.co</span>
             <div className="sf-frame">
               <span className="sf-title">Admin Staff</span>
-              <span className={'sf-chip pink' + (done ? ' on' : '')} style={{ left: 65, top: 112 }}>32PX</span>
-              <div className={'sf-band' + (sel >= 0 ? ' on' : '')} style={{ transform: `translateY(${y - ROWS[0]}px)` }}>
-                <i className="sf-h" style={{ left: -8, top: -8 }} /><i className="sf-h" style={{ left: 160, top: -8 }} /><i className="sf-h" style={{ left: -8, top: 123 }} /><i className="sf-h" style={{ left: 160, top: 123 }} />
-                <span className="sf-chip pink" style={{ left: -30, top: 61 }}>64PX</span>
-                <span className="sf-chip pink" style={{ left: 140, top: 61 }}>16PX</span>
-                <span className="sf-name-sel" />
-                <span className="sf-chip blue" style={{ left: 300, top: 104 }}>TEXT-SM</span>
-                <span className="sf-chip pink" style={{ left: 28, top: 150 }}>80PX X 64PX</span>
-              </div>
-              {ROWS.map((ry, i) => {
-                const [ini, name, type, colour] = PEOPLE[i];
-                const on = i < filled;
-                return (
-                  <div key={ry} className={'sf-row' + (on ? ' on' : '')} style={{ top: ry - 423 - 49 }}>
-                    <span className="sf-av" style={{ background: on ? colour : '#F6D9E4' }}><b>{ini}</b></span>
-                    <span className="sf-cell sf-name"><i /><b>{name}</b></span>
-                    <span className="sf-cell sf-type"><i /><b>{type}</b></span>
-                  </div>
-                );
-              })}
+              {ROWS.map((ry, i) => (
+                <div key={ry} className={'sf-row' + (i === 1 ? ' on' : '')} style={{ top: ry - 423 - 49 }}>
+                  <span className="sf-av" style={{ background: i === 1 ? '#FBC90A' : '#F6D9E4' }}><b>OF</b></span>
+                  <span className="sf-cell sf-name"><i className={i === 2 && s.band ? 'sel' : ''} /><b>Osa Fuego</b></span>
+                  <span className="sf-cell sf-type"><i /><b>Refund</b></span>
+                </div>
+              ))}
             </div>
-            <span className={'sf-chip pink' + (done ? ' on' : '')} style={{ left: 762, top: 1141 }}>600PX X 480PX</span>
           </div>
         </div>
-        <div className={'sf-cursor' + (cur.on ? ' on' : '') + (cur.down ? ' down' : '')} style={{ transform: `translate(${cur.x}px, ${cur.y}px)` }}>
-          <svg viewBox="0 0 24 24" width="46" height="46"><path d="M4.5 3.2 19.6 10.4c.9.4.8 1.7-.1 2l-6.1 1.9-2.6 5.8c-.4.9-1.7.8-2-.1L3.1 4.7c-.3-.9.6-1.8 1.4-1.5Z" fill="#E8479A" stroke="#fff" strokeWidth="1.4" strokeLinejoin="round" /></svg>
+        {/* the frame's own selection, always there, as in Figma */}
+        <div className="sf-fsel"><i style={{ left: -8, top: -8 }} /><i style={{ left: -8, top: 881 }} /></div>
+        {/* the inspector: a selection on the component under the hand, and its specs */}
+        <div className={'sf-sel' + (s.band ? ' band' : '')} style={{ transform: `translate(${bx}px, ${by}px)`, width: bw, height: bh }}>
+          <i style={{ left: -8, top: -8 }} /><i style={{ right: -8, top: -8 }} /><i style={{ left: -8, bottom: -8 }} /><i style={{ right: -8, bottom: -8 }} />
+        </div>
+        {s.chips.map(([t, x, y, kind], k) => (
+          <span key={stop + t} className={`sf-chip ${kind}` + (chips ? ' on' : '')} style={{ left: x, top: y, transitionDelay: chips ? `${k * 70}ms` : '0ms' }}>{t}</span>
+        ))}
+        <div className={'sf-cur sf-human' + (press === 'human' ? ' down' : '')} ref={human}>
+          {pointing
+            ? <svg className="hand" viewBox="0 0 32 32" width="58" height="58"><path d="M11.2 15.4V6.6a2.1 2.1 0 0 1 4.2 0v7.1V4.9a2.1 2.1 0 0 1 4.2 0v8.8V7a2.1 2.1 0 0 1 4.2 0v7.5V10a2.1 2.1 0 0 1 4.2 0v9.6c0 5.4-3.8 9.4-9.4 9.4h-1c-3.3 0-5.2-1.4-7.3-4.4l-4.7-6.8a2.2 2.2 0 0 1 3.3-2.8l2.3 2.4Z" fill="#fff" stroke="#2e2a23" strokeWidth="1.6" strokeLinejoin="round" /></svg>
+            : <svg className="arrow" viewBox="0 0 24 24" width="44" height="44"><path d="M4.5 3.2 19.6 10.4c.9.4.8 1.7-.1 2l-6.1 1.9-2.6 5.8c-.4.9-1.7.8-2-.1L3.1 4.7c-.3-.9.6-1.8 1.4-1.5Z" fill="#2e2a23" stroke="#fff" strokeWidth="1.4" strokeLinejoin="round" /></svg>}
+        </div>
+        <div className={'sf-cur sf-agent' + (press === 'agent' ? ' down' : '')} ref={agent}>
+          <svg viewBox="0 0 24 24" width="44" height="44"><path d="M4.5 3.2 19.6 10.4c.9.4.8 1.7-.1 2l-6.1 1.9-2.6 5.8c-.4.9-1.7.8-2-.1L3.1 4.7c-.3-.9.6-1.8 1.4-1.5Z" fill="#E8479A" stroke="#fff" strokeWidth="1.4" strokeLinejoin="round" /></svg>
           <span>Agent</span>
         </div>
       </div>
