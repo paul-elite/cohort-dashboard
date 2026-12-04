@@ -39,7 +39,7 @@ export default function Letter() {
       'Kind regards,\nPaul Elite\nDesign Tales · cohort.paulelite.com',
     ].join('\n\n');
   }, [you]);
-  const subject = `Design Tales 3.0, 9 to 20 December 2026${you.trim() ? ` · for ${you.trim()}` : ''}`;
+  const subject = 'Request to join Design Tales 3.0: Building Better Software with AI';
 
   // copying, with a moment of "Copied"; where the clipboard isn't available the letter is selected instead
   const [copied, setCopied] = useState(false);
@@ -73,7 +73,10 @@ export default function Letter() {
           <div className="lt-letter">
             <div className="lt-head">
               <span>Subject: {subject}</span>
-              <div className="lt-actions">
+            </div>
+            <div className="lt-body" ref={text}>{letter}</div>
+            <div className="lt-foot">
+                <div className="lt-actions">
                 <button type="button" className="gd-copy" onClick={copy} data-done={copied || undefined}>
                   <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     {copied ? <path d="m3.5 8.5 3 3 6-7" /> : <><rect x="5.5" y="5.5" width="8" height="8" rx="2" /><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1H3.5a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h.5" /></>}
@@ -86,7 +89,6 @@ export default function Letter() {
                 </a>
               </div>
             </div>
-            <div className="lt-body" ref={text}>{letter}</div>
           </div>
 
           <p className="ar-end"><a href="/">Design Tales 3.0</a></p>

@@ -66,3 +66,5 @@
   .lt-fields { grid-template-columns: minmax(0, 1fr); }
   .lt-body { padding: 18px; font-size: 15px; }
 }
+/* the letter's buttons sit below it now (user, 2026-12-04), on a hairline like the subject line above */
+.lt-foot { display: flex; justify-content: flex-end; padding: 12px 20px; border-top: 1px solid var(--line); }
