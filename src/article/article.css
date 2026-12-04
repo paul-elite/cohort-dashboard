@@ -421,3 +421,5 @@
 /* Next steps: the dividers run edge to edge across the card; the content keeps its inset */
 .dt-next .dt-facts { margin-left: -24px !important; margin-right: -24px !important; }
 .dt-next .dt-facts > div { padding-left: 24px; padding-right: 24px; }
+/* main title tracking 0.15px tighter (−1.06 → about −1.21px at 52px) */
+.dt .ar-title { letter-spacing: calc(-0.03em + 0.35px) !important; }
