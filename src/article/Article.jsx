@@ -129,7 +129,7 @@ export default function Article() {
               <span className="dt-x"><svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.77L17.75 3Zm-1.08 16.2h1.7L7.4 4.73H5.58L16.67 19.2Z" /></svg></span>
             </span>
             <Roll alt="@elitethedev">Paul Elite</Roll>
-          </a><span className="dt-date">3 December 2026</span></span>
+          </a><span className="dt-date">Host</span></span>
 
           <blockquote className="dt-epi">You cannot keep driving forward by staring at the rear-view mirror.</blockquote>
 
