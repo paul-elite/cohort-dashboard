@@ -14,6 +14,11 @@ const LAST = 'https://elitethedev.substack.com/p/what-does-it-even-mean-to-be-a-
 // the Design Tales wordmark's colours (public/brand/designtales.svg)
 // a button label that rolls up out of the button and back in from below on hover (article.css .dt-roll)
 const Roll = ({ children, alt }) => <span className="dt-roll"><span>{children}</span><span aria-hidden="true">{alt ?? children}</span></span>;
+// the title's entrance, as on the Kore page (kore-words): each word rises from behind its own mask and fades in,
+// 18ms after the one before. `from` continues the count across the title's pieces.
+const Words = ({ text, from = 0 }) => text.split(' ').map((w, k) => (
+  <React.Fragment key={k}>{k > 0 && ' '}<span className="dt-w"><span style={{ '--i': from + k }}>{w}</span></span></React.Fragment>
+));
 const LOGO = ['#008FFF', '#009E85', '#00AC3A', '#9976F2', '#99C243', '#9A7582', '#C472FC', '#FBA523', '#FE5722', '#FF4D8C'];
 
 const TOPICS = [
@@ -64,7 +69,7 @@ export default function Article() {
       </div>
       <div className="ar-wrap">
         <article className="ar-article dt-article" onMouseOver={pick} onFocus={pick}>
-          <h1 className="ar-title"><span className="dt-series">Design Tales 3.0</span><br />Building Better <span className="dt-nowrap">Software with AI</span></h1>
+          <h1 className="ar-title" aria-label="Design Tales 3.0: Building Better Software with AI"><span className="dt-series" aria-hidden="true"><Words text="Design Tales 3.0" /></span><br /><span aria-hidden="true"><Words text="Building Better" from={3} /> <span className="dt-nowrap"><Words text="Software with AI" from={5} /></span></span></h1>
           <p className="dt-sub">We are entering an age where anyone can create a software product, but what exactly does this mean? What does it mean for designers and other people in tech?</p>
           <span className="ar-date dt-by"><a href="https://x.com/elitethedev" className="dt-author" aria-label="Paul Elite on X, @elitethedev">
             <span className="dt-face" aria-hidden="true">
