@@ -794,3 +794,5 @@ html[data-tone="neutral"] .mc .mc-stop { stop-color: #211F1B; }
 html[data-tone="neutral"] .mc .mc-band { fill: #262420; }
 html[data-tone="neutral"] .mc .mc-title { fill: #EDEAE2; }
 html[data-tone="neutral"] .mc .mc-title-dim { fill: #8C8571; }
+/* the buttons take the switch's corner, 10px, instead of a full round (user, 2026-12-04) */
+.dt-nav .dt-join, .dt-btn, .fg-stack-btn { border-radius: 10px !important; }
