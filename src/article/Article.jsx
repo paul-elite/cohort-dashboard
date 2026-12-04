@@ -54,6 +54,14 @@ const FOR = [
 
 export default function Article() {
   useEffect(() => { document.title = 'Design Tales 3.0 · Building Better Software with AI · Paul Elite'; }, []);
+  // the byline name's slot grows and shrinks with the text showing: measure both texts once the font is in
+  useEffect(() => {
+    const fit = () => document.querySelectorAll('.dt-author .dt-roll').forEach((r) => {
+      const [a, b] = r.children; if (!a || !b) return;
+      r.style.setProperty('--w0', a.scrollWidth + 'px'); r.style.setProperty('--w1', b.scrollWidth + 'px');
+    });
+    fit(); document.fonts?.ready.then(fit);
+  }, []);
   // links in the text: on each hover the underline grows, left to right, in a colour picked at random from the logo
   const pick = (e) => { const a = e.target.closest('.dt-article p a, .dt-article li a'); if (a && a.closest('.dt-toc')) return; if (a) a.style.setProperty('--u', LOGO[Math.floor(Math.random() * LOGO.length)]); };
   return (
@@ -77,7 +85,7 @@ export default function Article() {
               <span className="dt-x"><svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.77L17.75 3Zm-1.08 16.2h1.7L7.4 4.73H5.58L16.67 19.2Z" /></svg></span>
             </span>
             <Roll alt="@elitethedev">Paul Elite</Roll>
-          </a><span aria-hidden="true">·</span><span>3 December 2026</span></span>
+          </a><span className="dt-date">3 December 2026</span></span>
 
           <blockquote className="dt-epi">You cannot keep driving forward by staring at the rear-view mirror.</blockquote>
 

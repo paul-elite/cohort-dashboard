@@ -346,3 +346,30 @@
 @media (prefers-reduced-motion: reduce) { .dt-w > span { transform: none; animation: dt-fade 200ms ease-out forwards; animation-delay: 0ms; } @keyframes dt-fade { to { opacity: 1; } } }
 /* title tracking 0.5px wider than before (-0.03em ≈ -1.56px at 52px → about -1.06px), kept proportional */
 .dt .ar-title { letter-spacing: calc(-0.03em + 0.5px) !important; }
+
+/* byline: the name's slot hugs whichever text is showing ("Paul Elite", or "@elitethedev" on hover), so there's
+   no gap before the date; the width change glides where the browser can animate to and from auto */
+.dt-author .dt-roll { interpolate-size: allow-keywords; overflow: visible; clip-path: inset(0 -40px 0 0); }
+.dt-author .dt-roll > span { white-space: nowrap; transition: transform 380ms cubic-bezier(.65, 0, .35, 1), width 380ms cubic-bezier(.65, 0, .35, 1); }
+.dt-author .dt-roll > span:last-child { width: 0; }
+.dt-author:hover .dt-roll > span:first-child, .dt-author:focus-visible .dt-roll > span:first-child { width: 0; }
+.dt-author:hover .dt-roll > span:last-child, .dt-author:focus-visible .dt-roll > span:last-child { width: auto; }
+
+/* byline, revised: no dot, a gap before the date; the name's slot animates between the two texts' measured widths */
+.dt .dt-by { gap: 14px; }
+.dt-author .dt-roll { display: inline-block; position: relative; width: var(--w0, auto); transition: width 380ms cubic-bezier(.65, 0, .35, 1); clip-path: none; overflow: hidden; vertical-align: middle; }
+.dt-author:hover .dt-roll, .dt-author:focus-visible .dt-roll { width: var(--w1, auto); }
+.dt-author .dt-roll > span { width: auto !important; }
+.dt-author .dt-roll > span:last-child { position: absolute; left: 0; top: 0; }
+.dt .dt-author .dt-roll, .dt .dt-author .dt-roll > span { height: 1.3em; line-height: 1.3em !important; }
+
+/* what follows the title arrives right as the title settles, in groups 50ms apart: subtitle, byline, quote, then
+   the rest of the article (user, 2026-12-03) */
+@keyframes dt-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.dt-article > .dt-sub, .dt-article > .dt-by, .dt-article > .dt-epi, .dt-article > .ar-title ~ :not(.dt-sub):not(.dt-by):not(.dt-epi) {
+  animation: dt-in 600ms cubic-bezier(.22, 1, .36, 1) both; }
+.dt-article > .dt-sub { animation-delay: 700ms; }
+.dt-article > .dt-by { animation-delay: 750ms; }
+.dt-article > .dt-epi { animation-delay: 800ms; }
+.dt-article > .ar-title ~ :not(.dt-sub):not(.dt-by):not(.dt-epi) { animation-delay: 850ms; }
+@media (prefers-reduced-motion: reduce) { .dt-article > * { animation: none !important; } }
