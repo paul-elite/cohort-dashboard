@@ -581,3 +581,55 @@ html:has(.dt) { scroll-behavior: smooth; }
    words #EBDECC, the dots a shade deeper than the words */
 .ag { background-color: #FDF4E4 !important; background-image: radial-gradient(circle, rgba(214, 196, 168, .55) 0.75px, transparent 0.95px) !important; }
 .ag-word { color: #EBDECC !important; }
+/* the Design Systems showcase (SystemsFigure.jsx): the Figma frame rebuilt at 1600 × 1492, scaled to the column */
+.sf { position: relative; width: 100%; aspect-ratio: 1600 / 1492; overflow: hidden; background-color: #FBF3E4;
+  background-image: radial-gradient(circle, rgba(214, 196, 168, .6) 1.6px, transparent 1.9px); background-size: 14.4px 14.4px; background-position: 4px 4px;
+  pointer-events: none; user-select: none; -webkit-user-select: none; }
+.dt-fig .sf { border-radius: 18px; box-shadow: 0 0 0 1px rgba(130, 100, 20, .12); }
+.sf-stage { position: absolute; left: 0; top: 0; width: 1600px; height: 1492px; transform: scale(var(--s, .4)); transform-origin: 0 0; font-family: Inter, 'Hedvig Letters Sans', sans-serif; color: #2e2a23; }
+.sf-win { position: absolute; left: 207px; top: 222px; width: 1500px; height: 1400px; border-radius: 40px 0 0 0; background: #fff; box-shadow: 0 0 0 1px rgba(60, 50, 20, .1), -30px 30px 80px -40px rgba(120, 90, 40, .35); overflow: hidden; }
+.sf-side { position: absolute; left: 0; top: 0; width: 517px; height: 100%; background: #F3F3F2; border-right: 1px solid #E6E4E0; }
+.sf-side::after, .sf-main::before { content: ''; position: absolute; left: 0; right: 0; top: 148px; height: 1px; background: #E6E4E0; }
+.sf-dot { position: absolute; top: 55px; width: 40px; height: 40px; border-radius: 50%; }
+.sf-label { position: absolute; left: 56px; font-size: 26px; color: #8a8780; }
+.sf-admin { position: absolute; left: 58px; display: flex; align-items: center; gap: 26px; font-size: 40px; }
+.sf-skel { position: absolute; left: 56px; display: flex; align-items: center; gap: 25px; }
+.sf-skel i { width: 58px; height: 58px; border-radius: 10px; background: #E7E6E3; }
+.sf-skel b { height: 36px; border-radius: 10px; background: #E7E6E3; }
+.sf-main { position: absolute; left: 517px; top: 0; right: 0; height: 100%; }
+.sf-url { position: absolute; left: 66px; top: 43px; width: 1000px; height: 63px; border-radius: 12px; background: #F3F3F2; font-size: 28px; line-height: 63px; padding-left: 40px; color: #8a8780; box-sizing: border-box; }
+.sf-frame { position: absolute; left: 26px; top: 201px; width: 1000px; height: 889px; background: #FBF0F5; box-shadow: inset 0 0 0 1.5px #E85AA8; }
+.sf-title { position: absolute; left: 42px; top: 24px; font-size: 56px; font-weight: 700; letter-spacing: -0.5px; }
+.sf-row { position: absolute; left: 40px; right: 0; height: 98px; display: flex; align-items: center; }
+.sf-av { position: relative; width: 98px; height: 98px; border-radius: 50%; display: grid; place-items: center; transition: background-color 260ms ease; }
+.sf-av b { font-size: 36px; font-weight: 700; color: #2e2a23; opacity: 0; transform: scale(.6); transition: opacity 220ms ease-out, transform 320ms cubic-bezier(.3, 1.4, .5, 1); }
+.sf-row.on .sf-av b { opacity: 1; transform: none; }
+.sf-cell { position: absolute; display: grid; align-items: center; height: 56px; }
+.sf-cell > * { grid-area: 1 / 1; }
+.sf-name { left: 157px; }
+.sf-type { left: 670px; }
+.sf-cell i { display: block; height: 29px; border-radius: 14px; background: #EEDDE5; transition: opacity 200ms ease-out, transform 260ms ease-out; }
+.sf-name i { width: 342px; } .sf-type i { width: 200px; }
+.sf-cell b { font-size: 40px; font-weight: 500; white-space: nowrap; opacity: 0; transform: translateY(14px); transition: opacity 240ms ease-out 60ms, transform 320ms cubic-bezier(.2, .8, .3, 1) 60ms; }
+.sf-type b { color: #8a8780; }
+.sf-row.on .sf-cell i { opacity: 0; transform: scaleX(.6); transform-origin: left; }
+.sf-row.on .sf-cell b { opacity: 1; transform: none; }
+.sf-band { position: absolute; left: 0; right: 0; top: 133px; height: 131px; background: #FADBEA; box-shadow: inset 0 1.5px #E85AA8, inset 0 -1.5px #E85AA8; opacity: 0; transition: transform 420ms cubic-bezier(.5, 0, .2, 1), opacity 200ms ease; }
+.sf-band.on { opacity: 1; }
+.sf-h { position: absolute; width: 16px; height: 16px; background: #fff; box-shadow: inset 0 0 0 1.5px #E85AA8; }
+.sf-name-sel { position: absolute; left: 192px; top: 37px; width: 360px; height: 58px; border-radius: 10px; background: rgba(189, 227, 248, .55); box-shadow: inset 0 0 0 1.5px #3B9BE8; }
+.sf-chip { position: absolute; z-index: 2; padding: 2px 8px; border-radius: 4px; font: 500 16px/22px 'Geist Mono', ui-monospace, monospace; color: #fff; white-space: nowrap; transform: translateY(-50%); }
+.sf-chip.pink { background: #EE3E93; } .sf-chip.blue { background: #2D9BF0; }
+.sf-frame > .sf-chip, .sf-main > .sf-chip { opacity: 0; transform: translateY(-50%) scale(.9); transition: opacity 200ms ease-out, transform 260ms cubic-bezier(.3, 1.4, .5, 1); }
+.sf-frame > .sf-chip.on, .sf-main > .sf-chip.on { opacity: 1; transform: translateY(-50%); }
+.sf-row { z-index: 1; }
+.sf-cursor { position: absolute; left: 0; top: 0; z-index: 5; display: flex; align-items: flex-start; gap: 2px; opacity: 0; transition: transform 620ms cubic-bezier(.45, 0, .2, 1), opacity 250ms ease; will-change: transform; }
+.sf-cursor.on { opacity: 1; }
+.sf-cursor svg { filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .2)); transition: transform 120ms ease-out; transform-origin: 20% 15%; }
+.sf-cursor.down svg { transform: scale(.86); }
+.sf-cursor span { margin-top: 34px; padding: 4px 12px; border-radius: 999px; background: #E8479A; color: #fff; font: 600 22px/28px Inter, sans-serif; }
+/* showcase fixes: the band centres on its row (row centre 61px into the 131px band), the name outline sits on the
+   name, and the spec chips are larger so they read at the figure's size */
+.sf-band { top: 171px !important; }
+.sf-name-sel { left: 186px !important; top: 32px !important; }
+.sf-chip { font-size: 22px !important; line-height: 30px !important; padding: 2px 10px !important; border-radius: 5px !important; }
