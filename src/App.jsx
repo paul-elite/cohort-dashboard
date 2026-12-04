@@ -15,11 +15,12 @@ import ElementsPage from './ElementsPage.jsx';
 import TypeAnatomy, { ANATOMY } from './TypeAnatomy.jsx';
 import InputPlayground from './InputPlayground.jsx';
 import { LeftRail, TopBar, SearchOverlay, Inspector, Facts, CardMenu, Block } from './Workspace.jsx';
+import DashTimeline from './timeline/DashTimeline.jsx';
 import FileManager from './FileManager.jsx';
 
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const DOW = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
-const VIEWS = { overview: 'Overview', calendar: 'Calendar', recordings: 'Recordings', resources: 'Resources', todos: 'To-dos', tools: 'Tools', elements: 'UI elements', anatomy: 'Type anatomy', inputs: 'Input playground' };
+const VIEWS = { overview: 'Overview', calendar: 'Calendar', timeline: 'Timeline', recordings: 'Recordings', resources: 'Resources', todos: 'To-dos', tools: 'Tools', elements: 'UI elements', anatomy: 'Type anatomy', inputs: 'Input playground' };
 const pad = (n) => String(n).padStart(2, '0');
 const keyOf = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const fromKey = (k) => new Date(k + 'T12:00:00');
@@ -444,6 +445,23 @@ function ResourceDetails({ item, pinned, onTogglePin }) {
   );
 }
 
+/* ---------- 404 ---------- */
+// Any address the dashboard doesn't know (the user, 2026-12-03). Keeps the address in the bar so it can be checked.
+function NotFound({ path, go }) {
+  return (
+    <Block id="blk-404" title="Page not found" desc="There’s nothing at this address. It may have moved, or the link has a typo." wide>
+      <div className="nf">
+        <span className="nf-code" aria-hidden="true">404</span>
+        <code className="nf-path">{path}</code>
+        <div className="nf-links">
+          <button type="button" className="ws-btn primary" onClick={() => go('overview')}>Go to the overview</button>
+          <button type="button" className="ws-btn" onClick={() => go('timeline')}>See the timeline</button>
+        </div>
+      </div>
+    </Block>
+  );
+}
+
 /* ---------- App ---------- */
 /* ---------- Routes: every page has its own address, so a refresh stays put ---------- */
 // The cohort space lives under /dashboard since 2026-11-27 (the front page is the public landing page)
@@ -461,13 +479,12 @@ function viewOf(pathname) {
 export default function App({ me }) {
   const todayKey = keyOf(new Date());
   // The URL is the source of truth. `depth` counts in-app steps, so Back only shows when there is one.
-  const [route, setRoute] = useState(() => ({ view: viewOf(location.pathname) || 'overview', depth: history.state?.depth || 0 }));
+  // Unknown addresses show a 404 page (the user, 2026-12-03) instead of quietly falling back to the overview.
+  const [route, setRoute] = useState(() => ({ view: viewOf(location.pathname) || 'notfound', depth: history.state?.depth || 0 }));
   useEffect(() => {
-    // Unknown addresses fall back to the lobby; known ones keep their place in history.
-    if (!viewOf(location.pathname)) history.replaceState({ depth: 0 }, '', BASE + location.search);
-    else history.replaceState({ depth: route.depth }, '', location.pathname + location.search);
+    history.replaceState({ depth: route.depth }, '', location.pathname + location.search);
     const onPop = (e) => {
-      setRoute({ view: viewOf(location.pathname) || 'overview', depth: e.state?.depth || 0 });
+      setRoute({ view: viewOf(location.pathname) || 'notfound', depth: e.state?.depth || 0 });
       setPanel(null);
       requestAnimationFrame(() => { document.querySelector('.ws-center')?.scrollTo?.({ top: 0 }); window.scrollTo?.({ top: 0 }); });
     };
@@ -500,7 +517,7 @@ export default function App({ me }) {
   const isSession = view.startsWith('session:');
   const sessionKey = isSession ? view.slice('session:'.length) : null;
   useEffect(() => {
-    const name = isSession ? SESSIONS[sessionKey]?.title : VIEWS[view];
+    const name = isSession ? SESSIONS[sessionKey]?.title : view === 'notfound' ? 'Page not found' : VIEWS[view];
     document.title = `${name || 'Overview'} · Cohort | ${BRAND}`;
   }, [view, isSession, sessionKey]);
 
@@ -551,7 +568,7 @@ export default function App({ me }) {
 
   /* Left rail: a basic menu, then pinned items. */
   // UI elements, Type anatomy and Input playground left out of the menu (the user, 2026-12-03); their pages still exist
-  const MENU = [['overview', 'Overview'], ['calendar', 'Calendar'], ['recordings', 'Recordings'], ['resources', 'Resources']];
+  const MENU = [['overview', 'Overview'], ['calendar', 'Calendar'], ['timeline', 'Timeline'], ['recordings', 'Recordings'], ['resources', 'Resources']];   // Timeline added 2026-12-03
   // To-dos and Tools sit in their own group above Pinned (the user, 2026-12-03)
   const MORE = [['todos', 'To-dos'], ['tools', 'Tools']];
   const menuItem = ([k, label]) => ({ key: k, label, current: view === k, onClick: () => { setPanel(null); go(k); } });
@@ -580,7 +597,7 @@ export default function App({ me }) {
   const crumbs = isSession
     ? [{ label: 'Sessions', onClick: () => go('overview') }, { label: SESSIONS[sessionKey]?.title }]
     : view === 'overview' ? []
-      : [{ label: COHORT.name, onClick: () => go('overview') }, { label: VIEWS[view] }];
+      : [{ label: COHORT.name, onClick: () => go('overview') }, { label: view === 'notfound' ? 'Page not found' : VIEWS[view] }];
 
   const menuFor = (k) => (view === k ? null : (
     <CardMenu label={VIEWS[k] + ' options'} items={[{ label: 'Open ' + VIEWS[k], onClick: () => go(k) }]} />
@@ -624,11 +641,13 @@ export default function App({ me }) {
             <SessionPage dayKey={sessionKey} onOpenDay={showDay} onOpenSession={openSession} onBack={() => go('overview')} />
           )}
           {view === 'recordings' && <Recordings me={me} />}
+          {view === 'timeline' && <DashTimeline />}
+          {view === 'notfound' && <NotFound path={location.pathname} go={go} />}
           {view === 'elements' && <ElementsPage />}
           {view === 'anatomy' && <Block id="blk-anatomy" title="Type anatomy" desc="The named parts of a letter, measured from the live font. Pick a term to see it drawn." wide><TypeAnatomy query="" selected={anatomyTerm} onSelect={setAnatomyTerm} /></Block>}
           {view === 'inputs' && <Block id="blk-inputs" title="Input playground" desc="Every input in one place. Change the settings and the preview updates." wide><InputPlayground query="" /></Block>}
           {/* Tools and the lobby are apps, not articles: their panels sit straight in the column. */}
-          {!isSession && !['elements', 'anatomy', 'inputs', 'recordings'].includes(view) && blocks.filter(([k]) => visible(k)).map(([k, node]) => (
+          {!isSession && !['elements', 'anatomy', 'inputs', 'recordings', 'timeline', 'notfound'].includes(view) && blocks.filter(([k]) => visible(k)).map(([k, node]) => (
             <div key={k} className="ws-app-panel" id={'blk-' + k}>{node}</div>
           ))}
         </div>
