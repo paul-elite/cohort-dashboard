@@ -401,3 +401,15 @@
 .ar-article.dt-article :is(p, li) :is(em, i) { font-style: normal !important; }
 /* phones: "Who is this for?" icons sit at the top-left of their text */
 @media (max-width: 760px) { .ar-article ul.dt-for li { align-items: start; } .ar-article ul.dt-for li > span:last-child { padding-top: 5px; } }
+
+/* every section title in the serif, like the topic titles (user, 2026-12-03) */
+.ar-article.dt-article h2 { font-family: 'Hedvig Letters Serif', Georgia, 'Times New Roman', serif !important; font-size: 17px !important; font-size-adjust: ex-height 0.52; }
+/* titles a very dark grey instead of black, the main title included */
+.dt .ar-title, .ar-article.dt-article :is(h2, h3) { color: #2A2927 !important; }
+
+/* text wrapping across the page (user, 2026-12-03): titles balanced; every paragraph and list item uses
+   "pretty" wrapping, which keeps lines full width but avoids lonely last words. On phones the scope intro is
+   full width like the rest. */
+.ar-article.dt-article :is(h1, h2, h3, .dt-toc-t) { text-wrap: balance; }
+.ar-article.dt-article :is(p, li, dd) { text-wrap: pretty; }
+@media (max-width: 760px) { .ar-article p.dt-balance { text-wrap: pretty !important; } }
