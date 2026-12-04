@@ -344,3 +344,5 @@
 .dt-w > span { display: inline-block; opacity: 0; transform: translateY(105%); animation: dt-rise 720ms cubic-bezier(.22, .8, .24, 1) forwards; animation-delay: calc(120ms + var(--i) * 18ms); }
 @keyframes dt-rise { to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .dt-w > span { transform: none; animation: dt-fade 200ms ease-out forwards; animation-delay: 0ms; } @keyframes dt-fade { to { opacity: 1; } } }
+/* title tracking 0.5px wider than before (-0.03em ≈ -1.56px at 52px → about -1.06px), kept proportional */
+.dt .ar-title { letter-spacing: calc(-0.03em + 0.5px) !important; }
