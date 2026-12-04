@@ -773,7 +773,8 @@ html[data-tone="neutral"] .dt .dt-top::after { -webkit-backdrop-filter: blur(10p
 .sf-agent svg path { fill: #FF4D8C; }
 /* the switch flips vertically: its filled half is the top, and turning 180° brings it to the bottom (user, 2026-12-04) */
 /* the gap before "Join the cohort" closer: 22px → 8px */
-.dt-nav .dt-join { margin-left: -14px; }
+.dt-nav .dt-join { margin-left: calc(8px - clamp(10px, 2vw, 22px)); }   /* the nav gap shrinks on small screens; keep 8px at every width */
+@media (min-width: 761px) { .dt-nav .dt-join { margin-left: -14px; } }
 .dt-theme { margin-right: 0 !important; }
 .dt-dots + .dt-boss, .ar-article .dt-fig .ico-d { }
 .ar-article .dt-fig .ico-d { display: none !important; }
