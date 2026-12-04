@@ -415,3 +415,6 @@
 @media (max-width: 760px) { .ar-article p.dt-balance { text-wrap: pretty !important; } }
 /* body sans tracking 0.2px tighter: 0.29 → 0.09px (user, 2026-12-03); the serif inside keeps its own */
 .ar-article.dt-article :where(p, li, dd, dt) { letter-spacing: 0.09px; }
+/* "A letter for your boss" on the logo's own yellow, full strength (user, 2026-12-03); dark text on it */
+.dt-boss { background: #FBA523 !important; }
+.ar-article .dt-boss p, .ar-article .dt-boss h2 { color: #1d1606 !important; }
