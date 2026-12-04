@@ -99,17 +99,19 @@ export default function Article() {
             <a href="/letter" className="dt-btn ghost"><Roll>Write the letter</Roll></a>
           </section>
 
-          <h2 id="next">Next steps</h2>
-          <dl className="dt-facts">
-            <div><dt>Dates</dt><dd>Wednesday 9 to Sunday 20 December 2026</dd></div>
-            <div><dt>Sessions</dt><dd>6 in total, over two weeks</dd></div>
-            <div><dt>When</dt><dd>Wednesdays are theory classes. Saturdays and Sundays we build products live in session.</dd></div>
-            <div><dt>Early access</dt><dd>33% off, until Saturday 6 December 2026</dd></div>
-          </dl>
-          <div className="dt-cta">
-            <a href={JOIN} className="dt-btn"><Roll>Join the cohort</Roll></a>
-          </div>
-          <p className="ar-end">See you in class 👨‍🏫</p>
+          <section className="dt-next" aria-labelledby="next">
+            <h2 id="next">Next steps</h2>
+            <dl className="dt-facts">
+              <div><dt>Dates</dt><dd>Wednesday 9 to Sunday 20 December 2026</dd></div>
+              <div><dt>Sessions</dt><dd>6 in total, over two weeks</dd></div>
+              <div><dt>When</dt><dd>Wednesdays are theory classes. Saturdays and Sundays we build products live in session.</dd></div>
+              <div><dt>Early access</dt><dd>33% off, until Saturday 6 December 2026</dd></div>
+            </dl>
+            <div className="dt-cta">
+              <a href={JOIN} className="dt-btn"><Roll>Join the cohort</Roll></a>
+            </div>
+          </section>
+          <p className="ar-end">See you in class <span className="dt-emoji" role="img" aria-label="teacher">👨‍🏫</span></p>
         </article>
       </div>
     </main>

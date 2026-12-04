@@ -292,3 +292,11 @@
 .dt-btn.ghost:hover .dt-roll > span:first-child { transform: translateY(-110%); }
 .dt-btn.ghost:hover .dt-roll > span:last-child { transform: translateY(0); }
 .dt-btn.ghost:hover, .dt-btn.ghost:focus-visible { background: #FBA523 !important; color: #111 !important; box-shadow: none !important; }
+
+/* Next steps in a white frame (user, 2026-12-03) */
+.dt-next { margin: 2.4em 0 0; padding: 22px 24px 8px; border-radius: 14px; background: #fff; box-shadow: 0 0 0 1px var(--line); }
+.ar-article .dt-next h2 { margin-top: 0 !important; }
+.dt-next .dt-facts { margin: .6em 0 0; }
+.dt-next .dt-facts > div:last-child { border-bottom: 0; }
+.dt-next .dt-cta { margin: 1.2em 0 16px; }
+.ar .ar-end .dt-emoji { color: #000; opacity: 1; }   /* the closing line is 40% grey; its emoji stays at full strength */
