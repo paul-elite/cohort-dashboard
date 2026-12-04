@@ -246,3 +246,5 @@
 /* every title in the write-up (section titles and topic titles) at the body size, weight 600 (user, 2026-12-03) */
 .ar-article.dt-article :is(h2, h3) { font-size: 1em !important; line-height: 1.5 !important; font-weight: 600 !important; letter-spacing: 0.29px; margin-bottom: .4em; }
 .ar-article.dt-article .dt-topic h3 { font-size-adjust: ex-height 0.52; }
+/* titles at 500, not 600 (user, 2026-12-03) */
+.ar-article.dt-article :is(h2, h3) { font-weight: 500 !important; }
