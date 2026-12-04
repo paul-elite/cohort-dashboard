@@ -16,11 +16,17 @@ const RAMP = ' .:-=+*#';                 // light to heavy
 const LOGO = ['#008FFF', '#009E85', '#00AC3A', '#9976F2', '#99C243', '#C472FC', '#FBA523', '#FE5722', '#FF4D8C'];
 const REST = 'rgba(42, 41, 39, 0.22)';   // the dots at rest
 const GREY = '#6f6b62';                  // the idle swell
-// design concepts spelled into the grid now and then, one letter per dot, in small mono capitals (2026-12-04)
-const WORDS = ['KERNING', 'HIERARCHY', 'CONTRAST', 'RHYTHM', 'ALIGNMENT', 'WHITESPACE', 'TYPOGRAPHY', 'BALANCE', 'LEADING',
-  'TRACKING', 'AFFORDANCE', 'FEEDBACK', 'CONSISTENCY', 'PROXIMITY', 'GRID', 'MOTION', 'EASING', 'SCALE', 'COLOUR', 'FLOW'];
+// design, development and AI terms spelled into the grid, one small mono capital per dot, each letter in a logo
+// colour (2026-12-04). Three spawners run on their own random clocks, so at any moment there may be none, one, two or
+// three words showing, each typing at its own speed and holding for its own time.
+const WORDS = [
+  'KERNING', 'HIERARCHY', 'CONTRAST', 'RHYTHM', 'ALIGNMENT', 'WHITESPACE', 'TYPOGRAPHY', 'BALANCE', 'LEADING', 'TRACKING',
+  'AFFORDANCE', 'FEEDBACK', 'PROXIMITY', 'GRID', 'MOTION', 'EASING', 'COLOUR',
+  'COMPONENT', 'PROPS', 'STATE', 'API', 'DEPLOY', 'COMMIT', 'BRANCH', 'MERGE', 'REFACTOR', 'TOKENS', 'BUILD', 'SHIP',
+  'PROMPT', 'CONTEXT', 'AGENT', 'MCP', 'MODEL', 'INFERENCE', 'EMBEDDING', 'SKILLS', 'HARNESS', 'SDK',
+];
 const NOISE = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ#*+=/';
-const TYPE = 55, SCRAMBLE = 160, HOLD = 1900, UNTYPE = 40;
+const SCRAMBLE = 160, UNTYPE = 40;
 
 export default function DotBand() {
   const ref = useRef(null);
@@ -30,8 +36,9 @@ export default function DotBand() {
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let w = 0, h = 0, cols = 0, rows = 0, dpr = 1;
     let waves = [];                      // { x, y, t0, colour, sweep }
-    let words = [];                      // { r, c0, text, t0 }
-    let raf = 0, timer = 0, wordTimer = 0, visible = true, lastPoke = 0;
+    let words = [];                      // { r, c0, text, t0, type, hold, hue }
+    let raf = 0, timer = 0, visible = true, lastPoke = 0;
+    const wordTimers = [];
 
     const size = () => {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -46,15 +53,15 @@ export default function DotBand() {
     // that travels outward and fades as it goes
     const lit = (wv, cx, cy, t) => {
       const age = (t - wv.t0) / 1000;
-      const front = wv.sweep ? -60 + age * 260 : age * 220;
+      const front = wv.sweep ? -60 + age * wv.speed : age * 220;
       // the idle swell's edge rolls: each row leads or lags a little, and the roll drifts as it travels
       const roll = wv.sweep ? Math.sin(cy * 0.09 + age * 4 + wv.phase) * 34 + Math.sin(cx * 0.015 + age * 2) * 14 : 0;
-      const d = wv.sweep ? cx - front - roll : Math.hypot(cx - wv.x, (cy - wv.y) * 1.4) - front;
+      const d = wv.sweep ? (wv.dir > 0 ? cx : w - cx) - front - roll : Math.hypot(cx - wv.x, (cy - wv.y) * 1.4) - front;
       const band = wv.sweep ? 60 : 26;
       const life = wv.sweep ? 1 : Math.max(0, 1 - age / 1.6);
       return Math.exp(-(d * d) / (band * band)) * life;
     };
-    const alive = (wv, t) => (wv.sweep ? (-60 + ((t - wv.t0) / 1000) * 260) < w + 160 : (t - wv.t0) < 1600);
+    const alive = (wv, t) => (wv.sweep ? (-60 + ((t - wv.t0) / 1000) * wv.speed) < w + 160 : (t - wv.t0) < 1600);
 
     // the letter a word puts on cell (r, c) at time t, or null: each letter types in after the one before, flickers
     // through a few random characters, settles, holds, then gives its dot back, first letter first
@@ -62,14 +69,15 @@ export default function DotBand() {
       for (const wd of words) {
         if (wd.r !== r || c < wd.c0 || c >= wd.c0 + wd.text.length) continue;
         const i = c - wd.c0, n = wd.text.length;
-        const on = wd.t0 + i * TYPE, off = wd.t0 + n * TYPE + HOLD + i * UNTYPE;
+        const on = wd.t0 + i * wd.type, off = wd.t0 + n * wd.type + wd.hold + i * UNTYPE;
         if (t < on || t > off) return null;
-        if (t < on + SCRAMBLE || t > off - 90) return NOISE[(Math.floor(t / 45) + i * 7) % NOISE.length];
-        return wd.text[i];
+        const colour = LOGO[(wd.hue + i) % LOGO.length];
+        if (t < on + SCRAMBLE || t > off - 90) return [NOISE[(Math.floor(t / 45) + i * 7) % NOISE.length], colour];
+        return [wd.text[i], colour];
       }
       return null;
     };
-    const wordDone = (wd, t) => t > wd.t0 + wd.text.length * (TYPE + UNTYPE) + HOLD + 120;
+    const wordDone = (wd, t) => t > wd.t0 + wd.text.length * (wd.type + UNTYPE) + wd.hold + 120;
 
     function draw(t) {
       ctx.clearRect(0, 0, w, h);
@@ -88,8 +96,8 @@ export default function DotBand() {
           const ch = words.length ? letterAt(r, c, t) : null;
           if (ch) {
             ctx.font = `600 ${STEP - 1}px ui-monospace, SFMono-Regular, Menlo, monospace`;
-            ctx.fillStyle = level >= 1 ? LOGO[(c + r + colour) % LOGO.length] : GREY;
-            ctx.fillText(ch, x, y + 0.5);
+            ctx.fillStyle = ch[1];
+            ctx.fillText(ch[0], x, y + 0.5);
             ctx.font = `600 ${STEP + 1}px ui-monospace, SFMono-Regular, Menlo, monospace`;
             continue;
           }
@@ -112,12 +120,16 @@ export default function DotBand() {
     };
     const kick = () => { if (!raf && visible) raf = requestAnimationFrame(loop); };
 
+    // a colour swell: from either side, at its own speed (2026-12-04: "a little more often, more randomly and more rapidly")
+    const swell = () => ({ sweep: true, t0: performance.now(), colour: Math.floor(Math.random() * LOGO.length), phase: Math.random() * 6.3,
+      dir: Math.random() < 0.5 ? 1 : -1, speed: 340 + Math.random() * 240 });
+
     // the idle swell, at irregular intervals, with rests between
     const idle = () => {
       timer = setTimeout(() => {
-        if (visible && document.visibilityState === 'visible') { waves.push({ sweep: true, t0: performance.now(), colour: Math.floor(Math.random() * LOGO.length), phase: Math.random() * 6.3 }); kick(); }
+        if (visible && document.visibilityState === 'visible') { waves.push(swell()); if (Math.random() < 0.25) setTimeout(() => { waves.push(swell()); kick(); }, 250 + Math.random() * 600); kick(); }
         idle();
-      }, 5000 + Math.random() * 4000);
+      }, Math.random() < 0.2 ? 5000 + Math.random() * 3000 : 1400 + Math.random() * 2800);
     };
 
     // a word now and then, on a random row where it fits, clear of any word still showing
@@ -129,17 +141,20 @@ export default function DotBand() {
         const r = Math.floor(Math.random() * rows);
         const c0 = 2 + Math.floor(Math.random() * (cols - text.length - 3));
         if (words.some((wd) => wd.r === r || Math.abs(wd.c0 - c0) < Math.max(wd.text.length, text.length) + 2)) continue;
-        words.push({ r, c0, text, t0: performance.now() });
+        words.push({ r, c0, text, t0: performance.now(), type: 38 + Math.random() * 40, hold: 1200 + Math.random() * 2400, hue: Math.floor(Math.random() * LOGO.length) });
         return true;
       }
       return false;
     };
-    const idleWords = () => {
-      wordTimer = setTimeout(() => {
-        if (visible && document.visibilityState === 'visible' && spell()) kick();
-        idleWords();
-      }, 2600 + Math.random() * 2200);
+    // three spawners, each on its own random clock: mostly short waits, now and then a long quiet one
+    const spawner = (k) => {
+      const wait = Math.random() < 0.25 ? 6000 + Math.random() * 7000 : 900 + Math.random() * 4200;
+      wordTimers[k] = setTimeout(() => {
+        if (visible && document.visibilityState === 'visible' && Math.random() < 0.8 && spell()) kick();
+        spawner(k);
+      }, wait);
     };
+    const idleWords = () => { for (let k = 0; k < 3; k++) spawner(k); };
 
     // pointer or finger movement over the band: colourful ripples from that spot, at most every 140ms
     const poke = (e) => {
@@ -163,9 +178,9 @@ export default function DotBand() {
     idle();
     idleWords();
     // one swell soon after the band first comes into view, so the pattern shows itself
-    const first = setTimeout(() => { waves.push({ sweep: true, t0: performance.now(), colour: Math.floor(Math.random() * LOGO.length), phase: Math.random() * 6.3 }); kick(); }, 1200);
+    const first = setTimeout(() => { waves.push(swell()); kick(); }, 700);
     return () => {
-      ro.disconnect(); io.disconnect(); clearTimeout(timer); clearTimeout(wordTimer); clearTimeout(first); cancelAnimationFrame(raf);
+      ro.disconnect(); io.disconnect(); clearTimeout(timer); wordTimers.forEach(clearTimeout); clearTimeout(first); cancelAnimationFrame(raf);
       canvas.removeEventListener('pointermove', poke); canvas.removeEventListener('touchmove', poke);
     };
   }, []);

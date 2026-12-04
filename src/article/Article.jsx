@@ -129,7 +129,7 @@ export default function Article() {
       </div>
       <div className="ar-wrap">
         <article className="ar-article dt-article" onMouseOver={pick} onFocus={pick}>
-          <h1 className="ar-title" aria-label="Design Tales 3.0: Building Better Software with AI"><span className="dt-series" aria-hidden="true"><Words text="Design Tales 3.0" /></span><br /><span aria-hidden="true"><Words text="Building Better" from={3} /> <span className="dt-nowrap"><Words text="Software with AI" from={5} /></span></span></h1>
+          <h1 className="ar-title" aria-label="Design Tales 3.0: Building Better Software with AI"><span className="dt-line dt-series" aria-hidden="true"><Words text="Design Tales 3.0" /></span><span className="dt-line" aria-hidden="true"><Words text="Building Better" from={3} /></span><span className="dt-line" aria-hidden="true"><Words text="Software with AI" from={5} /></span></h1>
           <span className="ar-date dt-by"><a href="https://x.com/elitethedev" className="dt-author" aria-label="Paul Elite on X, @elitethedev">
             <span className="dt-face" aria-hidden="true">
               <img src="/brand/paul.jpg" alt="" width="24" height="24" />

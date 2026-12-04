@@ -21,7 +21,7 @@
   border-radius: 10px;
   background: #fff;
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
-  color: #1f1f1f;
+  color: #34322D;
   font: inherit;
   font-size: 16px; /* 16px so phones don't zoom in on focus */
   line-height: 1.4;
@@ -57,7 +57,7 @@
 .lt-body {
   padding: 22px 24px 26px;
   white-space: pre-wrap;
-  color: #1f1f1f;
+  color: #34322D;
   font-size: 16px;
   line-height: 1.6;
   text-wrap: pretty;
