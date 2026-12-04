@@ -2,7 +2,6 @@ import Logo from '../Logo.jsx';
 import React, { useEffect, useMemo, useState } from 'react';
 import { TIMELINE } from './timeline.js';
 import { BOOKS } from '../guide/books.js';
-import { TOC } from '../guide/toc.js';
 import '../guide/guide.css';
 import './timeline.css';
 
@@ -57,8 +56,7 @@ function Calendar({ sessions, sel, setSel }) {
 
 export default function Timeline() {
   const [sel, setSel] = useState(0);
-  useEffect(() => { document.title = `${TIMELINE.title} · AI for Designers`; }, []);
-  const total = TOC.reduce((n, b) => n + b.chapters.length, 0);
+  useEffect(() => { document.title = `${TIMELINE.title} · ${TIMELINE.cohort}`; }, []);
   return (
     <main className="ar">
       <div className="ar-topbar">
@@ -67,13 +65,14 @@ export default function Timeline() {
       <div className="ar-wrap">
         <article className="ar-article tl">
           <h1 className="ar-title">{TIMELINE.title}</h1>
-          <span className="ar-date">AI for Designers · {TIMELINE.sessions.length} sessions</span>
+          <span className="ar-date">{TIMELINE.cohort} · {TIMELINE.sessions.length} sessions</span>
           <p>{TIMELINE.intro}</p>
 
           <Calendar sessions={TIMELINE.sessions} sel={sel} setSel={setSel} />
           {(() => { const s = TIMELINE.sessions[sel]; if (!s) return null; return (
             <div className="tlc-detail" aria-live="polite">
               <div className="tl-meta">
+                {s.icon && <img className="tl-ico" src={s.icon} width="16" height="16" alt="" />}
                 <span className="tl-num">{String(sel + 1).padStart(2, '0')}</span>
                 <span className="tl-type">{s.type === 'Class' ? 'Theory' : 'Build'}</span>
                 <span className="tl-when">{s.date ? `${day(s.date)}${s.time ? ` · ${s.time}` : ''}` : 'Date to come'}</span>
@@ -91,22 +90,30 @@ export default function Timeline() {
             </div>
           ); })()}
 
-          <h2 className="tl-h">Handbooks</h2>
-          <p>Six handbooks, {total} chapters. Every chapter ends with a prompt to copy into your AI tools.</p>
-          <div className="tl-books">
-            {TOC.map((b) => {
-              const book = bookOf(b.slug);
-              const href = book ? book.paths[0] : `/${b.slug}`;
-              return (
-                <section key={b.slug} className="tl-book">
-                  <h3><a href={href}>{b.name}</a></h3>
-                  <ol>{b.chapters.map((c) => <li key={c.id}><a href={`${href}#${c.id}`}>{c.title}</a></li>)}</ol>
-                </section>
-              );
-            })}
-          </div>
+          {/* the scope of work, as on the front page and in the Design Tales article (2026-12-04) */}
+          <h2 className="tl-h" id="scope">Scope of work</h2>
+          <p>The six topics, in the order we take them, in the article&rsquo;s own words.</p>
+          <ol className="tl-scope">
+            {TIMELINE.sessions.map((s, i) => (
+              <li key={s.title} className="tl-sc">
+                <div className="tl-meta">
+                  {s.icon && <img className="tl-ico" src={s.icon} width="16" height="16" alt="" />}
+                  <span className="tl-num">{String(i + 1).padStart(2, '0')}</span>
+                  <span className="tl-type">{s.type === 'Class' ? 'Theory' : 'Build'}</span>
+                  <span className="tl-when">{s.date ? day(s.date) : 'Date to come'}</span>
+                </div>
+                <h3 className="tl-title">{s.title}</h3>
+                {s.body.map((t, k) => <p key={k}>{t}</p>)}
+                {s.books.length > 0 && (
+                  <div className="tl-links">{s.books.map(bookOf).filter(Boolean).map((b) => (
+                    <a key={b.slug} href={b.paths[0]} className="tl-chip"><span aria-hidden="true">{b.glyph}</span>{b.name}</a>
+                  ))}</div>
+                )}
+              </li>
+            ))}
+          </ol>
 
-          <p className="ar-end">Part of the <a href="/">AI for Designers</a> cohort. <a href="https://selar.com/7x516z4bo7">Join it</a>.</p>
+          <p className="ar-end">Part of the <a href="/">Design Tales 3.0</a> cohort. <a href="https://selar.com/7x516z4bo7">Join it</a>.</p>
         </article>
       </div>
     </main>

@@ -477,3 +477,13 @@
 .dt-dots + .dt-boss { margin-top: 3.2em; }
 /* the dotted band is a canvas now (DotBand.jsx): it draws its own dots */
 canvas.dt-dots { display: block; width: 100%; background: none; cursor: crosshair; touch-action: pan-y; }
+/* the menu slides in on load the way its labels roll on hover (user, 2026-12-04): each label rises into its
+   mask from below, one after another. `backwards` holds the start only during the delay, so the hover roll
+   still owns the transform afterwards. */
+.dt-nav > a .dt-roll > span:first-child { animation: dt-nav-in 620ms cubic-bezier(.22, .8, .24, 1) backwards; }
+.dt-nav > a:nth-child(1) .dt-roll > span:first-child { animation-delay: 160ms; }
+.dt-nav > a:nth-child(2) .dt-roll > span:first-child { animation-delay: 230ms; }
+.dt-nav > a:nth-child(3) .dt-roll > span:first-child { animation-delay: 300ms; }
+.dt-nav > a:nth-child(4) .dt-roll > span:first-child { animation-delay: 370ms; }
+@keyframes dt-nav-in { from { transform: translateY(110%); } to { transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { .dt-nav > a .dt-roll > span:first-child { animation: none; } }
