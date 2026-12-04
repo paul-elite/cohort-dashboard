@@ -423,3 +423,6 @@
 .dt-next .dt-facts > div { padding-left: 24px; padding-right: 24px; }
 /* main title tracking 0.15px tighter (−1.06 → about −1.21px at 52px) */
 .dt .ar-title { letter-spacing: calc(-0.03em + 0.35px) !important; }
+/* main title line height 10% tighter: 1.08 → 0.97 (user, 2026-12-03) */
+.dt .ar-title { line-height: 0.97 !important; }
+.dt .ar-title .dt-w { padding-bottom: .16em; margin-bottom: -.16em; }   /* keep descenders clear of the mask */
