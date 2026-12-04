@@ -26,7 +26,6 @@ const STOPS = [
 // each cursor's colour, from the logo (2026-12-04): the human's selections and specs in green, the agent's in pink
 const INK = { human: '#00AC3A', agent: '#FF4D8C' };
 const FIGMA = STOPS.length - 1;                           // the frame as drawn
-const HOLD = 1700;
 
 // The ink of a label, as drawn rather than as laid out (the user, 2026-12-04: the selection should sit evenly round the
 // text "on computer vision regardless of the dom"): the text's glyph extents from the font itself (canvas
@@ -79,13 +78,18 @@ function chipsFor(ink, [x, y, w, h]) {
 
 const easeInOut = (u) => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2);
 
+const rand = (a, b) => a + Math.random() * (b - a);
+const WHO = ['human', 'agent'];
+
 export default function SystemsFigure() {
   const box = useRef(null);
   const human = useRef(null);
   const agent = useRef(null);
-  const [stop, setStop] = useState(FIGMA);
-  const [chips, setChips] = useState(true);
-  const [press, setPress] = useState('');           // which cursor is pressing: '' | 'human' | 'agent'
+  // each cursor keeps its own selection and specs (the user, 2026-12-04: "the ai and the agent dont have to sync
+  // movement they should move differently and randomly, not relating to each other's movement")
+  const [sel, setSel] = useState({ human: FIGMA, agent: null });
+  const [show, setShow] = useState({ human: true, agent: false });
+  const [press, setPress] = useState({ human: false, agent: false });
   const [pointing, setPointing] = useState(true);   // the human cursor shows the hand while it points at something
   const [measured, setMeasured] = useState({});     // ink boxes for the text stops, once the fonts are in
 
@@ -106,14 +110,17 @@ export default function SystemsFigure() {
     place('human', pos.human); place('agent', pos.agent);
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { human.current.style.opacity = 0; agent.current.style.opacity = 0; return () => ro.disconnect(); }
 
-    const raf = { human: 0, agent: 0 };
-    let timer = 0, visible = false, running = false, at = FIGMA, alive = true;
-    // travel from one point to the next on a curve that dips gently below the straight line, eased in and out
+    const raf = { human: 0, agent: 0 }, timers = { human: 0, agent: 0 }, running = { human: false, agent: false };
+    const target = { human: FIGMA, agent: null };
+    let visible = false, alive = true;
+    const later = (who, fn, ms) => { clearTimeout(timers[who]); timers[who] = setTimeout(fn, ms); };
+    const patch = (set, who, v) => set((o) => ({ ...o, [who]: v }));
+    // travel on a curve that dips gently below the straight line, eased in and out; each trip its own pace and dip
     const travel = (who, from, to, done) => {
       const dx = to[0] - from[0], dy = to[1] - from[1], dist = Math.hypot(dx, dy);
-      const dip = Math.min(110, 30 + dist * 0.14);
-      const c = [(from[0] + to[0]) / 2, Math.max(from[1], to[1]) + dip];
-      const dur = 650 + dist * 0.55;
+      const dip = Math.min(110, 30 + dist * 0.14) * rand(0.5, 1.15);
+      const c = [(from[0] + to[0]) / 2 + rand(-60, 60), Math.max(from[1], to[1]) + dip];
+      const dur = (650 + dist * 0.55) * rand(0.8, 1.35);
       const t0 = performance.now();
       const step = (now) => {
         if (!alive) return;
@@ -124,38 +131,51 @@ export default function SystemsFigure() {
       cancelAnimationFrame(raf[who]);
       raf[who] = requestAnimationFrame(step);
     };
-    const next = () => {
+    const go = (who) => {
       if (!alive) return;
-      if (!visible) { running = false; return; }
-      running = true;
-      const to = (at + 1) % STOPS.length, who = STOPS[to].who;
-      setChips(false);                                   // the old specs go before a cursor moves on
-      if (who === 'human') setPointing(false);           // the human cursor travels as an arrow…
-      // the other cursor never parks: it glides along to watch, just off the component being inspected
+      if (!visible) { running[who] = false; return; }
+      running[who] = true;
       const other = who === 'human' ? 'agent' : 'human';
-      const [tx, ty] = STOPS[to].hand;
-      const watch = [Math.max(120, Math.min(1480, tx + (tx > 1100 ? -230 : 200))), Math.max(140, Math.min(1380, ty + (ty > 1100 ? -150 : 130)))];
-      if (other === 'human') setPointing(false);
-      timer = setTimeout(() => travel(other, pos[other], watch), 260);
-      setTimeout(() => travel(who, pos[who], STOPS[to].hand, () => {
-        at = to;
-        if (who === 'human') setPointing(true);          // …and turns into the hand when it reaches something
-        setPress(who);
-        timer = setTimeout(() => { setPress(''); setStop(to); timer = setTimeout(() => { setChips(true); timer = setTimeout(next, HOLD); }, 260); }, 140);
-      }), 180);
+      patch(setShow, who, false);                        // its old specs go before it moves on
+      later(who, () => {
+        patch(setSel, who, null);
+        if (who === 'human') setPointing(false);         // the human cursor travels as an arrow…
+        if (Math.random() < 0.3) {                       // now and then it just wanders, inspecting nothing
+          target[who] = null;
+          travel(who, pos[who], [rand(160, 1440), rand(220, 1340)], () => later(who, () => go(who), rand(400, 1500)));
+          return;
+        }
+        const pool = STOPS.map((_, i) => i).filter((i) => i !== target[who] && i !== target[other]);
+        const to = pool[Math.floor(Math.random() * pool.length)];
+        target[who] = to;
+        const [hx, hy] = STOPS[to].hand;
+        travel(who, pos[who], [hx + rand(-14, 14), hy + rand(-10, 10)], () => {
+          if (who === 'human') setPointing(true);        // …and turns into the hand when it reaches something
+          patch(setPress, who, true);
+          later(who, () => {
+            patch(setPress, who, false); patch(setSel, who, to);
+            later(who, () => { patch(setShow, who, true); later(who, () => go(who), rand(1300, 3200)); }, 240);
+          }, 140);
+        });
+      }, rand(160, 420));
     };
-    const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible && !running) timer = setTimeout(next, 900); }, { threshold: 0.15 });
+    const io = new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      if (visible) WHO.forEach((w) => { if (!running[w]) { running[w] = true; later(w, () => go(w), w === 'human' ? rand(700, 1400) : rand(200, 900)); } });
+    }, { threshold: 0.15 });
     io.observe(root);
-    return () => { alive = false; ro.disconnect(); io.disconnect(); clearTimeout(timer); cancelAnimationFrame(raf.human); cancelAnimationFrame(raf.agent); };
+    return () => { alive = false; ro.disconnect(); io.disconnect(); WHO.forEach((w) => { clearTimeout(timers[w]); cancelAnimationFrame(raf[w]); }); };
   }, []);
 
-  const base = STOPS[stop];
-  const mbox = base.ink && measured[base.ink];
-  const s = mbox ? { ...base, box: mbox, chips: chipsFor(base.ink, mbox) } : base;
-  const [bx, by, bw, bh] = s.box;
-  const ink = INK[s.who];
+  // each cursor's current inspection: its stop, with the measured ink box where there is one
+  const views = WHO.filter((w) => sel[w] != null).map((who) => {
+    const base = STOPS[sel[who]];
+    const mbox = base.ink && measured[base.ink];
+    return { who, key: sel[who], ...(mbox ? { ...base, box: mbox, chips: chipsFor(base.ink, mbox) } : base), ink: INK[who] };
+  });
+  const band = views.find((v) => v.band);
   return (
-    <div className="sf" ref={box} role="img" aria-label="The Admin Staff screen with a design-system inspector: a cursor visits the title, a row, the sidebar, the address bar and the frame, and each shows its sizes, spacing and type tokens.">
+    <div className="sf" ref={box} role="img" aria-label="The Admin Staff screen with a design-system inspector: two cursors, a human and an agent, wander on their own between the title, the rows, the sidebar, the address bar and the frame, and each component shows its sizes, spacing and type tokens.">
       <div className="sf-stage" aria-hidden="true">
         <div className="sf-win">
           <div className="sf-side">
@@ -175,7 +195,7 @@ export default function SystemsFigure() {
               {ROWS.map((ry, i) => (
                 <div key={ry} className={'sf-row' + (i === 1 ? ' on' : '')} style={{ top: ry - 423 - 49 }}>
                   <span className="sf-av" style={{ background: i === 1 ? '#FBC90A' : '#F6D9E4' }}><b>OF</b></span>
-                  <span className="sf-cell sf-name"><i className={i === 2 && s.band ? 'sel' : ''} style={i === 2 && s.band ? { '--ink': ink } : undefined} /><b>Osa Fuego</b></span>
+                  <span className="sf-cell sf-name"><i className={i === 2 && band ? 'sel' : ''} style={i === 2 && band ? { '--ink': band.ink } : undefined} /><b>Osa Fuego</b></span>
                   <span className="sf-cell sf-type"><i /><b>Refund</b></span>
                 </div>
               ))}
@@ -184,20 +204,24 @@ export default function SystemsFigure() {
         </div>
         {/* the frame's own selection, always there, as in Figma */}
         <div className="sf-fsel"><i style={{ left: -8, top: -8 }} /><i style={{ left: -8, top: 881 }} /></div>
-        {/* the inspector: a selection on the component under the hand, and its specs */}
-        <div className={'sf-sel' + (s.band ? ' band' : '')} style={{ transform: `translate(${bx}px, ${by}px)`, width: bw, height: bh, '--ink': ink }}>
-          <i style={{ left: -8, top: -8 }} /><i style={{ right: -8, top: -8 }} /><i style={{ left: -8, bottom: -8 }} /><i style={{ right: -8, bottom: -8 }} />
-        </div>
-        {s.chips.map(([t, x, y, kind], k) => (
-          <span key={stop + t} className={'sf-chip' + (chips ? ' on' : '')} style={{ left: x, top: y, background: ink, transitionDelay: chips ? `${k * 70}ms` : '0ms' }}>{t}</span>
+        {/* the inspectors: each cursor's own selection on the component under it, and its specs */}
+        {views.map(({ who, key, box: [bx, by, bw, bh], band: isBand, chips, ink }) => (
+          <React.Fragment key={who}>
+            <div className={'sf-sel' + (isBand ? ' band' : '')} style={{ transform: `translate(${bx}px, ${by}px)`, width: bw, height: bh, '--ink': ink }}>
+              <i style={{ left: -8, top: -8 }} /><i style={{ right: -8, top: -8 }} /><i style={{ left: -8, bottom: -8 }} /><i style={{ right: -8, bottom: -8 }} />
+            </div>
+            {chips.map(([t, x, y], k) => (
+              <span key={who + key + t} className={'sf-chip' + (show[who] ? ' on' : '')} style={{ left: x, top: y, background: ink, transitionDelay: show[who] ? `${k * 70}ms` : '0ms' }}>{t}</span>
+            ))}
+          </React.Fragment>
         ))}
-        <div className={'sf-cur sf-human' + (press === 'human' ? ' down' : '')} ref={human}>
+        <div className={'sf-cur sf-human' + (press.human ? ' down' : '')} ref={human}>
           {pointing
             ? <svg className="hand" viewBox="0 0 24 24" width="54" height="54"><path d="M11.4929 9V4C11.4929 3.17157 10.8213 2.5 9.99289 2.5C9.16446 2.5 8.49289 3.17157 8.49289 4V14L6.18518 11.8369C5.38668 11.238 4.24541 11.4616 3.73188 12.3174C3.40149 12.8681 3.41319 13.5587 3.76205 14.0979L6.32173 18.0095C7.39715 19.6529 7.93486 20.4746 8.74311 20.9492C9.83135 21.5 10.8133 21.5 12.7773 21.5H13.4925C16.3015 21.5 17.7059 21.5 18.7148 20.8259C19.1517 20.534 19.5267 20.1589 19.8186 19.7221C20.4926 18.7131 20.4925 17.3087 20.4924 14.4997L20.4923 13.6755C20.4923 13.0472 20.4923 12.733 20.4223 12.4754C20.2362 11.7908 19.7013 11.256 19.0167 11.07C18.7592 11 18.445 11 17.8166 11C17.6 10.5 16.8 10 15.6 10C15.2 9.4 14.4 9 13.4 9Z" fill="#fff" /><path d="M11.4929 9V11.4211M11.4929 9V4C11.4929 3.17157 10.8213 2.5 9.99289 2.5C9.16446 2.5 8.49289 3.17157 8.49289 4V14L6.18518 11.8369C5.38668 11.238 4.24541 11.4616 3.73188 12.3174C3.40149 12.8681 3.41319 13.5587 3.76205 14.0979L6.32173 18.0095C7.39715 19.6529 7.93486 20.4746 8.74311 20.9492C8.82434 20.9969 8.90722 21.0417 8.99161 21.0836C9.83135 21.5 10.8133 21.5 12.7773 21.5H13.4925C16.3015 21.5 17.7059 21.5 18.7148 20.8259C19.1517 20.534 19.5267 20.1589 19.8186 19.7221C20.4926 18.7131 20.4925 17.3087 20.4924 14.4997L20.4923 13.6755C20.4923 13.0472 20.4923 12.733 20.4223 12.4754C20.2362 11.7908 19.7013 11.256 19.0167 11.07C18.7592 11 18.445 11 17.8166 11M11.4929 9C12.4245 9 12.8904 9 13.2578 9.15218C13.7479 9.35512 14.1372 9.7444 14.3403 10.2344C14.4925 10.6019 14.4926 11.0677 14.4928 11.9993L14.4929 12.3546M17.4929 13L17.4928 12.7667C17.4927 12.053 17.4927 11.6962 17.4026 11.4063C17.2071 10.7776 16.7148 10.2854 16.0861 10.0901C15.7962 10 15.4394 10 14.7257 10" fill="none" stroke="#2e2a23" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
             : <svg className="arrow" viewBox="0 0 24 24" width="44" height="44"><path d="M4.5 3.2 19.6 10.4c.9.4.8 1.7-.1 2l-6.1 1.9-2.6 5.8c-.4.9-1.7.8-2-.1L3.1 4.7c-.3-.9.6-1.8 1.4-1.5Z" fill="#2e2a23" stroke="#fff" strokeWidth="1.4" strokeLinejoin="round" /></svg>}
           <span>Human</span>
         </div>
-        <div className={'sf-cur sf-agent' + (press === 'agent' ? ' down' : '')} ref={agent}>
+        <div className={'sf-cur sf-agent' + (press.agent ? ' down' : '')} ref={agent}>
           <svg viewBox="0 0 24 24" width="44" height="44"><path d="M4.5 3.2 19.6 10.4c.9.4.8 1.7-.1 2l-6.1 1.9-2.6 5.8c-.4.9-1.7.8-2-.1L3.1 4.7c-.3-.9.6-1.8 1.4-1.5Z" fill="#E8479A" stroke="#fff" strokeWidth="1.4" strokeLinejoin="round" /></svg>
           <span>Agent</span>
         </div>
