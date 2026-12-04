@@ -152,7 +152,7 @@ export default function Article() {
 
           <h2 id="for">Who is this for?</h2>
           <p>Anyone looking to build software products, or make design artifacts, with AI. More precisely:</p>
-          <ul className="dt-for">{FOR.map(([icon, a, b]) => <li key={a}><span className="dt-for-ico" aria-hidden="true"><HugeiconsIcon icon={icon} size={18} strokeWidth={1.6} /></span><span><strong>{a}</strong> {b}</span></li>)}</ul>
+          <ul className="dt-for">{FOR.map(([icon, a, b], k) => <li key={a}><span className="dt-for-ico" aria-hidden="true"><img src={`/article/icons/for-${k + 1}.svg`} width="18" height="18" alt="" /></span><span><strong>{a}</strong> {b}</span></li>)}</ul>
 
           <section className="dt-boss" aria-labelledby="boss">
             <h2 id="boss">A letter for your boss</h2>

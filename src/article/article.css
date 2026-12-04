@@ -464,3 +464,6 @@
 /* the six topic icons are the user's own coloured versions from Figma (Cohort page, Scope of work → Topics,
    2026-12-04), exported as-is to public/article/icons/topic-1…6.svg */
 .ar-article .dt-toc a > .dt-toc-ico img { display: block; width: 16px; height: 16px; }
+/* "Who is this for?" icons: the user's coloured versions from Figma (Cohort page → Who is this for? → Audiences,
+   2026-12-04), exported as-is to public/article/icons/for-1…4.svg */
+.dt-for-ico img { display: block; width: 18px; height: 18px; }
