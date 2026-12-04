@@ -1,8 +1,8 @@
-import Logo from '../Logo.jsx';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { SUBJECT, letterParts, linkFor } from './letterText.js';
 import '../guide/guide.css';
 import './letter.css';
+import SiteTop from '../article/SiteTop.jsx';
 
 /* A letter for your boss (first made 2026-11-30, after animations.dev and aiforui). At cohort.paulelite.com/letter,
    in the handbooks' article template. Since 2026-12-04 it asks only for the reader's name and the letter comes from
@@ -42,9 +42,7 @@ export default function Letter() {
 
   return (
     <main className="ar">
-      <div className="ar-topbar">
-        <a href="/" className="ar-back ar-logo" aria-label="Design Tales, home"><Logo height={36} /></a>
-      </div>
+      <SiteTop />
       <div className="ar-wrap">
         <article className="ar-article lt">
           <h1 className="ar-title">A letter for your boss</h1>

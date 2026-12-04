@@ -1,8 +1,8 @@
 import React, { useEffect } from 'react';
-import Logo from '../Logo.jsx';
 import { Roll, Words } from '../article/Article.jsx';
 import './guide.css';
 import '../article/article.css';
+import SiteTop from '../article/SiteTop.jsx';
 
 /* A handbook emptied to its title (the user, 2026-12-04: "take out everything in the direction type page", then
    "do the same for the other one, the ai one"). Only the title is left, set like the homepage's: the display title
@@ -18,9 +18,7 @@ export default function TypePage({ slug = 'typography' }) {
   useEffect(() => { document.title = `${title} · Design Tales`; }, [title]);
   return (
     <main className="ar dt">
-      <div className="ar-topbar">
-        <a href="/" className="ar-back ar-logo" aria-label="Design Tales, home"><Logo height={36} /></a>
-      </div>
+      <SiteTop />
       <div className="ar-wrap">
         <article className="ar-article dt-article tp-article">
           <h1 className="ar-title" aria-label={title}><span aria-hidden="true"><Words text={title} /></span></h1>

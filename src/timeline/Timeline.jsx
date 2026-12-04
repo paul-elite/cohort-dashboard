@@ -1,9 +1,9 @@
-import Logo from '../Logo.jsx';
 import React, { useEffect, useMemo, useState } from 'react';
 import { TIMELINE } from './timeline.js';
 import { BOOKS } from '../guide/books.js';
 import '../guide/guide.css';
 import './timeline.css';
+import SiteTop from '../article/SiteTop.jsx';
 
 /* cohort.paulelite.com/timeline: the six sessions in order, then every handbook chapter, linked. In the handbooks'
    article template. Its words live in timeline.js; chapter lists come from the handbooks themselves (toc.js). */
@@ -59,9 +59,7 @@ export default function Timeline() {
   useEffect(() => { document.title = `${TIMELINE.title} · ${TIMELINE.cohort}`; }, []);
   return (
     <main className="ar">
-      <div className="ar-topbar">
-        <a href="/" className="ar-back ar-logo" aria-label="Design Tales, home"><Logo height={36} /></a>
-      </div>
+      <SiteTop />
       <div className="ar-wrap">
         <article className="ar-article tl">
           <h1 className="ar-title">{TIMELINE.title}</h1>

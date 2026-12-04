@@ -1,11 +1,11 @@
 import React, { useEffect } from 'react';
-import Logo from '../Logo.jsx';
 import { Roll } from '../article/Article.jsx';
 import { SELAR } from '../register/copy.js';
 import { SUBJECT, letterParts, namesFromPath } from './letterText.js';
 import '../guide/guide.css';
 import '../article/article.css';
 import './letter.css';
+import SiteTop from '../article/SiteTop.jsx';
 
 /* The employer's copy of "A letter for your boss" (the user, 2026-12-04): the link someone copies on /letter is made
    for their name and their boss's, /letter/for/Ada+Balogun/Tolu+Adeyemi. Their employer opens it, reads the letter from Paul about them, and at the
@@ -22,9 +22,7 @@ export default function LetterRead() {
   const body = parts.slice(0, -1), signOff = parts[parts.length - 1];
   return (
     <main className="ar dt">
-      <div className="ar-topbar">
-        <a href="/" className="ar-back ar-logo" aria-label="Design Tales, home"><Logo height={36} /></a>
-      </div>
+      <SiteTop />
       <div className="ar-wrap">
         <article className="ar-article dt-article lt lr">
           <span className="ar-date">A letter from Paul Elite</span>

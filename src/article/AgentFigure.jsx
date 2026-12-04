@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 /* The AI Literacy topic's figure, rebuilt to move the way the user sequenced it in Figma (AI for Designers cohort
    page → "Frame 139", node 52:314; the user, 2026-12-04: "see how this animates, not the styling, let the one on the
@@ -58,8 +58,18 @@ const WORDS = [
 const wordIn = bez(0.3, 0.7, 0.4, 1), wordOut = bez(0.7, 0, 0.84, 0);
 const CLOSED = { t: [0, 0.0442, 0.0531, 0.9274, 0.9381, 1], v: [1, 1, 0, 0, 1, 1], e: [lin, outE, lin, inE, lin] };
 
+// dark mode (the user, 2026-12-04): the stack's shadow in black, darker than the ground it falls on, instead of the
+// artwork's see-through brown that showed lighter than the dark page (layer-1-dark.png: the same file, shadow recoloured)
+const isDark = () => document.documentElement.dataset.tone === 'neutral';
+
 export default function AgentFigure() {
   const box = useRef(null);
+  const [dark, setDark] = useState(isDark);
+  useEffect(() => {
+    const mo = new MutationObserver(() => setDark(isDark()));
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-tone'] });
+    return () => mo.disconnect();
+  }, []);
   useEffect(() => {
     const root = box.current;
     const stage = root.querySelector('.ag-stage');
@@ -100,7 +110,7 @@ export default function AgentFigure() {
             </span>
           ))}
         </div>
-        {LAYERS.map((l) => <img key={l.src} className="ag-layer" src={`/article/agent/${l.src}`} alt="" width={l.w} height={l.h} style={{ left: l.x, top: l.y, width: l.w, height: l.h }} decoding="async" />)}
+        {LAYERS.map((l) => <img key={l.src} className="ag-layer" src={`/article/agent/${dark && l.src === 'layer-1.png' ? 'layer-1-dark.png' : l.src}`} alt="" width={l.w} height={l.h} style={{ left: l.x, top: l.y, width: l.w, height: l.h }} decoding="async" />)}
         <svg className="ag-closed" width={1952} height={1820} viewBox="0 0 1952 1820">
           <path d="M533.6 800.102L978.5 1055.5L982.5 1264.2L537.6 1012.1L533.6 800.102Z" fill="#E5E5E5" stroke="#B3AA95" strokeLinejoin="round" />
           <path d="M992 1055.5L1432.9 802.699L1436.9 1007.3L996 1264.2L992 1055.5Z" fill="#C8C5C5" stroke="#B3AA95" strokeLinejoin="round" />

@@ -123,7 +123,7 @@ export default function MotionCurves() {
         <rect width={W} height={W} fill="url(#mc-dots)" />
         {CURVES.map(([name, c], i) => (
           <g key={name} data-card transform={`translate(${GX + (i % 3) * (CARD + GAP)} ${GY + Math.floor(i / 3) * (CARD + GAP)})`}>
-            <rect width={CARD} height={CARD} rx="48" fill="#fff" stroke="#fd0202" strokeOpacity="0.22" strokeWidth="2" />
+            <rect className="mc-card" width={CARD} height={CARD} rx="48" fill="#fff" stroke="#fd0202" strokeOpacity="0.22" strokeWidth="2" />
             <path d={`M${BOX.x0} ${BOX.y0} V${BOX.y1} H${BOX.x1}`} fill="none" stroke="#a09682" strokeWidth="3.2" />
             <path d={`M${BOX.x0} ${BOX.y0} H${BOX.x1} V${BOX.y1}`} fill="none" stroke="#cfcbc1" strokeWidth="3.2" strokeDasharray="19.2 12.8" />
             <path d={pathOf(c)} fill="none" stroke="#a09682" strokeOpacity="0.55" strokeWidth="4.8" />

@@ -1,0 +1,43 @@
+/* The front page's header on every public page (the user, 2026-12-04: "the blur behind the logo should be on all
+   pages together with the primary button"): the wordmark at the left, Join the cohort at the right, held at the top
+   with the progressive blur that thins out into the page. The same values as the front page's header in
+   article.css, written here without its .dt scope so the handbooks, the timeline and the letters can load just this. */
+.ar .dt-top { position: sticky !important; top: 0 !important; left: 0 !important; right: 0; margin: 0 0 -69px !important; z-index: 10;   /* takes no room: titles stay where they were */
+  display: flex; align-items: center; justify-content: space-between; padding: 14px clamp(16px, 4vw, 40px);
+  background: transparent !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  isolation: isolate; transform: none !important; opacity: 1 !important; pointer-events: auto !important; }
+.ar:has(> .dt-top) { padding-top: 0 !important; }
+.ar .dt-top::before, .ar .dt-top::after { content: ''; position: absolute; left: 0; right: 0; top: 0; bottom: -72px; z-index: -1; pointer-events: none; }
+.ar .dt-top::before { -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+  background: linear-gradient(to bottom,
+    color-mix(in srgb, var(--a) 82%, transparent) 0%, color-mix(in srgb, var(--a) 70%, transparent) 25%,
+    color-mix(in srgb, var(--a) 45%, transparent) 50%, color-mix(in srgb, var(--a) 20%, transparent) 72%,
+    color-mix(in srgb, var(--a) 6%, transparent) 88%, color-mix(in srgb, var(--a) 0%, transparent) 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0,0,0,.9) 30%, rgba(0,0,0,.6) 55%, rgba(0,0,0,.28) 76%, rgba(0,0,0,.08) 90%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, rgba(0,0,0,.9) 30%, rgba(0,0,0,.6) 55%, rgba(0,0,0,.28) 76%, rgba(0,0,0,.08) 90%, transparent 100%); }
+.ar .dt-top::after { -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0,0,0,.85) 20%, rgba(0,0,0,.55) 38%, rgba(0,0,0,.25) 55%, rgba(0,0,0,.07) 68%, transparent 78%);
+  mask-image: linear-gradient(to bottom, #000 0%, rgba(0,0,0,.85) 20%, rgba(0,0,0,.55) 38%, rgba(0,0,0,.25) 55%, rgba(0,0,0,.07) 68%, transparent 78%); }
+html[data-tone="neutral"] .ar .dt-top::before { background: linear-gradient(to bottom,
+  rgba(25, 24, 21, .97) 0%, rgba(25, 24, 21, .9) 25%, rgba(25, 24, 21, .7) 50%, rgba(25, 24, 21, .38) 72%,
+  rgba(25, 24, 21, .12) 88%, rgba(25, 24, 21, 0) 100%) !important; }
+html[data-tone="neutral"] .ar .dt-top::after { -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+
+.dt-top .dt-brand { display: inline-flex; align-items: center; text-decoration: none; }
+.dt-top .dt-brand img { height: 41px; width: auto; display: block; }
+.dt-top .dt-nav { display: flex; align-items: center; font: 14px/1 var(--sans); }
+.dt-top .dt-nav .dt-join { color: #fff; background: #111; padding: 9px 14px; border-radius: 10px !important; text-decoration: none;
+  transition: background-color 280ms ease, color 280ms ease, transform 150ms ease-out !important; }
+.dt-top .dt-nav .dt-join:hover, .dt-top .dt-nav .dt-join:focus-visible { background: #FBA523 !important; color: #2A2927 !important; }
+.dt-top .dt-nav .dt-join:active { transform: scale(0.97); }
+html[data-tone="neutral"] .dt-top .dt-nav .dt-join { background: #EDEAE2 !important; color: #191815 !important; }
+html[data-tone="neutral"] .dt-top .dt-nav .dt-join:hover, html[data-tone="neutral"] .dt-top .dt-nav .dt-join:focus-visible { background: #FBA523 !important; }
+html[data-tone="neutral"] .dt-top .dt-nav .dt-join .dt-roll > span { color: #191815 !important; }
+
+/* the label rolls up on hover, as on the front page */
+.dt-top .dt-roll { display: inline-grid; overflow: hidden; height: 1.25em; line-height: 1.25em; vertical-align: middle; }
+.dt-top .dt-roll > span { grid-area: 1 / 1; display: block; transition: transform 380ms cubic-bezier(.65, 0, .35, 1); }
+.dt-top .dt-roll > span:last-child { transform: translateY(110%); }
+.dt-top .dt-join:hover .dt-roll > span:first-child, .dt-top .dt-join:focus-visible .dt-roll > span:first-child { transform: translateY(-110%); }
+.dt-top .dt-join:hover .dt-roll > span:last-child, .dt-top .dt-join:focus-visible .dt-roll > span:last-child { transform: translateY(0); }
+@media (prefers-reduced-motion: reduce) { .dt-top .dt-roll > span { transition: none; } }

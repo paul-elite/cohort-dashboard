@@ -1,8 +1,8 @@
-import Logo from '../Logo.jsx';
 import React, { useEffect, useRef, useState } from 'react';
 import './guide.css';
 import './scrollrail.css';
 import ScrollRail from './ScrollRail.jsx';
+import SiteTop from '../article/SiteTop.jsx';
 
 /* The typography handbook's page (cohort.paulelite.com/typography), in the portfolio's article template (the
    user, 2026-11-28: "the individual blogs should use our article template"; components/home/reader.module.css
@@ -277,20 +277,9 @@ export default function Guide({ book, slug }) {
   }, []);
   const stateOf = (i) => (i === at ? 'current' : i < at ? 'read' : 'ahead');
 
-  // on phones Back tucks away while scrolling down and returns on the way up, as the template's does
-  const [tucked, setTucked] = useState(false);
-  useEffect(() => {
-    let last = window.scrollY;
-    const on = () => { const y = window.scrollY; if (Math.abs(y - last) > 6) { setTucked(y > last && y > 80); last = y; } };
-    window.addEventListener('scroll', on, { passive: true });
-    return () => window.removeEventListener('scroll', on);
-  }, []);
-
   return (
     <main className="ar">
-      <div className="ar-topbar" data-hidden={tucked || undefined}>
-        <a href="/" className="ar-back ar-logo" aria-label="Design Tales, home"><Logo height={36} /></a>
-      </div>
+      <SiteTop />
       <div className="ar-wrap">
         {/* the contents ruler at the left gave way to a scrollbar at the right (2026-11-30, after makingsoftware.com) */}
         <ScrollRail sections={index} />

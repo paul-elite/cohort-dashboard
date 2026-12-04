@@ -714,7 +714,7 @@ html[data-tone="neutral"] .ar-article a.dt-fm-tile:hover { background: rgba(255,
 html[data-tone="neutral"] .dt-fig img, html[data-tone="neutral"] .dt-fig svg.mc, html[data-tone="neutral"] .dt-fig .ag, html[data-tone="neutral"] .dt-fig .sf { box-shadow: 0 0 0 1px rgba(240, 220, 170, .14) !important; }
 /* the dot band's resting dots (DotBand reads --dot) */
 .dt-dots { --dot: rgba(42, 41, 39, 0.22); }
-html[data-tone="neutral"] .dt-dots { --dot: rgba(237, 234, 226, 0.2); }
+html[data-tone="neutral"] .dt-dots { --dot: rgba(237, 234, 226, 0.13); }
 /* the light/dark switch in the header */
 .dt-theme { display: inline-grid; place-items: center; width: 34px; height: 34px; margin-right: 6px; border: 0; border-radius: 999px; background: transparent; color: var(--ink); cursor: pointer; transition: background-color 150ms ease, color 150ms ease, transform 150ms ease-out; position: relative; }
 .dt-theme::before { content: ''; position: absolute; inset: -5px; }
@@ -784,15 +784,20 @@ html[data-tone="neutral"] .ar-article .dt-fig .ico-d { display: block !important
 /* dark mode, media (user, 2026-12-04: "the background colors of the actual media components could stay consistent with the
    actual dark background, leave the actual artworks in their original color"): each figure's ground and dot pattern go
    dark (#211F1B, warm dots); windows, cards, layers and curves keep their colours */
-html[data-tone="neutral"] .sf { background-color: #211F1B !important; background-image: radial-gradient(circle, rgba(240, 220, 170, .16) 1.6px, transparent 1.9px) !important; }
+html[data-tone="neutral"] .sf { background-color: #211F1B !important; background-image: radial-gradient(circle, rgba(240, 220, 170, .09) 1.6px, transparent 1.9px) !important; }
 html[data-tone="neutral"] .sf-win { box-shadow: 0 0 0 1px rgba(0, 0, 0, .3), -30px 30px 80px -40px rgba(0, 0, 0, .7) !important; }
-html[data-tone="neutral"] .ag { background-color: #211F1B !important; background-image: radial-gradient(circle, rgba(240, 220, 170, .14) 0.75px, transparent 0.95px) !important; }
+html[data-tone="neutral"] .ag { background-color: #211F1B !important; background-image: radial-gradient(circle, rgba(240, 220, 170, .08) 0.75px, transparent 0.95px) !important; }
 html[data-tone="neutral"] .ag-word { color: #39342B !important; }
 html[data-tone="neutral"] .mc .mc-bg { fill: #211F1B; }
-html[data-tone="neutral"] .mc .mc-dot { fill: #F0DCAA; fill-opacity: .16; }
+html[data-tone="neutral"] .mc .mc-dot { fill: #F0DCAA; fill-opacity: .09; }
 html[data-tone="neutral"] .mc .mc-stop { stop-color: #211F1B; }
 html[data-tone="neutral"] .mc .mc-band { fill: #262420; }
 html[data-tone="neutral"] .mc .mc-title { fill: #EDEAE2; }
 html[data-tone="neutral"] .mc .mc-title-dim { fill: #8C8571; }
 /* the buttons take the switch's corner, 10px, instead of a full round (user, 2026-12-04) */
 .dt-nav .dt-join, .dt-btn, .fg-stack-btn { border-radius: 10px !important; }
+/* the showcase's filled row as drawn in Figma (173:1076): the name in Inter Semi Bold, #262628 (the user, 2026-12-04:
+   "why did Osa fuego get less bold on the showcase"; it had been Medium since the figure was rebuilt as code) */
+.sf-name b { font-weight: 600; color: #262628; }
+/* dark mode, the Motion figure's cards in black (the user, 2026-12-04: "the white cards on the motion component could be black") */
+html[data-tone="neutral"] .mc .mc-card { fill: #0E0D0B; }
