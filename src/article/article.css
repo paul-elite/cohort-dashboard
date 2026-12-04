@@ -266,3 +266,29 @@
 .dt-nav .dt-join, .dt-btn { transition: background-color 280ms ease, color 280ms ease, transform 150ms ease-out !important; }
 .dt-nav .dt-join:hover, .dt-nav .dt-join:focus-visible, .dt-btn:not(.ghost):hover, .dt-btn:not(.ghost):focus-visible { background: #FBA523 !important; color: #111 !important; }
 @media (prefers-reduced-motion: reduce) { .dt-roll > span { transition: none; } }
+
+/* the six topic links: the hover line is the logo's yellow and only as wide as the words (user, 2026-12-03) */
+.ar-article .dt-toc a { display: inline-flex !important; width: auto; --u: #FBA523 !important; background-image: none !important; }
+.ar-article .dt-toc a > span + * , .ar-article .dt-toc a { }
+.ar-article .dt-toc a .dt-toc-t { background-image: linear-gradient(#FBA523, #FBA523); background-repeat: no-repeat; background-position: 0 100%; background-size: 0% 2px; transition: background-size 320ms cubic-bezier(.22, 1, .36, 1); }
+.ar-article .dt-toc a:hover .dt-toc-t, .ar-article .dt-toc a:focus-visible .dt-toc-t { background-size: 100% 2px; }
+/* serif inside body text: 0.5px tighter than the body (0.29 → -0.21px) */
+.ar-article.dt-article :is(p, li) :is(em, i) { letter-spacing: -0.21px; }
+/* serif topic titles 2px larger than the body (15 → 17px) */
+.ar-article.dt-article .dt-topic h3 { font-size: 17px !important; }
+
+/* topic links, fixed: only the number is serif; the yellow line follows the words, line by line */
+.ar-article .dt-toc a { display: block !important; }
+.ar-article .dt-toc a > span:first-child { display: inline-block; min-width: 2em; }
+.ar-article .dt-toc a > .dt-toc-t { display: inline; font-family: var(--sans) !important; font-size-adjust: none !important; -webkit-box-decoration-break: clone; box-decoration-break: clone; padding-bottom: 2px; }
+/* "Who is this for?": each icon centred on its group's text */
+.ar-article ul.dt-for li { align-items: center; }
+.ar-article ul.dt-for li > span:last-child { padding-top: 0; }
+/* a letter for your boss */
+.dt-boss { margin: 2.4em 0 0; padding: 22px 24px; border-radius: 14px; background: var(--card); display: grid; gap: 10px; }
+.ar-article .dt-boss h2 { margin: 0 !important; }
+.ar-article .dt-boss p { margin: 0; }
+.dt-boss .dt-btn { justify-self: start; margin-top: 6px; }
+.dt-btn.ghost:hover .dt-roll > span:first-child { transform: translateY(-110%); }
+.dt-btn.ghost:hover .dt-roll > span:last-child { transform: translateY(0); }
+.dt-btn.ghost:hover, .dt-btn.ghost:focus-visible { background: #FBA523 !important; color: #111 !important; box-shadow: none !important; }

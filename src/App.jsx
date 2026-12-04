@@ -342,10 +342,10 @@ function Todos({ todos, setTodos, query }) {
   );
 }
 
-function Tools({ menu }) {
+function Tools({ menu, title = 'Bookmarked tools' }) {
   return (
     <section className="card tools" aria-labelledby="tools-h">
-      <div className="card-head"><h2 id="tools-h">Bookmarked tools</h2>{menu}</div>
+      <div className="card-head"><h2 id="tools-h">{title}</h2>{menu}</div>
       <div className="tool-grid">
         {TOOLS.map((t) => (
           <a key={t.name} className="glass tool" href={t.href} target="_blank" rel="noreferrer">
@@ -534,7 +534,7 @@ export default function App({ me }) {
   };
   const back = () => history.back();
   // The overview (homepage) holds only Resources and To-dos; the other cards live on their own pages.
-  const ON_OVERVIEW = ['resources']; // 2026-12-03: calendar and to-dos hidden for now (the user); add 'calendar' back first once dates exist
+  const ON_OVERVIEW = ['pinned', 'resources', 'tools']; // 2026-12-03 (the user): Pinned, then Shared in DesignTales, then external tools. Overview order follows `blocks`. // 2026-12-03: calendar and to-dos hidden for now (the user); add 'calendar' back first once dates exist
   const visible = (k) => (view === 'overview' ? ON_OVERVIEW.includes(k) : view === k);
   const openDay = (key) => setPanel((cur) => (cur?.type === 'day' && cur.key === key ? null : { type: 'day', key }));
   const showDay = (key) => setPanel({ type: 'day', key });
@@ -613,11 +613,14 @@ export default function App({ me }) {
     ...TOOLS.map((t) => ({ id: 'tool:' + t.name, group: 'Tools', label: t.name, hint: 'Opens in a new tab', onPick: () => window.open(t.href, '_blank', 'noreferrer') })),
   ], [todos]);
 
+  // the pinned files, as their own shelf on the overview (above the shared files)
+  const pinnedFiles = RESOURCES.filter((r) => pinned.includes('res:' + r.name));
   const blocks = [
+    ['pinned', pinnedFiles.length > 0 && <FileManager files={pinnedFiles} title="Pinned" label="Pinned" selected={panel?.type === 'resource' ? panel.item.name : null} onSelect={showResource} compact />],
     ['calendar', <Calendar big={view === 'calendar'} todayKey={todayKey} onOpenDay={openDay} selectedKey={panel?.type === 'day' ? panel.key : null} />],
     ['resources', <FileManager files={RESOURCES} selected={panel?.type === 'resource' ? panel.item.name : null} onSelect={showResource} compact={view === 'overview'} flat={view === 'resources'} />],
     ['todos', <Todos todos={todos} setTodos={setTodos} query="" />],
-    ['tools', <Tools menu={menuFor('tools')} />],
+    ['tools', <Tools menu={menuFor('tools')} title={view === 'overview' ? 'External tools' : 'Bookmarked tools'} />],
   ];
 
   const inspectorOpen = !!panel;
@@ -647,7 +650,7 @@ export default function App({ me }) {
           {view === 'anatomy' && <Block id="blk-anatomy" title="Type anatomy" desc="The named parts of a letter, measured from the live font. Pick a term to see it drawn." wide><TypeAnatomy query="" selected={anatomyTerm} onSelect={setAnatomyTerm} /></Block>}
           {view === 'inputs' && <Block id="blk-inputs" title="Input playground" desc="Every input in one place. Change the settings and the preview updates." wide><InputPlayground query="" /></Block>}
           {/* Tools and the lobby are apps, not articles: their panels sit straight in the column. */}
-          {!isSession && !['elements', 'anatomy', 'inputs', 'recordings', 'timeline', 'notfound'].includes(view) && blocks.filter(([k]) => visible(k)).map(([k, node]) => (
+          {!isSession && !['elements', 'anatomy', 'inputs', 'recordings', 'timeline', 'notfound'].includes(view) && blocks.filter(([k, node]) => node && visible(k)).map(([k, node]) => (
             <div key={k} className="ws-app-panel" id={'blk-' + k}>{node}</div>
           ))}
         </div>

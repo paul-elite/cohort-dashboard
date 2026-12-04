@@ -50,7 +50,7 @@ const FOR = [
 export default function Article() {
   useEffect(() => { document.title = 'Design Tales 3.0 · Building Better Software with AI · Paul Elite'; }, []);
   // links in the text: on each hover the underline grows, left to right, in a colour picked at random from the logo
-  const pick = (e) => { const a = e.target.closest('.dt-article p a, .dt-article li a'); if (a) a.style.setProperty('--u', LOGO[Math.floor(Math.random() * LOGO.length)]); };
+  const pick = (e) => { const a = e.target.closest('.dt-article p a, .dt-article li a'); if (a && a.closest('.dt-toc')) return; if (a) a.style.setProperty('--u', LOGO[Math.floor(Math.random() * LOGO.length)]); };
   return (
     <main className="ar dt">
       <div className="ar-topbar dt-top">
@@ -79,7 +79,7 @@ export default function Article() {
 
           <h2 id="scope">Scope of work</h2>
           <p>The programme covers these six topics. There is a more detailed table of contents on <a href="/timeline">the cohort timeline</a>.</p>
-          <ol className="dt-toc">{TOPICS.map((t, i) => <li key={t.id}><a href={'#' + t.id}><span>{String(i + 1).padStart(2, '0')}</span>{t.name}</a></li>)}</ol>
+          <ol className="dt-toc">{TOPICS.map((t, i) => <li key={t.id}><a href={'#' + t.id}><span>{String(i + 1).padStart(2, '0')}</span><span className="dt-toc-t">{t.name}</span></a></li>)}</ol>
 
           {TOPICS.map(({ id, name, img, body }, i) => (
             <section key={id} id={id} className="dt-topic">
@@ -92,6 +92,12 @@ export default function Article() {
           <h2 id="for">Who is this for?</h2>
           <p>Anyone looking to build software products, or make design artifacts, with AI. More precisely:</p>
           <ul className="dt-for">{FOR.map(([icon, a, b]) => <li key={a}><span className="dt-for-ico" aria-hidden="true"><HugeiconsIcon icon={icon} size={18} strokeWidth={1.6} /></span><span><strong>{a}</strong> {b}</span></li>)}</ul>
+
+          <section className="dt-boss" aria-labelledby="boss">
+            <h2 id="boss">A letter for your boss</h2>
+            <p>Many companies have a training budget and are glad to spend it on something their team will use. Fill in a few details and a letter asking your employer to cover the cohort writes itself, with the dates and price already in it. Copy it, or open it straight in your email.</p>
+            <a href="/letter" className="dt-btn ghost"><Roll>Write the letter</Roll></a>
+          </section>
 
           <h2 id="next">Next steps</h2>
           <dl className="dt-facts">

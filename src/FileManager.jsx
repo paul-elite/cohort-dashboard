@@ -44,7 +44,7 @@ function save(key, value) {
 const fullDate = (iso) => (iso ? new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '');
 const openFile = (f) => { if (f.href && f.href !== '#') window.open(f.href, '_blank', 'noreferrer'); };
 
-export default function FileManager({ files, selected, onSelect, compact = false, flat = false }) {
+export default function FileManager({ files, selected, onSelect, compact = false, flat = false, title, label = 'Resources' }) {
   const [savedView, setView] = useState(() => load('cohort-fm-view-v2', 'grid'));
   // the Overview always shows icons, with no list/icon switch (the user, 2026-12-03)
   const view = compact ? 'grid' : savedView;
@@ -142,10 +142,10 @@ export default function FileManager({ files, selected, onSelect, compact = false
   );
 
   return (
-    <section className={(flat || compact ? 'fm flat' : 'card fm') + (compact ? ' compact' : '')} aria-label="Resources">
+    <section className={(flat || compact ? 'fm flat' : 'card fm') + (compact ? ' compact' : '')} aria-label={label}>
       <div className="fm-bar">
         <div className="fm-loc">
-          <span className="fm-title">Shared in {COHORT.name}</span>
+          <span className="fm-title">{title || `Shared in ${COHORT.name}`}</span>
         </div>
         <div className="fm-tools">
           {/* the Overview shows no kind filter or sort (the user, 2026-12-03): only the view switch */}
