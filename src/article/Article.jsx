@@ -123,8 +123,8 @@ export default function Article() {
           <section className="dt-boss" aria-labelledby="boss">
             <h2 id="boss">A letter for your boss</h2>
             <p>Many companies have a training budget and are glad to spend it on something their team will use. Fill in a few details and a letter asking your employer to cover the cohort writes itself, with the dates and price already in it. Copy it, or open it straight in your email.</p>
+            <a href="/letter" className="dt-btn white"><Roll>Write the letter</Roll></a>
           </section>
-          <div className="dt-cta"><a href="/letter" className="dt-btn ghost"><Roll>Write the letter</Roll></a></div>
 
           <section className="dt-next" aria-labelledby="next">
             <h2 id="next">Next steps</h2>

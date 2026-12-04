@@ -435,3 +435,9 @@
 .ar-article .dt-toc a { line-height: 27px !important; }
 /* byline: a tighter gap between the name and the date (14 → 8px) */
 .dt .dt-by { gap: 8px !important; }
+
+/* the letter card's button sits inside the yellow card, white (the user, 2026-12-04: "let the cta for this be in the div and a white button") */
+.ar-article .dt-boss { margin-bottom: 2.4em; }
+.dt-boss .dt-btn.white { justify-self: start; margin-top: 10px; background: #fff !important; color: #111 !important; box-shadow: 0 1px 2px rgba(60, 40, 0, .12); }
+.dt-boss .dt-btn.white:hover, .dt-boss .dt-btn.white:focus-visible { background: #111 !important; color: #fff !important; }
+.dt-boss .dt-btn.white:active { transform: scale(.97); }
