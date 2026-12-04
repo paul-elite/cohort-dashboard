@@ -2,7 +2,8 @@ import React, { useEffect } from 'react';
 import '../guide/guide.css';
 import './article.css';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { PenTool03Icon, Rocket01Icon, SourceCodeIcon, Plant02Icon, AiChat02Icon, ComponentIcon, Package01Icon, AiBrain01Icon, MotionIcon, MagicWand01Icon } from '@hugeicons/core-free-icons';
+import { PenTool03Icon, Rocket01Icon, SourceCodeIcon, Plant02Icon, AiChat02Icon, ComponentIcon, Package01Icon, AiBrain01Icon, MotionIcon, MagicWand01Icon, TextFontIcon, Rocket01Icon as LiveIcon, WorkflowSquare01Icon, Money03Icon, Pdf01Icon, ArrowUpRight01Icon, Download04Icon } from '@hugeicons/core-free-icons';
+import { BOOKS } from '../guide/books.js';
 
 /* The front page (the user, 2026-12-03): the "Design Tales — Building Better Software with AI" article from
    elitethedev.substack.com, in the handbooks' article template, with its six illustrations: the user's own
@@ -43,6 +44,16 @@ const TOPICS = [
     'How much you achieve with AI is directly proportional to your workflow. Which tools should you use when? What inputs should you give the agent to get the most out of it? How do you direct the agent? These are a few of the questions we answer in the cohort.',
     'Discover how to bring AI into your everyday design process, from research and ideation to prototyping, execution and delivery, making your workflow faster and more efficient.',
     'Above all, you will learn what good design is and how good design should work.'] },
+];
+
+/* Free resources (the user, 2026-12-04: "a section where users can consume free resources ... Resources as the
+   title"): every handbook (src/guide/books.js, read free at its own address) and the typography cheat sheets. */
+const BOOK_ICON = { typography: TextFontIcon, 'design-systems': ComponentIcon, 'designing-with-ai': MagicWand01Icon, 'figma-to-live': LiveIcon, automations: WorkflowSquare01Icon, 'getting-paid': Money03Icon, 'ai-literacy': AiBrain01Icon };
+const SHEETS = [
+  ['Scale and rhythm', 'Ratios, sizes, line heights and spacing on one page.', '/guides/scale-and-rhythm-cheat-sheet.pdf'],
+  ['Type review checklist', 'Twenty-four checks for an AI-built page.', '/guides/type-review-checklist.pdf'],
+  ['Naming type', 'The families of typefaces and the words to ask for them by.', '/guides/naming-type-cheat-sheet.pdf'],
+  ['Ligatures, small caps, drop caps', 'The finishing touches, with the CSS for each.', '/guides/finishing-touches-cheat-sheet.pdf'],
 ];
 
 const FOR = [
@@ -138,6 +149,27 @@ export default function Article() {
           <div className="dt-cta">
             <a href={JOIN} className="dt-btn"><Roll>Join the cohort</Roll></a>
           </div>
+          <section className="dt-res" aria-labelledby="resources">
+            <h2 id="resources">Resources</h2>
+            <p>Free to read, whether or not you join. Seven handbooks and four cheat sheets from the cohort.</p>
+            <ul className="dt-res-list">
+              {BOOKS.map((b) => (
+                <li key={b.slug}><a href={b.paths[0]}>
+                  <span className="dt-res-ico" aria-hidden="true"><HugeiconsIcon icon={BOOK_ICON[b.slug] || TextFontIcon} size={16} strokeWidth={1.6} /></span>
+                  <span className="dt-res-t"><strong>{b.name}</strong><span>{b.line}</span></span>
+                  <span className="dt-res-k">Handbook<HugeiconsIcon icon={ArrowUpRight01Icon} size={14} strokeWidth={1.8} aria-hidden="true" /></span>
+                </a></li>
+              ))}
+              {SHEETS.map(([t, d, href]) => (
+                <li key={href}><a href={href} target="_blank" rel="noopener">
+                  <span className="dt-res-ico" aria-hidden="true"><HugeiconsIcon icon={Pdf01Icon} size={16} strokeWidth={1.6} /></span>
+                  <span className="dt-res-t"><strong>{t}</strong><span>{d}</span></span>
+                  <span className="dt-res-k">PDF<HugeiconsIcon icon={Download04Icon} size={14} strokeWidth={1.8} aria-hidden="true" /></span>
+                </a></li>
+              ))}
+            </ul>
+          </section>
+
           <p className="ar-end">See you in class <span className="dt-emoji" role="img" aria-label="teacher">👨‍🏫</span></p>
         </article>
       </div>
