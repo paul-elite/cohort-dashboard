@@ -1,6 +1,8 @@
 import React, { useEffect } from 'react';
 import '../guide/guide.css';
 import './article.css';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { PenTool03Icon, Rocket01Icon, SourceCodeIcon, Plant02Icon } from '@hugeicons/core-free-icons';
 
 /* The front page (the user, 2026-12-03): the "Design Tales — Building Better Software with AI" article from
    elitethedev.substack.com, in the handbooks' article template, with its six illustrations: the user's own
@@ -10,6 +12,8 @@ import './article.css';
 const JOIN = 'https://selar.com/7x516z4bo7';
 const LAST = 'https://elitethedev.substack.com/p/what-does-it-even-mean-to-be-a-designer';
 // the Design Tales wordmark's colours (public/brand/designtales.svg)
+// a button label that rolls up out of the button and back in from below on hover (article.css .dt-roll)
+const Roll = ({ children }) => <span className="dt-roll"><span>{children}</span><span aria-hidden="true">{children}</span></span>;
 const LOGO = ['#008FFF', '#009E85', '#00AC3A', '#9976F2', '#99C243', '#9A7582', '#C472FC', '#FBA523', '#FE5722', '#FF4D8C'];
 
 const TOPICS = [
@@ -37,10 +41,10 @@ const TOPICS = [
 ];
 
 const FOR = [
-  ['UI/UX & Product Designers', 'looking to move beyond designing screens and understand the entire product-building process.'],
-  ['No-Code & Indie Hackers', 'interested in turning ideas into working products with AI-powered tools.'],
-  ['Developers & Builders', 'who want a stronger grasp of design principles, creative direction and product thinking.'],
-  ['Aspiring Designers', 'looking to build the right foundations and understand what it means to design in an AI-first world.'],
+  [PenTool03Icon, 'UI/UX & Product Designers', 'looking to move beyond designing screens and understand the entire product-building process.'],
+  [Rocket01Icon, 'No-Code & Indie Hackers', 'interested in turning ideas into working products with AI-powered tools.'],
+  [SourceCodeIcon, 'Developers & Builders', 'who want a stronger grasp of design principles, creative direction and product thinking.'],
+  [Plant02Icon, 'Aspiring Designers', 'looking to build the right foundations and understand what it means to design in an AI-first world.'],
 ];
 
 export default function Article() {
@@ -55,7 +59,7 @@ export default function Article() {
           <a href="/timeline">Timeline</a>
           <a href="/register">Programme</a>
           <a href="/dashboard">Dashboard</a>
-          <a href={JOIN} className="dt-join">Join the cohort</a>
+          <a href={JOIN} className="dt-join"><Roll>Join the cohort</Roll></a>
         </nav>
       </div>
       <div className="ar-wrap">
@@ -87,7 +91,7 @@ export default function Article() {
 
           <h2 id="for">Who is this for?</h2>
           <p>Anyone looking to build software products, or make design artifacts, with AI. More precisely:</p>
-          <ul className="dt-for">{FOR.map(([a, b]) => <li key={a}><strong>{a}</strong> {b}</li>)}</ul>
+          <ul className="dt-for">{FOR.map(([icon, a, b]) => <li key={a}><span className="dt-for-ico" aria-hidden="true"><HugeiconsIcon icon={icon} size={18} strokeWidth={1.6} /></span><span><strong>{a}</strong> {b}</span></li>)}</ul>
 
           <h2 id="next">Next steps</h2>
           <dl className="dt-facts">
@@ -97,7 +101,7 @@ export default function Article() {
             <div><dt>Early access</dt><dd>33% off, until Saturday 6 December 2026</dd></div>
           </dl>
           <div className="dt-cta">
-            <a href={JOIN} className="dt-btn">Join the cohort</a>
+            <a href={JOIN} className="dt-btn"><Roll>Join the cohort</Roll></a>
           </div>
           <p className="ar-end">See you in class 👨‍🏫</p>
         </article>

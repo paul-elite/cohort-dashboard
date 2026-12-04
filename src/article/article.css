@@ -248,3 +248,21 @@
 .ar-article.dt-article .dt-topic h3 { font-size-adjust: ex-height 0.52; }
 /* titles at 500, not 600 (user, 2026-12-03) */
 .ar-article.dt-article :is(h2, h3) { font-weight: 500 !important; }
+
+/* "Who is this for?": an icon per kind of person (Hugeicons) instead of bullets (user, 2026-12-03) */
+.ar-article ul.dt-for { list-style: none; padding: 0; margin: 1em 0; display: grid; gap: 14px; }
+.ar-article ul.dt-for li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 12px; align-items: start; margin: 0; padding: 0; }
+.ar-article ul.dt-for li::before { content: none !important; }
+.dt-for-ico { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; background: var(--card); color: var(--dark); }
+.ar-article ul.dt-for li > span:last-child { padding-top: 6px; }
+
+/* buttons (user, 2026-12-03): on hover the label rolls up behind the button's top edge and comes back in from
+   below, while the button turns the logo's yellow with black text */
+.dt-roll { display: inline-grid; overflow: hidden; height: 1.25em; line-height: 1.25em; vertical-align: middle; }
+.dt-roll > span { grid-area: 1 / 1; display: block; transition: transform 380ms cubic-bezier(.65, 0, .35, 1); }
+.dt-roll > span:last-child { transform: translateY(110%); }
+:is(.dt-join, .dt-btn):hover .dt-roll > span:first-child, :is(.dt-join, .dt-btn):focus-visible .dt-roll > span:first-child { transform: translateY(-110%); }
+:is(.dt-join, .dt-btn):hover .dt-roll > span:last-child, :is(.dt-join, .dt-btn):focus-visible .dt-roll > span:last-child { transform: translateY(0); }
+.dt-nav .dt-join, .dt-btn { transition: background-color 280ms ease, color 280ms ease, transform 150ms ease-out !important; }
+.dt-nav .dt-join:hover, .dt-nav .dt-join:focus-visible, .dt-btn:not(.ghost):hover, .dt-btn:not(.ghost):focus-visible { background: #FBA523 !important; color: #111 !important; }
+@media (prefers-reduced-motion: reduce) { .dt-roll > span { transition: none; } }
