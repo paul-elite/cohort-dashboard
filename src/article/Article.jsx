@@ -1,9 +1,10 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import '../guide/guide.css';
 import './article.css';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { PenTool03Icon, Rocket01Icon, SourceCodeIcon, Plant02Icon, AiChat02Icon, ComponentIcon, Package01Icon, AiBrain01Icon, MotionIcon, MagicWand01Icon, TextFontIcon, Rocket01Icon as LiveIcon, WorkflowSquare01Icon, Money03Icon, Pdf01Icon, ArrowUpRight01Icon, Download04Icon } from '@hugeicons/core-free-icons';
-import { BOOKS } from '../guide/books.js';
+import { PenTool03Icon, Rocket01Icon, SourceCodeIcon, Plant02Icon, AiChat02Icon, ComponentIcon, Package01Icon, AiBrain01Icon, MotionIcon, MagicWand01Icon } from '@hugeicons/core-free-icons';
+import { supabase } from '../supabase.js';
+import { relativeTime } from '../data.js';
 
 /* The front page (the user, 2026-12-03): the "Design Tales — Building Better Software with AI" article from
    elitethedev.substack.com, in the handbooks' article template, with its six illustrations: the user's own
@@ -46,15 +47,37 @@ const TOPICS = [
     'Above all, you will learn what good design is and how good design should work.'] },
 ];
 
-/* Free resources (the user, 2026-12-04: "a section where users can consume free resources ... Resources as the
-   title"): every handbook (src/guide/books.js, read free at its own address) and the typography cheat sheets. */
-const BOOK_ICON = { typography: TextFontIcon, 'design-systems': ComponentIcon, 'designing-with-ai': MagicWand01Icon, 'figma-to-live': LiveIcon, automations: WorkflowSquare01Icon, 'getting-paid': Money03Icon, 'ai-literacy': AiBrain01Icon };
-const SHEETS = [
-  ['Scale and rhythm', 'Ratios, sizes, line heights and spacing on one page.', '/guides/scale-and-rhythm-cheat-sheet.pdf'],
-  ['Type review checklist', 'Twenty-four checks for an AI-built page.', '/guides/type-review-checklist.pdf'],
-  ['Naming type', 'The families of typefaces and the words to ask for them by.', '/guides/naming-type-cheat-sheet.pdf'],
-  ['Ligatures, small caps, drop caps', 'The finishing touches, with the CSS for each.', '/guides/finishing-touches-cheat-sheet.pdf'],
-];
+/* Resources (the user, 2026-12-04: "the resources panel should look exactly like the way it looks on the cohort
+   dashboard"): the dashboard's "Shared in DesignTales" files, read from the same table (published rows, in the order
+   set in Admin), drawn as the dashboard's Overview draws them: an icon grid of covers, name, and when it was added.
+   Add or remove a file in Admin and it changes in both places. */
+const COVERS = new Set(['directing-type', 'ai-literacy']);
+const ART = { recording: '/icons/recording.svg', font: '/icons/font.svg', audio: '/icons/audio.svg', zip: '/icons/zip.svg', book: '/icons/book.svg' };
+const artOf = (f) => (COVERS.has(f.id) ? `/icons/cover-${f.id}.svg` : ART[f.icon] || ART.zip);
+function Resources() {
+  const [files, setFiles] = useState(null);
+  useEffect(() => {
+    supabase.from('resources').select('id, name, kind, icon, href, added_at').eq('published', true).order('position').order('added_at', { ascending: false })
+      .then(({ data }) => setFiles(data || []));
+  }, []);
+  if (!files || !files.length) return null;
+  return (
+    <section className="dt-fm" aria-labelledby="resources">
+      <div className="dt-fm-bar"><h2 id="resources" className="dt-fm-title">Resources</h2></div>
+      <ul className="dt-fm-grid">
+        {files.map((f) => (
+          <li key={f.id}>
+            <a className="dt-fm-tile" href={f.href || '#'}>
+              <span className="dt-fm-art"><img src={artOf(f)} width="100" height="139" alt="" /></span>
+              <span className="dt-fm-name">{f.name}</span>
+              <span className="dt-fm-meta">{relativeTime(f.added_at)}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
 
 const FOR = [
   [PenTool03Icon, 'UI/UX & Product Designers', 'looking to move beyond designing screens and understand the entire product-building process.'],
@@ -149,26 +172,7 @@ export default function Article() {
           <div className="dt-cta">
             <a href={JOIN} className="dt-btn"><Roll>Join the cohort</Roll></a>
           </div>
-          <section className="dt-res" aria-labelledby="resources">
-            <h2 id="resources">Resources</h2>
-            <p>Free to read, whether or not you join. Seven handbooks and four cheat sheets from the cohort.</p>
-            <ul className="dt-res-list">
-              {BOOKS.map((b) => (
-                <li key={b.slug}><a href={b.paths[0]}>
-                  <span className="dt-res-ico" aria-hidden="true"><HugeiconsIcon icon={BOOK_ICON[b.slug] || TextFontIcon} size={16} strokeWidth={1.6} /></span>
-                  <span className="dt-res-t"><strong>{b.name}</strong><span>{b.line}</span></span>
-                  <span className="dt-res-k">Handbook<HugeiconsIcon icon={ArrowUpRight01Icon} size={14} strokeWidth={1.8} aria-hidden="true" /></span>
-                </a></li>
-              ))}
-              {SHEETS.map(([t, d, href]) => (
-                <li key={href}><a href={href} target="_blank" rel="noopener">
-                  <span className="dt-res-ico" aria-hidden="true"><HugeiconsIcon icon={Pdf01Icon} size={16} strokeWidth={1.6} /></span>
-                  <span className="dt-res-t"><strong>{t}</strong><span>{d}</span></span>
-                  <span className="dt-res-k">PDF<HugeiconsIcon icon={Download04Icon} size={14} strokeWidth={1.8} aria-hidden="true" /></span>
-                </a></li>
-              ))}
-            </ul>
-          </section>
+          <Resources />
 
           <p className="ar-end">See you in class <span className="dt-emoji" role="img" aria-label="teacher">👨‍🏫</span></p>
         </article>

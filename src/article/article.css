@@ -442,30 +442,21 @@
 .dt-boss .dt-btn.white:hover, .dt-boss .dt-btn.white:focus-visible { background: #111 !important; color: #fff !important; }
 .dt-boss .dt-btn.white:active { transform: scale(.97); }
 
-/* Resources (2026-12-04): free handbooks and cheat sheets in a white card, like Next steps; rows run edge to edge */
-.dt-res { margin: 3em 0 0; padding: 22px 0 6px; border-radius: 14px; background: #fff; box-shadow: 0 0 0 1px var(--line); }
-.ar-article .dt-res > h2 { margin: 0 24px !important; }
-.ar-article .dt-res > p { margin: 4px 24px 14px; color: var(--ink); }
-.ar-article ul.dt-res-list { list-style: none; margin: 0; padding: 0; }
-.ar-article ul.dt-res-list li { margin: 0; padding: 0; border-top: 1px solid var(--line); }
-.ar-article ul.dt-res-list li::before, .ar-article ul.dt-res-list li::marker { content: none !important; }
-.ar-article .dt-res-list a { display: flex; align-items: center; gap: 12px; padding: 12px 24px; color: var(--dark); text-decoration: none !important; background-image: none !important; transition: background-color 150ms ease; }
-.ar-article .dt-res-list a:hover, .ar-article .dt-res-list a:focus-visible { background: color-mix(in srgb, #FBA523 10%, #fff); }
-.ar-article .dt-res-list li:last-child a { border-radius: 0 0 14px 14px; }
-.dt-res-ico { flex: none; display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: var(--card); color: var(--dark); }
-.dt-res-ico svg { display: block; }
-.dt-res-t { flex: 1; min-width: 0; display: grid; gap: 1px; }
-.ar-article .dt-res-t strong { font-weight: 500; font-size: 15px; line-height: 1.35; color: var(--dark); }
-.ar-article .dt-res-t span { font-size: 13.5px; line-height: 1.4; color: var(--dim); text-wrap: pretty; }
-.dt-res-k { flex: none; display: inline-flex; align-items: center; gap: 4px; font-size: 12px; line-height: 1; color: var(--dim); }
-.dt-res-k svg { transition: transform 150ms ease-out; }
-.dt-res-list a:hover .dt-res-k svg { transform: translate(1px, -1px); }
-.dt-res + .ar-end { margin-top: 2.4em; }
-@media (max-width: 560px) { .dt-res-k { font-size: 0; gap: 0; } }
-@media (prefers-reduced-motion: reduce) { .dt-res-k svg { transition: none; } }
-/* the letter button in the logo's teal-green, the logo green that holds up best on the yellow card (user, 2026-12-04) */
-.dt-boss .dt-btn.white { background: #009E85 !important; color: #fff !important; box-shadow: 0 1px 2px rgba(0, 60, 50, .2); }
-.dt-boss .dt-btn.white:hover, .dt-boss .dt-btn.white:focus-visible { background: color-mix(in srgb, #009E85, #000 22%) !important; color: #fff !important; }
-/* the letter button in the green of the logo's top "e" (user, 2026-12-04: "lets use the green from the top e") */
-.dt-boss .dt-btn.white { background: #00AC3A !important; box-shadow: 0 1px 2px rgba(0, 70, 20, .2); }
-.dt-boss .dt-btn.white:hover, .dt-boss .dt-btn.white:focus-visible { background: color-mix(in srgb, #00AC3A, #000 22%) !important; }
+/* Resources (2026-12-04): the dashboard's Overview file panel, copied from workspace.css (.fm.flat.compact):
+   title 18px/500, a grid of 100×139 covers with the name and when it was added; hover lifts nothing, only tints */
+.dt-fm { margin: 3em 0 0; font-family: var(--sans); }
+.dt-fm-bar { padding: 0 4px 16px 12px; }
+.ar-article.dt-article h2.dt-fm-title { margin: 0 !important; font-family: var(--sans) !important; font-size: 18px !important; font-size-adjust: none; font-weight: 500 !important; line-height: 27px !important; letter-spacing: -0.18px; color: #18191B !important; }
+.ar-article ul.dt-fm-grid { list-style: none; margin: 0; padding: 10px 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 4px; }
+.ar-article ul.dt-fm-grid li { margin: 0; padding: 0; }
+.ar-article ul.dt-fm-grid li::before, .ar-article ul.dt-fm-grid li::marker { content: none !important; }
+.ar-article a.dt-fm-tile { display: flex; flex-direction: column; align-items: center; padding: 14px 6px 10px; border-radius: 10px; text-align: center; text-decoration: none !important; background-image: none !important; color: inherit; transition: background-color 150ms ease; }
+.ar-article a.dt-fm-tile:hover { background: rgba(0, 0, 0, 0.035); }
+.ar-article a.dt-fm-tile:active { transform: scale(.98); }
+.ar-article a.dt-fm-tile:focus-visible { outline: 2px solid rgba(0, 143, 255, 0.45); outline-offset: -2px; }
+.dt-fm-art { height: 140px; display: flex; align-items: flex-end; filter: drop-shadow(0 0.2px 0.3px rgba(0, 0, 0, 0.66)); }
+.dt-fm-art img { display: block; width: 100px; height: 139px; }
+.ar-article .dt-fm-name { max-width: 100%; margin-top: 6px; padding: 1px 6px; font-size: 14px; line-height: 18px; letter-spacing: normal; color: #2E3238; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ar-article .dt-fm-meta { margin-top: 2px; font-size: 12px; line-height: 16px; letter-spacing: normal; color: #737A84; }
+.dt-fm + .ar-end { margin-top: 2.4em; }
+@media (max-width: 560px) { .ar-article ul.dt-fm-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
