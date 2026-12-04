@@ -908,3 +908,5 @@ html:has(.ar) {
 .ar .ar-back.ar-logo:active { transform: scale(.97); }
 /* the wordmark sits at the same height on every page (14px from the top), not 81px down (user, 2026-12-03) */
 .ar-topbar:has(.ar-logo) { top: 14px !important; }
+/* one underline weight across the site's pages (2026-12-04): 1.5px */
+.ar-article a { text-decoration-thickness: 1.5px; }

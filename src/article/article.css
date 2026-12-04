@@ -524,3 +524,10 @@ html:has(.dt) { scroll-behavior: smooth; }
 }
 @media (hover: none) { .dt-peek-card { display: none; } }
 @media (prefers-reduced-motion: reduce) { .dt-peek-card { transform: translateX(-50%); transition: opacity 120ms ease-out; } }
+/* one underline weight everywhere (user, 2026-12-04): 1.5px, between the light 1px and the strong 2px. Resting
+   underlines, the coloured hover lines on text links, the topic list and the byline all share it. */
+.ar-article a, .dt-article :is(p, li) a, .dt-author:hover { text-decoration-thickness: 1.5px !important; }
+.dt-article :is(p, li) a { background-size: 0% 1.5px !important; }
+.dt-article :is(p, li) a:hover, .dt-article :is(p, li) a:focus-visible { background-size: 100% 1.5px !important; }
+.ar-article .dt-toc a .dt-toc-t { background-size: 0% 1.5px !important; }
+.ar-article .dt-toc a:hover .dt-toc-t, .ar-article .dt-toc a:focus-visible .dt-toc-t { background-size: 100% 1.5px !important; }
