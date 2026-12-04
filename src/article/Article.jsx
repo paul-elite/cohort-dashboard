@@ -78,7 +78,7 @@ export default function Article() {
           <p>You will learn how to create and maintain your first, or next, software product to industry standard.</p>
 
           <h2 id="scope">Scope of work</h2>
-          <p>The programme covers these six topics. There is a more detailed table of contents on <a href="/timeline">the cohort timeline</a>.</p>
+          <p className="dt-balance">The programme covers these six topics. There is a more detailed table of contents on <a href="/timeline">the cohort timeline</a>.</p>
           <ol className="dt-toc">{TOPICS.map((t) => <li key={t.id}><a href={'#' + t.id}><span className="dt-toc-ico" aria-hidden="true"><HugeiconsIcon icon={t.icon} size={16} strokeWidth={1.6} /></span><span className="dt-toc-t">{t.name}</span></a></li>)}</ol>
 
           {TOPICS.map(({ id, name, img, body }, i) => (

@@ -312,3 +312,9 @@
 
 /* serif in body text: italic again, a little tighter (user, 2026-12-03) */
 .ar-article.dt-article :is(p, li) :is(em, i) { font-style: italic !important; font-synthesis: style; letter-spacing: -0.5px; }
+.dt-balance { text-wrap: balance; }
+/* topic list flush with the text's left edge */
+.ar-article ol.dt-toc { padding-left: 0 !important; margin-left: 0 !important; }
+.ar-article ol.dt-toc li { padding-left: 0 !important; margin-left: 0 !important; list-style: none; }
+.ar-article ol.dt-toc li::before, .ar-article ol.dt-toc li::marker { content: none !important; }
+.ar-article p.dt-balance { text-wrap: balance !important; }
