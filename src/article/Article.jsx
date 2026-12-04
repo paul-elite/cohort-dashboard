@@ -158,7 +158,7 @@ export default function Article() {
           <DotBand />
           <section className="dt-boss" aria-labelledby="boss">
             <h2 id="boss">A letter for your boss</h2>
-            <p>Many companies have a training budget and are glad to spend it on something their team will use. Fill in a few details and a letter asking your employer to cover the cohort writes itself, with the dates and price already in it. Copy it, or open it straight in your email.</p>
+            <p>Many companies have a training budget and are glad to spend it on something their team will use. Add your name and you get a letter from me asking your employer to cover the cohort, with the dates and what it covers already in it. Copy it, or open it straight in your email.</p>
             <a href="/letter" className="dt-btn white"><Roll>Write the letter</Roll></a>
           </section>
 

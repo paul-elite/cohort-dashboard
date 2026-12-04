@@ -347,8 +347,8 @@ export default function Guide({ book, slug }) {
           </section>}
 
           {slug === 'ai-literacy'
-            ? <p className="ar-end">Shared in <a href="/dashboard">DesignTales</a>. Next, the <a href="/#handbooks">six handbooks</a> of the AI for Designers cohort.</p>
-            : <p className="ar-end">Written for the <a href="/">AI for Designers</a> cohort, one of <a href="/#handbooks">six handbooks</a>. <a href="/#join">Join it</a>.</p>}
+            ? <p className="ar-end"><a href="/">Design Tales 3.0</a></p>
+            : <p className="ar-end"><a href="/">Design Tales 3.0</a></p>}
         </article>
       </div>
     </main>

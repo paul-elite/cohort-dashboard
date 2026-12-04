@@ -1,70 +1,45 @@
 import Logo from '../Logo.jsx';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { supabase } from '../supabase.js';
-import { NAME, SECTIONS, DISCOUNT, SELAR } from '../register/copy.js';
+import { SELAR } from '../register/copy.js';
 import '../guide/guide.css';
 import './letter.css';
 
-/* A letter for your boss (the user, 2026-11-30: "lets have something like 'letter for your boss' from
-   animations.dev and aiforui"; neither site shows one while its course is closed, so this is our own). At
-   cohort.paulelite.com/letter, in the handbooks' article template: a few fields, and a letter asking an employer
-   to pay for the cohort that fills itself in as you type, with the cohort's real dates and price. Copy it, or
-   open it in your email. Everything it says about the cohort is read from the front page's own words (copy.js),
-   the admin's Settings and the price on Bachs, so it can't drift from what the page promises. */
+/* A letter for your boss (first made 2026-11-30, after animations.dev and aiforui). At cohort.paulelite.com/letter,
+   in the handbooks' article template. Since 2026-12-04 it asks only for the reader's name and the letter comes from
+   Paul to their employer, with Design Tales 3.0's dates and six topics. Copy it, or open it in your email. */
 
-// what an employer cares about: the work skills and the work you'd bring back. Left out on purpose: earning on
-// your own, finding employers, your own portfolio, and the class files (said in a sentence of their own)
-const outcomes = (SECTIONS.find((s) => s.id === 'programme')?.facts || []).filter(([a]) => !/^Earn/.test(a));
-const leaveWith = (SECTIONS.find((s) => s.title === 'Work, not notes.')?.list || []).filter((l) => !/employers|portfolio|prompts/i.test(l));
-const longDay = (k) => new Date(k + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-const money = (a, c) => { try { return new Intl.NumberFormat(c === 'NGN' ? 'en-NG' : 'en-US', { style: 'currency', currency: c, maximumFractionDigits: 0 }).format(Number(a)); } catch { return `${c} ${a}`; } };
+// the six topics, one line each in the article's terms (src/timeline/timeline.js holds the same scope)
+const SCOPE = [
+  ['Prompt Engineering', 'detailed prompts and the right context, so AI follows a design direction'],
+  ['Design Systems with AI', 'systems built for human and agent team members, for consistent results and less clean-up'],
+  ['Product Life Cycle', 'taking a product from idea to shipped: user feedback, integrations, deployment, Git, pricing and data'],
+  ['AI Literacy', 'how agents, tokens, skills, MCPs and SDKs work, where their limits lie, and building products with AI inside them'],
+  ['UI Motion and Presenting Work', 'meaningful animation, and presenting design decisions so their value is clear'],
+  ['Design Better with AI', 'AI across research, ideation, prototyping and delivery, and what good design is'],
+];
 
 export default function Letter() {
-  const [cohort, setCohort] = useState(() => {
-    const none = { name: NAME, start: null, close: null, price: '' };
-    try { return { ...none, ...JSON.parse(localStorage.getItem('cohort-front')) }; } catch { return none; }
-  });
-  const [price, setPrice] = useState('');
-  const [v, setV] = useState({ you: '', boss: '', team: '', why: '' });
-  const set = (k) => (e) => setV((o) => ({ ...o, [k]: e.target.value }));
+  const [you, setYou] = useState('');
+  useEffect(() => { document.title = 'A letter for your boss · Design Tales 3.0'; }, []);
 
-  useEffect(() => {
-    document.title = `A letter for your boss · ${cohort.name}`;
-    supabase.from('settings').select('programme_name, start_date, close_date, price').eq('id', 1).maybeSingle()
-      .then(({ data }) => { if (data) setCohort((o) => ({ ...o, name: data.programme_name || NAME, start: data.start_date || null, close: data.close_date || null, price: data.price || '' })); });
-    fetch('/api/pay/info').then((r) => r.json()).then((j) => {
-      const p = j.data;
-      if (!p?.ready) return;
-      const reg = DISCOUNT.regular[p.currency];
-      const now = money(p.amount, p.currency) + (reg && Number(p.amount) < reg ? ` (discounted from ${money(reg, p.currency)})` : '');
-      setPrice([now, ...(p.other || []).map((o) => money(o.amount, o.currency))].join(', or '));
-    }).catch(() => {});
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const cost = price || cohort.price || '[the price]';
-  const when = cohort.start ? `It starts on ${longDay(cohort.start)}` : 'The next cohort’s dates are on the course page';
-  const deadline = cohort.close ? `, and registration closes on ${longDay(cohort.close)}` : '';
-
+  // the letter comes from Paul, about the person who asks for it (the user, 2026-12-04: "the letter for boss should
+  // require only name and should come from me"). Dates and topics are the current cohort's; the fee is not
+  // written in, because it lives on the Selar page (with the early-access discount), which the letter links to.
   const letter = useMemo(() => {
-    const boss = v.boss.trim() || '[their name]';
-    const you = v.you.trim() || '[your name]';
-    const team = v.team.trim();
-    const why = v.why.trim() || `We’re using more AI in our design work, and I’d like to learn to do it properly rather than by trial and error, so that ${team ? `the ${team} team` : 'our team'} gets the benefit too.`;
+    const who = you.trim() || '[your name]';
+    const first = who.split(/\s+/)[0];
     return [
-      `Hi ${boss},`,
-      `I’d like to take ${cohort.name}, a two-week live cohort that teaches designers to design, build and automate with AI. I’m asking whether the company could cover the cost.`,
-      `Why it matters for us: ${why}`,
-      ['By the end of it I’ll be able to:', ...outcomes.map(([a, b]) => `- ${a}: ${b.charAt(0).toLowerCase()}${b.slice(1)}`)].join('\n'),
-      ['And I’ll come back with:', ...leaveWith.map((l) => `- ${l.charAt(0).toLowerCase()}${l.slice(1)}`)].join('\n'),
-      `I’ll share the prompts, workflows and templates from the course with ${team ? `the ${team} team` : 'the team'}, so it isn’t only me who benefits.`,
-      `The time: six live online sessions over two weeks (four classes and two practicals), plus assignments. ${when}${deadline}.`,
-      `The cost: ${cost} for the whole cohort, including the live sessions, assignment reviews, the community, six handbooks and a certificate of completion.`,
-      'The full programme is at https://cohort.paulelite.com. I’m happy to talk it through.',
-      `Thank you,\n${you}`,
+      'Hello,',
+      `I’m Paul Elite, and I run Design Tales, a live cohort for designers on building better software with AI. ${who} would like to join Design Tales 3.0 this December, and I’m writing to ask whether your company could cover the fee.`,
+      ['Over the two weeks we cover six topics:', ...SCOPE.map(([a, b]) => `- ${a}: ${b}`)].join('\n'),
+      `${first} will come back able to bring AI into everyday design work, from research and prototyping through to shipping, with workflows the rest of the team can pick up too.`,
+      'The time: six live online sessions from Wednesday 9 to Sunday 20 December 2026. Wednesdays are theory classes; on Saturdays and Sundays we build products live in session.',
+      `The fee and registration are here: ${SELAR}. Early access is 33% off until Saturday 6 December 2026.`,
+      'The full programme is at https://cohort.paulelite.com. If you have any questions, I’m happy to answer them.',
+      'Kind regards,\nPaul Elite\nDesign Tales · cohort.paulelite.com',
     ].join('\n\n');
-  }, [v, cohort, cost, when, deadline]);
-  const subject = `Request: ${cohort.name}${cohort.start ? `, starting ${longDay(cohort.start)}` : ''}`;
+  }, [you]);
+  const subject = `Design Tales 3.0, 9 to 20 December 2026${you.trim() ? ` · for ${you.trim()}` : ''}`;
 
   // copying, with a moment of "Copied"; where the clipboard isn't available the letter is selected instead
   const [copied, setCopied] = useState(false);
@@ -88,14 +63,11 @@ export default function Letter() {
       <div className="ar-wrap">
         <article className="ar-article lt">
           <h1 className="ar-title">A letter for your boss</h1>
-          <span className="ar-date">{cohort.name} · for when your company could pay</span>
-          <p>Many companies have a budget for training and are glad to spend it on something their team will use. Fill in the few details below and the letter writes itself, with the cohort’s dates and price already in it. Then copy it, or open it in your email, and change anything you like.</p>
+          <span className="ar-date">Design Tales 3.0 · for when your company could pay</span>
+          <p>Many companies have a budget for training and are glad to spend it on something their team will use. Add your name and you get a letter from me to your employer, with the cohort’s dates and what it covers already in it. Copy it, or open it in your email and send it on.</p>
 
           <form className="lt-fields" onSubmit={(e) => e.preventDefault()}>
-            <label><span>Your name</span><input value={v.you} onChange={set('you')} autoComplete="name" placeholder="Ada Obi" /></label>
-            <label><span>Your manager’s first name</span><input value={v.boss} onChange={set('boss')} placeholder="Tolu" /></label>
-            <label><span>Your team <em>(optional)</em></span><input value={v.team} onChange={set('team')} placeholder="product design" /></label>
-            <label className="lt-wide"><span>How it would help your work <em>(optional)</em></span><textarea value={v.why} onChange={set('why')} rows={3} placeholder="We’re about to redesign the onboarding, and I want to prototype it in code instead of handing over static screens." /></label>
+            <label className="lt-wide"><span>Your name</span><input value={you} onChange={(e) => setYou(e.target.value)} autoComplete="name" placeholder="Ada Obi" /></label>
           </form>
 
           <div className="lt-letter">
@@ -117,7 +89,7 @@ export default function Letter() {
             <div className="lt-body" ref={text}>{letter}</div>
           </div>
 
-          <p className="ar-end">Written for the <a href="/">{cohort.name}</a> cohort. <a href={SELAR}>Join it</a>.</p>
+          <p className="ar-end"><a href="/">Design Tales 3.0</a></p>
         </article>
       </div>
     </main>

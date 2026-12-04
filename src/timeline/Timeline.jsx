@@ -113,7 +113,7 @@ export default function Timeline() {
             ))}
           </ol>
 
-          <p className="ar-end">Part of the <a href="/">Design Tales 3.0</a> cohort. <a href="https://selar.com/7x516z4bo7">Join it</a>.</p>
+          <p className="ar-end"><a href="/">Design Tales 3.0</a></p>
         </article>
       </div>
     </main>
