@@ -30,9 +30,9 @@ export default function Letter() {
     const first = who.split(/\s+/)[0];
     return [
       'Hello,',
-      `I’m Paul Elite, and I run Design Tales, a live cohort for designers on building better software with AI. ${who} would like to join Design Tales 3.0 this December, and I’m writing to ask whether your company could cover the fee.`,
+      `I’m Paul Elite, and I run Design Tales, a live cohort on building better software with AI for designers, developers and anyone else who works on the product interface. ${who} would like to join Design Tales 3.0 this December, and I’m writing to ask whether your company could cover the fee.`,
       ['Over the two weeks we cover six topics:', ...SCOPE.map(([a, b]) => `- ${a}: ${b}`)].join('\n'),
-      `${first} will come back able to bring AI into everyday design work, from research and prototyping through to shipping, with workflows the rest of the team can pick up too.`,
+      `Whether ${first} designs, codes or does a bit of both, they will come back able to bring AI into their everyday work, from research and prototyping through to building and shipping, with workflows the rest of the team can pick up too.`,
       'The time: six live online sessions from Wednesday 9 to Sunday 20 December 2026. Wednesdays are theory classes; on Saturdays and Sundays we build products live in session.',
       `The fee is $80, or ₦100,000, and early access is 33% off until Sunday 6 December 2026. Registration is here: ${SELAR}.`,
       'The full programme is at https://cohort.paulelite.com. If you have any questions, I’m happy to answer them.',
