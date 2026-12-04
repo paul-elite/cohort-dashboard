@@ -74,3 +74,11 @@
 .ar-article .lr-cta p { margin: 0 0 14px; color: #3d3a33; }
 .lr-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
 .ar-article .lr-actions .lr-more { color: var(--ink); font-size: 14px; }
+/* dark mode */
+html[data-tone="neutral"] .lt-letter { background: #23211D; box-shadow: 0 0 0 1px rgba(240, 220, 170, .14), 0 10px 30px -18px rgba(0, 0, 0, .6); }
+html[data-tone="neutral"] .lt-head { color: rgba(255, 255, 255, .55); border-bottom-color: rgba(240, 220, 170, .12); }
+html[data-tone="neutral"] .lt-body { color: #D8D4CA; }
+html[data-tone="neutral"] .lt-foot { border-top-color: rgba(240, 220, 170, .12); }
+html[data-tone="neutral"] .lr-cta { background: #2A2722; }
+html[data-tone="neutral"] .ar-article .lr-cta p { color: #D8D4CA; }
+html[data-tone="neutral"] .lt-fields input { background: #23211D; color: #EDEAE2; border-color: rgba(240, 220, 170, .2); }

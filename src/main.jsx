@@ -66,7 +66,8 @@ else if (path === '' || guide || letter || letterFor || timeline) {
   {
     let saved = null;
     try { saved = localStorage.getItem('cohort-theme'); } catch { /* storage unavailable */ }
-    const dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+    // light unless the visitor has chosen dark with the switch (2026-12-04: "light mode should be the default not system")
+    const dark = saved === 'dark';
     document.documentElement.dataset.tone = dark ? 'neutral' : 'tint';
   }
   if (timeline) import('./timeline/Timeline.jsx').then(({ default: Timeline }) => root.render(<React.StrictMode><Timeline /></React.StrictMode>));

@@ -129,3 +129,9 @@
 .ar-article ol.tl-scope > li::marker { content: none; }
 .ar-article .tl-sc .tl-title { margin: 8px 0 6px; }
 .ar-article .tl-sc p { margin: 0 0 .7em; }
+/* dark mode */
+html[data-tone="neutral"] .tlc-has { background: #23211D; box-shadow: 0 0 0 1px rgba(240, 220, 170, .16); }
+html[data-tone="neutral"] .tlc-has:hover { box-shadow: 0 0 0 1px #EDEAE2; }
+html[data-tone="neutral"] .tlc-has.on { background: #EDEAE2; }
+html[data-tone="neutral"] .tlc-has.on .tlc-d, html[data-tone="neutral"] .tlc-has.on .tlc-title { color: #191815; }
+html[data-tone="neutral"] .tlc-has.on .tlc-tag { color: rgba(0, 0, 0, .55); }

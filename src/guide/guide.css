@@ -910,3 +910,35 @@ html:has(.ar) {
 .ar-topbar:has(.ar-logo) { top: 14px !important; }
 /* one underline weight across the site's pages (2026-12-04): 1.5px */
 .ar-article a { text-decoration-thickness: 1.5px; }
+
+/* ---------------------------------------------------------------------------------------------------------------
+   Dark mode for the public pages (the user, 2026-12-04: "implement a dark mode"). main.jsx sets data-tone="neutral"
+   on <html> when it's dark: the visitor's saved choice, else their system's. A warm near-black to match the cream. */
+html[data-tone="neutral"]:has(.ar), html[data-tone="neutral"]:has(.ar) body { background: #191815; color-scheme: dark; }
+html[data-tone="neutral"] .ar {
+  --dark: #EDEAE2;
+  --ink: #CFCBC0;
+  --dim: rgba(255, 255, 255, 0.62);
+  --line: rgba(240, 220, 170, 0.14);
+  --a: #191815;
+  --band: #191815;
+  --card: #23211D;
+  --fill: #d8a83a;
+  --link: #EDEAE2;
+  background: #191815;
+  color: #D8D4CA;
+}
+html[data-tone="neutral"] .ar-article a { text-decoration-color: rgba(255, 255, 255, .28); }
+html[data-tone="neutral"] .ar-article a:hover { text-decoration-color: rgba(255, 255, 255, .6); }
+html[data-tone="neutral"] .ar-title, html[data-tone="neutral"] .ar .col-tr > span:first-child, html[data-tone="neutral"] .ar .col-th { color: #EDEAE2; }
+html[data-tone="neutral"].lp-doc { scrollbar-color: #4a463c transparent; }
+html[data-tone="neutral"].lp-doc::-webkit-scrollbar-thumb { background-color: #4a463c; }
+html[data-tone="neutral"].lp-doc::-webkit-scrollbar-thumb:hover { background-color: #6b6555; }
+/* dark mode: the text colours these pages set directly */
+html[data-tone="neutral"] .ar-article :where(p, li) { color: #CFCBC0; }
+html[data-tone="neutral"] .ar-date, html[data-tone="neutral"] .ar .ar-end, html[data-tone="neutral"] .ar .gd-sheets em { color: rgba(255, 255, 255, 0.62); }
+html[data-tone="neutral"] .ar-toc-link { color: rgba(255, 255, 255, 0.62); }
+html[data-tone="neutral"] .ar-toc-link[data-state="ahead"] { color: rgba(255, 255, 255, 0.5); }
+html[data-tone="neutral"] .ar-toc-link[data-state="read"] { color: rgba(255, 255, 255, 0.58); }
+html[data-tone="neutral"] .ar-toc-link[data-state="current"], html[data-tone="neutral"] .ar-back:hover { color: #EDEAE2; }
+html[data-tone="neutral"] .ar .col-th { border-bottom-color: rgba(255, 255, 255, 0.5); }

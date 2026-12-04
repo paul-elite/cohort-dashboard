@@ -686,3 +686,48 @@ html:has(.dt) { scroll-behavior: smooth; }
 .dt-boss .dt-btn.white:hover, .dt-boss .dt-btn.white:focus-visible { background: #2A2927 !important; color: #fff !important; }
 .dt-boss .dt-btn.white:hover .dt-roll > span, .dt-boss .dt-btn.white:focus-visible .dt-roll > span { color: #fff !important; }
 /* the quote's edges line up with the text again, as before (user, 2026-12-04) */
+
+/* ---- dark mode: the homepage's own colours (see guide.css for the shared palette) ---- */
+html[data-tone="neutral"] .dt .ar-title, html[data-tone="neutral"] .ar-article.dt-article :is(h2, h3), html[data-tone="neutral"] .ar-article.dt-article h2.dt-fm-title { color: #EDEAE2 !important; }
+html[data-tone="neutral"] .dt .ar-title .dt-series { color: rgba(255, 255, 255, .42) !important; }
+html[data-tone="neutral"] .ar-article .dt-toc a, html[data-tone="neutral"] .ar-article .dt-toc a .dt-toc-t, html[data-tone="neutral"] .ar-article .dt-toc span.dt-toc-t { color: #CFCBC0 !important; }
+html[data-tone="neutral"] .ar-article .dt-toc a:hover .dt-toc-t { color: #EDEAE2 !important; }
+html[data-tone="neutral"] .dt-author, html[data-tone="neutral"] .dt-author .dt-roll, html[data-tone="neutral"] .dt-facts dd, html[data-tone="neutral"] .dt-epi { color: #EDEAE2 !important; }
+html[data-tone="neutral"] .dt-article :is(p, li) a { text-decoration-color: rgba(255, 255, 255, .28); }
+/* icon tiles stay light, so the icons' dark outlines still read */
+html[data-tone="neutral"] .ar-article .dt-toc a > .dt-toc-ico, html[data-tone="neutral"] .ar-article .dt-for-ico, html[data-tone="neutral"] .dt-for-ico { background: #E9E5DA !important; }
+/* cards */
+html[data-tone="neutral"] .dt-next { background: #23211D !important; box-shadow: 0 0 0 0.5px rgba(240, 220, 170, .16) !important; }
+html[data-tone="neutral"] .dt-peek-card { background: #23211D; box-shadow: 0 0 0 0.5px rgba(240, 220, 170, .18), 0 12px 32px -12px rgba(0, 0, 0, .6); }
+html[data-tone="neutral"] .ar-article .dt-peek-card .dt-peek-t { color: #EDEAE2; }
+html[data-tone="neutral"] .ar-article .dt-peek-card .dt-peek-s { color: rgba(255, 255, 255, .62); }
+/* buttons: the dark ones turn light */
+html[data-tone="neutral"] .dt-nav .dt-join, html[data-tone="neutral"] .dt-btn:not(.white):not(.ghost) { background: #EDEAE2 !important; color: #191815 !important; }
+html[data-tone="neutral"] .dt-nav .dt-join .dt-roll > span, html[data-tone="neutral"] .dt-btn:not(.white):not(.ghost) .dt-roll > span { color: #191815 !important; }
+html[data-tone="neutral"] .dt-nav a { color: #CFCBC0; }
+html[data-tone="neutral"] .dt-nav a:hover { color: #EDEAE2; }
+/* Resources, as on the dashboard but on the dark ground */
+html[data-tone="neutral"] .ar-article .dt-fm-name { color: #EDEAE2; }
+html[data-tone="neutral"] .ar-article .dt-fm-meta { color: rgba(255, 255, 255, .62); }
+html[data-tone="neutral"] .ar-article a.dt-fm-tile:hover { background: rgba(255, 255, 255, .05); }
+/* figures keep their own colours, like photos; their frame is a light hairline */
+html[data-tone="neutral"] .dt-fig img, html[data-tone="neutral"] .dt-fig svg.mc, html[data-tone="neutral"] .dt-fig .ag, html[data-tone="neutral"] .dt-fig .sf { box-shadow: 0 0 0 1px rgba(240, 220, 170, .14) !important; }
+/* the dot band's resting dots (DotBand reads --dot) */
+.dt-dots { --dot: rgba(42, 41, 39, 0.22); }
+html[data-tone="neutral"] .dt-dots { --dot: rgba(237, 234, 226, 0.2); }
+/* the light/dark switch in the header */
+.dt-theme { display: inline-grid; place-items: center; width: 34px; height: 34px; margin-right: 6px; border: 0; border-radius: 999px; background: transparent; color: var(--ink); cursor: pointer; transition: background-color 150ms ease, color 150ms ease, transform 150ms ease-out; position: relative; }
+.dt-theme::before { content: ''; position: absolute; inset: -5px; }
+.dt-theme:hover { background: color-mix(in srgb, var(--dark) 8%, transparent); color: var(--dark); }
+.dt-theme:active { transform: scale(.94); }
+.dt-theme svg { display: block; }
+/* dark mode: the byline's "Host", the subtitle, and the letter card, whose yellow keeps its dark text */
+html[data-tone="neutral"] .dt-date, html[data-tone="neutral"] .dt .dt-sub { color: rgba(255, 255, 255, .62) !important; }
+html[data-tone="neutral"] .ar-article .dt-boss p, html[data-tone="neutral"] .ar-article .dt-boss h2, html[data-tone="neutral"] .ar-article.dt-article .dt-boss h2 { color: #3A3322 !important; }
+html[data-tone="neutral"] .ar .ar-end .dt-emoji { color: #fff; }
+/* dark mode: the letter card stays exactly as in light mode; only its button flips (user, 2026-12-04): black with a
+   white label, white with a dark label on hover */
+html[data-tone="neutral"] .dt-boss .dt-btn.white { background: #191815 !important; color: #fff !important; box-shadow: 0 1px 2px rgba(0, 0, 0, .3) !important; }
+html[data-tone="neutral"] .dt-boss .dt-btn.white .dt-roll > span { color: #fff !important; }
+html[data-tone="neutral"] .dt-boss .dt-btn.white:hover, html[data-tone="neutral"] .dt-boss .dt-btn.white:focus-visible { background: #fff !important; color: #2A2927 !important; }
+html[data-tone="neutral"] .dt-boss .dt-btn.white:hover .dt-roll > span, html[data-tone="neutral"] .dt-boss .dt-btn.white:focus-visible .dt-roll > span { color: #2A2927 !important; }

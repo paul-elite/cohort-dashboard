@@ -116,6 +116,7 @@ export default function DotBand() {
 
     function draw(t) {
       ctx.clearRect(0, 0, w, h);
+      const restDot = getComputedStyle(canvas).getPropertyValue('--dot').trim() || REST;
       const ox = (w - (cols - 1) * STEP) / 2, oy = (h - (rows - 1) * STEP) / 2;
       ctx.font = `400 ${STEP + 1}px ui-monospace, SFMono-Regular, Menlo, monospace`;
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -137,7 +138,7 @@ export default function DotBand() {
             continue;
           }
           if (level < 1) {
-            ctx.fillStyle = REST;
+            ctx.fillStyle = restDot;
             ctx.beginPath(); ctx.arc(x, y, 1, 0, Math.PI * 2); ctx.fill();
           } else {
             ctx.fillStyle = colour === 'grey' ? GREY : LOGO[(c + r + colour) % LOGO.length];

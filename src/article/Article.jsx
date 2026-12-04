@@ -93,6 +93,26 @@ const FOR = [
   [Plant02Icon, 'Aspiring Designers', 'looking to build the right foundations and understand what it means to design in an AI-first world.'],
 ];
 
+// light or dark (2026-12-04): a sun or moon in the header. Light is the default; a choice of dark is kept in
+// localStorage ('cohort-theme', the key main.jsx reads at load).
+function ThemeSwitch() {
+  const read = () => document.documentElement.dataset.tone === 'neutral';
+  const [dark, setDark] = useState(read);
+  const flip = () => {
+    const d = !read();
+    document.documentElement.dataset.tone = d ? 'neutral' : 'tint';
+    try { localStorage.setItem('cohort-theme', d ? 'dark' : 'light'); } catch { /* storage off */ }
+    setDark(d);
+  };
+  return (
+    <button type="button" className="dt-theme" onClick={flip} aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'} aria-pressed={dark}>
+      {dark
+        ? <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4" /></svg>
+        : <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z" /></svg>}
+    </button>
+  );
+}
+
 export default function Article() {
   // the dashboard is locked to students: its menu link shows a lock until you're signed in (2026-12-04)
   const [signedIn, setSignedIn] = useState(false);
@@ -126,6 +146,7 @@ export default function Article() {
           <a href="/timeline" className="dt-menu"><Roll>Timeline</Roll></a>
           <a href="#scope" className="dt-menu"><Roll>Programme</Roll></a>
           <a href="/dashboard" className="dt-menu" aria-label={signedIn ? 'Dashboard' : 'Dashboard, for students: sign in'}><Roll>Dashboard</Roll>{!signedIn && <svg className="dt-lock" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.8" /><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" /></svg>}</a>
+          <ThemeSwitch />
           <a href={JOIN} className="dt-join"><Roll>Join the cohort</Roll></a>
         </nav>
       </div>
@@ -189,7 +210,7 @@ export default function Article() {
           </div>
           <Resources />
 
-          <p className="ar-end">See you in class <span className="dt-emoji" role="img" aria-label="teacher">👨‍🏫</span></p>
+          {/* "See you in class 👨‍🏫" taken out for now (the user, 2026-12-04) */}
         </article>
       </div>
     </main>
