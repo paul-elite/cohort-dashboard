@@ -30,12 +30,14 @@ const book = bookAt(path);
 const guide = !!book;
 // A letter for your boss (2026-11-30): a public page in the handbooks' template.
 const letter = path === '/letter';
+// the employer's copy of a letter, made for one person's name (2026-12-04)
+const letterFor = path.startsWith('/letter/for/');
 // The cohort timeline (2026-12-03): sessions in order and every handbook chapter, from src/timeline/timeline.js.
 const timeline = path === '/timeline';
 // the old cohort page at /register is retired (the user, 2026-12-04: "forget about that other site totally"):
 // anyone who still has the link lands on the homepage
 if (path === '/register') location.replace('/' + location.search);
-else if (path === '' || guide || letter || timeline) {
+else if (path === '' || guide || letter || letterFor || timeline) {
   // a long page that scrolls, unlike the dashboard's window (workspace.css locks html and body to the screen)
   document.documentElement.classList.add('lp-doc');
   // light or dark (2026-11-28): the visitor's own choice if they made one, else their system's. The style
@@ -47,6 +49,7 @@ else if (path === '' || guide || letter || timeline) {
     document.documentElement.dataset.tone = dark ? 'neutral' : 'tint';
   }
   if (timeline) import('./timeline/Timeline.jsx').then(({ default: Timeline }) => root.render(<React.StrictMode><Timeline /></React.StrictMode>));
+  else if (letterFor) import('./letter/LetterRead.jsx').then(({ default: LetterRead }) => root.render(<React.StrictMode><LetterRead /></React.StrictMode>));
   else if (letter) import('./letter/Letter.jsx').then(({ default: Letter }) => root.render(<React.StrictMode><Letter /></React.StrictMode>));
   // Directing Type and AI Literacy are emptied to their titles (2026-12-04): its own small page, not the handbook template
   else if (guide && (book.slug === 'typography' || book.slug === 'ai-literacy')) import('./guide/TypePage.jsx').then(({ default: TypePage }) => root.render(<React.StrictMode><TypePage slug={book.slug} /></React.StrictMode>));

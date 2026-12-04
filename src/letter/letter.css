@@ -68,3 +68,9 @@
 }
 /* the letter's buttons sit below it now (user, 2026-12-04), on a hairline like the subject line above */
 .lt-foot { display: flex; justify-content: flex-end; padding: 12px 20px; border-top: 1px solid var(--line); }
+/* the employer's page (LetterRead.jsx): the letter, then the ask to pay, inside the same card */
+.lr .lr-title { font-size: clamp(26px, 3.4vw, 34px) !important; line-height: 1.12 !important; margin: 6px 0 28px; text-wrap: balance; }
+.lr-cta { padding: 20px 28px 24px; border-top: 1px solid var(--line); background: #FBF7EC; }
+.ar-article .lr-cta p { margin: 0 0 14px; color: #3d3a33; }
+.lr-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+.ar-article .lr-actions .lr-more { color: var(--ink); font-size: 14px; }
