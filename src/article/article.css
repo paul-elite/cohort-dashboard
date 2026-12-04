@@ -242,3 +242,7 @@
 .ar-article.dt-article :where(p, li, dd, dt) { letter-spacing: 0.59px; }
 /* body tracking 0.3px tighter than the last step: 0.59 → 0.29px (user, 2026-12-03) */
 .ar-article.dt-article :where(p, li, dd, dt) { letter-spacing: 0.29px; }
+
+/* every title in the write-up (section titles and topic titles) at the body size, weight 600 (user, 2026-12-03) */
+.ar-article.dt-article :is(h2, h3) { font-size: 1em !important; line-height: 1.5 !important; font-weight: 600 !important; letter-spacing: 0.29px; margin-bottom: .4em; }
+.ar-article.dt-article .dt-topic h3 { font-size-adjust: ex-height 0.52; }
