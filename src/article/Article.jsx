@@ -1,0 +1,104 @@
+import React, { useEffect } from 'react';
+import '../guide/guide.css';
+import './article.css';
+import { PromptFig, SystemFig, ShipFig, StackFig, MotionFig, TypeFig } from './Figures.jsx';
+
+/* The front page (the user, 2026-12-03): the "Design Tales — Building Better Software with AI" article from
+   elitethedev.substack.com, in the handbooks' article template, with its six illustrations rebuilt as live
+   pieces of interface (Figures.jsx). The cohort's old front page lives on at /register. Copy is the article's
+   own; spelling slips fixed, nothing else changed. */
+const JOIN = 'https://selar.com/7x516z4bo7';
+const LAST = 'https://elitethedev.substack.com/p/what-does-it-even-mean-to-be-a-designer';
+
+const TOPICS = [
+  { id: 'prompt', name: 'Prompt Engineering', Fig: PromptFig, cap: 'Pick a tag to see which part of the prompt it carries.', body: [
+    'The more descriptive and detailed your prompts are, the better AI can understand your design direction, generate consistent components, and build reusable design systems. In many cases, the extra context such as files, references and links does more to help the prompt than the text itself.',
+    'How you choose what context to give, and how you direct the agent to reference it, becomes what matters most.'] },
+  { id: 'systems', name: 'Design Systems with AI', Fig: SystemFig, cap: 'Point at a row to see the spacing the system gives it.', body: [
+    'Design systems have helped designers work better with each other, but now we have new players on the team: the agents.',
+    'Many teams, and designers alike, still build these systems the old way (for human use only), and this leads to inconsistent results and a whole lot of time wasted cleaning up.',
+    'A design system built with agents in mind gets you better, consistent results from the very same prompt. It gives you alignment across human and agent team members, saves you hours of clean-up time, and millions in token usage.'] },
+  { id: 'ship', name: 'Product Life Cycle: Build What Ships', Fig: ShipFig, cap: 'Lay the bricks a product needs before it ships.', body: [
+    'Building products is only half of the story. Building products that ship, and grow around their users, is a whole different story of its own.',
+    'How do we tell what is good? How do we build around user feedback? How do we manage integrations and deployments? Ever heard of Git? How do you price your products? How do you manage data? And a myriad of other questions that keep software products alive.'] },
+  { id: 'literacy', name: 'AI Literacy', Fig: StackFig, cap: 'Open the stack to name each layer.', body: [
+    'Many people dabble in AI without understanding how it works under the hood. Yes, you can achieve a lot by going straight into prompting, but you will achieve a lot more by knowing why you prompted what you just prompted.',
+    'Agents, harnesses, tokens, prompts, skills, MCPs, frameworks and SDKs are not merely buzzwords. Understanding how they work, what they can do, where their limits lie, and how to use different AI tools well helps you make better decisions throughout your design and building process.',
+    { em: 'In this section we explore not just how to build products with AI, but how to build products that have AI infused in them.' }] },
+  { id: 'motion', name: 'UI Motion and Presenting Your Work', Fig: MotionFig, cap: 'Point at a curve to play it.', body: [
+    'Motion has never been more important. Even more importantly, it has never been more accessible.',
+    'Learn how to bring interfaces to life with meaningful animation, communicate design decisions through motion, and present your work in a way that makes its value clear.'] },
+  { id: 'design', name: 'Design Better with AI', Fig: TypeFig, cap: 'The toolbar really sets the type.', body: [
+    'How much you achieve with AI is directly proportional to your workflow. Which tools should you use when? What inputs should you give the agent to get the most out of it? How do you direct the agent? These are a few of the questions we answer in the cohort.',
+    'Discover how to bring AI into your everyday design process, from research and ideation to prototyping, execution and delivery, making your workflow faster and more efficient.',
+    'Above all, you will learn what good design is and how good design should work.'] },
+];
+
+const FOR = [
+  ['UI/UX & Product Designers', 'looking to move beyond designing screens and understand the entire product-building process.'],
+  ['No-Code & Indie Hackers', 'interested in turning ideas into working products with AI-powered tools.'],
+  ['Developers & Builders', 'who want a stronger grasp of design principles, creative direction and product thinking.'],
+  ['Aspiring Designers', 'looking to build the right foundations and understand what it means to design in an AI-first world.'],
+];
+
+export default function Article() {
+  useEffect(() => { document.title = 'Design Tales: Building Better Software with AI · Paul Elite'; }, []);
+  return (
+    <main className="ar dt">
+      <div className="ar-topbar dt-top">
+        <a href="/" className="dt-brand">Design Tales</a>
+        <nav className="dt-nav">
+          <a href="/timeline">Timeline</a>
+          <a href="/register">Programme</a>
+          <a href="/dashboard">Dashboard</a>
+          <a href={JOIN} className="dt-join">Join the cohort</a>
+        </nav>
+      </div>
+      <div className="ar-wrap">
+        <article className="ar-article dt-article">
+          <h1 className="ar-title">Design Tales: Building Better Software with AI</h1>
+          <p className="dt-sub">We are entering an age where anyone can create a software product, but what exactly does this mean? What does it mean for designers and other people in tech?</p>
+          <span className="ar-date">Paul Elite · 3 December 2026</span>
+
+          <blockquote className="dt-epi">You cannot keep driving forward by staring at the rear-view mirror.</blockquote>
+
+          <p>Many designers are wondering what the future of design will be, whether designers must become builders, or whether design still holds any meaning at all.</p>
+          <p>Over the last few months I have been upskilling, joined a handful of programmes, got into personal conversations, and researched the statistics to see how clients, hiring managers and the market in general are catching up with the <em>AI craze</em>.</p>
+          <p>I noticed that value always follows friction, and AI is going to take the friction out of a lot of procedures we are well acquainted with. That in turn reduces the market value of those procedures, and moves the value to new points of friction.</p>
+          <p>In <a href={LAST}>my last article</a> I spoke about how the role of designers moves from merely generating artifacts to direction and curation, while tasting for quality and keeping the experience intact.</p>
+          <p>In a <strong>6-session, 2-week</strong> cohort I share my AI workflow across the entire product life cycle, <strong>from ideation to launch</strong>. The programme is built to help designers own their process, contribute more in their roles, and use the power of AI while they do it.</p>
+          <p>You will learn how to create and maintain your first, or next, software product to industry standard.</p>
+
+          <h2 id="scope">Scope of work</h2>
+          <p>The programme covers these six topics. There is a more detailed table of contents on <a href="/timeline">the cohort timeline</a>.</p>
+          <ol className="dt-toc">{TOPICS.map((t, i) => <li key={t.id}><a href={'#' + t.id}><span>{String(i + 1).padStart(2, '0')}</span>{t.name}</a></li>)}</ol>
+
+          {TOPICS.map(({ id, name, Fig, cap, body }, i) => (
+            <section key={id} id={id} className="dt-topic">
+              <h3><span className="dt-n">{String(i + 1).padStart(2, '0')}</span>{name}</h3>
+              <figure className="dt-fig"><Fig /><figcaption>{cap}</figcaption></figure>
+              {body.map((b, k) => (typeof b === 'string' ? <p key={k}>{b}</p> : <p key={k}><em>{b.em}</em></p>))}
+            </section>
+          ))}
+
+          <h2 id="for">Who is this for?</h2>
+          <p>Anyone looking to build software products, or make design artifacts, with AI. More precisely:</p>
+          <ul className="dt-for">{FOR.map(([a, b]) => <li key={a}><strong>{a}</strong> {b}</li>)}</ul>
+
+          <h2 id="next">Next steps</h2>
+          <dl className="dt-facts">
+            <div><dt>Dates</dt><dd>Wednesday 9 to Sunday 20 December 2026</dd></div>
+            <div><dt>Sessions</dt><dd>6 in total, over two weeks</dd></div>
+            <div><dt>When</dt><dd>Wednesdays are theory classes. Saturdays and Sundays we build products live in session.</dd></div>
+            <div><dt>Early access</dt><dd>33% off, until Saturday 6 December 2026</dd></div>
+          </dl>
+          <div className="dt-cta">
+            <a href={JOIN} className="dt-btn">Join the cohort</a>
+            <a href="/register" className="dt-btn ghost">See the full programme</a>
+          </div>
+          <p className="ar-end">See you in class 👨‍🏫</p>
+        </article>
+      </div>
+    </main>
+  );
+}

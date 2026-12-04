@@ -1042,3 +1042,43 @@ li[data-open] .rec-icon { background: var(--ws-accent); color: #fff; }
 .dtl-list, .dtl-books, .nf { margin-left: 12px; margin-right: 12px; }
 .dtl-list { margin-left: 12px; }
 @media (max-width: 760px) { .dtl-list, .dtl-books, .nf { margin-left: 4px; margin-right: 4px; } }
+
+/* Timeline, spec-sheet style (DashTimeline.jsx; after Dan Hollick, 2026-12-03) */
+.dtx { --mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, monospace; margin: 0 12px; }
+.dtx-fig { margin: 0 0 14px; font: 500 10.5px/1 var(--mono); letter-spacing: .08em; color: var(--ws-muted); }
+.dtx-ruler { position: relative; height: 74px; margin: 0 14px 28px; }
+.dtx-ticks { position: absolute; left: 0; right: 0; top: 36px; height: 1px; background: var(--ws-ink); }
+.dtx-ticks i { position: absolute; top: -4px; width: 1px; height: 9px; background: var(--ws-hint); }
+.dtx-ticks i[data-week] { top: -7px; height: 15px; background: var(--ws-ink); }
+.dtx-mark { position: absolute; top: 0; transform: translateX(-50%); display: grid; justify-items: center; gap: 6px; padding: 0; border: 0; background: none; cursor: pointer; }
+.dtx-mark::after { content: ''; width: 11px; height: 11px; border-radius: 50%; background: var(--ws-ink); box-shadow: 0 0 0 3px var(--ws-bg); transition: transform 200ms cubic-bezier(.22,1,.36,1); }
+.dtx-mark[data-type='practical']::after { background: var(--ws-bg); box-shadow: inset 0 0 0 1.5px var(--ws-ink), 0 0 0 3px var(--ws-bg); }
+.dtx-mark.on::after { transform: scale(1.35); }
+.dtx-mark-n { font: 500 10.5px/1 var(--mono); color: var(--ws-muted); transition: color 150ms ease; }
+.dtx-mark.on .dtx-mark-n { color: var(--ws-ink); }
+.dtx-ends { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; font: 500 10.5px/1 var(--mono); letter-spacing: .06em; color: var(--ws-muted); }
+.dtx-rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ws-line); }
+.dtx-row { position: relative; display: grid; grid-template-columns: 148px minmax(0, 1fr); gap: 20px; padding: 22px 0; border-bottom: 1px solid var(--ws-line); transition: background-color 200ms ease; scroll-margin: 120px; }
+.dtx-row.on { background: color-mix(in srgb, var(--ws-btn) 55%, transparent); }
+.dtx-x { position: absolute; top: -5px; width: 9px; height: 9px; }
+.dtx-x::before, .dtx-x::after { content: ''; position: absolute; background: var(--ws-hint); }
+.dtx-x::before { left: 4px; top: 0; width: 1px; height: 9px; }
+.dtx-x::after { top: 4px; left: 0; height: 1px; width: 9px; }
+.dtx-x.tl { left: -4px; } .dtx-x.tr { right: -4px; }
+.dtx-meta { display: grid; align-content: start; gap: 6px; padding-left: 10px; font: 500 11px/1.2 var(--mono); letter-spacing: .06em; color: var(--ws-muted); }
+.dtx-num { font: 500 28px/1 var(--mono); letter-spacing: -.02em; color: var(--ws-ink); margin-bottom: 4px; }
+.dtx-main h3 { margin: 0 0 8px; font-size: 18px; line-height: 1.3; font-weight: 500; color: var(--ws-ink); }
+.dtx-main ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.dtx-main ul li { position: relative; padding-left: 16px; font-size: 14px; line-height: 21px; color: var(--ws-body); }
+.dtx-main ul li::before { content: '—'; position: absolute; left: 0; color: var(--ws-hint); }
+.dtx-links { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 12px; }
+.dtx-links a { display: inline-flex; gap: 6px; font: 500 11px/1.6 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--ws-ink); text-decoration: none; border-bottom: 1px solid var(--ws-line); }
+.dtx-links a:hover { border-bottom-color: var(--ws-ink); }
+.dtx-links a span { color: var(--ws-muted); text-transform: none; }
+@media (max-width: 640px) { .dtx-row { grid-template-columns: minmax(0, 1fr); gap: 10px; } .dtx-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding-left: 0; } .dtx { margin: 0 4px; } }
+@media (prefers-reduced-motion: reduce) { .dtx * { transition: none !important; } }
+
+/* Recordings: sessions still to come in the current cohort (2026-12-03) */
+.rec-soon .rec-row { cursor: default; opacity: .7; }
+.rec-soon .rec-row:hover { background: none; }
+.rec-cohort h3 { font-size: 18px !important; }
