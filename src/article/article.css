@@ -384,3 +384,20 @@
   .dt-nav .dt-menu:nth-child(2) { position: absolute; left: calc(max(calc(50% - 20rem), 160px) + var(--m1, 84px)); }
   .dt-nav .dt-menu:nth-child(3) { position: absolute; left: calc(max(calc(50% - 20rem), 160px) + var(--m2, 190px)); }
 }
+
+/* byline: breathing room under the title now the description is gone */
+.dt .dt-by { margin-top: 22px; }
+
+/* header: no hard edge; a progressive blur that thins out into the page (user, 2026-12-03). Two layers: a light
+   blur that fades out over the full depth, and a stronger one held near the top, both washed with the page colour. */
+.dt .dt-top { background: transparent !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; isolation: isolate; }
+.dt .dt-top::before, .dt .dt-top::after { content: ''; position: absolute; left: 0; right: 0; top: 0; bottom: -36px; z-index: -1; pointer-events: none; }
+.dt .dt-top::before { -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--a) 80%, transparent), color-mix(in srgb, var(--a) 0%, transparent));
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 45%, transparent 100%); mask-image: linear-gradient(to bottom, #000 0%, #000 45%, transparent 100%); }
+.dt .dt-top::after { -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 30%, transparent 70%); mask-image: linear-gradient(to bottom, #000 0%, #000 30%, transparent 70%); }
+/* serif in body text: upright (user, 2026-12-03) */
+.ar-article.dt-article :is(p, li) :is(em, i) { font-style: normal !important; }
+/* phones: "Who is this for?" icons sit at the top-left of their text */
+@media (max-width: 760px) { .ar-article ul.dt-for li { align-items: start; } .ar-article ul.dt-for li > span:last-child { padding-top: 5px; } }
