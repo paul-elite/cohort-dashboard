@@ -1092,3 +1092,9 @@ li[data-open] .rec-icon { background: var(--ws-accent); color: #fff; }
 /* the selected sidebar item sits on a soft background (user, 2026-12-03) */
 .ws-link.on { background: #efefef; color: var(--ws-ink); }
 .ws-link.on:hover { background: #ebebeb; }
+
+/* Hedvig Letters Sans across the dashboard, for now (user, 2026-12-03: "use hedvig sans on the dashboard for a
+   minute"). Remove this block to go back to Inter. Monospace bits keep their mono. */
+@font-face { font-family: 'Hedvig Letters Sans'; src: url('/fonts/HedvigLettersSans.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+.ws-app, .ws-app :where(*:not(kbd):not(code):not(pre):not(.mono):not([class*="dtx-"])) { font-family: 'Hedvig Letters Sans', ui-sans-serif, system-ui, sans-serif !important; }
+.ws-app .dtx-num, .ws-app .dtx-meta, .ws-app .dtx-fig, .ws-app .dtx-ends, .ws-app .dtx-mark-n, .ws-app .dtx-links a { font-family: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, monospace !important; }
