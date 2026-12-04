@@ -413,3 +413,5 @@
 .ar-article.dt-article :is(h1, h2, h3, .dt-toc-t) { text-wrap: balance; }
 .ar-article.dt-article :is(p, li, dd) { text-wrap: pretty; }
 @media (max-width: 760px) { .ar-article p.dt-balance { text-wrap: pretty !important; } }
+/* body sans tracking 0.2px tighter: 0.29 → 0.09px (user, 2026-12-03); the serif inside keeps its own */
+.ar-article.dt-article :where(p, li, dd, dt) { letter-spacing: 0.09px; }
