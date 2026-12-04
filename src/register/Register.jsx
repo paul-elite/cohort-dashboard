@@ -171,19 +171,13 @@ export default function Register() {
   }, []);
   useEffect(() => { document.title = `${cohort.name}${cohort.number ? ' · Cohort #' + cohort.number : ''}`; }, [cohort]);
   // Light and dark (the user, 2026-11-28: "lets have a light and dark mode"). The page opens in the visitor's own
-  // choice if they made one here before, else in their system's setting (main.jsx sets it before anything is
-  // drawn), and follows the system if it changes while no choice is saved. The button in the bar switches it and
+  // choice if they made one here before, else in light (main.jsx sets it before anything is drawn). The button in the bar switches it and
   // remembers. (Before this the page went dark as it scrolled past the opening; that is gone.)
   const [dark, setDark] = useState(() => document.documentElement.dataset.tone === 'neutral');
   useEffect(() => {
     document.documentElement.dataset.tone = dark ? 'neutral' : 'tint';
   }, [dark]);
-  useEffect(() => {
-    const mq = window.matchMedia('(prefers-color-scheme: dark)');
-    const follow = (e) => { let saved = null; try { saved = localStorage.getItem('cohort-theme'); } catch { /* none */ } if (!saved) setDark(e.matches); };
-    mq.addEventListener('change', follow);
-    return () => mq.removeEventListener('change', follow);
-  }, []);
+  // light by default, never the system's setting (the user, 2026-12-04); dark only when chosen with the switch
   const [here, setHere] = useState('');
   useEffect(() => {
     let frame = 0;

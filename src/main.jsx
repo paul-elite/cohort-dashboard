@@ -61,7 +61,7 @@ else if (path === '' || guide || letter || letterFor || timeline) {
   keepScroll();
   // a long page that scrolls, unlike the dashboard's window (workspace.css locks html and body to the screen)
   document.documentElement.classList.add('lp-doc');
-  // light or dark (2026-11-28): the visitor's own choice if they made one, else their system's. The style
+  // light or dark (2026-11-28): the visitor's own choice if they made one, else light. The style
   // sheet's dark rules hang on data-tone="neutral", a name left from when the page darkened as it scrolled.
   {
     let saved = null;

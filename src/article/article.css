@@ -754,8 +754,8 @@ html[data-tone="neutral"] .dt .dt-top::after { -webkit-backdrop-filter: blur(10p
 .dt-theme.is-dark .dt-theme-moon { opacity: 0; transform: rotate(90deg) scale(.5); filter: blur(2px); }
 @media (prefers-reduced-motion: reduce) { .dt-theme svg { transition: opacity 120ms ease; transform: none !important; filter: none !important; } }
 /* the switch's half-filled circle turns 180° between modes, with a slight overshoot */
-.dt-theme .dt-theme-half { opacity: 1 !important; filter: none !important; transform: rotate(0deg); transition: transform 420ms cubic-bezier(.3, 1.35, .5, 1); }
-.dt-theme.is-dark .dt-theme-half { transform: rotate(180deg); }
+.dt-theme .dt-theme-half { opacity: 1 !important; filter: none !important; transform: rotate(90deg); transition: transform 420ms cubic-bezier(.3, 1.35, .5, 1); }
+.dt-theme.is-dark .dt-theme-half { transform: rotate(270deg); }   /* a quarter turn on from before (user, 2026-12-04) */
 @media (prefers-reduced-motion: reduce) { .dt-theme .dt-theme-half { transition: none; } }
 /* the switch matches the Join button's height (36px) and is square at it (user, 2026-12-04) */
 .dt-theme { width: 36px !important; height: 36px !important; }
