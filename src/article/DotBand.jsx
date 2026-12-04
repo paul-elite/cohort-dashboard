@@ -86,7 +86,7 @@ export default function DotBand() {
     function draw(t) {
       ctx.clearRect(0, 0, w, h);
       const ox = (w - (cols - 1) * STEP) / 2, oy = (h - (rows - 1) * STEP) / 2;
-      ctx.font = `600 ${STEP + 1}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+      ctx.font = `400 ${STEP + 1}px ui-monospace, SFMono-Regular, Menlo, monospace`;
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
@@ -99,10 +99,10 @@ export default function DotBand() {
           const level = Math.min(RAMP.length - 1, Math.floor(best * RAMP.length));
           const ch = words.length ? letterAt(r, c, t) : null;
           if (ch) {
-            ctx.font = `600 ${STEP - 1}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+            ctx.font = `400 ${STEP - 1}px ui-monospace, SFMono-Regular, Menlo, monospace`;
             ctx.fillStyle = ch[1];
             ctx.fillText(ch[0], x, y + 0.5);
-            ctx.font = `600 ${STEP + 1}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+            ctx.font = `400 ${STEP + 1}px ui-monospace, SFMono-Regular, Menlo, monospace`;
             continue;
           }
           if (level < 1) {

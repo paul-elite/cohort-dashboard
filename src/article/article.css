@@ -660,3 +660,10 @@ html:has(.dt) { scroll-behavior: smooth; }
 .sf-cur.down svg { transform: scale(.86); }
 .sf-agent span { margin: 32px 0 0 -4px; padding: 4px 12px; border-radius: 999px; background: #E8479A; color: #fff; font: 600 22px/28px Inter, sans-serif; }
 .sf-stage > .sf-chip { z-index: 20 !important; }
+/* the human cursor's tag, always shown, like the agent's */
+.sf-human span { margin: 32px 0 0 -4px; padding: 4px 12px; border-radius: 999px; background: #3A3730; color: #fff; font: 600 22px/28px Inter, sans-serif; }
+.sf-human svg.hand + span { margin: 40px 0 0 -10px; }
+/* the letter button in the green of the logo's top "e" (user, 2026-12-04), restored: these rules were cut by mistake
+   when the Resources styles were replaced, which left the button white with its white label invisible */
+.dt-boss .dt-btn.white { background: #00AC3A !important; color: #fff !important; box-shadow: 0 1px 2px rgba(0, 70, 20, .2); }
+.dt-boss .dt-btn.white:hover, .dt-boss .dt-btn.white:focus-visible { background: color-mix(in srgb, #00AC3A, #000 22%) !important; color: #fff !important; }

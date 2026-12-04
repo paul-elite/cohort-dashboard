@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
    173:1076 in AI for Designers cohort page) rebuilt in its own units (1600 × 1492) exactly as drawn, nothing added: a
    browser window, the sidebar, and the "Admin Staff" list with one filled row (Osa Fuego) among placeholders.
    "the hand cursor should just move and show sizes and design system details of the component already there, cursor
-   should move in dips and with easings to match": two cursors take turns, a pink "Agent" arrow and a human one (an arrow that turns into a hand where it points; "lets have two cursors, agent and human, use the hand when you need to"), travelling between the components on a gently dipping curve,
+   should move in dips and with easings to match": two cursors, always labelled "Agent" and "Human", take turns while the other glides along to watch (never parked): a pink Agent arrow and a human one (an arrow that turns into a hand where it points; "lets have two cursors, agent and human, use the hand when you need to"), travelling between the components on a gently dipping curve,
    eased in and out ("the dip is too much, reduce it by half"); where it stops, a Figma-style selection lands on that
    component and its specs show (sizes, spacing, type tokens). The tour ends on the frame as drawn in Figma (the third
    row selected, 64PX / 16PX / TEXT-SM / 80PX X 64PX) and goes round again.
@@ -16,15 +16,64 @@ const SIDE = [[527, 210], [724, 210], [822, 252], [987, 210], [1085, 210]];
 
 // each stop: where the hand points, the selection's box (stage units), and the specs to show [text, x, y, kind]
 const STOPS = [
-  { who: 'agent', hand: [1060, 500], box: [786, 446, 348, 70], chips: [['TEXT-2XL · BOLD', 790, 540, 'blue'], ['32PX', 815, 576, 'pink']] },
+  { who: 'agent', ink: 'title', hand: [1060, 500], box: [786, 446, 348, 70], chips: [['TEXT-2XL · BOLD', 790, 540, 'blue'], ['32PX', 815, 576, 'pink']] },
   { who: 'human', hand: [1110, 806], box: [750, 724, 850, 138], chips: [['64PX', 724, 793, 'pink'], ['16PX', 896, 793, 'pink'], ['TEXT-LG', 1000, 840, 'blue'], ['850PX X 138PX', 1080, 888, 'pink']] },
-  { who: 'human', hand: [440, 668], box: [256, 622, 230, 68], chips: [['12PX', 300, 600, 'pink'], ['ICON 24PX', 236, 716, 'pink'], ['TEXT-BASE', 392, 716, 'blue']] },
+  { who: 'human', ink: 'admin', hand: [440, 668], box: [256, 622, 230, 68], chips: [['12PX', 300, 600, 'pink'], ['ICON 24PX', 236, 716, 'pink'], ['TEXT-BASE', 392, 716, 'blue']] },
   { who: 'agent', hand: [1180, 310], box: [790, 265, 810, 63], chips: [['RADIUS 12PX', 800, 356, 'pink'], ['TEXT-SM', 990, 356, 'blue']] },
   { who: 'agent', hand: [1420, 1250], box: [750, 423, 850, 889], chips: [['600PX X 480PX', 1414, 1363, 'pink'], ['32PX', 815, 546, 'pink']] },
   { who: 'human', hand: [1000, 946], box: [750, 868, 850, 131], band: true, chips: [['64PX', 724, 929, 'pink'], ['16PX', 896, 929, 'pink'], ['TEXT-SM', 1048, 966, 'blue'], ['80PX X 64PX', 782, 1017, 'pink']] },
 ];
 const FIGMA = STOPS.length - 1;                           // the frame as drawn
 const HOLD = 1700;
+
+// The ink of a label, as drawn rather than as laid out (the user, 2026-12-04: the selection should sit evenly round the
+// text "on computer vision regardless of the dom"): the text's glyph extents from the font itself (canvas
+// measureText's actual bounding box, from the real baseline), joined with any icon's drawn paths, in stage units.
+const PAD = 14;
+let probeCtx = null;
+function inkOf(el, stageEl, scale) {
+  const st = stageEl.getBoundingClientRect();
+  const toStage = (x, y) => [(x - st.left) / scale, (y - st.top) / scale];
+  let L = Infinity, T = Infinity, R = -Infinity, B = -Infinity;
+  const add = (l, t, r, b) => { L = Math.min(L, l); T = Math.min(T, t); R = Math.max(R, r); B = Math.max(B, b); };
+  const node = [...el.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim());
+  if (node) {
+    const text = node.textContent.trim();
+    const cs = getComputedStyle(el);
+    probeCtx = probeCtx || document.createElement('canvas').getContext('2d');
+    probeCtx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    if ('letterSpacing' in probeCtx) probeCtx.letterSpacing = cs.letterSpacing === 'normal' ? '0px' : cs.letterSpacing;
+    const m = probeCtx.measureText(text);
+    const range = document.createRange();
+    const start = node.textContent.indexOf(text);
+    range.setStart(node, start); range.setEnd(node, start + text.length);
+    const r = range.getBoundingClientRect();
+    const probe = document.createElement('span');              // a zero-size box sitting on the baseline
+    probe.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline';
+    node.after(probe);
+    const base = probe.getBoundingClientRect().top;
+    probe.remove();
+    const [x0, y0] = toStage(r.left, base);
+    add(x0 - m.actualBoundingBoxLeft, y0 - m.actualBoundingBoxAscent, x0 + m.actualBoundingBoxRight, y0 + m.actualBoundingBoxDescent);
+  }
+  const svg = el.querySelector('svg');
+  if (svg) {
+    const sr = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal, k = sr.width / vb.width;
+    for (const shape of svg.querySelectorAll('path, circle')) {
+      const bb = shape.getBBox(), sw = 0.75;                // half the stroke, in viewBox units
+      const [a, b] = toStage(sr.left + (bb.x - vb.x - sw) * k, sr.top + (bb.y - vb.y - sw) * k);
+      const [c, d] = toStage(sr.left + (bb.x - vb.x + bb.width + sw) * k, sr.top + (bb.y - vb.y + bb.height + sw) * k);
+      add(a, b, c, d);
+    }
+  }
+  if (!isFinite(L)) return null;
+  return { box: [L - PAD, T - PAD, R - L + 2 * PAD, B - T + 2 * PAD], text: node ? toStage(0, 0) : null };
+}
+// the specs for a measured stop, placed from its measured box
+function chipsFor(ink, [x, y, w, h]) {
+  if (ink === 'title') return [['TEXT-2XL · BOLD', x, y + h + 26, 'blue'], ['32PX', x + 24, y + h + 62, 'pink']];
+  return [['12PX', x + 72, y - 24, 'pink'], ['ICON 24PX', x - 8, y + h + 26, 'pink'], ['TEXT-BASE', x + 150, y + h + 26, 'blue']];
+}
 
 const easeInOut = (u) => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2);
 
@@ -36,19 +85,27 @@ export default function SystemsFigure() {
   const [chips, setChips] = useState(true);
   const [press, setPress] = useState('');           // which cursor is pressing: '' | 'human' | 'agent'
   const [pointing, setPointing] = useState(true);   // the human cursor shows the hand while it points at something
+  const [measured, setMeasured] = useState({});     // ink boxes for the text stops, once the fonts are in
 
   useEffect(() => {
     const root = box.current;
     const stage = root.querySelector('.sf-stage');
     const fit = () => stage.style.setProperty('--s', root.clientWidth / 1600);
     const ro = new ResizeObserver(fit); ro.observe(root); fit();
+    const measure = () => {
+      const scale = root.clientWidth / 1600 || 1, out = {};
+      root.querySelectorAll('[data-ink]').forEach((el) => { const ink = inkOf(el, stage, scale); if (ink) out[el.dataset.ink] = ink.box; });
+      setMeasured(out);
+    };
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => requestAnimationFrame(measure));
     const refs = { human, agent };
     const pos = { human: STOPS[FIGMA].hand, agent: [1440, 560] };
     const place = (who, [x, y]) => { pos[who] = [x, y]; refs[who].current.style.transform = `translate(${x}px, ${y}px)`; };
     place('human', pos.human); place('agent', pos.agent);
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { human.current.style.opacity = 0; agent.current.style.opacity = 0; return () => ro.disconnect(); }
 
-    let raf = 0, timer = 0, visible = false, running = false, at = FIGMA, alive = true;
+    const raf = { human: 0, agent: 0 };
+    let timer = 0, visible = false, running = false, at = FIGMA, alive = true;
     // travel from one point to the next on a curve that dips gently below the straight line, eased in and out
     const travel = (who, from, to, done) => {
       const dx = to[0] - from[0], dy = to[1] - from[1], dist = Math.hypot(dx, dy);
@@ -60,9 +117,10 @@ export default function SystemsFigure() {
         if (!alive) return;
         const u = Math.min(1, (now - t0) / dur), e = easeInOut(u), k = 1 - e;
         place(who, [k * k * from[0] + 2 * k * e * c[0] + e * e * to[0], k * k * from[1] + 2 * k * e * c[1] + e * e * to[1]]);
-        if (u < 1) raf = requestAnimationFrame(step); else done();
+        if (u < 1) raf[who] = requestAnimationFrame(step); else if (done) done();
       };
-      raf = requestAnimationFrame(step);
+      cancelAnimationFrame(raf[who]);
+      raf[who] = requestAnimationFrame(step);
     };
     const next = () => {
       if (!alive) return;
@@ -71,7 +129,13 @@ export default function SystemsFigure() {
       const to = (at + 1) % STOPS.length, who = STOPS[to].who;
       setChips(false);                                   // the old specs go before a cursor moves on
       if (who === 'human') setPointing(false);           // the human cursor travels as an arrow…
-      timer = setTimeout(() => travel(who, pos[who], STOPS[to].hand, () => {
+      // the other cursor never parks: it glides along to watch, just off the component being inspected
+      const other = who === 'human' ? 'agent' : 'human';
+      const [tx, ty] = STOPS[to].hand;
+      const watch = [Math.max(120, Math.min(1480, tx + (tx > 1100 ? -230 : 200))), Math.max(140, Math.min(1380, ty + (ty > 1100 ? -150 : 130)))];
+      if (other === 'human') setPointing(false);
+      timer = setTimeout(() => travel(other, pos[other], watch), 260);
+      setTimeout(() => travel(who, pos[who], STOPS[to].hand, () => {
         at = to;
         if (who === 'human') setPointing(true);          // …and turns into the hand when it reaches something
         setPress(who);
@@ -80,10 +144,12 @@ export default function SystemsFigure() {
     };
     const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible && !running) timer = setTimeout(next, 900); }, { threshold: 0.15 });
     io.observe(root);
-    return () => { alive = false; ro.disconnect(); io.disconnect(); clearTimeout(timer); cancelAnimationFrame(raf); };
+    return () => { alive = false; ro.disconnect(); io.disconnect(); clearTimeout(timer); cancelAnimationFrame(raf.human); cancelAnimationFrame(raf.agent); };
   }, []);
 
-  const s = STOPS[stop];
+  const base = STOPS[stop];
+  const mbox = base.ink && measured[base.ink];
+  const s = mbox ? { ...base, box: mbox, chips: chipsFor(base.ink, mbox) } : base;
   const [bx, by, bw, bh] = s.box;
   return (
     <div className="sf" ref={box} role="img" aria-label="The Admin Staff screen with a design-system inspector: a cursor visits the title, a row, the sidebar, the address bar and the frame, and each shows its sizes, spacing and type tokens.">
@@ -92,7 +158,7 @@ export default function SystemsFigure() {
           <div className="sf-side">
             <i className="sf-dot" style={{ left: 65, background: '#FF5F57' }} /><i className="sf-dot" style={{ left: 119, background: '#FEBC2E' }} /><i className="sf-dot" style={{ left: 173, background: '#28C840' }} />
             <span className="sf-label" style={{ top: 238 }}>Recents</span>
-            <span className="sf-admin" style={{ top: 410 }}>
+            <span className="sf-admin" data-ink="admin" style={{ top: 410 }}>
               <svg viewBox="0 0 24 24" width="52" height="52" fill="none" stroke="#2e2a23" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M3 10.5V18a2 2 0 0 0 2 2h8M21 10.5V13M4 4h16l1 6.5a2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-3 0Z" /><circle cx="18" cy="18" r="2.2" fill="#FBC90A" /><path d="M18 14.5v1.3M18 20.2v1.3M14.5 18h1.3M20.2 18h1.3" /></svg>
               Admin
             </span>
@@ -102,7 +168,7 @@ export default function SystemsFigure() {
           <div className="sf-main">
             <span className="sf-url">acme.co</span>
             <div className="sf-frame">
-              <span className="sf-title">Admin Staff</span>
+              <span className="sf-title" data-ink="title">Admin Staff</span>
               {ROWS.map((ry, i) => (
                 <div key={ry} className={'sf-row' + (i === 1 ? ' on' : '')} style={{ top: ry - 423 - 49 }}>
                   <span className="sf-av" style={{ background: i === 1 ? '#FBC90A' : '#F6D9E4' }}><b>OF</b></span>
@@ -126,6 +192,7 @@ export default function SystemsFigure() {
           {pointing
             ? <svg className="hand" viewBox="0 0 32 32" width="58" height="58"><path d="M11.2 15.4V6.6a2.1 2.1 0 0 1 4.2 0v7.1V4.9a2.1 2.1 0 0 1 4.2 0v8.8V7a2.1 2.1 0 0 1 4.2 0v7.5V10a2.1 2.1 0 0 1 4.2 0v9.6c0 5.4-3.8 9.4-9.4 9.4h-1c-3.3 0-5.2-1.4-7.3-4.4l-4.7-6.8a2.2 2.2 0 0 1 3.3-2.8l2.3 2.4Z" fill="#fff" stroke="#2e2a23" strokeWidth="1.6" strokeLinejoin="round" /></svg>
             : <svg className="arrow" viewBox="0 0 24 24" width="44" height="44"><path d="M4.5 3.2 19.6 10.4c.9.4.8 1.7-.1 2l-6.1 1.9-2.6 5.8c-.4.9-1.7.8-2-.1L3.1 4.7c-.3-.9.6-1.8 1.4-1.5Z" fill="#2e2a23" stroke="#fff" strokeWidth="1.4" strokeLinejoin="round" /></svg>}
+          <span>Human</span>
         </div>
         <div className={'sf-cur sf-agent' + (press === 'agent' ? ' down' : '')} ref={agent}>
           <svg viewBox="0 0 24 24" width="44" height="44"><path d="M4.5 3.2 19.6 10.4c.9.4.8 1.7-.1 2l-6.1 1.9-2.6 5.8c-.4.9-1.7.8-2-.1L3.1 4.7c-.3-.9.6-1.8 1.4-1.5Z" fill="#E8479A" stroke="#fff" strokeWidth="1.4" strokeLinejoin="round" /></svg>
