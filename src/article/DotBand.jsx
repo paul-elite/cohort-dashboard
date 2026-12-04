@@ -13,7 +13,10 @@ import React, { useEffect, useRef } from 'react';
 
 const STEP = 10;                         // grid spacing, as the CSS dots had
 const RAMP = ' .:-=+*#';                 // light to heavy
-const LOGO = ['#008FFF', '#009E85', '#00AC3A', '#9976F2', '#99C243', '#C472FC', '#FBA523', '#FE5722', '#FF4D8C'];
+// the logo's colours, and two warm greys among them (2026-12-04: "lets there be greys too … mid yellowish greys and a
+// lighter one, the contrast between them should be sufficient"): #8C8571 sits at about 3.4:1 on the cream, #B8B09A at
+// about 2:1, so the two read apart from each other and from the page
+const LOGO = ['#008FFF', '#8C8571', '#009E85', '#00AC3A', '#B8B09A', '#9976F2', '#99C243', '#8C8571', '#C472FC', '#FBA523', '#B8B09A', '#FE5722', '#FF4D8C'];
 const REST = 'rgba(42, 41, 39, 0.22)';   // the dots at rest
 const GREY = '#6f6b62';                  // the idle swell
 // design, development and AI terms spelled into the grid, one small mono capital per dot, each letter in a logo

@@ -138,7 +138,7 @@ export default function MotionCurves() {
         <rect y="2719" width={W} height={W - 2719} fill="url(#mc-fade)" />
         <rect y="2719" width={W} height={W - 2719} fill="url(#mc-dots)" mask="url(#mc-off-cards)" />
         {/* the title band */}
-        <rect width={W} height="953" fill="#ffffff" />
+        <rect width={W} height="953" fill="#FFFDF9" />
         <text fontFamily="'Hedvig Letters Serif', Georgia, serif" fontSize="240" letterSpacing="-7" fill="#3a3426">
           <tspan x="124" y="474">Motion is <tspan fill="#aba597">the transfer of</tspan></tspan>
           <tspan x="124" y="710">visual energy over time</tspan>

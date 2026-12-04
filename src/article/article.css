@@ -548,3 +548,19 @@ html:has(.dt) { scroll-behavior: smooth; }
    "Software with AI", each kept whole, and the size scales with the width so the longest line always fits */
 .dt .ar-title .dt-line { display: block; white-space: nowrap; }
 .dt .ar-title { font-size: min(52px, calc((100vw - 2 * var(--title-pad, 20px)) / 8.6)) !important; }
+/* the AI Literacy figure (AgentFigure.jsx): a 1970 × 1820 stage scaled to the column, on the frame's peach with its dots */
+.ag { position: relative; width: 100%; aspect-ratio: 1970 / 1820; overflow: hidden; border-radius: 22px; background-color: #fee2b2;
+  background-image: radial-gradient(circle, rgba(233, 185, 112, .45) 0.75px, transparent 0.95px); background-size: 12.3px 12.3px; background-position: 6px 6px; }
+.ag-stage { position: absolute; left: 0; top: 0; width: 1970px; height: 1820px; transform: scale(var(--s, .32)); transform-origin: 0 0; }
+.ag-words { position: absolute; inset: 0; }
+.ag-facade { position: absolute; height: 448px; overflow: hidden; }
+.ag-word { display: block; white-space: nowrap; font: 400 320px/448px 'Hedvig Letters Serif', Georgia, serif; letter-spacing: -0.02em; color: #ecb86e; will-change: transform; }
+.ag-word i { display: inline-block; font-style: normal; will-change: transform; }
+.ag-layer, .ag-closed { position: absolute; display: block; will-change: transform; }
+.ag-closed { left: 0; top: 0; }
+.dt-fig .ag + * { margin-top: 0; }
+/* every media figure gets the same frame as the still images (user, 2026-12-04): 18px corners and a fine warm stroke */
+.dt-fig img, .dt-fig svg.mc, .dt-fig .ag { border-radius: 18px !important; box-shadow: 0 0 0 1px rgba(130, 100, 20, .12) !important; }
+.dt-fig svg.mc { overflow: hidden; }
+/* the agent figure's layers are cut-outs, not figures of their own: none of the image frame on them */
+.dt-fig .ag img.ag-layer { background: none !important; box-shadow: none !important; border-radius: 0 !important; width: auto; max-width: none; }
