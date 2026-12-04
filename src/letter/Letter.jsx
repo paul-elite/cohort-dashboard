@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '../supabase.js';
-import { NAME, SECTIONS, DISCOUNT } from '../register/copy.js';
+import { NAME, SECTIONS, DISCOUNT, SELAR } from '../register/copy.js';
 import '../guide/guide.css';
 import './letter.css';
 
@@ -119,7 +119,7 @@ export default function Letter() {
             <div className="lt-body" ref={text}>{letter}</div>
           </div>
 
-          <p className="ar-end">Written for the <a href="/">{cohort.name}</a> cohort. <a href="/#join">Join it</a>.</p>
+          <p className="ar-end">Written for the <a href="/">{cohort.name}</a> cohort. <a href={SELAR}>Join it</a>.</p>
         </article>
       </div>
     </main>

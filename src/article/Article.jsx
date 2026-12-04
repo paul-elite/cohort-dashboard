@@ -1,34 +1,34 @@
 import React, { useEffect } from 'react';
 import '../guide/guide.css';
 import './article.css';
-import { PromptFig, SystemFig, ShipFig, StackFig, MotionFig, TypeFig } from './Figures.jsx';
 
 /* The front page (the user, 2026-12-03): the "Design Tales — Building Better Software with AI" article from
-   elitethedev.substack.com, in the handbooks' article template, with its six illustrations rebuilt as live
-   pieces of interface (Figures.jsx). The cohort's old front page lives on at /register. Copy is the article's
+   elitethedev.substack.com, in the handbooks' article template, with its six illustrations: the user's own
+   Figma frames, exactly as published on Substack (public/article/topic-1…6.webp; "get me exactly those frames
+   in images first"). Figures.jsx holds an earlier interactive take, unused for now. The cohort's old front page lives on at /register. Copy is the article's
    own; spelling slips fixed, nothing else changed. */
 const JOIN = 'https://selar.com/7x516z4bo7';
 const LAST = 'https://elitethedev.substack.com/p/what-does-it-even-mean-to-be-a-designer';
 
 const TOPICS = [
-  { id: 'prompt', name: 'Prompt Engineering', Fig: PromptFig, cap: 'Pick a tag to see which part of the prompt it carries.', body: [
+  { id: 'prompt', name: 'Prompt Engineering', img: '/article/topic-1.webp', body: [
     'The more descriptive and detailed your prompts are, the better AI can understand your design direction, generate consistent components, and build reusable design systems. In many cases, the extra context such as files, references and links does more to help the prompt than the text itself.',
     'How you choose what context to give, and how you direct the agent to reference it, becomes what matters most.'] },
-  { id: 'systems', name: 'Design Systems with AI', Fig: SystemFig, cap: 'Point at a row to see the spacing the system gives it.', body: [
+  { id: 'systems', name: 'Design Systems with AI', img: '/article/topic-2.webp', body: [
     'Design systems have helped designers work better with each other, but now we have new players on the team: the agents.',
     'Many teams, and designers alike, still build these systems the old way (for human use only), and this leads to inconsistent results and a whole lot of time wasted cleaning up.',
     'A design system built with agents in mind gets you better, consistent results from the very same prompt. It gives you alignment across human and agent team members, saves you hours of clean-up time, and millions in token usage.'] },
-  { id: 'ship', name: 'Product Life Cycle: Build What Ships', Fig: ShipFig, cap: 'Lay the bricks a product needs before it ships.', body: [
+  { id: 'ship', name: 'Product Life Cycle: Build What Ships', img: '/article/topic-3.webp', body: [
     'Building products is only half of the story. Building products that ship, and grow around their users, is a whole different story of its own.',
     'How do we tell what is good? How do we build around user feedback? How do we manage integrations and deployments? Ever heard of Git? How do you price your products? How do you manage data? And a myriad of other questions that keep software products alive.'] },
-  { id: 'literacy', name: 'AI Literacy', Fig: StackFig, cap: 'Open the stack to name each layer.', body: [
+  { id: 'literacy', name: 'AI Literacy', img: '/article/topic-4.webp', body: [
     'Many people dabble in AI without understanding how it works under the hood. Yes, you can achieve a lot by going straight into prompting, but you will achieve a lot more by knowing why you prompted what you just prompted.',
     'Agents, harnesses, tokens, prompts, skills, MCPs, frameworks and SDKs are not merely buzzwords. Understanding how they work, what they can do, where their limits lie, and how to use different AI tools well helps you make better decisions throughout your design and building process.',
     { em: 'In this section we explore not just how to build products with AI, but how to build products that have AI infused in them.' }] },
-  { id: 'motion', name: 'UI Motion and Presenting Your Work', Fig: MotionFig, cap: 'Point at a curve to play it.', body: [
+  { id: 'motion', name: 'UI Motion and Presenting Your Work', img: '/article/topic-5.webp', body: [
     'Motion has never been more important. Even more importantly, it has never been more accessible.',
     'Learn how to bring interfaces to life with meaningful animation, communicate design decisions through motion, and present your work in a way that makes its value clear.'] },
-  { id: 'design', name: 'Design Better with AI', Fig: TypeFig, cap: 'The toolbar really sets the type.', body: [
+  { id: 'design', name: 'Design Better with AI', img: '/article/topic-6.webp', body: [
     'How much you achieve with AI is directly proportional to your workflow. Which tools should you use when? What inputs should you give the agent to get the most out of it? How do you direct the agent? These are a few of the questions we answer in the cohort.',
     'Discover how to bring AI into your everyday design process, from research and ideation to prototyping, execution and delivery, making your workflow faster and more efficient.',
     'Above all, you will learn what good design is and how good design should work.'] },
@@ -46,7 +46,7 @@ export default function Article() {
   return (
     <main className="ar dt">
       <div className="ar-topbar dt-top">
-        <a href="/" className="dt-brand">Design Tales</a>
+        <a href="/" className="dt-brand">Design Tales <span>3.0</span></a>
         <nav className="dt-nav">
           <a href="/timeline">Timeline</a>
           <a href="/register">Programme</a>
@@ -73,10 +73,10 @@ export default function Article() {
           <p>The programme covers these six topics. There is a more detailed table of contents on <a href="/timeline">the cohort timeline</a>.</p>
           <ol className="dt-toc">{TOPICS.map((t, i) => <li key={t.id}><a href={'#' + t.id}><span>{String(i + 1).padStart(2, '0')}</span>{t.name}</a></li>)}</ol>
 
-          {TOPICS.map(({ id, name, Fig, cap, body }, i) => (
+          {TOPICS.map(({ id, name, img, body }, i) => (
             <section key={id} id={id} className="dt-topic">
               <h3><span className="dt-n">{String(i + 1).padStart(2, '0')}</span>{name}</h3>
-              <figure className="dt-fig"><Fig /><figcaption>{cap}</figcaption></figure>
+              <figure className="dt-fig"><img src={img} alt={`${name}: an illustration from the article`} width="1600" height="1492" loading={i ? 'lazy' : 'eager'} decoding="async" /></figure>
               {body.map((b, k) => (typeof b === 'string' ? <p key={k}>{b}</p> : <p key={k}><em>{b.em}</em></p>))}
             </section>
           ))}

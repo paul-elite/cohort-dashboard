@@ -165,3 +165,12 @@
 /* the bar sits at the very top */
 .dt .dt-top { top: 0 !important; margin: 0 !important; }
 .dt { padding-top: 0 !important; }
+
+/* top of the article (user, 2026-12-03): more room above, a bigger title, a smaller subtitle */
+.dt .ar-wrap { padding-top: clamp(72px, 12vw, 160px) !important; }
+.dt .ar-title { font-size: clamp(34px, 5vw, 52px) !important; line-height: 1.08 !important; letter-spacing: -0.03em; }
+.dt .dt-sub { font-size: 1em; color: var(--ink); max-width: 34rem; margin-top: 1em; }
+
+/* the article's own frames, as images */
+.dt-fig img { display: block; width: 100%; height: auto; border-radius: 18px; box-shadow: 0 0 0 1px rgba(130, 100, 20, .12); background: #F8F1E3; }
+.dt-brand span { color: var(--dim); }

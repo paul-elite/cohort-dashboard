@@ -4,7 +4,7 @@ import { BOOKS } from '../guide/books.js';
 import Toc from './Toc.jsx';
 import TypeCard from './TypeCard.jsx';
 import { supabase } from '../supabase.js';
-import { NAME, TAGLINE, HERO, CONTENTS, TOP_FACTS, SECTIONS, JOIN, CLOSING, QUOTES, FAQ, FAQ_TITLE, DISCOUNT } from './copy.js';
+import { NAME, TAGLINE, HERO, CONTENTS, TOP_FACTS, SECTIONS, JOIN, CLOSING, QUOTES, FAQ, FAQ_TITLE, DISCOUNT, SELAR } from './copy.js';
 import './register.css';
 import './column.css';
 
@@ -239,14 +239,9 @@ export default function Register() {
       setFailure(error.code === 'P0001' ? 'Registration has just closed for this cohort.' : 'We couldn’t save your registration just now. Check your connection and try again.');
       return;
     }
-    // the place is saved; now the payment page. If it can't be opened the place still stands, and we say so.
-    try {
-      const r = await fetch('/api/pay', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: row.email }) });
-      const j = await r.json();
-      if (j.data?.url) { location.href = j.data.url; return; }
-      if (j.error?.code === 'paid') { setPaid('paid'); setState('done'); return; }
-      if (error) { setState('failed'); setFailure('This email is already registered for this cohort. We’ll be in touch about payment.'); return; }
-    } catch { /* fall through: registered, payment to follow */ }
+    // the place is saved; payment is on Selar (the user, 2026-12-03), so go there next
+    location.href = SELAR;
+    return;
     setPaid('later'); setState('done');
   };
 
@@ -325,7 +320,7 @@ export default function Register() {
       {x.outro && paras(x.outro)}
       {x.pull && <p className="col-pull">{x.pull}</p>}
       {x.link && <p><a href={x.link.href} target="_blank" rel="noreferrer" className="ct-link col-link"><Roll>{`${x.link.label} ↗`}</Roll></a></p>}
-      {x.cta && <p className="col-cta"><button type="button" className="ct-pill ct-cta" onClick={toForm}><Roll>{x.cta}</Roll></button></p>}
+      {x.cta && <p className="col-cta"><a className="ct-pill ct-cta" href={SELAR}><Roll>{x.cta}</Roll></a></p>}
     </section>
   );
 
@@ -342,7 +337,7 @@ export default function Register() {
             </svg>
           </button>
           <a href="/dashboard" className="col-ghost"><Roll>Cohort space</Roll></a>
-          <button type="button" className="ct-pill" onClick={toForm}><Roll>{JOIN.button}</Roll></button>
+          <a className="ct-pill" href={SELAR}><Roll>{JOIN.button}</Roll></a>
         </nav>
       </header>
 
@@ -360,7 +355,7 @@ export default function Register() {
                 <span>by {TOP_FACTS[0]}</span>
               </a>
             </p>
-            {cohort.open && <p className="col-hero-cta"><button type="button" className="ct-pill ct-cta" onClick={toForm}><Roll>{JOIN.button}</Roll></button></p>}
+            {cohort.open && <p className="col-hero-cta"><a className="ct-pill ct-cta" href={SELAR}><Roll>{JOIN.button}</Roll></a></p>}
           </div>
           <figure className="col-figure">
             <ToolbarShow />
@@ -402,7 +397,7 @@ export default function Register() {
                 <p>Leave your email to join {which}. We’ll write to you with {[...pending, 'what happens next'].join(pending.length > 1 ? ', ' : ' and ').replace(/, ([^,]*)$/, ' and $1')}.</p>
                 <p>{JOIN.note}</p>
                 <p>Company paying? <a href="/letter" className="ct-link">Here’s a letter for your boss →</a></p>
-                {priceText && <p>You pay on Bachs’ secure checkout, by card or bank transfer. Your place is held from the moment you enter your email.</p>}
+                {priceText && <p>You pay on Selar’s secure checkout. Your place is held from the moment you enter your email.</p>}
               </div>
               {/* the email address is all it takes to join (the user, 2026-11-28); the other columns stay in the table, empty */}
               <Field id="rg-email" label="Email" error={errors.email}>

@@ -56,7 +56,7 @@ export default function StudentGate() {
       <label htmlFor="st-email">Email</label>
       <input id="st-email" className="adm-input" type="email" autoComplete="email" value={email}
         aria-invalid={state === 'error' || undefined} onChange={(e) => { setEmail(e.target.value); if (state === 'error') setState('idle'); }} />
-      {state === 'error' && <p className="adm-hint err" role="alert">{msg}{(first === 'not_registered' || first === 'unpaid') && <> <a href="/#join">{first === 'unpaid' ? 'Pay for your place' : 'Register'}</a></>}</p>}
+      {state === 'error' && <p className="adm-hint err" role="alert">{msg}{(first === 'not_registered' || first === 'unpaid') && <> <a href="https://selar.com/7x516z4bo7">{first === 'unpaid' ? 'Pay for your place' : 'Register'}</a></>}</p>}
       <button type="submit" className="ws-btn primary" disabled={state === 'sending'}>{state === 'sending' ? 'Sending…' : 'Send sign-in link'}</button>
     </form>
     <a className="adm-link" href="/">Back to the site</a>

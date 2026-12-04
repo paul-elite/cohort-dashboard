@@ -66,7 +66,7 @@ export default function Timeline() {
             })}
           </div>
 
-          <p className="ar-end">Part of the <a href="/">AI for Designers</a> cohort. <a href="/#join">Join it</a>.</p>
+          <p className="ar-end">Part of the <a href="/">AI for Designers</a> cohort. <a href="https://selar.com/7x516z4bo7">Join it</a>.</p>
         </article>
       </div>
     </main>
