@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import '../guide/guide.css';
 import './article.css';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { PenTool03Icon, Rocket01Icon, SourceCodeIcon, Plant02Icon, TypeCursorIcon, Layers01Icon, ArrowReloadHorizontalIcon, AiBookIcon, Presentation01Icon, PaintBoardIcon } from '@hugeicons/core-free-icons';
+import { PenTool03Icon, Rocket01Icon, SourceCodeIcon, Plant02Icon, AiChat02Icon, ComponentIcon, Package01Icon, AiBrain01Icon, MotionIcon, MagicWand01Icon } from '@hugeicons/core-free-icons';
 import { supabase } from '../supabase.js';
 import { relativeTime } from '../data.js';
 
@@ -24,24 +24,24 @@ const Words = ({ text, from = 0 }) => text.split(' ').map((w, k) => (
 const LOGO = ['#008FFF', '#009E85', '#00AC3A', '#9976F2', '#99C243', '#9A7582', '#C472FC', '#FBA523', '#FE5722', '#FF4D8C'];
 
 const TOPICS = [
-  { id: 'prompt', icon: TypeCursorIcon, name: 'Prompt Engineering', img: '/article/topic-1.webp', body: [
+  { id: 'prompt', icon: AiChat02Icon, name: 'Prompt Engineering', img: '/article/topic-1.webp', body: [
     'The more descriptive and detailed your prompts are, the better AI can understand your design direction, generate consistent components, and build reusable design systems. In many cases, the extra context such as files, references and links does more to help the prompt than the text itself.',
     'How you choose what context to give, and how you direct the agent to reference it, becomes what matters most.'] },
-  { id: 'systems', icon: Layers01Icon, name: 'Design Systems with AI', img: '/article/topic-2.webp', body: [
+  { id: 'systems', icon: ComponentIcon, name: 'Design Systems with AI', img: '/article/topic-2.webp', body: [
     'Design systems have helped designers work better with each other, but now we have new players on the team: the agents.',
     'Many teams, and designers alike, still build these systems the old way (for human use only), and this leads to inconsistent results and a whole lot of time wasted cleaning up.',
     'A design system built with agents in mind gets you better, consistent results from the very same prompt. It gives you alignment across human and agent team members, saves you hours of clean-up time, and millions in token usage.'] },
-  { id: 'ship', icon: ArrowReloadHorizontalIcon, name: 'Product Life Cycle: Build What Ships', img: '/article/topic-3.webp', body: [
+  { id: 'ship', icon: Package01Icon, name: 'Product Life Cycle: Build What Ships', img: '/article/topic-3.webp', body: [
     'Building products is only half of the story. Building products that ship, and grow around their users, is a whole different story of its own.',
     'How do we tell what is good? How do we build around user feedback? How do we manage integrations and deployments? Ever heard of Git? How do you price your products? How do you manage data? And a myriad of other questions that keep software products alive.'] },
-  { id: 'literacy', icon: AiBookIcon, name: 'AI Literacy', img: '/article/topic-4.webp', body: [
+  { id: 'literacy', icon: AiBrain01Icon, name: 'AI Literacy', img: '/article/topic-4.webp', body: [
     'Many people dabble in AI without understanding how it works under the hood. Yes, you can achieve a lot by going straight into prompting, but you will achieve a lot more by knowing why you prompted what you just prompted.',
     'Agents, harnesses, tokens, prompts, skills, MCPs, frameworks and SDKs are not merely buzzwords. Understanding how they work, what they can do, where their limits lie, and how to use different AI tools well helps you make better decisions throughout your design and building process.',
     { em: 'In this section we explore not just how to build products with AI, but how to build products that have AI infused in them.' }] },
-  { id: 'motion', icon: Presentation01Icon, name: 'UI Motion and Presenting Your Work', img: '/article/topic-5.webp', body: [
+  { id: 'motion', icon: MotionIcon, name: 'UI Motion and Presenting Your Work', img: '/article/topic-5.webp', body: [
     'Motion has never been more important. Even more importantly, it has never been more accessible.',
     'Learn how to bring interfaces to life with meaningful animation, communicate design decisions through motion, and present your work in a way that makes its value clear.'] },
-  { id: 'design', icon: PaintBoardIcon, name: 'Design Better with AI', img: '/article/topic-6.webp', body: [
+  { id: 'design', icon: MagicWand01Icon, name: 'Design Better with AI', img: '/article/topic-6.webp', body: [
     'How much you achieve with AI is directly proportional to your workflow. Which tools should you use when? What inputs should you give the agent to get the most out of it? How do you direct the agent? These are a few of the questions we answer in the cohort.',
     'Discover how to bring AI into your everyday design process, from research and ideation to prototyping, execution and delivery, making your workflow faster and more efficient.',
     'Above all, you will learn what good design is and how good design should work.'] },
