@@ -307,3 +307,5 @@
 .ar-article .dt-toc a > span.dt-toc-ico { display: inline-flex !important; align-items: center !important; justify-content: center !important; line-height: 0; vertical-align: -8px; }
 /* more room between the topics in the detailed part (user, 2026-12-03) */
 .dt-topic { margin-top: 5.5em !important; }
+.ar-article .dt-toc a { line-height: 26px !important; }
+.ar-article .dt-toc a > span.dt-toc-ico { vertical-align: top; }
