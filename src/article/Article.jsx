@@ -13,7 +13,7 @@ const JOIN = 'https://selar.com/7x516z4bo7';
 const LAST = 'https://elitethedev.substack.com/p/what-does-it-even-mean-to-be-a-designer';
 // the Design Tales wordmark's colours (public/brand/designtales.svg)
 // a button label that rolls up out of the button and back in from below on hover (article.css .dt-roll)
-const Roll = ({ children }) => <span className="dt-roll"><span>{children}</span><span aria-hidden="true">{children}</span></span>;
+const Roll = ({ children, alt }) => <span className="dt-roll"><span>{children}</span><span aria-hidden="true">{alt ?? children}</span></span>;
 const LOGO = ['#008FFF', '#009E85', '#00AC3A', '#9976F2', '#99C243', '#9A7582', '#C472FC', '#FBA523', '#FE5722', '#FF4D8C'];
 
 const TOPICS = [
@@ -56,9 +56,9 @@ export default function Article() {
       <div className="ar-topbar dt-top">
         <a href="/" className="dt-brand" aria-label="Design Tales"><img src="/brand/designtales.svg" alt="" width="901" height="508" /></a>
         <nav className="dt-nav">
-          <a href="/timeline">Timeline</a>
-          <a href="/register">Programme</a>
-          <a href="/dashboard">Dashboard</a>
+          <a href="/timeline" className="dt-menu"><Roll>Timeline</Roll></a>
+          <a href="/register" className="dt-menu"><Roll>Programme</Roll></a>
+          <a href="/dashboard" className="dt-menu"><Roll>Dashboard</Roll></a>
           <a href={JOIN} className="dt-join"><Roll>Join the cohort</Roll></a>
         </nav>
       </div>
@@ -66,7 +66,13 @@ export default function Article() {
         <article className="ar-article dt-article" onMouseOver={pick} onFocus={pick}>
           <h1 className="ar-title"><span className="dt-series">Design Tales 3.0</span><br />Building Better <span className="dt-nowrap">Software with AI</span></h1>
           <p className="dt-sub">We are entering an age where anyone can create a software product, but what exactly does this mean? What does it mean for designers and other people in tech?</p>
-          <span className="ar-date dt-by"><a href="https://x.com/elitethedev" className="dt-author"><img src="/brand/paul.jpg" alt="" width="24" height="24" /><span>Paul Elite</span></a><span aria-hidden="true">·</span><span>3 October 2026</span></span>
+          <span className="ar-date dt-by"><a href="https://x.com/elitethedev" className="dt-author" aria-label="Paul Elite on X, @elitethedev">
+            <span className="dt-face" aria-hidden="true">
+              <img src="/brand/paul.jpg" alt="" width="24" height="24" />
+              <span className="dt-x"><svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.77L17.75 3Zm-1.08 16.2h1.7L7.4 4.73H5.58L16.67 19.2Z" /></svg></span>
+            </span>
+            <Roll alt="@elitethedev">Paul Elite</Roll>
+          </a><span aria-hidden="true">·</span><span>3 December 2026</span></span>
 
           <blockquote className="dt-epi">You cannot keep driving forward by staring at the rear-view mirror.</blockquote>
 
@@ -96,8 +102,8 @@ export default function Article() {
           <section className="dt-boss" aria-labelledby="boss">
             <h2 id="boss">A letter for your boss</h2>
             <p>Many companies have a training budget and are glad to spend it on something their team will use. Fill in a few details and a letter asking your employer to cover the cohort writes itself, with the dates and price already in it. Copy it, or open it straight in your email.</p>
-            <a href="/letter" className="dt-btn ghost"><Roll>Write the letter</Roll></a>
           </section>
+          <div className="dt-cta"><a href="/letter" className="dt-btn ghost"><Roll>Write the letter</Roll></a></div>
 
           <section className="dt-next" aria-labelledby="next">
             <h2 id="next">Next steps</h2>
@@ -107,10 +113,10 @@ export default function Article() {
               <div><dt>When</dt><dd>Wednesdays are theory classes. Saturdays and Sundays we build products live in session.</dd></div>
               <div><dt>Early access</dt><dd>33% off, until Saturday 6 December 2026</dd></div>
             </dl>
-            <div className="dt-cta">
-              <a href={JOIN} className="dt-btn"><Roll>Join the cohort</Roll></a>
-            </div>
           </section>
+          <div className="dt-cta">
+            <a href={JOIN} className="dt-btn"><Roll>Join the cohort</Roll></a>
+          </div>
           <p className="ar-end">See you in class <span className="dt-emoji" role="img" aria-label="teacher">👨‍🏫</span></p>
         </article>
       </div>

@@ -906,3 +906,5 @@ html:has(.ar) {
 /* the wordmark in place of "Back" (2026-12-03) */
 .ar .ar-back.ar-logo { padding: 0; background: none; box-shadow: none; }
 .ar .ar-back.ar-logo:active { transform: scale(.97); }
+/* the wordmark sits at the same height on every page (14px from the top), not 81px down (user, 2026-12-03) */
+.ar-topbar:has(.ar-logo) { top: 14px !important; }

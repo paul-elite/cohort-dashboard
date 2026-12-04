@@ -1064,3 +1064,4 @@ kbd { font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11px; line-
 img.dt-logo, .dt-brand img { filter: none !important; opacity: 1 !important; mix-blend-mode: normal !important; }
 /* /register hides its header name until you scroll; the logo that replaced it stays visible */
 .ct.col .col-bar .ct-name { visibility: visible !important; opacity: 1 !important; }
+@media (max-width: 760px) { .ct.col .col-bar .ct-name img { margin-top: 4px; } }
