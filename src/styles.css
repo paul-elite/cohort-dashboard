@@ -1065,3 +1065,12 @@ img.dt-logo, .dt-brand img { filter: none !important; opacity: 1 !important; mix
 /* /register hides its header name until you scroll; the logo that replaced it stays visible */
 .ct.col .col-bar .ct-name { visibility: visible !important; opacity: 1 !important; }
 @media (max-width: 760px) { .ct.col .col-bar .ct-name img { margin-top: 4px; } }
+
+/* the scrollbar on the public pages (the user, 2026-12-04): a slim rounded bar in a warm grey that floats clear of
+   the window's edge, on an invisible track */
+html.lp-doc { scrollbar-width: thin; scrollbar-color: #cdc6b2 transparent; }
+html.lp-doc::-webkit-scrollbar { width: 14px; height: 14px; background: transparent; }
+html.lp-doc::-webkit-scrollbar-track { background: transparent; }
+html.lp-doc::-webkit-scrollbar-thumb { background: #cdc6b2; background-clip: padding-box; border: 5px solid transparent; border-radius: 999px; min-height: 48px; }
+html.lp-doc::-webkit-scrollbar-thumb:hover { background-color: #a9a28d; }
+html.lp-doc::-webkit-scrollbar-corner { background: transparent; }
