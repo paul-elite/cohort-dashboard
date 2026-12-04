@@ -300,3 +300,10 @@
 .dt-next .dt-facts > div:last-child { border-bottom: 0; }
 .dt-next .dt-cta { margin: 1.2em 0 16px; }
 .ar .ar-end .dt-emoji { color: #000; opacity: 1; }   /* the closing line is 40% grey; its emoji stays at full strength */
+
+/* topic list: a Hugeicons icon for each topic instead of its number (user, 2026-12-03) */
+.ar-article .dt-toc a > .dt-toc-ico { display: inline-grid; place-items: center; width: 26px; height: 26px; min-width: 0; margin-right: 10px; vertical-align: middle; border-radius: 7px; background: var(--card); color: var(--dark); font-family: inherit !important; }
+.ar-article .dt-toc a > .dt-toc-ico svg { display: block; }
+.ar-article .dt-toc a > span.dt-toc-ico { display: inline-flex !important; align-items: center !important; justify-content: center !important; line-height: 0; vertical-align: -8px; }
+/* more room between the topics in the detailed part (user, 2026-12-03) */
+.dt-topic { margin-top: 5.5em !important; }
