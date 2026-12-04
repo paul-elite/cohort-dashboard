@@ -25,7 +25,7 @@ export const TIMELINE = {
     {
       type: 'Class',
       title: 'Prompt Engineering',
-      icon: '/article/icons/topic-1.svg?v=5',
+      icon: '/article/icons/topic-1.svg?v=6',
       date: '2026-12-09', time: '',
       topics: ['Descriptive, detailed prompts that carry your design direction', 'Context that does more than the prompt: files, references and links', 'Choosing what context to give, and directing the agent to it'],
       body: ['The more descriptive and detailed your prompts are, the better AI can understand your design direction, generate consistent components, and build reusable design systems. In many cases, the extra context such as files, references and links does more to help the prompt than the text itself.',
