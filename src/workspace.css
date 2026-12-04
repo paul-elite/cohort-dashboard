@@ -1082,3 +1082,4 @@ li[data-open] .rec-icon { background: var(--ws-accent); color: #fff; }
 .rec-soon .rec-row { cursor: default; opacity: .7; }
 .rec-soon .rec-row:hover { background: none; }
 .rec-cohort h3 { font-size: 18px !important; }
+.ws-brand { text-decoration: none; display: inline-flex; align-items: center; }

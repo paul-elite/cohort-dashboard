@@ -1,3 +1,4 @@
+import Logo from '../Logo.jsx';
 import React, { useEffect, useRef, useState } from 'react';
 import ToolbarShow from './ToolbarShow.jsx';
 import { BOOKS } from '../guide/books.js';
@@ -327,7 +328,7 @@ export default function Register() {
   return (
     <div className="ct col">
       <header className="col-bar">
-        <a href="/" className="ct-link ct-name"><Roll>{cohort.name}</Roll></a>
+        <a href="/" className="ct-link ct-name" aria-label={`Design Tales, home · ${cohort.name}`}><Logo height={36} /></a>
         <nav className="col-nav" aria-label="Site">
           <button type="button" className="col-theme" onClick={switchTheme} aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'} aria-pressed={dark}>
             <svg viewBox="0 0 24 24" aria-hidden="true" data-dark={dark || undefined}>

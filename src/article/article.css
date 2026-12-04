@@ -178,3 +178,59 @@
 .dt-brand { display: inline-flex; align-items: center; gap: 10px; }
 .dt-brand img { height: 34px; width: auto; display: block; }
 .dt .ar-title .dt-series { color: var(--dim); }   /* "Design Tales 3.0" in grey, the rest of the title black */
+
+/* "Design Tales 3.0" an even lighter grey (user, 2026-12-03) */
+.dt .ar-title .dt-series { color: rgba(0, 0, 0, .22); }
+/* byline: Paul Elite, with his photo from paulelite.com, links to his X (@elitethedev) */
+.dt-by { display: inline-flex; align-items: center; gap: 6px; }
+.dt-author { display: inline-flex; align-items: center; gap: 8px; color: var(--dark) !important; text-decoration: none !important; }
+.dt-author img { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1px rgba(0, 0, 0, .08); }
+.dt-author:hover { text-decoration: underline !important; text-underline-offset: 3px; }
+/* the opening quote: serif, an orange stroke, on a panel lighter than the page */
+.dt .dt-epi { font-family: 'Hedvig Letters Serif', Georgia, 'Times New Roman', serif; font-style: normal; font-size: 1.2em; line-height: 1.45;
+  margin: 2em 0; padding: 18px 22px; border-left: 3px solid #F26B1D; border-radius: 0 10px 10px 0; background: #fff; color: var(--dark); }
+
+/* logo 1.2x (user, 2026-12-03): 34 → 41px here; 30 → 36px on the other pages */
+.dt-brand img { height: 41px; }
+/* the numbered topic list: no rules, no underlines */
+.ar-article .dt-toc a { border-bottom: 0 !important; text-decoration: none !important; padding: 4px 0; }
+.ar-article .dt-toc a:hover { color: var(--ink); }
+/* byline: name and date on one line, centred on the photo */
+.dt-by { align-items: center; line-height: 24px; }
+.dt-author { line-height: 24px; }
+
+/* topic headings: no numbers, serif and bold (user, 2026-12-03) */
+.ar-article .dt-topic h3 { font-family: 'Hedvig Letters Serif', Georgia, 'Times New Roman', serif; font-weight: 700; font-synthesis: weight; font-size: 1.6em; line-height: 1.15; letter-spacing: -0.02em; color: var(--dark); }
+
+/* the opening quote, revised (user, 2026-12-03): the serif sized to the body text (same font size, and
+   font-size-adjust matches its x-height to the sans), on a panel a step darker than the page, not white */
+.dt .dt-epi { font-size: 1em !important; line-height: inherit !important; font-size-adjust: ex-height 0.52; background: var(--card) !important; color: var(--dark); }
+
+/* byline: photo, name and date on one centred line */
+.dt .dt-by { display: flex !important; align-items: center; gap: 8px; line-height: 1 !important; }
+.dt .dt-by > *, .dt .dt-author > span { line-height: 1; }
+.dt .dt-author img { flex: none; }
+/* subtitle in grey (user, 2026-12-03) */
+.dt .dt-sub { color: rgba(0, 0, 0, .45); }
+/* topic titles: a small, strong highlight on top (an orange bar, the quote's orange), and natural spacing */
+.ar-article .dt-topic h3 { letter-spacing: 0; position: relative; padding-top: 14px; }
+.ar-article .dt-topic h3::before { content: ''; position: absolute; left: 0; top: 0; width: 28px; height: 4px; border-radius: 2px; background: #F26B1D; }
+
+/* every italic in the write-up is set in the serif, matched to the body text's size (user, 2026-12-03) */
+.ar-article.dt-article em, .ar-article.dt-article i { font-family: 'Hedvig Letters Serif', Georgia, 'Times New Roman', serif; font-size-adjust: ex-height 0.52; font-synthesis: style; }
+
+/* "Software with AI" stays on one line */
+.dt-nowrap { white-space: nowrap; }
+/* the quote's stroke: the logo's pink */
+.dt .dt-epi { border-left-color: #FF4D8C !important; }
+/* text links: on hover a second underline grows left to right in a random logo colour (set per hover in JS) */
+.dt-article :is(p, li) a { text-decoration: underline; text-decoration-color: rgba(0, 0, 0, .25); text-underline-offset: 3px;
+  background-image: linear-gradient(var(--u, #FF4D8C), var(--u, #FF4D8C)); background-repeat: no-repeat; background-position: 0 100%; background-size: 0% 2px;
+  transition: background-size 320ms cubic-bezier(.22, 1, .36, 1); }
+.dt-article :is(p, li) a:hover, .dt-article :is(p, li) a:focus-visible { background-size: 100% 2px; text-decoration-color: transparent; }
+@media (prefers-reduced-motion: reduce) { .dt-article :is(p, li) a { transition: none; } }
+
+/* the numbered topic list: numbers in the serif */
+.ar-article .dt-toc span { font-family: 'Hedvig Letters Serif', Georgia, 'Times New Roman', serif; font-size-adjust: ex-height 0.52; }
+/* italics in the body: the serif carries the emphasis, upright (user, 2026-12-03) */
+.ar-article.dt-article em, .ar-article.dt-article i { font-style: normal; }

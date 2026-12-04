@@ -1,3 +1,4 @@
+import Logo from '../Logo.jsx';
 import React, { useEffect, useRef, useState } from 'react';
 import './guide.css';
 import './scrollrail.css';
@@ -288,10 +289,7 @@ export default function Guide({ book, slug }) {
   return (
     <main className="ar">
       <div className="ar-topbar" data-hidden={tucked || undefined}>
-        <a href="/" className="ar-back">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 5 3.5 9.5 8 14" /><path d="M3.5 9.5H15a5.5 5.5 0 0 1 0 11h-4" /></svg>
-          Back
-        </a>
+        <a href="/" className="ar-back ar-logo" aria-label="Design Tales, home"><Logo height={36} /></a>
       </div>
       <div className="ar-wrap">
         {/* the contents ruler at the left gave way to a scrollbar at the right (2026-11-30, after makingsoftware.com) */}

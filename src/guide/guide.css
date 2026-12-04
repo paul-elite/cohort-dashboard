@@ -903,3 +903,6 @@ html:has(.ar) {
 @media (max-width: 520px) {
   .gd-bullets { grid-template-columns: 1fr; }
 }
+/* the wordmark in place of "Back" (2026-12-03) */
+.ar .ar-back.ar-logo { padding: 0; background: none; box-shadow: none; }
+.ar .ar-back.ar-logo:active { transform: scale(.97); }

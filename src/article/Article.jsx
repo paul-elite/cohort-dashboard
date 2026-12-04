@@ -9,6 +9,8 @@ import './article.css';
    own; spelling slips fixed, nothing else changed. */
 const JOIN = 'https://selar.com/7x516z4bo7';
 const LAST = 'https://elitethedev.substack.com/p/what-does-it-even-mean-to-be-a-designer';
+// the Design Tales wordmark's colours (public/brand/designtales.svg)
+const LOGO = ['#008FFF', '#009E85', '#00AC3A', '#9976F2', '#99C243', '#9A7582', '#C472FC', '#FBA523', '#FE5722', '#FF4D8C'];
 
 const TOPICS = [
   { id: 'prompt', name: 'Prompt Engineering', img: '/article/topic-1.webp', body: [
@@ -43,6 +45,8 @@ const FOR = [
 
 export default function Article() {
   useEffect(() => { document.title = 'Design Tales 3.0 · Building Better Software with AI · Paul Elite'; }, []);
+  // links in the text: on each hover the underline grows, left to right, in a colour picked at random from the logo
+  const pick = (e) => { const a = e.target.closest('.dt-article p a, .dt-article li a'); if (a) a.style.setProperty('--u', LOGO[Math.floor(Math.random() * LOGO.length)]); };
   return (
     <main className="ar dt">
       <div className="ar-topbar dt-top">
@@ -55,10 +59,10 @@ export default function Article() {
         </nav>
       </div>
       <div className="ar-wrap">
-        <article className="ar-article dt-article">
-          <h1 className="ar-title"><span className="dt-series">Design Tales 3.0</span><br />Building Better Software with AI</h1>
+        <article className="ar-article dt-article" onMouseOver={pick} onFocus={pick}>
+          <h1 className="ar-title"><span className="dt-series">Design Tales 3.0</span><br />Building Better <span className="dt-nowrap">Software with AI</span></h1>
           <p className="dt-sub">We are entering an age where anyone can create a software product, but what exactly does this mean? What does it mean for designers and other people in tech?</p>
-          <span className="ar-date">Paul Elite · 3 December 2026</span>
+          <span className="ar-date dt-by"><a href="https://x.com/elitethedev" className="dt-author"><img src="/brand/paul.jpg" alt="" width="24" height="24" /><span>Paul Elite</span></a><span aria-hidden="true">·</span><span>3 December 2026</span></span>
 
           <blockquote className="dt-epi">You cannot keep driving forward by staring at the rear-view mirror.</blockquote>
 
@@ -75,7 +79,7 @@ export default function Article() {
 
           {TOPICS.map(({ id, name, img, body }, i) => (
             <section key={id} id={id} className="dt-topic">
-              <h3><span className="dt-n">{String(i + 1).padStart(2, '0')}</span>{name}</h3>
+              <h3>{name}</h3>
               <figure className="dt-fig"><img src={img} alt={`${name}: an illustration from the article`} width="1600" height="1492" loading={i ? 'lazy' : 'eager'} decoding="async" /></figure>
               {body.map((b, k) => (typeof b === 'string' ? <p key={k}>{b}</p> : <p key={k}><em>{b.em}</em></p>))}
             </section>

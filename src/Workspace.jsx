@@ -1,3 +1,4 @@
+import Logo from './Logo.jsx';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { WORKSPACE } from './data.js';
 
@@ -18,10 +19,9 @@ export function WsIcon({ name, className = '' }) {
 
 export function Brand() {
   return (
-    <div className="ws-brand">
-      <WsIcon name="square-equal" />
-      <span>{WORKSPACE}</span>
-    </div>
+    <a href="/" className="ws-brand" aria-label={`${WORKSPACE}, home`}>
+      <Logo height={36} />
+    </a>
   );
 }
 
