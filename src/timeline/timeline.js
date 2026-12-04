@@ -25,7 +25,7 @@ export const TIMELINE = {
     {
       type: 'Class',
       title: 'Prompt Engineering',
-      icon: '/article/icons/topic-1.svg?v=4',
+      icon: '/article/icons/topic-1.svg?v=5',
       date: '2026-12-09', time: '',
       topics: ['Descriptive, detailed prompts that carry your design direction', 'Context that does more than the prompt: files, references and links', 'Choosing what context to give, and directing the agent to it'],
       body: ['The more descriptive and detailed your prompts are, the better AI can understand your design direction, generate consistent components, and build reusable design systems. In many cases, the extra context such as files, references and links does more to help the prompt than the text itself.',
@@ -36,7 +36,7 @@ export const TIMELINE = {
     {
       type: 'Practical',
       title: 'Design Systems with AI',
-      icon: '/article/icons/topic-2.svg?v=4',
+      icon: '/article/icons/topic-2.svg?v=5',
       date: '2026-12-12', time: '',
       topics: ['Agents, the new players on the team', 'Systems built with agents in mind, not for human use only', 'The same results from the same prompt, hours of clean-up saved and fewer tokens spent'],
       body: ['Design systems have helped designers work better with each other, but now we have new players on the team: the agents.',
@@ -48,7 +48,7 @@ export const TIMELINE = {
     {
       type: 'Practical',
       title: 'Product Life Cycle: Build What Ships',
-      icon: '/article/icons/topic-3.svg?v=4',
+      icon: '/article/icons/topic-3.svg?v=5',
       date: '2026-12-13', time: '',
       topics: ['Telling what is good, and building around user feedback', 'Integrations, deployments and Git', 'Pricing, data and what keeps a software product alive'],
       body: ['Building products is only half of the story. Building products that ship, and grow around their users, is a whole different story of its own.',
@@ -59,7 +59,7 @@ export const TIMELINE = {
     {
       type: 'Class',
       title: 'AI Literacy',
-      icon: '/article/icons/topic-4.svg?v=4',
+      icon: '/article/icons/topic-4.svg?v=5',
       date: '2026-12-16', time: '',
       topics: ['Agents, harnesses, tokens, prompts, skills, MCPs, frameworks and SDKs', 'What they can do, where their limits lie, and using different AI tools well', 'Building products that have AI infused in them'],
       body: ['Many people dabble in AI without understanding how it works under the hood. Yes, you can achieve a lot by going straight into prompting, but you will achieve a lot more by knowing why you prompted what you just prompted.',
@@ -71,7 +71,7 @@ export const TIMELINE = {
     {
       type: 'Practical',
       title: 'UI Motion and Presenting Your Work',
-      icon: '/article/icons/topic-5.svg?v=4',
+      icon: '/article/icons/topic-5.svg?v=5',
       date: '2026-12-19', time: '',
       topics: ['Bringing interfaces to life with meaningful animation', 'Communicating design decisions through motion', 'Presenting your work so its value is clear'],
       body: ['Motion has never been more important. Even more importantly, it has never been more accessible.',
@@ -82,7 +82,7 @@ export const TIMELINE = {
     {
       type: 'Practical',
       title: 'Design Better with AI',
-      icon: '/article/icons/topic-6.svg?v=4',
+      icon: '/article/icons/topic-6.svg?v=5',
       date: '2026-12-20', time: '',
       topics: ['Which tools to use when, what inputs to give, and how to direct the agent', 'AI across research, ideation, prototyping, execution and delivery', 'What good design is, and how it should work'],
       body: ['How much you achieve with AI is directly proportional to your workflow. Which tools should you use when? What inputs should you give the agent to get the most out of it? How do you direct the agent? These are a few of the questions we answer in the cohort.',

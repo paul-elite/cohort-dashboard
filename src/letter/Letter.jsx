@@ -67,7 +67,7 @@ export default function Letter() {
           <p>Many companies have a budget for training and are glad to spend it on something their team will use. Add your name and you get a letter from me to your employer, with the cohort’s dates and what it covers already in it. Copy it, or open it in your email and send it on.</p>
 
           <form className="lt-fields" onSubmit={(e) => e.preventDefault()}>
-            <label className="lt-wide"><span>Your name</span><input value={you} onChange={(e) => setYou(e.target.value)} autoComplete="name" placeholder="Ada Obi" /></label>
+            <label className="lt-wide"><span>Your name</span><input value={you} onChange={(e) => setYou(e.target.value)} autoComplete="name" placeholder="Ada Kati" /></label>
           </form>
 
           <div className="lt-letter">

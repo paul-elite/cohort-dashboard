@@ -32,7 +32,10 @@ const guide = !!book;
 const letter = path === '/letter';
 // The cohort timeline (2026-12-03): sessions in order and every handbook chapter, from src/timeline/timeline.js.
 const timeline = path === '/timeline';
-if (path === '' || path === '/register' || guide || letter || timeline) {
+// the old cohort page at /register is retired (the user, 2026-12-04: "forget about that other site totally"):
+// anyone who still has the link lands on the homepage
+if (path === '/register') location.replace('/' + location.search);
+else if (path === '' || guide || letter || timeline) {
   // a long page that scrolls, unlike the dashboard's window (workspace.css locks html and body to the screen)
   document.documentElement.classList.add('lp-doc');
   // light or dark (2026-11-28): the visitor's own choice if they made one, else their system's. The style
@@ -62,11 +65,11 @@ if (path === '' || path === '/register' || guide || letter || timeline) {
 /* Paint straight away from the last copy this browser saw, then refresh from Supabase.
    A first visit waits for the network; if that fails it says so instead of showing stale content. */
 async function boot() {
-  // students can sign in (2026-11-30), but the space stays open to everyone for now (the user's call the same
-  // day): the sign-in page shows only when asked for (?signin=…, from the rail's Sign in or a sign-in outcome)
+  // the dashboard is locked (the user, 2026-12-04: "dashboard should be locked", "it should actually lead to the
+  // login for the dashboard"): anyone not signed in as a paid student or an admin gets the sign-in page
   let me = null;
-  try { me = (await (await fetch('/api/me', { credentials: 'same-origin' })).json()).data; } catch { /* offline: open anyway */ }
-  if (!me && new URLSearchParams(location.search).has('signin')) {
+  try { me = (await (await fetch('/api/me', { credentials: 'same-origin' })).json()).data; } catch { /* offline: the sign-in page */ }
+  if (!me) {
     const { default: StudentGate } = await import('./StudentGate.jsx');
     root.render(<React.StrictMode><StudentGate /></React.StrictMode>);
     return;

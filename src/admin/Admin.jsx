@@ -478,7 +478,7 @@ function Registrations({ toast }) {
     <section className="ws-block" aria-labelledby="reg-h">
       <div className="ws-block-head">
         <h2 id="reg-h">Registrations</h2>
-        <p>Everyone who registered at <a href="/register" target="_blank" rel="noreferrer">/register</a>, newest first.</p>
+        <p>Everyone who registered on the old cohort page, newest first.</p>
       </div>
       <div className="card adm-card">
         <div className="card-head">

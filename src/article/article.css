@@ -493,3 +493,15 @@ canvas.dt-dots { display: block; width: 100%; background: none; cursor: crosshai
 /* topic underlines: each in its own icon's colour (--tu, set per link), 1px instead of 2px (user, 2026-12-04) */
 .ar-article .dt-toc a .dt-toc-t { background-image: linear-gradient(var(--tu, #FBA523), var(--tu, #FBA523)); background-size: 0% 1px; }
 .ar-article .dt-toc a:hover .dt-toc-t, .ar-article .dt-toc a:focus-visible .dt-toc-t { background-size: 100% 1px; }
+/* the live motion figure (MotionCurves.jsx) sits where the topic's image did */
+.dt-fig svg.mc { display: block; width: 100%; height: auto; border-radius: 0; }
+/* the menu's Programme link lands on Scope of work: glide there, and stop below the sticky header */
+html:has(.dt) { scroll-behavior: smooth; }
+.dt-article [id] { scroll-margin-top: 96px; }
+@media (prefers-reduced-motion: reduce) { html:has(.dt) { scroll-behavior: auto; } }
+/* the lock beside Dashboard in the menu (students only, 2026-12-04) */
+.dt-nav .dt-menu { display: inline-flex; align-items: center; gap: 5px; }
+.dt-lock { flex: none; opacity: .55; transform: translateY(-1px); }
+/* the six topic names in the same colour as the body text, not the faded grey (user, 2026-12-04) */
+.ar-article .dt-toc a, .ar-article .dt-toc a .dt-toc-t, .ar-article .dt-toc span.dt-toc-t { color: #545454 !important; }
+.ar-article .dt-toc a:hover .dt-toc-t { color: #2A2927 !important; }
