@@ -428,3 +428,8 @@
 .dt .ar-title .dt-w { padding-bottom: .16em; margin-bottom: -.16em; }   /* keep descenders clear of the mask */
 /* body line height 10% tighter: 24px → 21.6px at 15px (user asked for "10px"; 14px would be below the font size) */
 .ar-article.dt-article :where(p, li, dd, dt, blockquote) { line-height: 1.44 !important; }
+/* all text 5% more line height (user, 2026-12-03): title 0.97 → 1.02, body 1.44 → 1.51, titles 1.5 → 1.575 */
+.dt .ar-title { line-height: 1.02 !important; }
+.ar-article.dt-article :where(p, li, dd, dt, blockquote) { line-height: 1.51 !important; }
+.ar-article.dt-article :is(h2, h3) { line-height: 1.575 !important; }
+.ar-article .dt-toc a { line-height: 27px !important; }
