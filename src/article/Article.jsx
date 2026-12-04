@@ -16,10 +16,10 @@ const JOIN = 'https://selar.com/7x516z4bo7';
 const LAST = 'https://elitethedev.substack.com/p/what-does-it-even-mean-to-be-a-designer';
 // the Design Tales wordmark's colours (public/brand/designtales.svg)
 // a button label that rolls up out of the button and back in from below on hover (article.css .dt-roll)
-const Roll = ({ children, alt }) => <span className="dt-roll"><span>{children}</span><span aria-hidden="true">{alt ?? children}</span></span>;
+export const Roll = ({ children, alt }) => <span className="dt-roll"><span>{children}</span><span aria-hidden="true">{alt ?? children}</span></span>;
 // the title's entrance, as on the Kore page (kore-words): each word rises from behind its own mask and fades in,
 // 18ms after the one before. `from` continues the count across the title's pieces.
-const Words = ({ text, from = 0 }) => text.split(' ').map((w, k) => (
+export const Words = ({ text, from = 0 }) => text.split(' ').map((w, k) => (
   <React.Fragment key={k}>{k > 0 && ' '}<span className="dt-w"><span style={{ '--i': from + k }}>{w}</span></span></React.Fragment>
 ));
 const LOGO = ['#008FFF', '#009E85', '#00AC3A', '#9976F2', '#99C243', '#9A7582', '#C472FC', '#FBA523', '#FE5722', '#FF4D8C'];

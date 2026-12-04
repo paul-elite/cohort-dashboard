@@ -487,3 +487,6 @@ canvas.dt-dots { display: block; width: 100%; background: none; cursor: crosshai
 .dt-nav > a:nth-child(4) .dt-roll > span:first-child { animation-delay: 370ms; }
 @keyframes dt-nav-in { from { transform: translateY(110%); } to { transform: translateY(0); } }
 @media (prefers-reduced-motion: reduce) { .dt-nav > a .dt-roll > span:first-child { animation: none; } }
+/* the emptied Directing Type page (guide/TypePage.jsx): the column keeps its full width with nothing under the
+   title, so the title sits where the homepage's does */
+.ar-article.tp-article { width: 100%; max-width: 40rem; margin-inline: auto; min-height: 50vh; }

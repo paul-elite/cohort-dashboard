@@ -66,3 +66,13 @@
 .sr:hover .sr-now b { opacity: 0; }
 @media (max-width: 1023px) { .sr { display: none; } }
 @media (prefers-reduced-motion: reduce) { .sr-mark span, .sr-tick i { transition: none; } }
+/* the rail without blue (the user, 2026-12-04): its moving number in the serif, the ruler in greys and
+   yellowish greys, black where the blue was */
+.sr { --sr-blue: #111; --sr-faint: #d9d3c2; --sr-ink: #8a8473; }
+.sr-tick i { background: #d9d3c2; }
+.sr-tick:nth-child(4n) i { background: #c4bda8; }
+.sr-tick:hover i { background: #111; }
+.sr-mark i { background: #a39c86; }
+.sr-mark span { color: #6f6a5c; }
+.sr-mark:hover span, .sr-mark:focus-visible span { color: #111; }
+.sr-now b { font: 400 13px/12px 'Hedvig Letters Serif', Georgia, serif; letter-spacing: 0; color: #111; }
