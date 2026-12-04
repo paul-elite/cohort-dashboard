@@ -105,10 +105,13 @@ function ThemeSwitch() {
     setDark(d);
   };
   return (
-    <button type="button" className="dt-theme" onClick={flip} aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'} aria-pressed={dark}>
-      {dark
-        ? <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4" /></svg>
-        : <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z" /></svg>}
+    <button type="button" className={'dt-theme' + (dark ? ' is-dark' : '')} onClick={flip} aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'} aria-pressed={dark}>
+      {/* the half-filled circle (2026-12-04: "use the semi circle type not sun and moon"): it turns half a revolution
+          when the mode changes, so the filled half flips sides */}
+      <svg className="dt-theme-half" viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
+        <circle cx="12" cy="12" r="8.2" stroke="currentColor" strokeWidth="1.6" />
+        <path d="M12 3.8a8.2 8.2 0 0 1 0 16.4Z" fill="currentColor" />
+      </svg>
     </button>
   );
 }
@@ -174,7 +177,7 @@ export default function Article() {
 
           <h2 id="scope">Scope of work</h2>
           <p className="dt-balance">The programme covers these six topics. There is a more detailed table of contents on <a href="/timeline">the cohort timeline</a>.</p>
-          <ol className="dt-toc">{TOPICS.map((t) => <li key={t.id}><a href={'#' + t.id} style={{ '--tu': TOPIC_INK[TOPICS.indexOf(t)] }}><span className="dt-toc-ico" aria-hidden="true"><img src={`/article/icons/topic-${TOPICS.indexOf(t) + 1}.svg?v=5`} width="16" height="16" alt="" /></span><span className="dt-toc-t">{t.name}</span></a></li>)}</ol>
+          <ol className="dt-toc">{TOPICS.map((t) => <li key={t.id}><a href={'#' + t.id} style={{ '--tu': TOPIC_INK[TOPICS.indexOf(t)] }}><span className="dt-toc-ico" aria-hidden="true"><img className="ico-l" src={`/article/icons/topic-${TOPICS.indexOf(t) + 1}.svg?v=5`} width="16" height="16" alt="" /><img className="ico-d" src={`/article/icons/topic-${TOPICS.indexOf(t) + 1}-dark.svg?v=5`} width="16" height="16" alt="" /></span><span className="dt-toc-t">{t.name}</span></a></li>)}</ol>
 
           {TOPICS.map(({ id, name, img, body }, i) => (
             <section key={id} id={id} className="dt-topic">
@@ -186,7 +189,7 @@ export default function Article() {
 
           <h2 id="for">Who is this for?</h2>
           <p>Designers, developers and anyone else looking to build software products, or make design artifacts, with AI. More precisely:</p>
-          <ul className="dt-for">{FOR.map(([icon, a, b], k) => <li key={a}><span className="dt-for-ico" aria-hidden="true"><img src={`/article/icons/for-${k + 1}.svg?v=5`} width="18" height="18" alt="" /></span><span><strong>{a}</strong> {b}</span></li>)}</ul>
+          <ul className="dt-for">{FOR.map(([icon, a, b], k) => <li key={a}><span className="dt-for-ico" aria-hidden="true"><img className="ico-l" src={`/article/icons/for-${k + 1}.svg?v=5`} width="18" height="18" alt="" /><img className="ico-d" src={`/article/icons/for-${k + 1}-dark.svg?v=7`} width="18" height="18" alt="" /></span><span><strong>{a}</strong> {b}</span></li>)}</ul>
 
           <DotBand />
           <section className="dt-boss" aria-labelledby="boss">

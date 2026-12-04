@@ -731,3 +731,29 @@ html[data-tone="neutral"] .dt-boss .dt-btn.white { background: #191815 !importan
 html[data-tone="neutral"] .dt-boss .dt-btn.white .dt-roll > span { color: #fff !important; }
 html[data-tone="neutral"] .dt-boss .dt-btn.white:hover, html[data-tone="neutral"] .dt-boss .dt-btn.white:focus-visible { background: #fff !important; color: #2A2927 !important; }
 html[data-tone="neutral"] .dt-boss .dt-btn.white:hover .dt-roll > span, html[data-tone="neutral"] .dt-boss .dt-btn.white:focus-visible .dt-roll > span { color: #2A2927 !important; }
+/* dark mode, icon tiles (user, 2026-12-04: "let the background of the tiles be made to match the dark mode"): dark
+   tiles, and each icon swaps to its dark copy, whose outlines are a light warm grey (public/article/icons/*-dark.svg) */
+.ico-d { display: none !important; }
+html[data-tone="neutral"] .ico-l { display: none !important; }
+html[data-tone="neutral"] .ico-d { display: block !important; }
+html[data-tone="neutral"] .ar-article .dt-toc a > .dt-toc-ico, html[data-tone="neutral"] .ar-article .dt-for-ico, html[data-tone="neutral"] .dt-for-ico { background: #2A2722 !important; }
+/* dark mode, the header's progressive blur: a deeper wash so text passing under it doesn't show through */
+html[data-tone="neutral"] .dt .dt-top::before { background: linear-gradient(to bottom,
+  rgba(25, 24, 21, .97) 0%, rgba(25, 24, 21, .9) 25%, rgba(25, 24, 21, .7) 50%, rgba(25, 24, 21, .38) 72%,
+  rgba(25, 24, 21, .12) 88%, rgba(25, 24, 21, 0) 100%) !important; }
+html[data-tone="neutral"] .dt .dt-top::after { -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+/* the light/dark switch: the buttons' kind of corner (10px, not a full round) and always on a tile, like the icon
+   tiles; its icons swap with a turn, a scale and a touch of blur (user, 2026-12-04) */
+.dt-theme { border-radius: 10px !important; background: var(--card) !important; }
+.dt-theme:hover { background: color-mix(in srgb, var(--card), var(--dark) 8%) !important; }
+.dt-theme svg { position: absolute; left: 50%; top: 50%; margin: -9px 0 0 -9px;
+  transition: opacity 200ms ease-out, transform 260ms cubic-bezier(.2, .8, .3, 1), filter 200ms ease-out; will-change: transform; }
+.dt-theme .dt-theme-sun { opacity: 0; transform: rotate(-90deg) scale(.5); filter: blur(2px); }
+.dt-theme .dt-theme-moon { opacity: 1; transform: none; filter: none; }
+.dt-theme.is-dark .dt-theme-sun { opacity: 1; transform: none; filter: none; }
+.dt-theme.is-dark .dt-theme-moon { opacity: 0; transform: rotate(90deg) scale(.5); filter: blur(2px); }
+@media (prefers-reduced-motion: reduce) { .dt-theme svg { transition: opacity 120ms ease; transform: none !important; filter: none !important; } }
+/* the switch's half-filled circle turns 180° between modes, with a slight overshoot */
+.dt-theme .dt-theme-half { opacity: 1 !important; filter: none !important; transform: rotate(0deg); transition: transform 420ms cubic-bezier(.3, 1.35, .5, 1); }
+.dt-theme.is-dark .dt-theme-half { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) { .dt-theme .dt-theme-half { transition: none; } }
