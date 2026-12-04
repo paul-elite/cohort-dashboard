@@ -23,6 +23,8 @@ const STOPS = [
   { who: 'agent', hand: [1420, 1250], box: [750, 423, 850, 889], chips: [['600PX X 480PX', 1414, 1363, 'pink'], ['32PX', 815, 546, 'pink']] },
   { who: 'human', hand: [1000, 946], box: [750, 868, 850, 131], band: true, chips: [['64PX', 724, 929, 'pink'], ['16PX', 896, 929, 'pink'], ['TEXT-SM', 1048, 966, 'blue'], ['80PX X 64PX', 782, 1017, 'pink']] },
 ];
+// each cursor's colour, from the logo (2026-12-04): the human's selections and specs in green, the agent's in pink
+const INK = { human: '#00AC3A', agent: '#FF4D8C' };
 const FIGMA = STOPS.length - 1;                           // the frame as drawn
 const HOLD = 1700;
 
@@ -151,6 +153,7 @@ export default function SystemsFigure() {
   const mbox = base.ink && measured[base.ink];
   const s = mbox ? { ...base, box: mbox, chips: chipsFor(base.ink, mbox) } : base;
   const [bx, by, bw, bh] = s.box;
+  const ink = INK[s.who];
   return (
     <div className="sf" ref={box} role="img" aria-label="The Admin Staff screen with a design-system inspector: a cursor visits the title, a row, the sidebar, the address bar and the frame, and each shows its sizes, spacing and type tokens.">
       <div className="sf-stage" aria-hidden="true">
@@ -172,7 +175,7 @@ export default function SystemsFigure() {
               {ROWS.map((ry, i) => (
                 <div key={ry} className={'sf-row' + (i === 1 ? ' on' : '')} style={{ top: ry - 423 - 49 }}>
                   <span className="sf-av" style={{ background: i === 1 ? '#FBC90A' : '#F6D9E4' }}><b>OF</b></span>
-                  <span className="sf-cell sf-name"><i className={i === 2 && s.band ? 'sel' : ''} /><b>Osa Fuego</b></span>
+                  <span className="sf-cell sf-name"><i className={i === 2 && s.band ? 'sel' : ''} style={i === 2 && s.band ? { '--ink': ink } : undefined} /><b>Osa Fuego</b></span>
                   <span className="sf-cell sf-type"><i /><b>Refund</b></span>
                 </div>
               ))}
@@ -182,15 +185,15 @@ export default function SystemsFigure() {
         {/* the frame's own selection, always there, as in Figma */}
         <div className="sf-fsel"><i style={{ left: -8, top: -8 }} /><i style={{ left: -8, top: 881 }} /></div>
         {/* the inspector: a selection on the component under the hand, and its specs */}
-        <div className={'sf-sel' + (s.band ? ' band' : '')} style={{ transform: `translate(${bx}px, ${by}px)`, width: bw, height: bh }}>
+        <div className={'sf-sel' + (s.band ? ' band' : '')} style={{ transform: `translate(${bx}px, ${by}px)`, width: bw, height: bh, '--ink': ink }}>
           <i style={{ left: -8, top: -8 }} /><i style={{ right: -8, top: -8 }} /><i style={{ left: -8, bottom: -8 }} /><i style={{ right: -8, bottom: -8 }} />
         </div>
         {s.chips.map(([t, x, y, kind], k) => (
-          <span key={stop + t} className={`sf-chip ${kind}` + (chips ? ' on' : '')} style={{ left: x, top: y, transitionDelay: chips ? `${k * 70}ms` : '0ms' }}>{t}</span>
+          <span key={stop + t} className={'sf-chip' + (chips ? ' on' : '')} style={{ left: x, top: y, background: ink, transitionDelay: chips ? `${k * 70}ms` : '0ms' }}>{t}</span>
         ))}
         <div className={'sf-cur sf-human' + (press === 'human' ? ' down' : '')} ref={human}>
           {pointing
-            ? <svg className="hand" viewBox="0 0 32 32" width="58" height="58"><path d="M11.2 15.4V6.6a2.1 2.1 0 0 1 4.2 0v7.1V4.9a2.1 2.1 0 0 1 4.2 0v8.8V7a2.1 2.1 0 0 1 4.2 0v7.5V10a2.1 2.1 0 0 1 4.2 0v9.6c0 5.4-3.8 9.4-9.4 9.4h-1c-3.3 0-5.2-1.4-7.3-4.4l-4.7-6.8a2.2 2.2 0 0 1 3.3-2.8l2.3 2.4Z" fill="#fff" stroke="#2e2a23" strokeWidth="1.6" strokeLinejoin="round" /></svg>
+            ? <svg className="hand" viewBox="0 0 24 24" width="54" height="54"><path d="M11.4929 9V4C11.4929 3.17157 10.8213 2.5 9.99289 2.5C9.16446 2.5 8.49289 3.17157 8.49289 4V14L6.18518 11.8369C5.38668 11.238 4.24541 11.4616 3.73188 12.3174C3.40149 12.8681 3.41319 13.5587 3.76205 14.0979L6.32173 18.0095C7.39715 19.6529 7.93486 20.4746 8.74311 20.9492C9.83135 21.5 10.8133 21.5 12.7773 21.5H13.4925C16.3015 21.5 17.7059 21.5 18.7148 20.8259C19.1517 20.534 19.5267 20.1589 19.8186 19.7221C20.4926 18.7131 20.4925 17.3087 20.4924 14.4997L20.4923 13.6755C20.4923 13.0472 20.4923 12.733 20.4223 12.4754C20.2362 11.7908 19.7013 11.256 19.0167 11.07C18.7592 11 18.445 11 17.8166 11C17.6 10.5 16.8 10 15.6 10C15.2 9.4 14.4 9 13.4 9Z" fill="#fff" /><path d="M11.4929 9V11.4211M11.4929 9V4C11.4929 3.17157 10.8213 2.5 9.99289 2.5C9.16446 2.5 8.49289 3.17157 8.49289 4V14L6.18518 11.8369C5.38668 11.238 4.24541 11.4616 3.73188 12.3174C3.40149 12.8681 3.41319 13.5587 3.76205 14.0979L6.32173 18.0095C7.39715 19.6529 7.93486 20.4746 8.74311 20.9492C8.82434 20.9969 8.90722 21.0417 8.99161 21.0836C9.83135 21.5 10.8133 21.5 12.7773 21.5H13.4925C16.3015 21.5 17.7059 21.5 18.7148 20.8259C19.1517 20.534 19.5267 20.1589 19.8186 19.7221C20.4926 18.7131 20.4925 17.3087 20.4924 14.4997L20.4923 13.6755C20.4923 13.0472 20.4923 12.733 20.4223 12.4754C20.2362 11.7908 19.7013 11.256 19.0167 11.07C18.7592 11 18.445 11 17.8166 11M11.4929 9C12.4245 9 12.8904 9 13.2578 9.15218C13.7479 9.35512 14.1372 9.7444 14.3403 10.2344C14.4925 10.6019 14.4926 11.0677 14.4928 11.9993L14.4929 12.3546M17.4929 13L17.4928 12.7667C17.4927 12.053 17.4927 11.6962 17.4026 11.4063C17.2071 10.7776 16.7148 10.2854 16.0861 10.0901C15.7962 10 15.4394 10 14.7257 10" fill="none" stroke="#2e2a23" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
             : <svg className="arrow" viewBox="0 0 24 24" width="44" height="44"><path d="M4.5 3.2 19.6 10.4c.9.4.8 1.7-.1 2l-6.1 1.9-2.6 5.8c-.4.9-1.7.8-2-.1L3.1 4.7c-.3-.9.6-1.8 1.4-1.5Z" fill="#2e2a23" stroke="#fff" strokeWidth="1.4" strokeLinejoin="round" /></svg>}
           <span>Human</span>
         </div>

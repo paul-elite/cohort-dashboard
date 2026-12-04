@@ -84,6 +84,10 @@ function Resources() {
 }
 
 // each topic's underline takes its icon's main colour (the user, 2026-12-04), from the icons' own fills
+// topics whose still image has a dark-background copy (public/article/topic-N-dark.webp): only Prompt Engineering has a
+// background apart from its artwork; the others are artwork edge to edge (2026-12-04)
+const DARK_FIG = new Set(['prompt']);
+
 const TOPIC_INK = ['#00AC3A', '#97DDF8', '#FF4D8C', '#CFE82C', '#FBA523', '#FE5722'];
 
 const FOR = [
@@ -110,7 +114,7 @@ function ThemeSwitch() {
           when the mode changes, so the filled half flips sides */}
       <svg className="dt-theme-half" viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
         <circle cx="12" cy="12" r="8.2" stroke="currentColor" strokeWidth="1.6" />
-        <path d="M12 3.8a8.2 8.2 0 0 1 0 16.4Z" fill="currentColor" />
+        <path d="M3.8 12a8.2 8.2 0 0 1 16.4 0Z" fill="currentColor" />
       </svg>
     </button>
   );
@@ -182,7 +186,7 @@ export default function Article() {
           {TOPICS.map(({ id, name, img, body }, i) => (
             <section key={id} id={id} className="dt-topic">
               <h3>{name}</h3>
-              <figure className="dt-fig">{id === 'motion' ? <MotionCurves /> : id === 'literacy' ? <AgentFigure /> : id === 'systems' ? <SystemsFigure /> : <img src={img} alt={`${name}: an illustration from the article`} width="1600" height="1492" loading={i ? 'lazy' : 'eager'} decoding="async" />}</figure>
+              <figure className="dt-fig">{id === 'motion' ? <MotionCurves /> : id === 'literacy' ? <AgentFigure /> : id === 'systems' ? <SystemsFigure /> : <>{/* a dark-background copy where one exists (the background repainted, the artwork untouched) */}<img className={DARK_FIG.has(id) ? 'ico-l' : undefined} src={img} alt={`${name}: an illustration from the article`} width="1600" height="1492" loading={i ? 'lazy' : 'eager'} decoding="async" />{DARK_FIG.has(id) && <img className="ico-d" src={img.replace('.webp', '-dark.webp')} alt={`${name}: an illustration from the article`} width="1600" height="1492" loading="lazy" decoding="async" />}</>}</figure>
               {body.map((b, k) => (typeof b === 'string' ? <p key={k}>{b}</p> : <p key={k}><em>{b.em}</em></p>))}
             </section>
           ))}

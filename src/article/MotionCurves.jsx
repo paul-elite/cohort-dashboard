@@ -111,15 +111,15 @@ export default function MotionCurves() {
     <svg ref={ref} className="mc" viewBox={`0 0 ${W} ${W}`} role="img" aria-label="Motion is the transfer of visual energy over time: nine easing curves, from linear to ease-out back, each with a dot travelling along it.">
       <defs>
         <clipPath id="mc-clip"><rect width={W} height={W} rx="128" /></clipPath>
-        <pattern id="mc-dots" x="30" y="30" width="87" height="87" patternUnits="userSpaceOnUse"><circle cx="13" cy="13" r="13" fill="#d9cbaa" fillOpacity="0.55" /></pattern>
-        <linearGradient id="mc-fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fcf4e4" stopOpacity="0" /><stop offset="0.75" stopColor="#fcf4e4" stopOpacity="0.92" /><stop offset="1" stopColor="#fcf4e4" /></linearGradient>
+        <pattern id="mc-dots" x="30" y="30" width="87" height="87" patternUnits="userSpaceOnUse"><circle className="mc-dot" cx="13" cy="13" r="13" fill="#d9cbaa" fillOpacity="0.55" /></pattern>
+        <linearGradient id="mc-fade" x1="0" y1="0" x2="0" y2="1"><stop className="mc-stop" offset="0" stopColor="#fcf4e4" stopOpacity="0" /><stop className="mc-stop" offset="0.75" stopColor="#fcf4e4" stopOpacity="0.92" /><stop className="mc-stop" offset="1" stopColor="#fcf4e4" /></linearGradient>
         <mask id="mc-off-cards">
           <rect width={W} height={W} fill="#fff" />
           {CURVES.map((_, i) => <rect key={i} x={GX + (i % 3) * (CARD + GAP)} y={GY + Math.floor(i / 3) * (CARD + GAP)} width={CARD} height={CARD} rx="48" fill="#000" />)}
         </mask>
       </defs>
       <g clipPath="url(#mc-clip)">
-        <rect width={W} height={W} fill="#fcf4e4" />
+        <rect className="mc-bg" width={W} height={W} fill="#fcf4e4" />
         <rect width={W} height={W} fill="url(#mc-dots)" />
         {CURVES.map(([name, c], i) => (
           <g key={name} data-card transform={`translate(${GX + (i % 3) * (CARD + GAP)} ${GY + Math.floor(i / 3) * (CARD + GAP)})`}>
@@ -138,9 +138,9 @@ export default function MotionCurves() {
         <rect y="2719" width={W} height={W - 2719} fill="url(#mc-fade)" />
         <rect y="2719" width={W} height={W - 2719} fill="url(#mc-dots)" mask="url(#mc-off-cards)" />
         {/* the title band */}
-        <rect width={W} height="953" fill="#FFFDF9" />
-        <text fontFamily="'Hedvig Letters Serif', Georgia, serif" fontSize="240" letterSpacing="-7" fill="#3a3426">
-          <tspan x="124" y="474">Motion is <tspan fill="#aba597">the transfer of</tspan></tspan>
+        <rect className="mc-band" width={W} height="953" fill="#FFFDF9" />
+        <text fontFamily="'Hedvig Letters Serif', Georgia, serif" fontSize="240" letterSpacing="-7" fill="#3a3426" className="mc-title">
+          <tspan x="124" y="474">Motion is <tspan className="mc-title-dim" fill="#aba597">the transfer of</tspan></tspan>
           <tspan x="124" y="710">visual energy over time</tspan>
         </text>
       </g>

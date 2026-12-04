@@ -76,23 +76,29 @@ export default function DotBand() {
       const edge = Math.min(pos, wv.span - pos);
       const env = Math.min(1, edge / 40);                     // soft ends to the train
       const mid = h / 2, half = Math.max(1, h / 2 - 3), ry = (cy - mid) / half;   // -1 top … 1 bottom
+      const up = (1 - ry) / 2;                                // 0 at the bottom … 1 at the top
       let v = 0;
-      if (wv.kind === 'tri') {                                // a row of triangles standing on the bottom edge
-        const p = 54, u = (((pos + wv.phase * 10) % p) + p) % p / p, top = 1 - Math.abs(2 * u - 1);
-        const up = (1 - ry) / 2;                              // 0 at the bottom … 1 at the top
-        v = up <= top ? 0.55 + 0.45 * (1 - up / Math.max(top, 0.01)) : 0;
-      } else if (wv.kind === 'wave') {                        // a sine wave
-        const yy = mid + Math.sin(pos * 0.085 + wv.phase) * half * 0.85, d = cy - yy;
-        v = Math.exp(-(d * d) / 22);
-      } else if (wv.kind === 'chev') {                        // chevrons pointing along the way they travel
-        const p = 36, u = (((pos - Math.abs(ry) * 14) % p) + p) % p;
-        v = u < 9 ? 1 - u / 12 : 0;
-      } else if (wv.kind === 'diamond') {                     // a string of diamonds
-        const p = 46, u = ((((pos % p) + p) % p) / p - 0.5) * 2, dd = Math.abs(u) + Math.abs(ry);
-        v = dd < 1 ? 0.5 + 0.5 * (1 - dd) : 0;
-      } else if (wv.kind === 'stripe') {                      // diagonal stripes
-        const p = 26, u = (((pos + (cy - mid) * 1.2) % p) + p) % p;
-        v = u < 10 ? 0.7 + 0.3 * (1 - u / 10) : 0;
+      // shapes from design, not code (2026-12-04): a tonal ramp, a type scale, a selection frame, a bézier with its
+      // handles, a column grid, and circles
+      if (wv.kind === 'ramp') {                               // a stepped tonal ramp, like a swatch strip
+        v = 0.18 + 0.82 * Math.floor((pos / wv.span) * 7) / 6;
+      } else if (wv.kind === 'scale') {                       // bars rising on a modular scale (×1.25)
+        const p = 34, n = Math.floor(pos / p), inBar = pos % p < 20;
+        v = inBar && up <= Math.min(1, 0.22 * Math.pow(1.25, n)) ? 0.9 : 0;
+      } else if (wv.kind === 'frame') {                       // a selection frame with its corner handles
+        const top = ry < -0.6, bottom = ry > 0.6, side = pos < 10 || pos > wv.span - 10;
+        const corner = (pos < 14 || pos > wv.span - 14) && (ry < -0.6 || ry > 0.6);
+        v = corner ? 1 : (top || bottom || side) ? 0.6 : 0;
+      } else if (wv.kind === 'bezier') {                      // a bézier curve, its two anchors and their handles
+        const u = pos / wv.span, yy = mid + Math.cos(u * Math.PI) * half * 0.8, d = cy - yy;
+        const anchor = (u < 0.06 || u > 0.94) && Math.abs(d) < 7;
+        const handle = (u < 0.28 && Math.abs(cy - (mid + half * 0.8)) < 4) || (u > 0.72 && Math.abs(cy - (mid - half * 0.8)) < 4);
+        v = anchor ? 1 : Math.exp(-(d * d) / 18) * 0.9 + (handle ? 0.35 : 0);
+      } else if (wv.kind === 'grid') {                        // a column grid: columns and gutters
+        v = pos % 44 < 30 ? 0.42 : 0;
+      } else if (wv.kind === 'circle') {                      // a row of circles
+        const r = half * 0.95, p = r * 2.6, cxl = (Math.floor(pos / p) + 0.5) * p, d = Math.abs(Math.hypot(pos - cxl, cy - mid) - r);
+        v = d < 3.2 ? 1 - d / 4 : 0;
       }
       return v * env;
     };
@@ -157,21 +163,22 @@ export default function DotBand() {
     const kick = () => { if (!raf && visible) raf = requestAnimationFrame(loop); };
 
     // a colour swell: from either side, at its own speed (2026-12-04: "a little more often, more randomly and more rapidly")
-    const KINDS = ['roll', 'tri', 'wave', 'chev', 'diamond', 'stripe'];
+    // the swells come in a set order, one at a time, at an unhurried pace (2026-12-04: "a little too rapid and too random")
+    const KINDS = ['roll', 'ramp', 'frame', 'scale', 'bezier', 'grid', 'circle'];
+    let kindAt = 0, dirNext = 1;
     const swell = () => {
-      const kind = KINDS[Math.floor(Math.random() * KINDS.length)];
+      const kind = KINDS[kindAt++ % KINDS.length];
+      dirNext = -dirNext;
       return { sweep: true, kind, t0: performance.now(), colour: Math.floor(Math.random() * LOGO.length), phase: Math.random() * 6.3,
-        dir: Math.random() < 0.5 ? 1 : -1,
-        speed: kind === 'roll' ? 340 + Math.random() * 240 : 170 + Math.random() * 120,
-        span: kind === 'roll' ? 60 : 240 + Math.random() * 280 };
+        dir: dirNext, speed: kind === 'roll' ? 260 : 130, span: kind === 'roll' ? 60 : kind === 'grid' ? 360 : 300 };
     };
 
     // the idle swell, at irregular intervals, with rests between
     const idle = () => {
       timer = setTimeout(() => {
-        if (visible && document.visibilityState === 'visible') { waves.push(swell()); if (Math.random() < 0.25) setTimeout(() => { waves.push(swell()); kick(); }, 250 + Math.random() * 600); kick(); }
+        if (visible && document.visibilityState === 'visible') { waves.push(swell()); kick(); }
         idle();
-      }, Math.random() < 0.2 ? 5000 + Math.random() * 3000 : 1400 + Math.random() * 2800);
+      }, 4200 + Math.random() * 1800);
     };
 
     // a word now and then, on a random row where it fits, clear of any word still showing

@@ -757,3 +757,39 @@ html[data-tone="neutral"] .dt .dt-top::after { -webkit-backdrop-filter: blur(10p
 .dt-theme .dt-theme-half { opacity: 1 !important; filter: none !important; transform: rotate(0deg); transition: transform 420ms cubic-bezier(.3, 1.35, .5, 1); }
 .dt-theme.is-dark .dt-theme-half { transform: rotate(180deg); }
 @media (prefers-reduced-motion: reduce) { .dt-theme .dt-theme-half { transition: none; } }
+/* the switch matches the Join button's height (36px) and is square at it (user, 2026-12-04) */
+.dt-theme { width: 36px !important; height: 36px !important; }
+/* showcase colours (user, 2026-12-04): the human's selection, handles and specs in the logo's green, the agent's in its
+   pink, no blue; name tags on those colours, in the serif */
+.sf-sel { box-shadow: inset 0 0 0 1.5px var(--ink, #FF4D8C) !important; background: color-mix(in srgb, var(--ink, #FF4D8C) 7%, transparent) !important;
+  transition: transform 460ms cubic-bezier(.65, 0, .35, 1), width 460ms cubic-bezier(.65, 0, .35, 1), height 460ms cubic-bezier(.65, 0, .35, 1), box-shadow 300ms ease, background-color 300ms ease !important; }
+.sf-sel.band { background: color-mix(in srgb, var(--ink, #FF4D8C) 15%, transparent) !important; }
+.sf-sel i { box-shadow: inset 0 0 0 1.5px var(--ink, #FF4D8C) !important; }
+.sf-cell i.sel { background: color-mix(in srgb, var(--ink, #00AC3A) 22%, #fff) !important; box-shadow: inset 0 0 0 1.5px var(--ink, #00AC3A) !important; }
+.sf-stage > .sf-chip { color: #fff; }
+.sf-agent span, .sf-human span { font: 400 24px/30px 'Hedvig Letters Serif', Georgia, serif !important; padding: 3px 12px 5px !important; }
+.sf-agent span { background: #FF4D8C !important; }
+.sf-human span { background: #00AC3A !important; }
+.sf-agent svg path { fill: #FF4D8C; }
+/* the switch flips vertically: its filled half is the top, and turning 180° brings it to the bottom (user, 2026-12-04) */
+/* the gap before "Join the cohort" closer: 22px → 8px */
+.dt-nav .dt-join { margin-left: -14px; }
+.dt-theme { margin-right: 0 !important; }
+.dt-dots + .dt-boss, .ar-article .dt-fig .ico-d { }
+.ar-article .dt-fig .ico-d { display: none !important; }
+html[data-tone="neutral"] .ar-article .dt-fig .ico-l { display: none !important; }
+html[data-tone="neutral"] .ar-article .dt-fig .ico-d { display: block !important; }
+
+/* dark mode, media (user, 2026-12-04: "the background colors of the actual media components could stay consistent with the
+   actual dark background, leave the actual artworks in their original color"): each figure's ground and dot pattern go
+   dark (#211F1B, warm dots); windows, cards, layers and curves keep their colours */
+html[data-tone="neutral"] .sf { background-color: #211F1B !important; background-image: radial-gradient(circle, rgba(240, 220, 170, .16) 1.6px, transparent 1.9px) !important; }
+html[data-tone="neutral"] .sf-win { box-shadow: 0 0 0 1px rgba(0, 0, 0, .3), -30px 30px 80px -40px rgba(0, 0, 0, .7) !important; }
+html[data-tone="neutral"] .ag { background-color: #211F1B !important; background-image: radial-gradient(circle, rgba(240, 220, 170, .14) 0.75px, transparent 0.95px) !important; }
+html[data-tone="neutral"] .ag-word { color: #39342B !important; }
+html[data-tone="neutral"] .mc .mc-bg { fill: #211F1B; }
+html[data-tone="neutral"] .mc .mc-dot { fill: #F0DCAA; fill-opacity: .16; }
+html[data-tone="neutral"] .mc .mc-stop { stop-color: #211F1B; }
+html[data-tone="neutral"] .mc .mc-band { fill: #262420; }
+html[data-tone="neutral"] .mc .mc-title { fill: #EDEAE2; }
+html[data-tone="neutral"] .mc .mc-title-dim { fill: #8C8571; }
