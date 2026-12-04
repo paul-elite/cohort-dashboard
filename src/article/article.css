@@ -433,3 +433,5 @@
 .ar-article.dt-article :where(p, li, dd, dt, blockquote) { line-height: 1.51 !important; }
 .ar-article.dt-article :is(h2, h3) { line-height: 1.575 !important; }
 .ar-article .dt-toc a { line-height: 27px !important; }
+/* byline: a tighter gap between the name and the date (14 → 8px) */
+.dt .dt-by { gap: 8px !important; }
