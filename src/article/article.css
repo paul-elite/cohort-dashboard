@@ -531,7 +531,8 @@ html:has(.dt) { scroll-behavior: smooth; }
 .dt-article :is(p, li) a:hover, .dt-article :is(p, li) a:focus-visible { background-size: 100% 1.5px !important; }
 .ar-article .dt-toc a .dt-toc-t { background-size: 0% 1.5px !important; }
 .ar-article .dt-toc a:hover .dt-toc-t, .ar-article .dt-toc a:focus-visible .dt-toc-t { background-size: 100% 1.5px !important; }
-/* "Who is this for?" icons on white tiles (user, 2026-12-04), with a hairline so the white holds its shape on the cream */
-.ar-article .dt-for-ico, .dt-for-ico { background: #fff !important; box-shadow: 0 0 0 0.5px rgba(60, 50, 20, .14); }
+/* "Who is this for?" icon tiles: back to their warm beige, a touch darker than it was (#F4F2EA → #EFECE2), after
+   trying white (user, 2026-12-04) */
+.ar-article .dt-for-ico, .dt-for-ico { background: #EFECE2 !important; box-shadow: none; }
 /* more room between each "Who is this for?" icon and its text: 12px → 18px (user, 2026-12-04) */
 .ar-article ul.dt-for li { column-gap: 18px !important; gap: 18px !important; }
