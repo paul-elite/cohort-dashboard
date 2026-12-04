@@ -125,7 +125,7 @@ function AgendaRow({ k, todayKey, selected, onOpen }) {
         <span className="ag-date"><b>{d.getDate()}</b>{d.toLocaleDateString('en-US', { month: 'short' })}</span>
         <span className="ag-text">
           <span className="ag-title">{s.title}</span>
-          <span className="ag-meta">{isToday ? 'Today' : DOW[d.getDay()].charAt(0) + DOW[d.getDay()].slice(1).toLowerCase()} · {s.time}</span>
+          <span className="ag-meta">{[isToday ? 'Today' : DOW[d.getDay()].charAt(0) + DOW[d.getDay()].slice(1).toLowerCase(), s.time, s.tags?.[0]?.label].filter(Boolean).join(' · ')}</span>
         </span>
         {isToday && LIVE_SESSION.live && LIVE_SESSION.date === k && <span className="pulse" aria-label="Live now" />}
       </button>

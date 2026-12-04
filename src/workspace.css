@@ -1083,3 +1083,12 @@ li[data-open] .rec-icon { background: var(--ws-accent); color: #fff; }
 .rec-soon .rec-row:hover { background: none; }
 .rec-cohort h3 { font-size: 18px !important; }
 .ws-brand { text-decoration: none; display: inline-flex; align-items: center; }
+
+/* Bookmarked tools sits straight on the page, like the files (user, 2026-12-03: "that should be our style") */
+.ws-app-panel .card.tools { background: transparent !important; box-shadow: none !important; border: 0 !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+
+/* calendar date selectors: rounded squares, not circles (user, 2026-12-03) */
+.day .n { border-radius: 10px !important; }
+/* the selected sidebar item sits on a soft background (user, 2026-12-03) */
+.ws-link.on { background: #efefef; color: var(--ws-ink); }
+.ws-link.on:hover { background: #ebebeb; }

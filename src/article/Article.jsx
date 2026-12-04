@@ -66,7 +66,7 @@ export default function Article() {
         <article className="ar-article dt-article" onMouseOver={pick} onFocus={pick}>
           <h1 className="ar-title"><span className="dt-series">Design Tales 3.0</span><br />Building Better <span className="dt-nowrap">Software with AI</span></h1>
           <p className="dt-sub">We are entering an age where anyone can create a software product, but what exactly does this mean? What does it mean for designers and other people in tech?</p>
-          <span className="ar-date dt-by"><a href="https://x.com/elitethedev" className="dt-author"><img src="/brand/paul.jpg" alt="" width="24" height="24" /><span>Paul Elite</span></a><span aria-hidden="true">·</span><span>3 December 2026</span></span>
+          <span className="ar-date dt-by"><a href="https://x.com/elitethedev" className="dt-author"><img src="/brand/paul.jpg" alt="" width="24" height="24" /><span>Paul Elite</span></a><span aria-hidden="true">·</span><span>3 October 2026</span></span>
 
           <blockquote className="dt-epi">You cannot keep driving forward by staring at the rear-view mirror.</blockquote>
 
