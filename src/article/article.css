@@ -234,3 +234,11 @@
 .ar-article .dt-toc span { font-family: 'Hedvig Letters Serif', Georgia, 'Times New Roman', serif; font-size-adjust: ex-height 0.52; }
 /* italics in the body: the serif carries the emphasis, upright (user, 2026-12-03) */
 .ar-article.dt-article em, .ar-article.dt-article i { font-style: normal; }
+
+/* no orange tabs above the topic titles (user, 2026-12-03) */
+.ar-article .dt-topic h3 { padding-top: 0; }
+.ar-article .dt-topic h3::before { content: none; }
+/* body text tracked 0.5px looser than the template's 0.09px */
+.ar-article.dt-article :where(p, li, dd, dt) { letter-spacing: 0.59px; }
+/* body tracking 0.3px tighter than the last step: 0.59 → 0.29px (user, 2026-12-03) */
+.ar-article.dt-article :where(p, li, dd, dt) { letter-spacing: 0.29px; }

@@ -25,8 +25,8 @@ const errText = (e) => e?.message || String(e);
 /* ---------- Collections: one config per table ---------- */
 const COLLECTIONS = {
   students: {
-    table: 'cohort_students', label: 'Past students', one: 'student',
-    desc: 'Who was in each past cohort. They can sign in to the dashboard and watch their cohort’s recordings. Add one row per person per cohort.',
+    table: 'cohort_students', label: 'Students', one: 'student',
+    desc: 'Everyone with access to the dashboard: this cohort’s students and past ones. They sign in with Google or an email link, using the address listed here, and can watch their cohort’s recordings. One row per person per cohort; delete a row to remove their access.',
     order: [['cohort_number', false], ['email', true]],
     blank: () => ({ email: '', cohort_number: '1', full_name: '', added_at: new Date().toISOString() }),
     title: (r) => r.full_name || r.email || 'New student',
