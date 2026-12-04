@@ -99,7 +99,6 @@ export default function Article() {
           <blockquote className="dt-epi">You cannot keep driving forward by staring at the rear-view mirror.</blockquote>
 
           <p>Many designers are wondering what the future of design will be, whether designers must become builders, or whether design still holds any meaning at all.</p>
-          <p>Over the last few months I have been upskilling, joined a handful of programmes, got into personal conversations, and researched the statistics to see how clients, hiring managers and the market in general are catching up with the <em>AI craze</em>.</p>
           <p>I noticed that value always follows friction, and AI is going to take the friction out of a lot of procedures we are well acquainted with. That in turn reduces the market value of those procedures, and moves the value to new points of friction.</p>
           <p>In <a href={LAST}>my last article</a> I spoke about how the role of designers moves from merely generating artifacts to direction and curation, while tasting for quality and keeping the experience intact.</p>
           <p>In a <strong>6-session, 2-week</strong> cohort I share my AI workflow across the entire product life cycle, <strong>from ideation to launch</strong>. The programme is built to help designers own their process, contribute more in their roles, and use the power of AI while they do it.</p>
