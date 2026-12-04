@@ -633,3 +633,8 @@ html:has(.dt) { scroll-behavior: smooth; }
 .sf-band { top: 171px !important; }
 .sf-name-sel { left: 186px !important; top: 32px !important; }
 .sf-chip { font-size: 22px !important; line-height: 30px !important; padding: 2px 10px !important; border-radius: 5px !important; }
+/* media dips past the text by its corner radius (user, 2026-12-04: "the media should dip a little bit for the text to
+   account for the border radius"): 18px each side, so the figure's straight edge lines up with the text; 12px on
+   phones, where the page margin is 20px */
+.ar-article .dt-fig, .ar-article.dt-article .dt-fig { margin-left: -18px !important; margin-right: -18px !important; }
+@media (max-width: 760px) { .ar-article .dt-fig, .ar-article.dt-article .dt-fig { margin-left: -12px !important; margin-right: -12px !important; } }
