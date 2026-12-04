@@ -467,3 +467,6 @@
 /* "Who is this for?" icons: the user's coloured versions from Figma (Cohort page → Who is this for? → Audiences,
    2026-12-04), exported as-is to public/article/icons/for-1…4.svg */
 .dt-for-ico img { display: block; width: 18px; height: 18px; }
+/* Next steps: card outline and row dividers at half a pixel (user, 2026-12-04) */
+.dt-next { box-shadow: 0 0 0 0.5px var(--line); }
+.dt-next .dt-facts > div { border-bottom-width: 0.5px; }

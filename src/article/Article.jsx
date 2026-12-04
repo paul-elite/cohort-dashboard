@@ -140,7 +140,7 @@ export default function Article() {
 
           <h2 id="scope">Scope of work</h2>
           <p className="dt-balance">The programme covers these six topics. There is a more detailed table of contents on <a href="/timeline">the cohort timeline</a>.</p>
-          <ol className="dt-toc">{TOPICS.map((t) => <li key={t.id}><a href={'#' + t.id}><span className="dt-toc-ico" aria-hidden="true"><img src={`/article/icons/topic-${TOPICS.indexOf(t) + 1}.svg`} width="16" height="16" alt="" /></span><span className="dt-toc-t">{t.name}</span></a></li>)}</ol>
+          <ol className="dt-toc">{TOPICS.map((t) => <li key={t.id}><a href={'#' + t.id}><span className="dt-toc-ico" aria-hidden="true"><img src={`/article/icons/topic-${TOPICS.indexOf(t) + 1}.svg?v=2`} width="16" height="16" alt="" /></span><span className="dt-toc-t">{t.name}</span></a></li>)}</ol>
 
           {TOPICS.map(({ id, name, img, body }, i) => (
             <section key={id} id={id} className="dt-topic">
@@ -152,7 +152,7 @@ export default function Article() {
 
           <h2 id="for">Who is this for?</h2>
           <p>Anyone looking to build software products, or make design artifacts, with AI. More precisely:</p>
-          <ul className="dt-for">{FOR.map(([icon, a, b], k) => <li key={a}><span className="dt-for-ico" aria-hidden="true"><img src={`/article/icons/for-${k + 1}.svg`} width="18" height="18" alt="" /></span><span><strong>{a}</strong> {b}</span></li>)}</ul>
+          <ul className="dt-for">{FOR.map(([icon, a, b], k) => <li key={a}><span className="dt-for-ico" aria-hidden="true"><img src={`/article/icons/for-${k + 1}.svg?v=2`} width="18" height="18" alt="" /></span><span><strong>{a}</strong> {b}</span></li>)}</ul>
 
           <section className="dt-boss" aria-labelledby="boss">
             <h2 id="boss">A letter for your boss</h2>
