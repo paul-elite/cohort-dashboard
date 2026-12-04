@@ -564,3 +564,16 @@ html:has(.dt) { scroll-behavior: smooth; }
 .dt-fig svg.mc { overflow: hidden; }
 /* the agent figure's layers are cut-outs, not figures of their own: none of the image frame on them */
 .dt-fig .ag img.ag-layer { background: none !important; box-shadow: none !important; border-radius: 0 !important; width: auto; max-width: none; }
+/* the header's progressive blur, gentler (user, 2026-12-04: "should not be so steep"): it reaches further down, the
+   strong layer is softer, and both fade through eased steps instead of straight ramps, so there's no visible edge */
+.dt .dt-top::before, .dt .dt-top::after { bottom: -72px; }
+.dt .dt-top::before { -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+  background: linear-gradient(to bottom,
+    color-mix(in srgb, var(--a) 82%, transparent) 0%, color-mix(in srgb, var(--a) 70%, transparent) 25%,
+    color-mix(in srgb, var(--a) 45%, transparent) 50%, color-mix(in srgb, var(--a) 20%, transparent) 72%,
+    color-mix(in srgb, var(--a) 6%, transparent) 88%, color-mix(in srgb, var(--a) 0%, transparent) 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0,0,0,.9) 30%, rgba(0,0,0,.6) 55%, rgba(0,0,0,.28) 76%, rgba(0,0,0,.08) 90%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, rgba(0,0,0,.9) 30%, rgba(0,0,0,.6) 55%, rgba(0,0,0,.28) 76%, rgba(0,0,0,.08) 90%, transparent 100%); }
+.dt .dt-top::after { -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0,0,0,.85) 20%, rgba(0,0,0,.55) 38%, rgba(0,0,0,.25) 55%, rgba(0,0,0,.07) 68%, transparent 78%);
+  mask-image: linear-gradient(to bottom, #000 0%, rgba(0,0,0,.85) 20%, rgba(0,0,0,.55) 38%, rgba(0,0,0,.25) 55%, rgba(0,0,0,.07) 68%, transparent 78%); }
