@@ -65,11 +65,11 @@ function grain(rgba) {
 }
 
 const rand = (a, b) => a + Math.random() * (b - a);
-// the tile clears on a row of # marks, then the word decodes the way "Paul Elite" does on paulelite.com
+// the tile clears on shuffling characters, then the word decodes the way "Paul Elite" does on paulelite.com
 // (components/home/GlitchName.tsx there): every letter shuffles through random characters, a few flashing a saturated
-// accent, and each locks in at its own random moment; on the way out the same, settling back to #
+// accent, and each locks in at its own random moment; on the way out each breaks back into the shuffle
 const OPEN_MS = 320, CLOSE_MS = 280, TICK_MS = 60, MIN_SETTLE = 252, MAX_SETTLE = 956;
-const POOL = 'ABCDEGHKNOPQSUVXYZ0123456789#$?';
+const POOL = 'ABDEGHKNPQRSUXYZ0123456789#$%&*+=?!@~';   // letters, numbers and symbols
 const ACCENTS = ['#185277', '#F5561F', '#92D3F9', '#FDD339', '#BA90FE', '#9FE000', '#FF4AF1', '#FFE401', '#A3AC77', '#695F84'];
 const ACCENT_CHANCE = 0.3;
 const pick = (s) => s[Math.floor(Math.random() * s.length)];
@@ -104,11 +104,11 @@ export default function ShipFigure() {
       const s = slots[free[Math.floor(Math.random() * free.length)]];
       const w = words[Math.floor(Math.random() * words.length)];
       const n = WORDS[w][0].length;
-      const inAt = OPEN_MS * 0.7, inSet = Array.from({ length: n }, settle);
+      const inAt = OPEN_MS * 0.4, inSet = Array.from({ length: n }, settle);
       const outAt = inAt + MAX_SETTLE + rand(1400, 2400), outSet = Array.from({ length: n }, settle);
-      s.live = { w, t0: now, inAt, inSet, outAt, outSet, end: outAt + Math.max(...outSet) + 80 + CLOSE_MS, tick: -1 };
+      s.live = { w, t0: now, inAt, inSet, outAt, outSet, end: outAt + Math.max(...outSet) + 160 + CLOSE_MS, tick: -1 };
       show(s, w); s.ico.style.opacity = '0';
-      s.word.textContent = '#'.repeat(n);
+      s.word.textContent = Array.from({ length: n }, () => pick(POOL)).join('');
     };
     const paint = (now) => {
       for (const s of slots) {
@@ -132,11 +132,10 @@ export default function ShipFigure() {
         for (let i = 0; i < text.length; i++) {
           const a = t - L.inAt, b = t - L.outAt;
           let ch, col = null;
-          if (b >= 0) {                          // going: shuffle, then settle on #
-            if (b >= L.outSet[i]) ch = '#'; else { ch = text[i] === '/' ? '/' : pick(POOL); moving = true; }
-          } else if (a >= 0) {                   // coming: shuffle, then settle on the letter
-            if (a >= L.inSet[i]) ch = text[i]; else { ch = text[i] === '/' ? '/' : pick(POOL); moving = true; }
-          } else ch = '#';
+          // shuffling from the start; each letter locks in at its own moment, holds, and breaks back into the
+          // shuffle at its own moment on the way out (the tile closes over it): never a row of #
+          const settled = a >= L.inSet[i] && !(b >= L.outSet[i]);
+          if (settled) ch = text[i]; else { ch = text[i] === '/' ? '/' : pick(POOL); moving = true; }
           if (moving && ch !== text[i] && ch !== '#') col = Math.random() < ACCENT_CHANCE ? pick(ACCENTS) : 'var(--sh-mute)';
           html += col ? `<span style="color:${col}">${esc(ch)}</span>` : esc(ch);
           moving = false;
