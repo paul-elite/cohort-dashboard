@@ -21,7 +21,7 @@ import React, { useEffect, useRef } from 'react';
 const W = 1952, H = 1820;
 const CAP = 216, XH = 416, BASE = 978, FOOT = 1260;   // the frame's guides
 const FS = 1083.09;                                    // the word's size
-const T = 16800;                                       // one loop, ms
+const T = 21000;                                       // one loop, ms
 
 const clamp = (v) => Math.max(0, Math.min(1, v));
 const out3 = (u) => 1 - (1 - u) ** 3;
@@ -34,7 +34,7 @@ export default function TypeFigure() {
   useEffect(() => {
     const svg = ref.current;
     const q = (s) => svg.querySelector(s);
-    const bar = q('[data-x="bar"]'), xLabel = q('[data-x="label"]'), xClip = q('#tf-xclip rect'), xNum = q('[data-x="num"]'), stripes = q('#tf-stripes');
+    const bar = q('[data-x="bar"]'), xLabel = q('[data-x="label"]'), xClip = q('#tf-xclip path'), xNum = q('[data-x="num"]'), stripes = q('#tf-stripes');
     const kBox = q('[data-k="box"]'), kTop = q('[data-k="top"]'), kBot = q('[data-k="bottom"]'), kLabel = q('[data-k="label"]'), kNum = q('[data-k="num"]');
     const tails = [...svg.querySelectorAll('[data-tail]')];
 
@@ -68,7 +68,11 @@ export default function TypeFigure() {
       const x = (i) => ext[i].x - (i >= 2 ? KERN : 0), w = (i) => ext[i].width;
       G.g = [x(2), w(2)]; G.u = [x(3), w(3)]; G.s = [x(4), w(4)]; G.t = [x(5), w(5)];
       G.tTop = tTop; G.gBot = gBot;
-      G.S = Math.max(0, G.t[0] + G.t[1] - (W - 40));     // how far the word scrolls: "gust" fills the frame, t whole
+      // the word travels the whole way across in two drags (the user, 2026-12-05: "the entire august should not just
+      // scroll a little"): first until the g is whole at the left, then on until A, u and g have gone and "ust" fills
+      // the frame
+      G.S1 = Math.max(0, G.g[0] - 150);
+      G.S2 = Math.max(G.S1, G.u[0] - 150);
       G.dX = G.g[0] + G.g[1] * 0.18; G.dW = G.g[1] * 0.64; G.dH = Math.min(gBot, FOOT - 6) - BASE;
       G.trX = G.u[0] + 10; G.trW = G.t[0] + G.t[1] - 30 - G.trX;
       G.aX = G.t[0] + G.t[1] * 0.2; G.aW = G.t[1] * 0.5; G.aH = XH - tTop;
@@ -89,22 +93,28 @@ export default function TypeFigure() {
     };
 
     const paint = (t, drift) => {
-      const relax = seg(t, 15900, 16500);                // the kerning lets go as the loop comes round
+      // the kerning closes when the hand pulls the handle in, and opens again only when the hand pulls it back out at
+      // the end (the user, 2026-12-05: "when the kerning increases, it should be the hand that increases it")
+      const reopen = seg(t, 19000, 19700);
       const gone = seg(t, 2900, 3500);                   // x-height goes once the hand is on the kerning
       const rise = seg(t, 1120, 1900) * (1 - gone);
-      const close = seg(t, 2920, 3700) * (1 - relax);
+      const close = seg(t, 2920, 3700) * (1 - reopen);
       const kOut = seg(t, 4300, 4800);                   // kerning goes once the hand heads for the word
-      const sc = G.ready ? seg(t, 4850, 6200) * (1 - seg(t, 14100, 15400)) : 0;
-      const S = G.ready ? G.S : 0, P = (pt) => [pt[0] - S, pt[1]];     // word units to frame units, once scrolled
-      const GR = [1300, 720];                            // where the hand holds the word to drag it
-      const dIn = seg(t, 7100, 7900), dOut = seg(t, 8800, 9300);
-      const trIn = seg(t, 8800, 9600), trOut = seg(t, 10600, 11100);
-      const aIn = seg(t, 10600, 11400), aOut = seg(t, 13300, 13800);
       const g = G.ready ? G : null;
+      const S1 = g ? g.S1 : 0, S2 = g ? g.S2 : 0;
+      // how far the word has travelled: two drags left, two drags back
+      const s1 = seg(t, 4850, 6200), s2 = seg(t, 8700, 9800), b1 = seg(t, 16000, 16900), b2 = seg(t, 17350, 18250);
+      const cur = (S1 * s1 + (S2 - S1) * s2) * (1 - 0.5 * b1 - 0.5 * b2);
+      const P = (pt) => [pt[0] - cur, pt[1]];            // word units to frame units, as scrolled now
+      const GR = [1700, 720], GB = [160, 720];           // where the hand takes hold of the word
+      const dIn = seg(t, 7000, 7900), dOut = seg(t, 8700, 9200);
+      const trIn = seg(t, 10600, 11500), trOut = seg(t, 12400, 12900);
+      const aIn = seg(t, 12400, 13300), aOut = seg(t, 15200, 15700);
       const D0 = g ? P([g.dX + g.dW / 2, BASE + 4]) : REST, D1 = g ? [D0[0], BASE + g.dH] : REST;
       const TR0 = g ? P([g.trX, BASE + 38]) : REST, TR1 = g ? [TR0[0] + g.trW, TR0[1]] : REST;
       const A0 = g ? P([g.aX + g.aW / 2, XH - 4]) : REST, A1 = g ? [A0[0], g.tTop + 4] : REST;
       const AWAY2 = [900, 1150];
+      const KH = [K0[0] - KERN, K0[1]];                  // the kerning handle, pulled in
 
       let at;
       if (t < 300) at = REST;
@@ -112,41 +122,51 @@ export default function TypeFigure() {
       else if (t < 1900) at = [X0[0], BASE - 6 - (BASE - 6 - X1[1]) * seg(t, 1120, 1900)];
       else if (t < 2800) at = travel(X1, K0, span(t, 2000, 2800));
       else if (t < 3800) at = [K0[0] - KERN * close, K0[1]];
-      else if (t < 4750) at = travel([K0[0] - KERN, K0[1]], GR, span(t, 3900, 4750));
-      else if (t < 6300) at = [GR[0] - S * sc, GR[1]];
-      else if (t < 7000) at = travel([GR[0] - S, GR[1]], D0, span(t, 6300, 7000));
+      else if (t < 4750) at = travel(KH, GR, span(t, 3900, 4750));
+      else if (t < 6300) at = [GR[0] - S1 * s1, GR[1]];
+      else if (t < 7000) at = travel([GR[0] - S1, GR[1]], D0, span(t, 6300, 7000));
       else if (t < 7950) at = [D0[0], D0[1] + (D1[1] - D0[1]) * dIn];
-      else if (t < 8700) at = travel(D1, TR0, span(t, 7950, 8700));
-      else if (t < 9700) at = [TR0[0] + (TR1[0] - TR0[0]) * trIn, TR0[1]];
-      else if (t < 10500) at = travel(TR1, A0, span(t, 9700, 10500));
-      else if (t < 11450) at = [A0[0], A0[1] + (A1[1] - A0[1]) * aIn];
-      else if (t < 13300) at = travel(A1, AWAY2, span(t, 11500, 12400));
-      else if (t < 14000) at = travel(AWAY2, [GR[0] - S, GR[1]], span(t, 13300, 14000));
-      else if (t < 15500) at = [GR[0] - S * sc, GR[1]];
-      else at = travel(GR, REST, span(t, 15500, 16500));
+      else if (t < 8650) at = travel(D1, GR, span(t, 7950, 8600));
+      else if (t < 9850) at = [GR[0] - (S2 - S1) * s2, GR[1]];
+      else if (t < 10600) at = travel([GR[0] - (S2 - S1), GR[1]], TR0, span(t, 9900, 10600));
+      else if (t < 11550) at = [TR0[0] + (TR1[0] - TR0[0]) * trIn, TR0[1]];
+      else if (t < 12400) at = travel(TR1, A0, span(t, 11600, 12400));
+      else if (t < 13350) at = [A0[0], A0[1] + (A1[1] - A0[1]) * aIn];
+      else if (t < 15200) at = travel(A1, AWAY2, span(t, 13400, 14300));
+      else if (t < 16000) at = travel(AWAY2, GB, span(t, 15200, 15900));
+      else if (t < 16950) at = [GB[0] + (S2 / 2) * b1, GB[1]];
+      else if (t < 17350) at = travel([GB[0] + S2 / 2, GB[1]], GB, span(t, 16950, 17300));
+      else if (t < 18300) at = [GB[0] + (S2 / 2) * b2, GB[1]];
+      else if (t < 19000) at = travel([GB[0] + S2 / 2, GB[1]], KH, span(t, 18300, 18950));
+      else if (t < 19800) at = [KH[0] + KERN * reopen, KH[1]];
+      else at = travel(K0, REST, span(t, 19800, 20800));
       // the closed hand while it holds something, the pointing finger to aim
-      const holds = [[1000, 1900], [2800, 3700], [4750, 6200], [7000, 7900], [8700, 9600], [10500, 11400], [14000, 15400]];
-      const grabbing = holds.some(([a2, b2]) => t >= a2 && t < b2 + 100);
-      const p = Math.max(...holds.map(([a2, b2]) => pressAt(t, a2, b2)));
+      const holds = [[1000, 1900], [2800, 3700], [4750, 6200], [7000, 7900], [8650, 9800], [10600, 11500], [12400, 13300], [16000, 16900], [17350, 18250], [19000, 19700]];
+      const grabbing = holds.some(([a2, b2_]) => t >= a2 && t < b2_ + 100);
+      const p = Math.max(...holds.map(([a2, b2_]) => pressAt(t, a2, b2_)));
       grabHand.style.display = grabbing ? '' : 'none';
       pointHand.style.display = grabbing ? 'none' : '';
       hand.setAttribute('transform', `translate(${(at[0] - 27.5).toFixed(1)} ${(at[1] - 6.9).toFixed(1)})`);
       squeeze.setAttribute('transform', `translate(26.4 13.2) scale(${(1 - 0.14 * p).toFixed(3)}) translate(-26.4 -13.2)`);
 
       // the word and everything drawn on it scroll together
-      scroller.setAttribute('transform', `translate(${(-S * sc).toFixed(1)} 0)`);
-
+      scroller.setAttribute('transform', `translate(${(-cur).toFixed(1)} 0)`);
+      const S = cur, sc = 1;
       // x-height: the bar follows the hand up; its label draws in behind the hand as it crosses the diagonal
       bar.setAttribute('transform', `translate(0 ${BASE}) scale(1 ${rise.toFixed(4)}) translate(0 ${-BASE})`);
-      const drawn = t < 2000 ? 0 : t < 2800 ? clamp((at[0] - 406) / 287) : 1;
-      xClip.setAttribute('width', (287 * drawn).toFixed(1));
+      // the label's reveal edge is a slanted line through the hand, square to its diagonal path (the user,
+      // 2026-12-05: the x-height label should draw "with the handle going across the diagonal")
+      const front = (y) => (t < 2000 ? 300 : t < 2800 ? at[0] - 0.46 * (y - at[1]) : 2000);
+      xClip.setAttribute('d', `M300 400 L${front(400).toFixed(1)} 400 L${front(510).toFixed(1)} 510 L300 510 Z`);
+      const drawn = clamp((front(458) - 406) / 287);
       xLabel.setAttribute('opacity', (1 - seg(t, 3100, 3500)).toFixed(3));
       xNum.textContent = `${Math.round(14 * drawn)}px`;
       stripes.setAttribute('patternTransform', `rotate(-30) translate(${(drift % 31.3).toFixed(2)} 0)`);
       // kerning: brackets and box come up while the hand travels; the hand pulls the handle and the letters close up
       const br = seg(t, 2100, 2600, out3) * (1 - kOut);
+      const brBack = seg(t, 18600, 18950, out3) * (1 - seg(t, 19800, 20200));   // the handle, back for the hand to pull
       kTop.setAttribute('transform', `translate(0 212) scale(1 ${br.toFixed(4)}) translate(0 -212)`);
-      kBot.setAttribute('transform', `translate(${(-KERN * close).toFixed(2)} 1168) scale(1 ${br.toFixed(4)}) translate(0 -1168)`);
+      kBot.setAttribute('transform', `translate(${(-KERN * close).toFixed(2)} 1168) scale(1 ${Math.max(br, brBack).toFixed(4)}) translate(0 -1168)`);
       const box = seg(t, 2400, 2900, out3) * (1 - kOut);
       kBox.setAttribute('transform', `translate(1556 0) scale(${box.toFixed(4)} 1) translate(-1556 0)`);
       for (const s2 of tails) s2.setAttribute('dx', (-KERN * close).toFixed(2));
@@ -163,12 +183,12 @@ export default function TypeFigure() {
       const trw = trIn * (1 - trOut);
       trBar.setAttribute('transform', `translate(${g.trX} 0) scale(${trw.toFixed(4)} 1) translate(${-g.trX} 0)`);
       const handW = at[0] + S * sc;                      // the hand in word units
-      [g.s[0], g.t[0]].forEach((tx, i) => trTicks[i] && trTicks[i].setAttribute('opacity', (t < 9700 ? clamp((handW - tx) / 30) : 1) * (1 - trOut)));
-      trClip.setAttribute('width', (320 * seg(t, 9700, 10200)).toFixed(1));
+      [g.s[0], g.t[0]].forEach((tx, i) => trTicks[i] && trTicks[i].setAttribute('opacity', (t < 11550 ? clamp((handW - tx) / 30) : 1) * (1 - trOut)));
+      trClip.setAttribute('width', (320 * seg(t, 11600, 12100)).toFixed(1));
       trLabel.setAttribute('opacity', (1 - trOut).toFixed(3));
       // ascender: dragged up from the x-height to the top of the t
       aBar.setAttribute('transform', `translate(0 ${XH}) scale(1 ${(aIn * (1 - aOut)).toFixed(4)}) translate(0 ${-XH})`);
-      aClip.setAttribute('width', (320 * seg(t, 11500, 12000)).toFixed(1));
+      aClip.setAttribute('width', (320 * seg(t, 13400, 13900)).toFixed(1));
       aLabel.setAttribute('opacity', (1 - aOut).toFixed(3));
     };
 
@@ -202,7 +222,7 @@ export default function TypeFigure() {
         <pattern id="tf-hstripes" width="40" height="28" patternUnits="userSpaceOnUse"><rect width="40" height="13" fill="#C9A2F5" /></pattern>
         <pattern id="tf-vstripes" width="28" height="40" patternUnits="userSpaceOnUse"><rect width="13" height="40" fill="#F9A98F" /></pattern>
         <pattern id="tf-trdots" width="24" height="30" patternUnits="userSpaceOnUse"><circle cx="12" cy="15" r="4" fill="#F08BD3" /></pattern>
-        <clipPath id="tf-xclip"><rect x="406" y="410" width="0" height="96" /></clipPath>
+        <clipPath id="tf-xclip"><path d="M0 0Z" /></clipPath>
         <clipPath id="tf-top"><rect x="0" y="0" width={W} height={FOOT} /></clipPath>
         <pattern id="tf-stripes" width="31.3" height="40" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><rect width="16.26" height="40" fill="#A7F1CB" /></pattern>
         <pattern id="tf-kdots" x="8" y="8" width="32" height="32" patternUnits="userSpaceOnUse"><circle cx="16" cy="16" r="5" fill="#E9C24A" fillOpacity="0.75" /></pattern>
