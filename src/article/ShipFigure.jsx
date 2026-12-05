@@ -65,9 +65,15 @@ function grain(rgba) {
 }
 
 const rand = (a, b) => a + Math.random() * (b - a);
-// the tile clears and closes; between, the # marks roll away and the word rolls in, the way Paul's name rolls to
-// @elitethedev on the front page (380ms, the same curve), then roll back before the tile closes
-const OPEN_MS = 320, CLOSE_MS = 280, ROLL_MS = 380;
+// the tile clears on a row of # marks, then the word decodes the way "Paul Elite" does on paulelite.com
+// (components/home/GlitchName.tsx there): every letter shuffles through random characters, a few flashing a saturated
+// accent, and each locks in at its own random moment; on the way out the same, settling back to #
+const OPEN_MS = 320, CLOSE_MS = 280, TICK_MS = 60, MIN_SETTLE = 252, MAX_SETTLE = 956;
+const POOL = 'ABCDEGHKNOPQSUVXYZ0123456789#$?';
+const ACCENTS = ['#185277', '#F5561F', '#92D3F9', '#FDD339', '#BA90FE', '#9FE000', '#FF4AF1', '#FFE401', '#A3AC77', '#695F84'];
+const ACCENT_CHANCE = 0.3;
+const pick = (s) => s[Math.floor(Math.random() * s.length)];
+const esc = (c) => (c === '<' ? '&lt;' : c === '&' ? '&amp;' : c);
 
 export default function ShipFigure() {
   const box = useRef(null);
@@ -79,19 +85,17 @@ export default function ShipFigure() {
     root.style.setProperty('--grain-l', grain('rgba(132, 102, 57, .33)'));
     root.style.setProperty('--grain-d', grain('rgba(240, 220, 170, .11)'));
     const slots = [...root.querySelectorAll('.sh-slot')].map((el) => ({
-      el, tile: el.querySelector('.sh-tile'), ico: el.querySelector('.sh-ico .sh-b'), hash: el.querySelector('.sh-word .sh-a'), word: el.querySelector('.sh-word .sh-b'), live: null,
+      el, tile: el.querySelector('.sh-tile'), ico: el.querySelector('.sh-ico'), word: el.querySelector('.sh-word'), live: null,
     }));
-    const show = (s, w) => {
-      s.ico.innerHTML = iconSvg(WORDS[w][1], TINT[WORDS[w][2]]);
-      s.word.textContent = WORDS[w][0]; s.hash.textContent = '#'.repeat(WORDS[w][0].length);
-    };
+    const show = (s, w) => { s.ico.innerHTML = iconSvg(WORDS[w][1], TINT[WORDS[w][2]]); };
 
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      for (const [i, w] of DRAWN) { const s = slots[i]; show(s, w); s.el.classList.add('on'); s.tile.style.opacity = '0'; }
+      for (const [i, w] of DRAWN) { const s = slots[i]; show(s, w); s.word.textContent = WORDS[w][0]; s.ico.style.opacity = '1'; s.tile.style.opacity = '0'; }
       return () => ro.disconnect();
     }
 
-    // one reveal: the tile clears on its # marks, the word rolls in, holds, rolls back, and the tile closes
+    const settle = () => MIN_SETTLE + Math.random() * (MAX_SETTLE - MIN_SETTLE);
+    // one reveal: the tile clears on #, the word decodes in, holds, decodes back to #, and the tile closes
     const start = (now) => {
       const free = OPEN.filter((i) => !slots[i].live);
       const used = new Set(slots.filter((s) => s.live).map((s) => s.live.w));
@@ -99,14 +103,17 @@ export default function ShipFigure() {
       if (!free.length || !words.length) return;
       const s = slots[free[Math.floor(Math.random() * free.length)]];
       const w = words[Math.floor(Math.random() * words.length)];
-      const roll = OPEN_MS + 160, back = roll + ROLL_MS + rand(1400, 2400);
-      s.live = { w, t0: now, roll, back, end: back + ROLL_MS + 120 + CLOSE_MS };
-      show(s, w); s.el.classList.remove('on');
+      const n = WORDS[w][0].length;
+      const inAt = OPEN_MS * 0.7, inSet = Array.from({ length: n }, settle);
+      const outAt = inAt + MAX_SETTLE + rand(1400, 2400), outSet = Array.from({ length: n }, settle);
+      s.live = { w, t0: now, inAt, inSet, outAt, outSet, end: outAt + Math.max(...outSet) + 80 + CLOSE_MS, tick: -1 };
+      show(s, w); s.ico.style.opacity = '0';
+      s.word.textContent = '#'.repeat(n);
     };
     const paint = (now) => {
       for (const s of slots) {
         const L = s.live; if (!L) continue;
-        const t = now - L.t0;
+        const t = now - L.t0, text = WORDS[L.w][0];
         if (t >= L.end) { s.live = null; s.tile.style.opacity = '1'; s.tile.style.transform = ''; continue; }
         // the tile: off in OPEN_MS, back on over the last CLOSE_MS
         const off = Math.min(1, t / OPEN_MS), on = Math.max(0, (t - (L.end - CLOSE_MS)) / CLOSE_MS);
@@ -114,7 +121,27 @@ export default function ShipFigure() {
         const vis = 1 - ease(off) + ease(on);
         s.tile.style.opacity = vis.toFixed(3);
         s.tile.style.transform = `scale(${(0.96 + 0.04 * vis).toFixed(4)})`;
-        s.el.classList.toggle('on', t >= L.roll && t < L.back);
+        // the icon comes with the word and leaves with it
+        const icoIn = Math.min(1, Math.max(0, (t - L.inAt) / 240)), icoOut = Math.min(1, Math.max(0, (t - L.outAt - 200) / 240));
+        s.ico.style.opacity = (icoIn * (1 - icoOut)).toFixed(3);
+        // the letters change every TICK_MS while any is still shuffling
+        const tick = Math.floor(t / TICK_MS);
+        if (tick === L.tick) continue;
+        L.tick = tick;
+        let html = '', moving = false;
+        for (let i = 0; i < text.length; i++) {
+          const a = t - L.inAt, b = t - L.outAt;
+          let ch, col = null;
+          if (b >= 0) {                          // going: shuffle, then settle on #
+            if (b >= L.outSet[i]) ch = '#'; else { ch = text[i] === '/' ? '/' : pick(POOL); moving = true; }
+          } else if (a >= 0) {                   // coming: shuffle, then settle on the letter
+            if (a >= L.inSet[i]) ch = text[i]; else { ch = text[i] === '/' ? '/' : pick(POOL); moving = true; }
+          } else ch = '#';
+          if (moving && ch !== text[i] && ch !== '#') col = Math.random() < ACCENT_CHANCE ? pick(ACCENTS) : 'var(--sh-mute)';
+          html += col ? `<span style="color:${col}">${esc(ch)}</span>` : esc(ch);
+          moving = false;
+        }
+        if (s.word.dataset.p !== html) { s.word.innerHTML = html; s.word.dataset.p = html; }
       }
     };
 
@@ -137,7 +164,7 @@ export default function ShipFigure() {
       <div className="sh-stage" aria-hidden="true">
         {SLOTS.map((s, i) => (
           <div key={i} className="sh-slot" style={{ left: s.x, top: s.y, width: TW, height: TH }}>
-            <div className="sh-card"><span className="sh-ico sh-rl"><span className="sh-a">#</span><span className="sh-b" /></span><span className="sh-word sh-rl"><span className="sh-a" /><span className="sh-b" /></span></div>
+            <div className="sh-card"><span className="sh-ico" /><span className="sh-word" /></div>
             <div className="sh-tile" />
           </div>
         ))}

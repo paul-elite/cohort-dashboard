@@ -829,14 +829,9 @@ html .ar .sh { background-image: radial-gradient(circle, var(--dot-ink) 1.6px, t
 .sh-card { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 27px; border-radius: 14.47px; background: #FCF4E4; }
 .sh-ico svg { display: block; width: 77.18px; height: 77.18px; }
 .sh-word { font: 400 77.18px/1.4 'Spline Sans Mono', ui-monospace, Menlo, monospace; letter-spacing: .04em; color: #A09682; white-space: pre; }
-/* the roll, as Paul's name on the front page: the # marks slide up and out as the word and its icon slide up in */
-.sh-rl { display: inline-grid; overflow: hidden; vertical-align: middle; }
-.sh-rl > span { grid-area: 1 / 1; display: block; transition: transform 380ms cubic-bezier(.65, 0, .35, 1); }
-.sh-rl > .sh-b { transform: translateY(110%); }
-.sh-slot.on .sh-rl > .sh-a { transform: translateY(-110%); }
-.sh-slot.on .sh-rl > .sh-b { transform: translateY(0); }
 .sh-ico { width: 77.18px; height: 77.18px; }
-.sh-ico > .sh-a { display: grid; place-items: center; font: 400 77.18px/1 'Spline Sans Mono', ui-monospace, monospace; color: #A09682; }
+.sh { --sh-mute: rgba(0, 0, 0, .3); }
+html[data-tone="neutral"] .sh { --sh-mute: rgba(255, 255, 255, .3); }
 .sh-tile { position: absolute; inset: 0; border-radius: 14.47px; background: var(--grain-l) 0 0 / 128px 128px, #FAF7EB; box-shadow: inset 0 0 0 2.41px #E0DBD1; will-change: opacity, transform; }
 html[data-tone="neutral"] .sh { background-color: #211F1B; }
 html[data-tone="neutral"] .dt-fig .sh { box-shadow: 0 0 0 1px rgba(240, 220, 170, .14); }
