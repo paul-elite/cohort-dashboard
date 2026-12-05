@@ -74,7 +74,7 @@ else if (path === '' || guide || letter || letterFor || timeline) {
   else if (letterFor) import('./letter/LetterRead.jsx').then(({ default: LetterRead }) => root.render(<React.StrictMode><LetterRead /></React.StrictMode>));
   else if (letter) import('./letter/Letter.jsx').then(({ default: Letter }) => root.render(<React.StrictMode><Letter /></React.StrictMode>));
   // Directing Type and AI Literacy are emptied to their titles (2026-12-04): its own small page, not the handbook template
-  else if (guide && (book.slug === 'typography' || book.slug === 'ai-literacy')) import('./guide/TypePage.jsx').then(({ default: TypePage }) => root.render(<React.StrictMode><TypePage slug={book.slug} /></React.StrictMode>));
+  else if (guide && book.empty) import('./guide/TypePage.jsx').then(({ default: TypePage }) => root.render(<React.StrictMode><TypePage slug={book.slug} /></React.StrictMode>));
   else if (guide) Promise.all([import('./guide/Guide.jsx'), book.load()]).then(([{ default: Guide }, data]) => root.render(<React.StrictMode><Guide book={data} slug={book.slug} /></React.StrictMode>));
   // the front page is the Design Tales article since 2026-12-03 (the user); the cohort's own page stays at /register
   else if (path === '') import('./article/Article.jsx').then(({ default: Article }) => root.render(<React.StrictMode><Article /></React.StrictMode>));

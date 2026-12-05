@@ -11,6 +11,8 @@ import SiteTop from '../article/SiteTop.jsx';
 export const EMPTIED = {
   typography: { title: 'Directing Type', date: '15 October 2026' },
   'ai-literacy': { title: 'AI Literacy', date: '15 October 2026' },
+  color: { title: 'Color', date: '4 December 2026' },
+  motion: { title: 'Motion', date: '4 December 2026' },
 };
 
 export default function TypePage({ slug = 'typography' }) {
