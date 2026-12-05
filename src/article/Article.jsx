@@ -211,14 +211,14 @@ export default function Article() {
           {TOPICS.map(({ id, name, img, body }, i) => (
             <section key={id} id={id} className="dt-topic">
               <h3>{name}</h3>
-              <figure className="dt-fig">{id === 'motion' ? <MotionCurves /> : id === 'literacy' ? <AgentFigure /> : id === 'systems' ? <SystemsFigure /> : id === 'ship' ? <ShipFigure /> : <>{/* a dark-background copy where one exists (the background repainted, the artwork untouched) */}<img className={DARK_FIG.has(id) ? 'ico-l' : undefined} src={img} alt={`${name}: an illustration from the article`} width="1600" height="1492" loading={i ? 'lazy' : 'eager'} decoding="async" />{DARK_FIG.has(id) && <img className="ico-d" src={img.replace('.webp', '-dark.webp')} alt={`${name}: an illustration from the article`} width="1600" height="1492" loading="lazy" decoding="async" />}</>}</figure>
+              <figure className="dt-fig">{id === 'motion' ? <MotionCurves /> : id === 'literacy' ? <AgentFigure /> : id === 'systems' ? <SystemsFigure /> : id === 'ship' ? <ShipFigure /> : <>{/* a dark-background copy where one exists (the background repainted, the artwork untouched) */}<img className={DARK_FIG.has(id) ? 'ico-l' : undefined} src={`${img}?v=2`} alt={`${name}: an illustration from the article`} width="1600" height="1492" loading={i ? 'lazy' : 'eager'} decoding="async" />{DARK_FIG.has(id) && <img className="ico-d" src={img.replace('.webp', '-dark.webp?v=2')} alt={`${name}: an illustration from the article`} width="1600" height="1492" loading="lazy" decoding="async" />}{/* the site's own dots over the backdrop (its baked-in ones were taken out of the image) */}{id === 'prompt' && <span className="dt-fig-dots" aria-hidden="true" />}</>}</figure>
               {body.map((b, k) => (typeof b === 'string' ? <p key={k}>{b}</p> : <p key={k}><em>{b.em}</em></p>))}
             </section>
           ))}
 
           <h2 id="for">Who is this for?</h2>
           <p>Designers, developers and anyone else looking to build software products, or make design artifacts, with AI. More precisely:</p>
-          <ul className="dt-for">{FOR.map(([icon, a, b], k) => <li key={a}><span className="dt-for-ico" aria-hidden="true"><img className="ico-l" src={`/article/icons/for-${k + 1}.svg?v=6`} width="22" height="22" alt="" /><img className="ico-d" src={`/article/icons/for-${k + 1}-dark.svg?v=9`} width="22" height="22" alt="" /></span><span><strong>{a}</strong> {b}</span></li>)}</ul>
+          <ul className="dt-for">{FOR.map(([icon, a, b], k) => <li key={a}><span className="dt-for-ico" aria-hidden="true"><img className="ico-l" src={`/article/icons/for-${k + 1}.svg?v=7`} width="22" height="22" alt="" /><img className="ico-d" src={`/article/icons/for-${k + 1}-dark.svg?v=10`} width="22" height="22" alt="" /></span><span><strong>{a}</strong> {b}</span></li>)}</ul>
 
           <DotBand />
           <section className="dt-boss" aria-labelledby="boss">
