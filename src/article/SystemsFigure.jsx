@@ -21,6 +21,12 @@ const STOPS = [
   { who: 'human', ink: 'admin', hand: [440, 668], box: [256, 622, 230, 68], chips: [['12PX', 300, 600, 'pink'], ['ICON 24PX', 236, 716, 'pink'], ['TEXT-BASE', 392, 716, 'blue']] },
   { who: 'agent', hand: [1180, 310], box: [790, 265, 810, 63], chips: [['RADIUS 12PX', 800, 356, 'pink'], ['TEXT-SM', 990, 356, 'blue']] },
   { who: 'agent', hand: [1420, 1250], box: [750, 423, 850, 889], chips: [['600PX X 480PX', 1414, 1363, 'pink'], ['32PX', 815, 546, 'pink']] },
+  // the sidebar is a component too (the user, 2026-12-05: "even the sidebar component on the design system shot
+  // should be clickable"): the panel, its section label, and an item in each section
+  { who: 'human', hand: [640, 1290], box: [207, 371, 517, 1121], chips: [['SURFACE-2', 236, 398, 'blue'], ['517PX', 392, 398, 'pink']] },
+  { who: 'agent', ink: 'recents', hand: [356, 482], box: [250, 445, 130, 50], chips: [] },
+  { who: 'human', hand: [540, 560], box: [251, 515, 317, 82], chips: [['ICON 58PX', 251, 625, 'pink'], ['GAP 25PX', 420, 625, 'pink']] },
+  { who: 'agent', hand: [540, 1020], box: [251, 975, 317, 82], chips: [['RADIUS 10PX', 251, 1085, 'blue'], ['58PX', 450, 1085, 'pink']] },
   { who: 'human', hand: [1000, 946], box: [750, 868, 850, 131], band: true, chips: [['64PX', 724, 929, 'pink'], ['16PX', 896, 929, 'pink'], ['TEXT-SM', 1048, 966, 'blue'], ['80PX X 64PX', 782, 1017, 'pink']] },
 ];
 // each cursor's colour, from the logo (2026-12-04): the human's selections and specs in green, the agent's in pink
@@ -73,6 +79,7 @@ function inkOf(el, stageEl, scale) {
 // the specs for a measured stop, placed from its measured box
 function chipsFor(ink, [x, y, w, h]) {
   if (ink === 'title') return [['TEXT-2XL · BOLD', x, y + h + 26, 'blue'], ['32PX', x + 24, y + h + 62, 'pink']];
+  if (ink === 'recents') return [['TEXT-SM · MUTED', x, y + h + 26, 'blue']];
   return [['12PX', x + 72, y - 24, 'pink'], ['ICON 24PX', x - 8, y + h + 26, 'pink'], ['TEXT-BASE', x + 150, y + h + 26, 'blue']];
 }
 
@@ -180,7 +187,7 @@ export default function SystemsFigure() {
         <div className="sf-win">
           <div className="sf-side">
             <i className="sf-dot" style={{ left: 65, background: '#FF5F57' }} /><i className="sf-dot" style={{ left: 119, background: '#FEBC2E' }} /><i className="sf-dot" style={{ left: 173, background: '#28C840' }} />
-            <span className="sf-label" style={{ top: 238 }}>Recents</span>
+            <span className="sf-label" style={{ top: 238 }} data-ink="recents">Recents</span>
             <span className="sf-admin" data-ink="admin" style={{ top: 410 }}>
               <svg viewBox="0 0 24 24" width="52" height="52" fill="none" stroke="#2e2a23" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M3 10.5V18a2 2 0 0 0 2 2h8M21 10.5V13M4 4h16l1 6.5a2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-3 0Z" /><circle cx="18" cy="18" r="2.2" fill="#FBC90A" /><path d="M18 14.5v1.3M18 20.2v1.3M14.5 18h1.3M20.2 18h1.3" /></svg>
               Admin

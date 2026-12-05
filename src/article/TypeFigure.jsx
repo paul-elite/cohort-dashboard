@@ -91,9 +91,11 @@ export default function TypeFigure() {
       <g clipPath="url(#tf-top)">
         <rect width={W} height={FOOT} fill="#FCF4E4" />
         {[CAP, XH, BASE, FOOT].map((y) => <line key={y} x1="0" x2={W} y1={y} y2={y} stroke="#CCCCCC" strokeWidth="2" strokeDasharray="32 32" />)}
+        {/* the outline underneath, twice as wide, so the white letters on top hide every line where two letters
+            overlap: only the word's outer edge shows (the user, 2026-12-05: "no stroke overlap on the August text") */}
+        {word({ fill: 'none', stroke: '#C5B5A0', strokeWidth: 4, strokeLinejoin: 'round' })}
         {word({ fill: '#fff' })}
         <g clipPath="url(#tf-band)">{word({ fill: '#2A9EFD' })}</g>
-        {word({ fill: 'none', stroke: '#C5B5A0', strokeWidth: 2 })}
 
         {/* x-height */}
         <g data-x="bar" style={{ mixBlendMode: 'multiply' }}>
