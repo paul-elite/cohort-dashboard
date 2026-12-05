@@ -876,3 +876,5 @@ html[data-tone="neutral"] .sh-tile { background: var(--grain-d) 0 0 / 128px 128p
 .ar-article .bk-swatches { width: 100%; }
 .ar-article .bk-swatches i { display: block; flex: 1 1 0; height: 100%; }
 .ar-article .bk-sample, .ar-article .bk-code { width: 100%; box-sizing: border-box; }
+/* the Human cursor's tag in sans serif (the user, 2026-12-05); Agent keeps the serif */
+.sf-human span { font: 400 24px/30px 'Hedvig Letters Sans', Inter, sans-serif !important; }
