@@ -10,6 +10,7 @@ import MotionCurves from './MotionCurves.jsx';
 import AgentFigure from './AgentFigure.jsx';
 import SystemsFigure from './SystemsFigure.jsx';
 import ShipFigure from './ShipFigure.jsx';
+import TypeFigure from './TypeFigure.jsx';
 
 /* The front page (the user, 2026-12-03): the "Design Tales — Building Better Software with AI" article from
    elitethedev.substack.com, in the handbooks' article template, with its six illustrations: the user's own
@@ -211,7 +212,7 @@ export default function Article() {
           {TOPICS.map(({ id, name, img, body }, i) => (
             <section key={id} id={id} className="dt-topic">
               <h3>{name}</h3>
-              <figure className="dt-fig">{id === 'motion' ? <MotionCurves /> : id === 'literacy' ? <AgentFigure /> : id === 'systems' ? <SystemsFigure /> : id === 'ship' ? <ShipFigure /> : <>{/* a dark-background copy where one exists (the background repainted, the artwork untouched) */}<img className={DARK_FIG.has(id) ? 'ico-l' : undefined} src={`${img}?v=2`} alt={`${name}: an illustration from the article`} width="1600" height="1492" loading={i ? 'lazy' : 'eager'} decoding="async" />{DARK_FIG.has(id) && <img className="ico-d" src={img.replace('.webp', '-dark.webp?v=2')} alt={`${name}: an illustration from the article`} width="1600" height="1492" loading="lazy" decoding="async" />}{/* the site's own dots over the backdrop (its baked-in ones were taken out of the image) */}{id === 'prompt' && <span className="dt-fig-dots" aria-hidden="true" />}</>}</figure>
+              <figure className="dt-fig">{id === 'motion' ? <MotionCurves /> : id === 'literacy' ? <AgentFigure /> : id === 'systems' ? <SystemsFigure /> : id === 'ship' ? <ShipFigure /> : id === 'design' ? <TypeFigure /> : <>{/* a dark-background copy where one exists (the background repainted, the artwork untouched) */}<img className={DARK_FIG.has(id) ? 'ico-l' : undefined} src={`${img}?v=2`} alt={`${name}: an illustration from the article`} width="1600" height="1492" loading={i ? 'lazy' : 'eager'} decoding="async" />{DARK_FIG.has(id) && <img className="ico-d" src={img.replace('.webp', '-dark.webp?v=2')} alt={`${name}: an illustration from the article`} width="1600" height="1492" loading="lazy" decoding="async" />}{/* the site's own dots over the backdrop (its baked-in ones were taken out of the image) */}{id === 'prompt' && <span className="dt-fig-dots" aria-hidden="true" />}</>}</figure>
               {body.map((b, k) => (typeof b === 'string' ? <p key={k}>{b}</p> : <p key={k}><em>{b.em}</em></p>))}
             </section>
           ))}

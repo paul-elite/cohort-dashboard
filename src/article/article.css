@@ -846,3 +846,5 @@ html[data-tone="neutral"] .sh-tile { background: var(--grain-d) 0 0 / 128px 128p
 .dt-fig-dots { position: absolute; inset: 0; pointer-events: none; border-radius: 18px;
   background-image: radial-gradient(circle, var(--dot-ink) 1.6px, transparent 1.9px); background-size: 14px 14px;
   clip-path: polygon(0 0, 100% 0, 100% 12.13%, 12.875% 12.13%, 12.875% 100%, 0 100%); }
+/* the Design Better with AI figure (TypeFigure.jsx): one SVG in the Figma frame's units */
+.dt-fig svg.tf { display: block; width: 100%; height: auto; border-radius: 18px; box-shadow: 0 0 0 1px rgba(130, 100, 20, .12); }
