@@ -801,3 +801,6 @@ html[data-tone="neutral"] .mc .mc-title-dim { fill: #8C8571; }
 .sf-name b { font-weight: 600; color: #262628; }
 /* dark mode, the Motion figure's cards in black (the user, 2026-12-04: "the white cards on the motion component could be black") */
 html[data-tone="neutral"] .mc .mc-card { fill: #0E0D0B; }
+/* the Motion figure's axes greyer, and the dashed guide much greyer, most of all in dark mode (the user, 2026-12-04) */
+html[data-tone="neutral"] .mc .mc-axis { stroke: #3E3C38; }
+html[data-tone="neutral"] .mc .mc-guide { stroke: #24231F; }

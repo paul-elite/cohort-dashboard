@@ -124,8 +124,8 @@ export default function MotionCurves() {
         {CURVES.map(([name, c], i) => (
           <g key={name} data-card transform={`translate(${GX + (i % 3) * (CARD + GAP)} ${GY + Math.floor(i / 3) * (CARD + GAP)})`}>
             <rect className="mc-card" width={CARD} height={CARD} rx="48" fill="#fff" stroke="#fd0202" strokeOpacity="0.22" strokeWidth="2" />
-            <path d={`M${BOX.x0} ${BOX.y0} V${BOX.y1} H${BOX.x1}`} fill="none" stroke="#a09682" strokeWidth="3.2" />
-            <path d={`M${BOX.x0} ${BOX.y0} H${BOX.x1} V${BOX.y1}`} fill="none" stroke="#cfcbc1" strokeWidth="3.2" strokeDasharray="19.2 12.8" />
+            <path className="mc-axis" d={`M${BOX.x0} ${BOX.y0} V${BOX.y1} H${BOX.x1}`} fill="none" stroke="#BDBAB4" strokeWidth="3.2" />
+            <path className="mc-guide" d={`M${BOX.x0} ${BOX.y0} H${BOX.x1} V${BOX.y1}`} fill="none" stroke="#E6E4E0" strokeWidth="3.2" strokeDasharray="19.2 12.8" />
             <path d={pathOf(c)} fill="none" stroke="#a09682" strokeOpacity="0.55" strokeWidth="4.8" />
             {GHOSTS.map((g) => <circle key={g} data-ghost cx={px(g)} cy={py(easing(c)(g))} r={R} fill="#a09682" fillOpacity="0.18" />)}
             <circle data-dot="orange" cx={px(1)} cy={py(1)} r={R} fill="#fda605" opacity="0" />
