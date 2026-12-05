@@ -75,7 +75,7 @@ export default function TypeFigure() {
   useEffect(() => {
     const svg = ref.current;
     const q = (s) => svg.querySelector(s);
-    const bar = q('[data-x="bar"]'), xCut = q('#tf-xbar path'), dCut = q('#tf-dbar path'), aCut = q('#tf-abar path'), xLabel = q('[data-x="label"]'), xClip = q('#tf-xclip path'), xNum = q('[data-x="num"]'), stripes = q('#tf-stripes');
+    const bar = q('[data-x="bar"]'), xCut = q('#tf-xbar path'), dCut = q('#tf-dbar path'), aCut = q('#tf-abar path'), xLabel = q('[data-x="label"]'), xClip = q('#tf-xclip path'), xNum = q('[data-x="num"]'), stripes = q('#tf-stripes'), lstripes = q('#tf-lstripes');
     const kBox = q('[data-k="box"]'), kTop = q('[data-k="top"]'), kBot = q('[data-k="bottom"]'), kLabel = q('[data-k="label"]'), kNum = q('[data-k="num"]');
     const tails = [...svg.querySelectorAll('[data-tail]')], spreads = [...svg.querySelectorAll('[data-trl]')];
 
@@ -315,6 +315,7 @@ export default function TypeFigure() {
       xLabel.setAttribute('opacity', (1 - seg(t, 3100, 3500)).toFixed(3));
       xNum.textContent = `${Math.round(14 * drawn)}px`;
       stripes.setAttribute('patternTransform', `rotate(-30) translate(${(drift % 31.3).toFixed(2)} 0)`);
+      lstripes.setAttribute('patternTransform', `rotate(-30) translate(${(drift % 31.3).toFixed(2)} 0)`);
       // kerning: brackets and box come up while the hand travels; the hand pulls the handle and the letters close up
       const br = seg(t, 2100, 2600, out3) * (1 - kOut);
       const brBack = seg(t, 18600, 18950, out3) * (1 - seg(t, 19800, 20200));   // the handle, back for the hand to pull
@@ -452,6 +453,7 @@ export default function TypeFigure() {
         <clipPath id="tf-abar"><path d="M0 0Z" /></clipPath>
         <clipPath id="tf-xclip"><path d="M0 0Z" /></clipPath>
         <clipPath id="tf-top"><rect x="0" y="0" width={W} height={FOOT} /></clipPath>
+        <pattern id="tf-lstripes" width="31.3" height="40" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><rect width="16.26" height="40" fill="#6BDD9C" /></pattern>
         <pattern id="tf-stripes" width="31.3" height="40" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><rect width="16.26" height="40" fill="#A7F1CB" /></pattern>
         <pattern id="tf-kdots" x="8" y="8" width="32" height="32" patternUnits="userSpaceOnUse"><circle cx="16" cy="16" r="5" fill="#E9C24A" fillOpacity="0.75" /></pattern>
       </defs>
@@ -467,7 +469,9 @@ export default function TypeFigure() {
         {word({ fill: '#fff' })}
         {/* white by default; the blue fills the x-height band behind the hand as it draws the tracking (the user,
             2026-12-05: "by default the entire August is white, it's the drawing of the tracking that makes it blue") */}
-        <g clipPath="url(#tf-band)" data-blue=""><g clipPath="url(#tf-blue)">{word({ fill: '#2A9EFD' })}</g></g>
+        {/* the x-height band in the letters, in the x-height marker's own striped green (the user, 2026-12-05: "let the
+            tracing colour carry the colour of the fill pattern") */}
+        <g clipPath="url(#tf-band)" data-blue=""><g clipPath="url(#tf-blue)">{word({ fill: '#B4F0CF' })}{word({ fill: 'url(#tf-lstripes)' })}</g></g>
 
         {/* descender (placed once the font is measured) */}
         <g data-d="bar" clipPath="url(#tf-dbar)" style={{ mixBlendMode: 'multiply' }}>
