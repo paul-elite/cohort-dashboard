@@ -9,7 +9,7 @@ import {
    or expected word per slide"). Rebuilt from the Figma frame ("Building is making · selection loop", node 174:1679 in AI
    for Designers cohort page) in its own units, 2354 × 2195, and scaled to the column:
      - every tile starts covered in its grain (the frame's noise fill), the "hashes";
-     - at random, a tile clears and a word decodes out of # characters, holds, turns back to # and the tile closes;
+     - at random, a tile clears on a row of # marks, which roll away as the word rolls in (the way Paul's name rolls\n       on the front page), holds, rolls back, and the tile closes;
      - the word and the tile are both picked at random each time, from a pool of product life cycle words, each with
        its Hugeicons icon drawn the frame's way (the outline filled with a light tint, lines in the deep tone).
    Pauses off screen; with reduced motion it rests on the frame as drawn (its six words showing). */
@@ -64,9 +64,10 @@ function grain(rgba) {
   return `url(${c.toDataURL()})`;
 }
 
-const GLYPHS = '#$%&*+=<>/?';
 const rand = (a, b) => a + Math.random() * (b - a);
-const OPEN_MS = 320, CLOSE_MS = 280, STEP_MS = 70, SPIN_MS = 210;
+// the tile clears and closes; between, the # marks roll away and the word rolls in, the way Paul's name rolls to
+// @elitethedev on the front page (380ms, the same curve), then roll back before the tile closes
+const OPEN_MS = 320, CLOSE_MS = 280, ROLL_MS = 380;
 
 export default function ShipFigure() {
   const box = useRef(null);
@@ -78,16 +79,19 @@ export default function ShipFigure() {
     root.style.setProperty('--grain-l', grain('rgba(132, 102, 57, .33)'));
     root.style.setProperty('--grain-d', grain('rgba(240, 220, 170, .11)'));
     const slots = [...root.querySelectorAll('.sh-slot')].map((el) => ({
-      el, tile: el.querySelector('.sh-tile'), ico: el.querySelector('.sh-ico'), word: el.querySelector('.sh-word'), live: null,
+      el, tile: el.querySelector('.sh-tile'), ico: el.querySelector('.sh-ico .sh-b'), hash: el.querySelector('.sh-word .sh-a'), word: el.querySelector('.sh-word .sh-b'), live: null,
     }));
-    const show = (s, w) => { s.ico.innerHTML = iconSvg(WORDS[w][1], TINT[WORDS[w][2]]); };
+    const show = (s, w) => {
+      s.ico.innerHTML = iconSvg(WORDS[w][1], TINT[WORDS[w][2]]);
+      s.word.textContent = WORDS[w][0]; s.hash.textContent = '#'.repeat(WORDS[w][0].length);
+    };
 
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      for (const [i, w] of DRAWN) { const s = slots[i]; show(s, w); s.word.textContent = WORDS[w][0]; s.tile.style.opacity = '0'; }
+      for (const [i, w] of DRAWN) { const s = slots[i]; show(s, w); s.el.classList.add('on'); s.tile.style.opacity = '0'; }
       return () => ro.disconnect();
     }
 
-    // one reveal: the tile clears, the word decodes out of #, holds, turns back to # and the tile closes
+    // one reveal: the tile clears on its # marks, the word rolls in, holds, rolls back, and the tile closes
     const start = (now) => {
       const free = OPEN.filter((i) => !slots[i].live);
       const used = new Set(slots.filter((s) => s.live).map((s) => s.live.w));
@@ -95,34 +99,22 @@ export default function ShipFigure() {
       if (!free.length || !words.length) return;
       const s = slots[free[Math.floor(Math.random() * free.length)]];
       const w = words[Math.floor(Math.random() * words.length)];
-      const n = WORDS[w][0].length;
-      const decode = OPEN_MS * 0.6, hold = decode + (n - 1) * STEP_MS + SPIN_MS + rand(1300, 2300);
-      s.live = { w, t0: now, decode, hold, end: hold + (n - 1) * (STEP_MS * 0.6) + SPIN_MS * 0.6 + CLOSE_MS };
-      show(s, w); s.word.textContent = '#'.repeat(n);
+      const roll = OPEN_MS + 160, back = roll + ROLL_MS + rand(1400, 2400);
+      s.live = { w, t0: now, roll, back, end: back + ROLL_MS + 120 + CLOSE_MS };
+      show(s, w); s.el.classList.remove('on');
     };
     const paint = (now) => {
       for (const s of slots) {
         const L = s.live; if (!L) continue;
-        const t = now - L.t0, text = WORDS[L.w][0];
-        if (t >= L.end) { s.live = null; s.tile.style.opacity = '1'; s.tile.style.transform = ''; s.word.textContent = ''; continue; }
+        const t = now - L.t0;
+        if (t >= L.end) { s.live = null; s.tile.style.opacity = '1'; s.tile.style.transform = ''; continue; }
         // the tile: off in OPEN_MS, back on over the last CLOSE_MS
         const off = Math.min(1, t / OPEN_MS), on = Math.max(0, (t - (L.end - CLOSE_MS)) / CLOSE_MS);
         const ease = (u) => 1 - (1 - u) ** 3;
         const vis = 1 - ease(off) + ease(on);
         s.tile.style.opacity = vis.toFixed(3);
         s.tile.style.transform = `scale(${(0.96 + 0.04 * vis).toFixed(4)})`;
-        // the letters: each spins through a few glyphs and lands, left to right; then back to #, right to left
-        let out = '';
-        for (let i = 0; i < text.length; i++) {
-          const a = t - L.decode - i * STEP_MS;                                  // into its decode
-          const b = t - L.hold - (text.length - 1 - i) * (STEP_MS * 0.6);        // into its re-hash
-          if (b >= SPIN_MS * 0.6) out += '#';
-          else if (b >= 0) out += GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
-          else if (a >= SPIN_MS) out += text[i];
-          else if (a >= 0) out += text[i] === '/' ? '/' : GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
-          else out += '#';
-        }
-        if (s.word.textContent !== out) s.word.textContent = out;
+        s.el.classList.toggle('on', t >= L.roll && t < L.back);
       }
     };
 
@@ -145,7 +137,7 @@ export default function ShipFigure() {
       <div className="sh-stage" aria-hidden="true">
         {SLOTS.map((s, i) => (
           <div key={i} className="sh-slot" style={{ left: s.x, top: s.y, width: TW, height: TH }}>
-            <div className="sh-card"><span className="sh-ico" /><span className="sh-word" /></div>
+            <div className="sh-card"><span className="sh-ico sh-rl"><span className="sh-a">#</span><span className="sh-b" /></span><span className="sh-word sh-rl"><span className="sh-a" /><span className="sh-b" /></span></div>
             <div className="sh-tile" />
           </div>
         ))}
