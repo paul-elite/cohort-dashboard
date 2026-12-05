@@ -32,7 +32,7 @@ export default function TypeFigure() {
   useEffect(() => {
     const svg = ref.current;
     const q = (s) => svg.querySelector(s);
-    const bar = q('[data-x="bar"]'), xLabel = q('[data-x="label"]'), xNum = q('[data-x="num"]'), stripes = q('#tf-stripes');
+    const bar = q('[data-x="bar"]'), xLabel = q('[data-x="label"]'), xClip = q('#tf-xclip rect'), xNum = q('[data-x="num"]'), stripes = q('#tf-stripes');
     const kBox = q('[data-k="box"]'), kTop = q('[data-k="top"]'), kBot = q('[data-k="bottom"]'), kLabel = q('[data-k="label"]'), kNum = q('[data-k="num"]');
     const tails = [...svg.querySelectorAll('[data-tail]')];
 
@@ -75,10 +75,13 @@ export default function TypeFigure() {
 
       // x-height: the bar follows the hand up; its label comes in once it lets go
       bar.setAttribute('transform', `translate(0 ${BASE}) scale(1 ${rise.toFixed(4)}) translate(0 ${-BASE})`);
-      const xl = seg(t, 1950, 2450, out3) * (1 - back) * (1 - seg(t, 2850, 3250));
+      const xl = (1 - back) * (1 - seg(t, 3100, 3500));
+      // the label draws in behind the hand as it heads off across the diagonal to the kerning: wiped left to right
+      // as the hand passes over it, its number counting with it
+      const drawn = t < 2000 ? 0 : t < 2800 ? clamp((at[0] - 406) / 287) : 1;
+      xClip.setAttribute('width', (287 * drawn).toFixed(1));
       xLabel.setAttribute('opacity', xl.toFixed(3));
-      xLabel.setAttribute('transform', `translate(${(-24 * (1 - xl)).toFixed(1)} 0)`);
-      xNum.textContent = `${Math.round(14 * seg(t, 1950, 2550, out3))}px`;
+      xNum.textContent = `${Math.round(14 * drawn)}px`;
       stripes.setAttribute('patternTransform', `rotate(-30) translate(${(drift % 31.3).toFixed(2)} 0)`);
       // kerning: the brackets and box come up while the hand travels; the hand pulls the handle and the letters close up
       const br = seg(t, 2100, 2600, out3) * (1 - back);
@@ -116,6 +119,7 @@ export default function TypeFigure() {
     <svg ref={ref} className="tf" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="The word August on its type guides, with the x-height measured at 14px and the kerning between u and g tightened by 0.4px.">
       <defs>
         <clipPath id="tf-band"><rect x="0" y={XH + 1} width={W} height={BASE - XH - 1} /></clipPath>
+        <clipPath id="tf-xclip"><rect x="406" y="410" width="0" height="96" /></clipPath>
         <clipPath id="tf-top"><rect x="0" y="0" width={W} height={FOOT} /></clipPath>
         <pattern id="tf-stripes" width="31.3" height="40" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><rect width="16.26" height="40" fill="#A7F1CB" /></pattern>
         <pattern id="tf-kdots" x="8" y="8" width="32" height="32" patternUnits="userSpaceOnUse"><circle cx="16" cy="16" r="5" fill="#E9C24A" fillOpacity="0.75" /></pattern>
@@ -136,7 +140,7 @@ export default function TypeFigure() {
           <rect x="164" y="414.3" width="204" height={BASE - 414.3} fill="#A7F1CB" fillOpacity="0.55" />
           <rect x="164" y="414.3" width="204" height={BASE - 414.3} fill="url(#tf-stripes)" />
         </g>
-        <g data-x="label">
+        <g data-x="label" clipPath="url(#tf-xclip)">
           <rect x="406" y="417.5" width="286.4" height="81.8" rx="12" fill="#6BDD9C" />
           <text x="426.5" y="470" fontFamily="'Hedvig Letters Serif', Georgia, serif" fontSize="38.35"><tspan fill="#000">x-height</tspan><tspan x="593" fill="#3E8E60" data-x="num">14px</tspan></text>
         </g>
