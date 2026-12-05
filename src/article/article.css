@@ -713,8 +713,8 @@ html[data-tone="neutral"] .ar-article a.dt-fm-tile:hover { background: rgba(255,
 /* figures keep their own colours, like photos; their frame is a light hairline */
 html[data-tone="neutral"] .dt-fig img, html[data-tone="neutral"] .dt-fig svg.mc, html[data-tone="neutral"] .dt-fig .ag, html[data-tone="neutral"] .dt-fig .sf { box-shadow: 0 0 0 1px rgba(240, 220, 170, .14) !important; }
 /* the dot band's resting dots (DotBand reads --dot) */
-.dt-dots { --dot: rgba(42, 41, 39, 0.22); }
-html[data-tone="neutral"] .dt-dots { --dot: rgba(237, 234, 226, 0.13); }
+.dt-dots { --dot: var(--dot-ink); }
+
 /* the light/dark switch in the header */
 .dt-theme { display: inline-grid; place-items: center; width: 34px; height: 34px; margin-right: 6px; border: 0; border-radius: 999px; background: transparent; color: var(--ink); cursor: pointer; transition: background-color 150ms ease, color 150ms ease, transform 150ms ease-out; position: relative; }
 .dt-theme::before { content: ''; position: absolute; inset: -5px; }
@@ -789,7 +789,7 @@ html[data-tone="neutral"] .sf-win { box-shadow: 0 0 0 1px rgba(0, 0, 0, .3), -30
 html[data-tone="neutral"] .ag { background-color: #211F1B !important; background-image: radial-gradient(circle, rgba(240, 220, 170, .08) 0.75px, transparent 0.95px) !important; }
 html[data-tone="neutral"] .ag-word { color: #39342B !important; }
 html[data-tone="neutral"] .mc .mc-bg { fill: #211F1B; }
-html[data-tone="neutral"] .mc .mc-dot { fill: #F0DCAA; fill-opacity: .09; }
+
 html[data-tone="neutral"] .mc .mc-stop { stop-color: #211F1B; }
 html[data-tone="neutral"] .mc .mc-band { fill: #262420; }
 html[data-tone="neutral"] .mc .mc-title { fill: #EDEAE2; }
@@ -804,3 +804,15 @@ html[data-tone="neutral"] .mc .mc-card { fill: #0E0D0B; }
 /* the Motion figure's axes greyer, and the dashed guide much greyer, most of all in dark mode (the user, 2026-12-04) */
 html[data-tone="neutral"] .mc .mc-axis { stroke: #3E3C38; }
 html[data-tone="neutral"] .mc .mc-guide { stroke: #24231F; }
+
+/* one dot pattern everywhere (the user, 2026-12-04: "all the dotted patterns on light and dark mode should be
+   consistent, just their color changing"): the figures' grounds and the dot band share a 14px grid of 1.6px dots in one
+   colour per mode, the same on screen whatever each frame's size in Figma. MotionCurves keeps its SVG pattern at 14
+   screen pixels as it scales; DotBand draws on the same grid. */
+.ar { --dot-ink: rgba(214, 196, 168, .6); }
+html[data-tone="neutral"] .ar { --dot-ink: rgba(240, 220, 170, .09); }
+html .ar .dt-dots { background-image: none !important; }   /* the band's canvas draws its own dots */
+html .ar :is(.sf, .ag) {
+  background-image: radial-gradient(circle, var(--dot-ink) 1.6px, transparent 1.9px) !important;
+  background-size: 14px 14px !important; background-position: 0 0 !important; }
+.ar .mc .mc-dot { fill: var(--dot-ink); fill-opacity: 1; }

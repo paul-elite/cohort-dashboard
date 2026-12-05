@@ -11,7 +11,7 @@ import React, { useEffect, useRef } from 'react';
    tried in the band the same day and taken out again (the user). Design concepts are spelled into the grid instead:
    KERNING, HIERARCHY and the like, one small mono capital per dot, typed in, held, then given back to the dots. */
 
-const STEP = 10;                         // grid spacing, as the CSS dots had
+const STEP = 14;                         // grid spacing: the site's one dot grid (14px, 1.6px dots)
 const RAMP = ' .:-=+*#';                 // light to heavy
 // mostly warm greys with the logo's colours as accents (2026-12-04: "lets there be greys too … mid yellowish greys and a
 // lighter one", then "more greys than color in the ascii"): ten greys to six colours, interleaved so colour lands
@@ -145,7 +145,7 @@ export default function DotBand() {
           }
           if (level < 1) {
             ctx.fillStyle = restDot;
-            ctx.beginPath(); ctx.arc(x, y, 1, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(x, y, 1.6, 0, Math.PI * 2); ctx.fill();
           } else {
             ctx.fillStyle = colour === 'grey' ? GREY : LOGO[(c + r + colour) % LOGO.length];
             ctx.fillText(RAMP[level], x, y + 0.5);

@@ -77,6 +77,15 @@ export default function MotionCurves() {
       rest: g.querySelector('[data-dot="rest"]'), orange: g.querySelector('[data-dot="orange"]'), back: g.querySelector('[data-dot="return"]'),
       ghosts: [...g.querySelectorAll('[data-ghost]')],
     }));
+    // the dots stay a 14px grid of 1.6px dots on screen, like every dotted ground on the site, whatever the figure's size
+    const pat = svg.querySelector('#mc-dots'), dot = pat.querySelector('circle');
+    const fitDots = () => {
+      const k = W / (svg.clientWidth || W);
+      const step = 14 * k;
+      pat.setAttribute('width', step.toFixed(2)); pat.setAttribute('height', step.toFixed(2));
+      dot.setAttribute('cx', (step / 2).toFixed(2)); dot.setAttribute('cy', (step / 2).toFixed(2)); dot.setAttribute('r', (1.75 * k).toFixed(2));
+    };
+    const ro = new ResizeObserver(fitDots); ro.observe(svg); fitDots();
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const paint = (t) => {
       const f = at(MOVE, t, true);
@@ -90,7 +99,7 @@ export default function MotionCurves() {
       }
     };
     if (still) {   // as drawn in Figma: the dot resting at the end of its curve, ghosts showing
-      paint(0.55); return undefined;
+      paint(0.55); return () => ro.disconnect();
     }
     let raf = 0, start = 0, visible = false;
     const loop = (now) => {
@@ -104,14 +113,14 @@ export default function MotionCurves() {
       if (visible && !raf) raf = requestAnimationFrame(loop);
     }, { threshold: 0.05 });
     io.observe(svg);
-    return () => { io.disconnect(); cancelAnimationFrame(raf); };
+    return () => { io.disconnect(); ro.disconnect(); cancelAnimationFrame(raf); };
   }, []);
 
   return (
     <svg ref={ref} className="mc" viewBox={`0 0 ${W} ${W}`} role="img" aria-label="Motion is the transfer of visual energy over time: nine easing curves, from linear to ease-out back, each with a dot travelling along it.">
       <defs>
         <clipPath id="mc-clip"><rect width={W} height={W} rx="128" /></clipPath>
-        <pattern id="mc-dots" x="30" y="30" width="87" height="87" patternUnits="userSpaceOnUse"><circle className="mc-dot" cx="13" cy="13" r="13" fill="#d9cbaa" fillOpacity="0.55" /></pattern>
+        <pattern id="mc-dots" x="0" y="0" width="87" height="87" patternUnits="userSpaceOnUse"><circle className="mc-dot" cx="43.5" cy="43.5" r="10" fill="#d6c4a8" fillOpacity="0.6" /></pattern>
         <linearGradient id="mc-fade" x1="0" y1="0" x2="0" y2="1"><stop className="mc-stop" offset="0" stopColor="#fcf4e4" stopOpacity="0" /><stop className="mc-stop" offset="0.75" stopColor="#fcf4e4" stopOpacity="0.92" /><stop className="mc-stop" offset="1" stopColor="#fcf4e4" /></linearGradient>
         <mask id="mc-off-cards">
           <rect width={W} height={W} fill="#fff" />
