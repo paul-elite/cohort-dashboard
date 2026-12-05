@@ -52,7 +52,10 @@ export default function TypeFigure() {
     const paint = (t, drift) => {
       const back = seg(t, 5800, 6600);                   // everything lets go together
       // the hand's path and its two drags
-      const rise = seg(t, 1120, 1900) * (1 - back);
+      // once the hand is busy with the kerning, the x-height marker lets go: attention has moved on (the user,
+      // 2026-12-05: "the first should go out like disappearing since attention is not there anymore")
+      const gone = seg(t, 2900, 3500);
+      const rise = seg(t, 1120, 1900) * (1 - back) * (1 - gone);
       const close = seg(t, 2920, 3700) * (1 - back);
       let at;
       if (t < 300) at = REST;
@@ -72,10 +75,10 @@ export default function TypeFigure() {
 
       // x-height: the bar follows the hand up; its label comes in once it lets go
       bar.setAttribute('transform', `translate(0 ${BASE}) scale(1 ${rise.toFixed(4)}) translate(0 ${-BASE})`);
-      const xl = seg(t, 1950, 2450, out3) * (1 - back);
+      const xl = seg(t, 1950, 2450, out3) * (1 - back) * (1 - seg(t, 2850, 3250));
       xLabel.setAttribute('opacity', xl.toFixed(3));
       xLabel.setAttribute('transform', `translate(${(-24 * (1 - xl)).toFixed(1)} 0)`);
-      xNum.textContent = `${Math.round(14 * seg(t, 1950, 2550, out3) * (1 - back))}px`;
+      xNum.textContent = `${Math.round(14 * seg(t, 1950, 2550, out3))}px`;
       stripes.setAttribute('patternTransform', `rotate(-30) translate(${(drift % 31.3).toFixed(2)} 0)`);
       // kerning: the brackets and box come up while the hand travels; the hand pulls the handle and the letters close up
       const br = seg(t, 2100, 2600, out3) * (1 - back);
