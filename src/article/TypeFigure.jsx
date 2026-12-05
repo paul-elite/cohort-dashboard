@@ -34,7 +34,7 @@ export default function TypeFigure() {
   useEffect(() => {
     const svg = ref.current;
     const q = (s) => svg.querySelector(s);
-    const bar = q('[data-x="bar"]'), xLabel = q('[data-x="label"]'), xClip = q('#tf-xclip path'), xNum = q('[data-x="num"]'), stripes = q('#tf-stripes');
+    const bar = q('[data-x="bar"]'), xCut = q('#tf-xbar path'), dCut = q('#tf-dbar path'), aCut = q('#tf-abar path'), xLabel = q('[data-x="label"]'), xClip = q('#tf-xclip path'), xNum = q('[data-x="num"]'), stripes = q('#tf-stripes');
     const kBox = q('[data-k="box"]'), kTop = q('[data-k="top"]'), kBot = q('[data-k="bottom"]'), kLabel = q('[data-k="label"]'), kNum = q('[data-k="num"]');
     const tails = [...svg.querySelectorAll('[data-tail]')];
 
@@ -44,7 +44,7 @@ export default function TypeFigure() {
     const trBar = q('[data-tr="bar"]'), trTicks = [...svg.querySelectorAll('[data-tr="tick"]')], trLabel = q('[data-tr="label"]'), trClip = q('#tf-trclip rect');
     const aBar = q('[data-a="bar"]'), aLabel = q('[data-a="label"]'), aClip = q('#tf-aclip rect'), aNum = q('[data-a="num"]');
     // the showcase's human hand runs it (the user, 2026-12-05: "let the hand from showcase control the animation")
-    const REST = [1680, 760], X0 = [266, BASE - 6], X1 = [266, 418], K0 = [1790, 1126];
+    const REST = [1680, 760], X0 = [170, BASE - 6], X1 = [362, 420], K0 = [1790, 1126];   // x-height: corner to corner
     const travel = (p, q2, u) => {                       // a gently dipping curve, eased, as the showcase's cursors move
       const e = inOut(clamp(u)), d = Math.hypot(q2[0] - p[0], q2[1] - p[1]) * 0.16;
       const c = [(p[0] + q2[0]) / 2, (p[1] + q2[1]) / 2 + d];
@@ -53,6 +53,16 @@ export default function TypeFigure() {
     };
     const span = (t, a, b) => clamp((t - a) / (b - a));
     const pressAt = (t, a, b) => (t < a || t > b + 120 ? 0 : Math.min(1, (t - a) / 120, (b + 120 - t) / 120));
+    // a block drawn on a diagonal (the user, 2026-12-05: "rectangular blocks like x-height, descender and more should be
+    // drawn diagonally"): revealed behind a slanted edge, square to the drag, that follows the hand from one corner to
+    // the opposite one. S and E are those corners, u how far along; the clip is the half-plane already passed.
+    const diag = (pathEl, S, E, u) => {
+      const dx = E[0] - S[0], dy = E[1] - S[1], L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
+      const F = [S[0] + dx * u, S[1] + dy * u], B = 4000;
+      const p = [[F[0] - uy * B, F[1] + ux * B], [F[0] + uy * B, F[1] - ux * B]];
+      const q2 = [[p[1][0] - ux * B, p[1][1] - uy * B], [p[0][0] - ux * B, p[0][1] - uy * B]];
+      pathEl.setAttribute('d', `M${p[0].map((v) => v.toFixed(1)).join(' ')}L${p[1].map((v) => v.toFixed(1)).join(' ')}L${q2[0].map((v) => v.toFixed(1)).join(' ')}L${q2[1].map((v) => v.toFixed(1)).join(' ')}Z`);
+    };
     const KERN = 26;                                     // how far the letters after "Au" close up
 
     // where the letters are, measured from the font (word units, before the scroll, with the kerning closed)
@@ -97,7 +107,6 @@ export default function TypeFigure() {
       // the end (the user, 2026-12-05: "when the kerning increases, it should be the hand that increases it")
       const reopen = seg(t, 19000, 19700);
       const gone = seg(t, 2900, 3500);                   // x-height goes once the hand is on the kerning
-      const rise = seg(t, 1120, 1900) * (1 - gone);
       const close = seg(t, 2920, 3700) * (1 - reopen);
       const kOut = seg(t, 4300, 4800);                   // kerning goes once the hand heads for the word
       const g = G.ready ? G : null;
@@ -110,28 +119,28 @@ export default function TypeFigure() {
       const dIn = seg(t, 7000, 7900), dOut = seg(t, 8700, 9200);
       const trIn = seg(t, 10600, 11500), trOut = seg(t, 12400, 12900);
       const aIn = seg(t, 12400, 13300), aOut = seg(t, 15200, 15700);
-      const D0 = g ? P([g.dX + g.dW / 2, BASE + 4]) : REST, D1 = g ? [D0[0], BASE + g.dH] : REST;
+      const D0 = g ? P([g.dX + 6, BASE + 6]) : REST, D1 = g ? P([g.dX + g.dW - 6, BASE + g.dH - 6]) : REST;
       const TR0 = g ? P([g.trX, BASE + 38]) : REST, TR1 = g ? [TR0[0] + g.trW, TR0[1]] : REST;
-      const A0 = g ? P([g.aX + g.aW / 2, XH - 4]) : REST, A1 = g ? [A0[0], g.tTop + 4] : REST;
+      const A0 = g ? P([g.aX + 6, XH - 6]) : REST, A1 = g ? P([g.aX + g.aW - 6, g.tTop + 6]) : REST;
       const AWAY2 = [900, 1150];
       const KH = [K0[0] - KERN, K0[1]];                  // the kerning handle, pulled in
 
       let at;
       if (t < 300) at = REST;
       else if (t < 1000) at = travel(REST, X0, span(t, 300, 1000));
-      else if (t < 1900) at = [X0[0], BASE - 6 - (BASE - 6 - X1[1]) * seg(t, 1120, 1900)];
+      else if (t < 1900) { const u = seg(t, 1120, 1900); at = [X0[0] + (X1[0] - X0[0]) * u, X0[1] + (X1[1] - X0[1]) * u]; }
       else if (t < 2800) at = travel(X1, K0, span(t, 2000, 2800));
       else if (t < 3800) at = [K0[0] - KERN * close, K0[1]];
       else if (t < 4750) at = travel(KH, GR, span(t, 3900, 4750));
       else if (t < 6300) at = [GR[0] - S1 * s1, GR[1]];
       else if (t < 7000) at = travel([GR[0] - S1, GR[1]], D0, span(t, 6300, 7000));
-      else if (t < 7950) at = [D0[0], D0[1] + (D1[1] - D0[1]) * dIn];
+      else if (t < 7950) at = [D0[0] + (D1[0] - D0[0]) * dIn, D0[1] + (D1[1] - D0[1]) * dIn];
       else if (t < 8650) at = travel(D1, GR, span(t, 7950, 8600));
       else if (t < 9850) at = [GR[0] - (S2 - S1) * s2, GR[1]];
       else if (t < 10600) at = travel([GR[0] - (S2 - S1), GR[1]], TR0, span(t, 9900, 10600));
       else if (t < 11550) at = [TR0[0] + (TR1[0] - TR0[0]) * trIn, TR0[1]];
       else if (t < 12400) at = travel(TR1, A0, span(t, 11600, 12400));
-      else if (t < 13350) at = [A0[0], A0[1] + (A1[1] - A0[1]) * aIn];
+      else if (t < 13350) at = [A0[0] + (A1[0] - A0[0]) * aIn, A0[1] + (A1[1] - A0[1]) * aIn];
       else if (t < 15200) at = travel(A1, AWAY2, span(t, 13400, 14300));
       else if (t < 16000) at = travel(AWAY2, GB, span(t, 15200, 15900));
       else if (t < 16950) at = [GB[0] + (S2 / 2) * b1, GB[1]];
@@ -153,7 +162,8 @@ export default function TypeFigure() {
       scroller.setAttribute('transform', `translate(${(-cur).toFixed(1)} 0)`);
       const S = cur, sc = 1;
       // x-height: the bar follows the hand up; its label draws in behind the hand as it crosses the diagonal
-      bar.setAttribute('transform', `translate(0 ${BASE}) scale(1 ${rise.toFixed(4)}) translate(0 ${-BASE})`);
+      diag(xCut, [164, BASE], [368, 414.3], seg(t, 1120, 1900));
+      bar.setAttribute('opacity', (1 - gone).toFixed(3));
       // the label's reveal edge is a slanted line through the hand, square to its diagonal path (the user,
       // 2026-12-05: the x-height label should draw "with the handle going across the diagonal")
       const front = (y) => (t < 2000 ? 300 : t < 2800 ? at[0] - 0.46 * (y - at[1]) : 2000);
@@ -176,7 +186,8 @@ export default function TypeFigure() {
       kNum.textContent = `${(-0.4 * close).toFixed(1).replace('-0.0', '0.0')}px`;
       if (!g) return;
       // descender: dragged down from the baseline to the bottom of the g
-      dBar.setAttribute('transform', `translate(0 ${BASE}) scale(1 ${(dIn * (1 - dOut)).toFixed(4)}) translate(0 ${-BASE})`);
+      diag(dCut, [g.dX, BASE], [g.dX + g.dW, BASE + g.dH], dIn);
+      dBar.setAttribute('opacity', (1 - dOut).toFixed(3));
       dClip.setAttribute('width', (300 * seg(t, 7950, 8500)).toFixed(1));
       dLabel.setAttribute('opacity', (1 - dOut).toFixed(3));
       // tracking: drawn across u-s-t, its ticks landing at each letter's edge as the hand passes
@@ -187,7 +198,8 @@ export default function TypeFigure() {
       trClip.setAttribute('width', (320 * seg(t, 11600, 12100)).toFixed(1));
       trLabel.setAttribute('opacity', (1 - trOut).toFixed(3));
       // ascender: dragged up from the x-height to the top of the t
-      aBar.setAttribute('transform', `translate(0 ${XH}) scale(1 ${(aIn * (1 - aOut)).toFixed(4)}) translate(0 ${-XH})`);
+      diag(aCut, [g.aX, XH], [g.aX + g.aW, g.tTop], aIn);
+      aBar.setAttribute('opacity', (1 - aOut).toFixed(3));
       aClip.setAttribute('width', (320 * seg(t, 13400, 13900)).toFixed(1));
       aLabel.setAttribute('opacity', (1 - aOut).toFixed(3));
     };
@@ -222,6 +234,9 @@ export default function TypeFigure() {
         <pattern id="tf-hstripes" width="40" height="28" patternUnits="userSpaceOnUse"><rect width="40" height="13" fill="#C9A2F5" /></pattern>
         <pattern id="tf-vstripes" width="28" height="40" patternUnits="userSpaceOnUse"><rect width="13" height="40" fill="#F9A98F" /></pattern>
         <pattern id="tf-trdots" width="24" height="30" patternUnits="userSpaceOnUse"><circle cx="12" cy="15" r="4" fill="#F08BD3" /></pattern>
+        <clipPath id="tf-xbar"><path d="M0 0Z" /></clipPath>
+        <clipPath id="tf-dbar"><path d="M0 0Z" /></clipPath>
+        <clipPath id="tf-abar"><path d="M0 0Z" /></clipPath>
         <clipPath id="tf-xclip"><path d="M0 0Z" /></clipPath>
         <clipPath id="tf-top"><rect x="0" y="0" width={W} height={FOOT} /></clipPath>
         <pattern id="tf-stripes" width="31.3" height="40" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><rect width="16.26" height="40" fill="#A7F1CB" /></pattern>
@@ -240,7 +255,7 @@ export default function TypeFigure() {
         <g clipPath="url(#tf-band)">{word({ fill: '#2A9EFD' })}</g>
 
         {/* descender (placed once the font is measured) */}
-        <g data-d="bar" style={{ mixBlendMode: 'multiply' }}>
+        <g data-d="bar" clipPath="url(#tf-dbar)" style={{ mixBlendMode: 'multiply' }}>
           <rect fill="#E1C2FC" fillOpacity="0.6" /><rect fill="url(#tf-hstripes)" />
         </g>
         <g data-d="label" clipPath="url(#tf-dclip)" opacity="0">
@@ -259,7 +274,7 @@ export default function TypeFigure() {
           <text x="20.5" y="52.5" fontFamily="'Hedvig Letters Serif', Georgia, serif" fontSize="38.35"><tspan fill="#000">tracking</tspan><tspan x="190" fill="#93245D">-4%</tspan></text>
         </g>
         {/* ascender */}
-        <g data-a="bar" style={{ mixBlendMode: 'multiply' }}>
+        <g data-a="bar" clipPath="url(#tf-abar)" style={{ mixBlendMode: 'multiply' }}>
           <rect fill="#FEC2B5" fillOpacity="0.6" /><rect fill="url(#tf-vstripes)" />
         </g>
         <g data-a="label" clipPath="url(#tf-aclip)" opacity="0">
@@ -269,7 +284,7 @@ export default function TypeFigure() {
         </g>
 
         {/* x-height */}
-        <g data-x="bar" style={{ mixBlendMode: 'multiply' }}>
+        <g data-x="bar" clipPath="url(#tf-xbar)" style={{ mixBlendMode: 'multiply' }}>
           <rect x="164" y="414.3" width="204" height={BASE - 414.3} fill="#A7F1CB" fillOpacity="0.55" />
           <rect x="164" y="414.3" width="204" height={BASE - 414.3} fill="url(#tf-stripes)" />
         </g>
