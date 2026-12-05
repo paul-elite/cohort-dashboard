@@ -41,7 +41,8 @@ export default function TypeFigure() {
     const hand = q('[data-hand]'), squeeze = q('[data-press]'), grabHand = q('[data-grab]'), pointHand = q('[data-point]');
     const scroller = q('[data-scroll]');
     const dBar = q('[data-d="bar"]'), dLabel = q('[data-d="label"]'), dClip = q('#tf-dclip rect'), dNum = q('[data-d="num"]');
-    const trBar = q('[data-tr="bar"]'), trTicks = [...svg.querySelectorAll('[data-tr="tick"]')], trLabel = q('[data-tr="label"]'), trClip = q('#tf-trclip rect');
+    const trPairs = [...svg.querySelectorAll('[data-tr="pair"]')], trLabel = q('[data-tr="label"]'), trClip = q('#tf-trclip rect');
+    const blue = q('[data-blue]'), blueCut = q('#tf-blue rect');
     const aBar = q('[data-a="bar"]'), aLabel = q('[data-a="label"]'), aClip = q('#tf-aclip rect'), aNum = q('[data-a="num"]');
     // the showcase's human hand runs it (the user, 2026-12-05: "let the hand from showcase control the animation")
     const REST = [1680, 760], X0 = [170, BASE - 6], X1 = [362, 420], K0 = [1790, 1126];   // x-height: corner to corner
@@ -84,15 +85,15 @@ export default function TypeFigure() {
       G.S1 = Math.max(0, G.g[0] - 150);
       G.S2 = Math.max(G.S1, G.u[0] - 150);
       G.dX = G.g[0] + G.g[1] * 0.18; G.dW = G.g[1] * 0.64; G.dH = Math.min(gBot, FOOT - 6) - BASE;
-      G.trX = G.u[0] + 10; G.trW = G.t[0] + G.t[1] - 30 - G.trX;
+      G.pairs = [G.u[0], G.s[0], G.t[0]];               // the gaps g|u, u|s, s|t
+      G.trX = G.u[0] - 90; G.trW = G.t[0] + 90 - G.trX;
       G.aX = G.t[0] + G.t[1] * 0.2; G.aW = G.t[1] * 0.5; G.aH = XH - tTop;
       // place the three new markers and their labels
       for (const r of dBar.querySelectorAll('rect')) { r.setAttribute('x', G.dX); r.setAttribute('y', BASE); r.setAttribute('width', G.dW); r.setAttribute('height', G.dH); }
       dLabel.setAttribute('transform', `translate(${(G.dX + G.dW + 24).toFixed(1)} ${FOOT - 104})`);
       dClip.setAttribute('x', -6); dClip.setAttribute('y', -6);   // in the label's own units (it is moved into place)
       dNum.textContent = `${Math.round((gBot - BASE) * 14 / (BASE - XH))}px`;
-      for (const r of trBar.querySelectorAll('rect')) { r.setAttribute('x', G.trX); r.setAttribute('width', G.trW); }
-      [G.s[0], G.t[0]].forEach((tx, i) => trTicks[i] && trTicks[i].setAttribute('x', (tx - 2).toFixed(1)));
+      trPairs.forEach((el, i) => { for (const r of el.querySelectorAll('rect')) r.setAttribute('x', (G.pairs[i] - 30).toFixed(1)); });
       trLabel.setAttribute('transform', `translate(${G.trX.toFixed(1)} ${BASE + 104})`);
       trClip.setAttribute('x', -6); trClip.setAttribute('y', -6);
       for (const r of aBar.querySelectorAll('rect')) { r.setAttribute('x', G.aX); r.setAttribute('y', tTop); r.setAttribute('width', G.aW); r.setAttribute('height', G.aH); }
@@ -191,10 +192,16 @@ export default function TypeFigure() {
       dClip.setAttribute('width', (300 * seg(t, 7950, 8500)).toFixed(1));
       dLabel.setAttribute('opacity', (1 - dOut).toFixed(3));
       // tracking: drawn across u-s-t, its ticks landing at each letter's edge as the hand passes
-      const trw = trIn * (1 - trOut);
-      trBar.setAttribute('transform', `translate(${g.trX} 0) scale(${trw.toFixed(4)} 1) translate(${-g.trX} 0)`);
       const handW = at[0] + S * sc;                      // the hand in word units
-      [g.s[0], g.t[0]].forEach((tx, i) => trTicks[i] && trTicks[i].setAttribute('opacity', (t < 11550 ? clamp((handW - tx) / 30) : 1) * (1 - trOut)));
+      trPairs.forEach((el, i) => {
+        const on = (t < 11550 ? out3(clamp((handW - g.pairs[i] + 20) / 60)) : 1) * (1 - trOut) * (t >= 10500 ? 1 : 0);
+        el.setAttribute('transform', `translate(0 ${XH}) scale(1 ${on.toFixed(4)}) translate(0 ${-XH})`);
+      });
+      // the blue follows the hand across, then stays until the word is back at the start
+      const bx = g.trX;
+      const bw = t < 10600 ? 0 : t < 11550 ? Math.max(0, handW - bx) : g.t[0] + g.t[1] + 400 - bx;
+      blueCut.setAttribute('x', bx.toFixed(1)); blueCut.setAttribute('width', bw.toFixed(1));
+      blue.setAttribute('opacity', (1 - seg(t, 18300, 18800)).toFixed(3));
       trClip.setAttribute('width', (320 * seg(t, 11600, 12100)).toFixed(1));
       trLabel.setAttribute('opacity', (1 - trOut).toFixed(3));
       // ascender: dragged up from the x-height to the top of the t
@@ -227,6 +234,7 @@ export default function TypeFigure() {
   return (
     <svg ref={ref} className="tf" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="A hand marks up the word August: the x-height at 14px, the kerning between u and g tightened by 0.4px, then it scrolls the word along and marks the descender of the g, the tracking across u-s-t and the ascender of the t.">
       <defs>
+        <clipPath id="tf-blue"><rect x="0" y="0" width="0" height="2000" /></clipPath>
         <clipPath id="tf-band"><rect x="-4000" y={XH + 1} width="12000" height={BASE - XH - 1} /></clipPath>
         <clipPath id="tf-dclip"><rect width="0" height="96" /></clipPath>
         <clipPath id="tf-trclip"><rect width="0" height="96" /></clipPath>
@@ -252,7 +260,9 @@ export default function TypeFigure() {
         <g data-scroll="">
         {word({ fill: 'none', stroke: '#C5B5A0', strokeWidth: 4, strokeLinejoin: 'round', 'data-outline': '' })}
         {word({ fill: '#fff' })}
-        <g clipPath="url(#tf-band)">{word({ fill: '#2A9EFD' })}</g>
+        {/* white by default; the blue fills the x-height band behind the hand as it draws the tracking (the user,
+            2026-12-05: "by default the entire August is white, it's the drawing of the tracking that makes it blue") */}
+        <g clipPath="url(#tf-band)" data-blue=""><g clipPath="url(#tf-blue)">{word({ fill: '#2A9EFD' })}</g></g>
 
         {/* descender (placed once the font is measured) */}
         <g data-d="bar" clipPath="url(#tf-dbar)" style={{ mixBlendMode: 'multiply' }}>
@@ -263,12 +273,15 @@ export default function TypeFigure() {
           <text x="20.5" y="52.5" fontFamily="'Hedvig Letters Serif', Georgia, serif" fontSize="38.35"><tspan fill="#000">descender</tspan><tspan x="208" fill="#7D3FB0" data-d="num">7px</tspan></text>
         </g>
         {/* tracking */}
-        <g data-tr="bar" style={{ mixBlendMode: 'multiply' }}>
-          <rect y={BASE + 24} height="30" fill="#FBCBFE" />
-          <rect y={BASE + 24} height="30" fill="url(#tf-trdots)" />
-        </g>
-        <rect data-tr="tick" y={BASE + 10} width="4" height="58" fill="#E85AA8" opacity="0" />
-        <rect data-tr="tick" y={BASE + 10} width="4" height="58" fill="#E85AA8" opacity="0" />
+        {/* tracking, shown like kerning: a box in each gap between letters, dropping in as the hand passes it (the
+            user, 2026-12-05: "tracking should show up like kerning in between the individual pairs") */}
+        {[0, 1, 2].map((i) => (
+          <g key={i} data-tr="pair" style={{ mixBlendMode: 'multiply' }}>
+            <rect y={XH} width="60" height={BASE - XH} fill="#FBCBFE" />
+            <rect y={XH} width="60" height={BASE - XH} fill="url(#tf-trdots)" />
+            <rect y={XH} width="60" height={BASE - XH} fill="none" stroke="#E85AA8" strokeWidth="3" />
+          </g>
+        ))}
         <g data-tr="label" clipPath="url(#tf-trclip)" opacity="0">
           <rect width="300" height="81.8" rx="12" fill="#F7B3E6" />
           <text x="20.5" y="52.5" fontFamily="'Hedvig Letters Serif', Georgia, serif" fontSize="38.35"><tspan fill="#000">tracking</tspan><tspan x="190" fill="#93245D">-4%</tspan></text>
