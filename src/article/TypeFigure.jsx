@@ -17,7 +17,7 @@ import React, { useEffect, useRef } from 'react';
 const W = 1952, H = 1820;
 const CAP = 216, XH = 416, BASE = 978, FOOT = 1260;   // the frame's guides
 const FS = 1083.09;                                    // the word's size
-const T = 6400;                                        // one loop, ms
+const T = 7400;                                        // one loop, ms
 
 const clamp = (v) => Math.max(0, Math.min(1, v));
 const out3 = (u) => 1 - (1 - u) ** 3;
@@ -36,30 +36,57 @@ export default function TypeFigure() {
     const kBox = q('[data-k="box"]'), kTop = q('[data-k="top"]'), kBot = q('[data-k="bottom"]'), kLabel = q('[data-k="label"]'), kNum = q('[data-k="num"]');
     const tails = [...svg.querySelectorAll('[data-tail]')];
 
+    const hand = q('[data-hand]'), squeeze = q('[data-press]');
+    // the showcase's human hand runs it (the user, 2026-12-05: "let the hand from showcase control the animation"):
+    // it drags the x-height bar up from the baseline, then the kerning handle left, then wanders off while it all holds
+    const REST = [1680, 760], X0 = [266, BASE - 6], X1 = [266, 418], K0 = [1790, 1126], AWAY = [1640, 640];
+    const travel = (p, q2, u) => {                       // a gently dipping curve, eased, as the showcase's cursors move
+      const e = inOut(clamp(u)), d = Math.hypot(q2[0] - p[0], q2[1] - p[1]) * 0.16;
+      const c = [(p[0] + q2[0]) / 2, (p[1] + q2[1]) / 2 + d];
+      const m = 1 - e;
+      return [m * m * p[0] + 2 * m * e * c[0] + e * e * q2[0], m * m * p[1] + 2 * m * e * c[1] + e * e * q2[1]];
+    };
+    const span = (t, a, b) => clamp((t - a) / (b - a));
+    const pressAt = (t, a, b) => (t < a || t > b + 120 ? 0 : Math.min(1, (t - a) / 120, (b + 120 - t) / 120));
+
     const paint = (t, drift) => {
-      // x-height: rises 300–1000, label 800–1300, out 4900–5600
-      const rise = wave(t, 300, 1000, 4900, 5500);
+      const back = seg(t, 5800, 6600);                   // everything lets go together
+      // the hand's path and its two drags
+      const rise = seg(t, 1120, 1900) * (1 - back);
+      const close = seg(t, 2920, 3700) * (1 - back);
+      let at;
+      if (t < 300) at = REST;
+      else if (t < 1000) at = travel(REST, X0, span(t, 300, 1000));
+      else if (t < 1900) at = [X0[0], BASE - 6 - (BASE - 6 - X1[1]) * seg(t, 1120, 1900)];
+      else if (t < 2800) at = travel(X1, K0, span(t, 2000, 2800));
+      else if (t < 3700) at = [K0[0] - 26 * close, K0[1]];
+      else if (t < 4700) at = travel([K0[0] - 26, K0[1]], AWAY, span(t, 3900, 4700));
+      else at = travel(AWAY, REST, span(t, 6200, 7100));
+      const p = Math.max(pressAt(t, 1000, 1900), pressAt(t, 2800, 3700));
+      hand.setAttribute('transform', `translate(${(at[0] - 27.5).toFixed(1)} ${(at[1] - 6.9).toFixed(1)})`);
+      squeeze.setAttribute('transform', `translate(26.4 13.2) scale(${(1 - 0.14 * p).toFixed(3)}) translate(-26.4 -13.2)`);
+
+      // x-height: the bar follows the hand up; its label comes in once it lets go
       bar.setAttribute('transform', `translate(0 ${BASE}) scale(1 ${rise.toFixed(4)}) translate(0 ${-BASE})`);
-      const xl = wave(t, 800, 1300, 4700, 5200);
+      const xl = seg(t, 1950, 2450, out3) * (1 - back);
       xLabel.setAttribute('opacity', xl.toFixed(3));
       xLabel.setAttribute('transform', `translate(${(-24 * (1 - xl)).toFixed(1)} 0)`);
-      xNum.textContent = `${Math.round(14 * seg(t, 850, 1500, out3))}px`;
+      xNum.textContent = `${Math.round(14 * seg(t, 1950, 2550, out3) * (1 - back))}px`;
       stripes.setAttribute('patternTransform', `rotate(-30) translate(${(drift % 31.3).toFixed(2)} 0)`);
-      // kerning: brackets 1400–2000, box 1800–2500, letters close 1900–2600, out 4600–5500
-      const br = wave(t, 1400, 2000, 4800, 5400);
+      // kerning: the brackets and box come up while the hand travels; the hand pulls the handle and the letters close up
+      const br = seg(t, 2100, 2600, out3) * (1 - back);
       kTop.setAttribute('transform', `translate(0 212) scale(1 ${br.toFixed(4)}) translate(0 -212)`);
-      kBot.setAttribute('transform', `translate(0 1168) scale(1 ${br.toFixed(4)}) translate(0 -1168)`);
-      const box = wave(t, 1800, 2500, 4600, 5200);
+      kBot.setAttribute('transform', `translate(${(-26 * close).toFixed(2)} 1168) scale(1 ${br.toFixed(4)}) translate(0 -1168)`);
+      const box = seg(t, 2400, 2900, out3) * (1 - back);
       kBox.setAttribute('transform', `translate(1556 0) scale(${box.toFixed(4)} 1) translate(-1556 0)`);
-      const close = wave(t, 1900, 2700, 4600, 5300, inOut);
       for (const s of tails) s.setAttribute('dx', (-26 * close).toFixed(2));
-      const kl = wave(t, 2200, 2700, 4500, 5000);
+      const kl = seg(t, 3750, 4250, out3) * (1 - back);
       kLabel.setAttribute('opacity', kl.toFixed(3));
       kLabel.setAttribute('transform', `translate(0 ${(20 * (1 - kl)).toFixed(1)})`);
-      kNum.textContent = `${(-0.4 * seg(t, 2000, 2700)).toFixed(1).replace('-0.0', '0.0')}px`;
+      kNum.textContent = `${(-0.4 * close).toFixed(1).replace('-0.0', '0.0')}px`;
     };
 
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { paint(3000, 0); return undefined; }
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { paint(5000, 0); hand.style.display = 'none'; return undefined; }
     let raf = 0, last = 0, clock = 0, visible = false;
     const loop = (now) => {
       clock += last ? Math.min(64, now - last) : 16; last = now;
@@ -119,6 +146,17 @@ export default function TypeFigure() {
       <g data-k="label">
         <rect x="1441" y="1086.5" width="305.4" height="81.8" rx="12" fill="#FDC705" />
         <text x="1461.5" y="1139" fontFamily="'Hedvig Letters Serif', Georgia, serif" fontSize="38.35"><tspan fill="#000">kerning</tspan><tspan x="1618" fill="#976236" data-k="num">-0.4px</tspan></text>
+      </g>
+      {/* the showcase's human hand, with its tag */}
+      <g data-hand="" transform={`translate(${1680 - 27.5} ${760 - 6.9})`} style={{ filter: 'drop-shadow(0 3px 4px rgba(0,0,0,.18))' }}>
+        <g data-press="">
+          <g transform="scale(2.75)">
+            <path d="M11.4929 9V4C11.4929 3.17157 10.8213 2.5 9.99289 2.5C9.16446 2.5 8.49289 3.17157 8.49289 4V14L6.18518 11.8369C5.38668 11.238 4.24541 11.4616 3.73188 12.3174C3.40149 12.8681 3.41319 13.5587 3.76205 14.0979L6.32173 18.0095C7.39715 19.6529 7.93486 20.4746 8.74311 20.9492C9.83135 21.5 10.8133 21.5 12.7773 21.5H13.4925C16.3015 21.5 17.7059 21.5 18.7148 20.8259C19.1517 20.534 19.5267 20.1589 19.8186 19.7221C20.4926 18.7131 20.4925 17.3087 20.4924 14.4997L20.4923 13.6755C20.4923 13.0472 20.4923 12.733 20.4223 12.4754C20.2362 11.7908 19.7013 11.256 19.0167 11.07C18.7592 11 18.445 11 17.8166 11C17.6 10.5 16.8 10 15.6 10C15.2 9.4 14.4 9 13.4 9Z" fill="#fff" />
+            <path d="M11.4929 9V11.4211M11.4929 9V4C11.4929 3.17157 10.8213 2.5 9.99289 2.5C9.16446 2.5 8.49289 3.17157 8.49289 4V14L6.18518 11.8369C5.38668 11.238 4.24541 11.4616 3.73188 12.3174C3.40149 12.8681 3.41319 13.5587 3.76205 14.0979L6.32173 18.0095C7.39715 19.6529 7.93486 20.4746 8.74311 20.9492C8.82434 20.9969 8.90722 21.0417 8.99161 21.0836C9.83135 21.5 10.8133 21.5 12.7773 21.5H13.4925C16.3015 21.5 17.7059 21.5 18.7148 20.8259C19.1517 20.534 19.5267 20.1589 19.8186 19.7221C20.4926 18.7131 20.4925 17.3087 20.4924 14.4997L20.4923 13.6755C20.4923 13.0472 20.4923 12.733 20.4223 12.4754C20.2362 11.7908 19.7013 11.256 19.0167 11.07C18.7592 11 18.445 11 17.8166 11M11.4929 9C12.4245 9 12.8904 9 13.2578 9.15218C13.7479 9.35512 14.1372 9.7444 14.3403 10.2344C14.4925 10.6019 14.4926 11.0677 14.4928 11.9993L14.4929 12.3546M17.4929 13L17.4928 12.7667C17.4927 12.053 17.4927 11.6962 17.4026 11.4063C17.2071 10.7776 16.7148 10.2854 16.0861 10.0901C15.7962 10 15.4394 10 14.7257 10" fill="none" stroke="#2e2a23" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+          </g>
+        </g>
+        <rect x="44" y="70" width="112" height="44" rx="22" fill="#00AC3A" />
+        <text x="100" y="100" textAnchor="middle" fontFamily="'Hedvig Letters Sans', Inter, sans-serif" fontSize="29" fill="#fff">Human</text>
       </g>
     </svg>
   );
