@@ -9,6 +9,7 @@ import DotBand from './DotBand.jsx';
 import MotionCurves from './MotionCurves.jsx';
 import AgentFigure from './AgentFigure.jsx';
 import SystemsFigure from './SystemsFigure.jsx';
+import ShipFigure from './ShipFigure.jsx';
 
 /* The front page (the user, 2026-12-03): the "Design Tales — Building Better Software with AI" article from
    elitethedev.substack.com, in the handbooks' article template, with its six illustrations: the user's own
@@ -210,7 +211,7 @@ export default function Article() {
           {TOPICS.map(({ id, name, img, body }, i) => (
             <section key={id} id={id} className="dt-topic">
               <h3>{name}</h3>
-              <figure className="dt-fig">{id === 'motion' ? <MotionCurves /> : id === 'literacy' ? <AgentFigure /> : id === 'systems' ? <SystemsFigure /> : <>{/* a dark-background copy where one exists (the background repainted, the artwork untouched) */}<img className={DARK_FIG.has(id) ? 'ico-l' : undefined} src={img} alt={`${name}: an illustration from the article`} width="1600" height="1492" loading={i ? 'lazy' : 'eager'} decoding="async" />{DARK_FIG.has(id) && <img className="ico-d" src={img.replace('.webp', '-dark.webp')} alt={`${name}: an illustration from the article`} width="1600" height="1492" loading="lazy" decoding="async" />}</>}</figure>
+              <figure className="dt-fig">{id === 'motion' ? <MotionCurves /> : id === 'literacy' ? <AgentFigure /> : id === 'systems' ? <SystemsFigure /> : id === 'ship' ? <ShipFigure /> : <>{/* a dark-background copy where one exists (the background repainted, the artwork untouched) */}<img className={DARK_FIG.has(id) ? 'ico-l' : undefined} src={img} alt={`${name}: an illustration from the article`} width="1600" height="1492" loading={i ? 'lazy' : 'eager'} decoding="async" />{DARK_FIG.has(id) && <img className="ico-d" src={img.replace('.webp', '-dark.webp')} alt={`${name}: an illustration from the article`} width="1600" height="1492" loading="lazy" decoding="async" />}</>}</figure>
               {body.map((b, k) => (typeof b === 'string' ? <p key={k}>{b}</p> : <p key={k}><em>{b.em}</em></p>))}
             </section>
           ))}

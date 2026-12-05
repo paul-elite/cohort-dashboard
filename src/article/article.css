@@ -816,3 +816,26 @@ html .ar :is(.sf, .ag) {
   background-image: radial-gradient(circle, var(--dot-ink) 1.6px, transparent 1.9px) !important;
   background-size: 14px 14px !important; background-position: 0 0 !important; }
 .ar .mc .mc-dot { fill: var(--dot-ink); fill-opacity: 1; }
+/* the Build What Ships figure (ShipFigure.jsx): the Figma frame's 2354 × 2195 stage scaled to the column */
+@font-face { font-family: 'Spline Sans Mono'; src: url('/fonts/SplineSansMono-latin.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+.sh { position: relative; width: 100%; aspect-ratio: 2354 / 2195; overflow: hidden; border-radius: 18px; background-color: #FCF4E4; box-shadow: 0 0 0 1px rgba(130, 100, 20, .12); }
+html .ar .sh { background-image: radial-gradient(circle, var(--dot-ink) 1.6px, transparent 1.9px); background-size: 14px 14px; }
+.sh-stage { position: absolute; left: 0; top: 0; width: 2354px; height: 2195px; transform: scale(var(--s, .27)); transform-origin: 0 0; }
+.sh-band { position: absolute; left: 0; top: 0; width: 100%; height: 740.48px; background: #FEFBF6; }
+.sh-bar { position: absolute; left: 0; top: 0; width: 100%; height: 176.68px; box-sizing: border-box; padding: 59.7px 0 0 63.6px; display: flex; gap: 21.7px; background: #fff; box-shadow: inset 0 -1px rgba(160, 150, 130, .45); }
+.sh-bar i { display: block; width: 57.5px; height: 57.5px; border-radius: 50%; }
+.ar-article .sh-title, .sh-title { position: absolute; left: 74.77px; top: 305.1px; margin: 0; font: 400 144.72px/0.85 'Hedvig Letters Serif', Georgia, serif; letter-spacing: -0.025em; color: #3D3629; white-space: nowrap; max-width: none; }
+.sh-slot { position: absolute; }
+.sh-card { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 27px; border-radius: 14.47px; background: #FCF4E4; }
+.sh-ico:empty { display: none; }
+.sh-ico svg { display: block; width: 77.18px; height: 77.18px; }
+.sh-word { font: 400 77.18px/1.4 'Spline Sans Mono', ui-monospace, Menlo, monospace; letter-spacing: .04em; color: #A09682; white-space: pre; }
+.sh-tile { position: absolute; inset: 0; border-radius: 14.47px; background: var(--grain-l) 0 0 / 128px 128px, #FAF7EB; box-shadow: inset 0 0 0 2.41px #E0DBD1; will-change: opacity, transform; }
+html[data-tone="neutral"] .sh { background-color: #211F1B; }
+html[data-tone="neutral"] .dt-fig .sh { box-shadow: 0 0 0 1px rgba(240, 220, 170, .14); }
+html[data-tone="neutral"] .sh-band { background: #262420; }
+html[data-tone="neutral"] .sh-bar { background: #2A2722; box-shadow: inset 0 -1px rgba(240, 220, 170, .1); }
+html[data-tone="neutral"] .sh-title { color: #EDEAE2; }
+html[data-tone="neutral"] .sh-card { background: #211F1B; }
+html[data-tone="neutral"] .sh-word { color: #8C8571; }
+html[data-tone="neutral"] .sh-tile { background: var(--grain-d) 0 0 / 128px 128px, #2A2722; box-shadow: inset 0 0 0 2.41px rgba(240, 220, 170, .08); }
