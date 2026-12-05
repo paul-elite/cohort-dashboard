@@ -26,6 +26,9 @@ const T = 21000;                                       // one loop, ms
 const clamp = (v) => Math.max(0, Math.min(1, v));
 const out3 = (u) => 1 - (1 - u) ** 3;
 const inOut = (u) => (u < 0.5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2);
+// the word's drags feel physical (the user, 2026-12-05: "the scrolling should feel tactile and smooth, not linear"):
+// a lightly damped spring that starts from rest, gathers speed, glides a little past its mark and settles back
+const tact = (u) => 1 - Math.exp(-7 * u) * (Math.cos(9 * u) + (7 / 9) * Math.sin(9 * u));
 // 0 → 1 between a and b (ms), eased
 const seg = (t, a, b, e = inOut) => e(clamp((t - a) / (b - a)));
 
@@ -42,6 +45,8 @@ export default function TypeFigure() {
     const scroller = q('[data-scroll]');
     const dBar = q('[data-d="bar"]'), dLabel = q('[data-d="label"]'), dClip = q('#tf-dclip rect'), dNum = q('[data-d="num"]');
     const trPairs = [...svg.querySelectorAll('[data-tr="pair"]')], trLabel = q('[data-tr="label"]'), trClip = q('#tf-trclip rect');
+    const dRect = q('#tf-drect rect'), aRect = q('#tf-arect rect'), aSelCut = q('#tf-asel path'), aSel = q('[data-a="sel"]'), kRect = q('#tf-krect rect');
+    const pRects = [0, 1, 2].map((i) => q(`#tf-p${i} rect`));
     const blue = q('[data-blue]'), blueCut = q('#tf-blue rect'), trNum = q('[data-tr="num"]');
     const TRACK = 44;                                     // the most the hand opens each gap: +4% of the size
     const aBar = q('[data-a="bar"]'), aLabel = q('[data-a="label"]'), aClip = q('#tf-aclip rect'), aNum = q('[data-a="num"]');
@@ -90,7 +95,7 @@ export default function TypeFigure() {
       G.trX = G.u[0] - 90; G.trW = G.t[0] + 90 - G.trX;
       G.aX = G.t[0] + G.t[1] * 0.2; G.aW = G.t[1] * 0.5; G.aH = XH - tTop;
       // place the three new markers and their labels
-      for (const r of dBar.querySelectorAll('rect')) { r.setAttribute('x', G.dX); r.setAttribute('y', BASE); r.setAttribute('width', G.dW); r.setAttribute('height', G.dH); }
+      for (const r of [...dBar.querySelectorAll(':scope > rect'), dRect]) { r.setAttribute('x', G.dX); r.setAttribute('y', BASE); r.setAttribute('width', G.dW); r.setAttribute('height', G.dH); }
       dLabel.setAttribute('transform', `translate(${(G.dX + G.dW + 24).toFixed(1)} ${FOOT - 104})`);
       dClip.setAttribute('x', -6); dClip.setAttribute('y', -6);   // in the label's own units (it is moved into place)
       dNum.textContent = `${Math.round((gBot - BASE) * 14 / (BASE - XH))}px`;
@@ -114,7 +119,7 @@ export default function TypeFigure() {
       const g = G.ready ? G : null;
       const S1 = g ? g.S1 : 0, S2 = g ? g.S2 : 0;
       // how far the word has travelled: two drags left, two drags back
-      const s1 = seg(t, 4850, 6200), s2 = seg(t, 8700, 9800), b1 = seg(t, 16000, 16900), b2 = seg(t, 17350, 18250);
+      const s1 = seg(t, 4850, 6200, tact), s2 = seg(t, 8700, 9800, tact), b1 = seg(t, 16000, 16900, tact), b2 = seg(t, 17350, 18250, tact);
       const cur = (S1 * s1 + (S2 - S1) * s2) * (1 - 0.5 * b1 - 0.5 * b2);
       const P = (pt) => [pt[0] - cur, pt[1]];            // word units to frame units, as scrolled now
       const GR = [1700, 720], GB = [160, 720];           // where the hand takes hold of the word
@@ -182,6 +187,7 @@ export default function TypeFigure() {
       kBot.setAttribute('transform', `translate(${(-KERN * close).toFixed(2)} 1168) scale(1 ${Math.max(br, brBack).toFixed(4)}) translate(0 -1168)`);
       const box = seg(t, 2400, 2900, out3) * (1 - kOut);
       kBox.setAttribute('transform', `translate(1556 0) scale(${box.toFixed(4)} 1) translate(-1556 0)`);
+      kRect.setAttribute('width', (208 * box).toFixed(1));
       for (const s2 of tails) s2.setAttribute('dx', (-KERN * close).toFixed(2));
       const kl = seg(t, 3750, 4250, out3) * (1 - kOut);
       kLabel.setAttribute('opacity', kl.toFixed(3));
@@ -206,6 +212,9 @@ export default function TypeFigure() {
           r.setAttribute('x', (g.pairs[i] + i * w).toFixed(1)); r.setAttribute('width', w.toFixed(1));
           r.setAttribute('y', boxY.toFixed(1)); r.setAttribute('height', boxH.toFixed(1));
         }
+        const pr = pRects[i];
+        pr.setAttribute('x', (g.pairs[i] + i * w).toFixed(1)); pr.setAttribute('width', w.toFixed(1));
+        pr.setAttribute('y', boxY.toFixed(1)); pr.setAttribute('height', boxH.toFixed(1));
         el.setAttribute('opacity', (1 - trOut).toFixed(3));
       });
       trNum.textContent = `+${Math.round(4 * track)}%`;
@@ -220,6 +229,10 @@ export default function TypeFigure() {
       diag(aCut, [g.aX, XH], [g.aX + g.aW, g.tTop], aIn);
       aBar.setAttribute('opacity', (1 - aOut).toFixed(3));
       aBar.setAttribute('transform', `translate(${aOff.toFixed(1)} 0)`);
+      aRect.setAttribute('x', (g.aX + aOff).toFixed(1)); aRect.setAttribute('y', g.tTop.toFixed(1));
+      aRect.setAttribute('width', g.aW.toFixed(1)); aRect.setAttribute('height', (XH - g.tTop).toFixed(1));
+      diag(aSelCut, [g.aX + aOff, XH], [g.aX + aOff + g.aW, g.tTop], aIn);
+      aSel.setAttribute('opacity', (1 - aOut).toFixed(3));
       aLabel.setAttribute('transform', `translate(${(g.aX - 330 + aOff).toFixed(1)} ${(g.tTop - 8).toFixed(1)})`);
       aClip.setAttribute('width', (320 * seg(t, 13400, 13900)).toFixed(1));
       aLabel.setAttribute('opacity', (1 - aOut).toFixed(3));
@@ -257,6 +270,14 @@ export default function TypeFigure() {
         <pattern id="tf-vstripes" width="28" height="40" patternUnits="userSpaceOnUse"><rect width="13" height="40" fill="#F9A98F" /></pattern>
         <pattern id="tf-trdots" width="24" height="30" patternUnits="userSpaceOnUse"><circle cx="12" cy="15" r="4" fill="#F08BD3" /></pattern>
         <clipPath id="tf-xbar"><path d="M0 0Z" /></clipPath>
+        <clipPath id="tf-xrect"><rect x="164" y="414.3" width="204" height={BASE - 414.3} /></clipPath>
+        <clipPath id="tf-drect"><rect width="0" height="0" /></clipPath>
+        <clipPath id="tf-arect"><rect width="0" height="0" /></clipPath>
+        <clipPath id="tf-asel"><path d="M0 0Z" /></clipPath>
+        <clipPath id="tf-krect"><rect x="1556" y="416" width="0" height="560" /></clipPath>
+        <clipPath id="tf-p0"><rect width="0" height="0" /></clipPath>
+        <clipPath id="tf-p1"><rect width="0" height="0" /></clipPath>
+        <clipPath id="tf-p2"><rect width="0" height="0" /></clipPath>
         <clipPath id="tf-dbar"><path d="M0 0Z" /></clipPath>
         <clipPath id="tf-abar"><path d="M0 0Z" /></clipPath>
         <clipPath id="tf-xclip"><path d="M0 0Z" /></clipPath>
@@ -281,6 +302,8 @@ export default function TypeFigure() {
         {/* descender (placed once the font is measured) */}
         <g data-d="bar" clipPath="url(#tf-dbar)" style={{ mixBlendMode: 'multiply' }}>
           <rect fill="#E1C2FC" fillOpacity="0.6" /><rect fill="url(#tf-hstripes)" />
+          {/* the part of the letters under it, selected in the marker's colour */}
+          <g clipPath="url(#tf-drect)">{word({ fill: '#9B6BE0' })}</g>
         </g>
         <g data-d="label" clipPath="url(#tf-dclip)" opacity="0">
           <rect width="300" height="81.8" rx="12" fill="#D9B8FB" />
@@ -294,6 +317,7 @@ export default function TypeFigure() {
             <rect y={XH} width="60" height={BASE - XH} fill="#FBCBFE" />
             <rect y={XH} width="60" height={BASE - XH} fill="url(#tf-trdots)" />
             <rect y={XH} width="60" height={BASE - XH} fill="none" stroke="#E85AA8" strokeWidth="3" />
+            <g clipPath={`url(#tf-p${i})`}>{word({ fill: '#E05AAE' })}</g>
           </g>
         ))}
         <g data-tr="label" clipPath="url(#tf-trclip)" opacity="0">
@@ -304,6 +328,7 @@ export default function TypeFigure() {
         <g data-a="bar" clipPath="url(#tf-abar)" style={{ mixBlendMode: 'multiply' }}>
           <rect fill="#FEC2B5" fillOpacity="0.6" /><rect fill="url(#tf-vstripes)" />
         </g>
+        <g data-a="sel" clipPath="url(#tf-asel)" style={{ mixBlendMode: 'multiply' }}><g clipPath="url(#tf-arect)">{word({ fill: '#EE7B4F' })}</g></g>
         <g data-a="label" clipPath="url(#tf-aclip)" opacity="0">
           <rect width="300" height="81.8" rx="12" fill="#FDB79F" />
           <text x="20.5" y="52.5" fontFamily="'Hedvig Letters Serif', Georgia, serif" fontSize="38.35"><tspan fill="#000">ascender</tspan><tspan x="196" fill="#B4521D" data-a="num">5px</tspan></text>
@@ -314,6 +339,8 @@ export default function TypeFigure() {
         <g data-x="bar" clipPath="url(#tf-xbar)" style={{ mixBlendMode: 'multiply' }}>
           <rect x="164" y="414.3" width="204" height={BASE - 414.3} fill="#A7F1CB" fillOpacity="0.55" />
           <rect x="164" y="414.3" width="204" height={BASE - 414.3} fill="url(#tf-stripes)" />
+          {/* the part of the letters under it, selected in the marker's colour */}
+          <g clipPath="url(#tf-xrect)">{word({ fill: '#3FBF7F' })}</g>
         </g>
         <g data-x="label" clipPath="url(#tf-xclip)">
           <rect x="406" y="417.5" width="286.4" height="81.8" rx="12" fill="#6BDD9C" />
@@ -326,6 +353,7 @@ export default function TypeFigure() {
           <rect x="1556" y="416" width="208" height="560" fill="url(#tf-kdots)" />
           <rect x="1554.5" y="414.5" width="211" height="563" fill="none" stroke="#FDC705" strokeWidth="3" />
         </g>
+        <g data-k="sel" clipPath="url(#tf-krect)" style={{ mixBlendMode: 'multiply' }}>{word({ fill: '#E8B400' })}</g>
         <g data-k="top" fill="#FDC705"><rect x="1504" y="212" width="52" height="96" rx="10" /><rect x="1552" y="244" width="4" height="172" /></g>
         <g data-k="bottom" fill="#FDC705"><rect x="1764" y="976" width="4" height="172" /><rect x="1764" y="1084" width="52" height="84" rx="10" /></g>
       </g>
