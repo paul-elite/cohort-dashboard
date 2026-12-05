@@ -10,22 +10,24 @@ import React, { useEffect, useRef } from 'react';
        and its label slides in, counting up to 14px;
      - the kerning marker: its two brackets draw in from top and bottom, the yellow box opens between u and g, and the
        letters after it close up as the value counts to -0.4px;
-     - both hold, then let go, and it goes round again.
-   Pauses off screen; with reduced motion it rests as drawn. Next (the user): "August" in full, scrolling past more
-   typographic details. */
+     - then (the user, 2026-12-05: "after kerning is done, scroll the august and lets start getting more terms, and making
+       more shapes that match") the hand grabs the word and drags it left to show "gust", and draws three more
+       markers in the same manner: the descender of the g, the tracking across u-s-t, the ascender of the t; each
+       label writes itself in as the hand leaves, and each marker goes when the hand moves on. At the end the hand
+       drags the word back and it goes round again. The letters' places and the t's and g's real heights are measured
+       from the font once it has loaded.
+   Pauses off screen; with reduced motion it rests on the first view, as drawn. */
 
 const W = 1952, H = 1820;
 const CAP = 216, XH = 416, BASE = 978, FOOT = 1260;   // the frame's guides
 const FS = 1083.09;                                    // the word's size
-const T = 7400;                                        // one loop, ms
+const T = 16800;                                       // one loop, ms
 
 const clamp = (v) => Math.max(0, Math.min(1, v));
 const out3 = (u) => 1 - (1 - u) ** 3;
 const inOut = (u) => (u < 0.5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2);
 // 0 → 1 between a and b (ms), eased
 const seg = (t, a, b, e = inOut) => e(clamp((t - a) / (b - a)));
-// in over [a, b], out over [c, d]
-const wave = (t, a, b, c, d, e = out3) => (t < c ? seg(t, a, b, e) : 1 - seg(t, c, d, inOut));
 
 export default function TypeFigure() {
   const ref = useRef(null);
@@ -37,9 +39,12 @@ export default function TypeFigure() {
     const tails = [...svg.querySelectorAll('[data-tail]')];
 
     const hand = q('[data-hand]'), squeeze = q('[data-press]'), grabHand = q('[data-grab]'), pointHand = q('[data-point]');
-    // the showcase's human hand runs it (the user, 2026-12-05: "let the hand from showcase control the animation"):
-    // it drags the x-height bar up from the baseline, then the kerning handle left, then wanders off while it all holds
-    const REST = [1680, 760], X0 = [266, BASE - 6], X1 = [266, 418], K0 = [1790, 1126], AWAY = [1640, 640];
+    const scroller = q('[data-scroll]');
+    const dBar = q('[data-d="bar"]'), dLabel = q('[data-d="label"]'), dClip = q('#tf-dclip rect'), dNum = q('[data-d="num"]');
+    const trBar = q('[data-tr="bar"]'), trTicks = [...svg.querySelectorAll('[data-tr="tick"]')], trLabel = q('[data-tr="label"]'), trClip = q('#tf-trclip rect');
+    const aBar = q('[data-a="bar"]'), aLabel = q('[data-a="label"]'), aClip = q('#tf-aclip rect'), aNum = q('[data-a="num"]');
+    // the showcase's human hand runs it (the user, 2026-12-05: "let the hand from showcase control the animation")
+    const REST = [1680, 760], X0 = [266, BASE - 6], X1 = [266, 418], K0 = [1790, 1126];
     const travel = (p, q2, u) => {                       // a gently dipping curve, eased, as the showcase's cursors move
       const e = inOut(clamp(u)), d = Math.hypot(q2[0] - p[0], q2[1] - p[1]) * 0.16;
       const c = [(p[0] + q2[0]) / 2, (p[1] + q2[1]) / 2 + d];
@@ -48,55 +53,127 @@ export default function TypeFigure() {
     };
     const span = (t, a, b) => clamp((t - a) / (b - a));
     const pressAt = (t, a, b) => (t < a || t > b + 120 ? 0 : Math.min(1, (t - a) / 120, (b + 120 - t) / 120));
+    const KERN = 26;                                     // how far the letters after "Au" close up
+
+    // where the letters are, measured from the font (word units, before the scroll, with the kerning closed)
+    const G = { ready: false };
+    const measure = () => {
+      const ol = q('[data-outline]');
+      for (const s2 of tails) s2.setAttribute('dx', '0');
+      const ext = [0, 1, 2, 3, 4, 5].map((i) => ol.getExtentOfChar(i));
+      const c = document.createElement('canvas').getContext('2d');
+      c.font = `${FS}px 'Hedvig Letters Serif'`;
+      const tTop = BASE - c.measureText('t').actualBoundingBoxAscent;
+      const gBot = BASE + c.measureText('g').actualBoundingBoxDescent;
+      const x = (i) => ext[i].x - (i >= 2 ? KERN : 0), w = (i) => ext[i].width;
+      G.g = [x(2), w(2)]; G.u = [x(3), w(3)]; G.s = [x(4), w(4)]; G.t = [x(5), w(5)];
+      G.tTop = tTop; G.gBot = gBot;
+      G.S = Math.max(0, G.t[0] + G.t[1] - (W - 40));     // how far the word scrolls: "gust" fills the frame, t whole
+      G.dX = G.g[0] + G.g[1] * 0.18; G.dW = G.g[1] * 0.64; G.dH = Math.min(gBot, FOOT - 6) - BASE;
+      G.trX = G.u[0] + 10; G.trW = G.t[0] + G.t[1] - 30 - G.trX;
+      G.aX = G.t[0] + G.t[1] * 0.2; G.aW = G.t[1] * 0.5; G.aH = XH - tTop;
+      // place the three new markers and their labels
+      for (const r of dBar.querySelectorAll('rect')) { r.setAttribute('x', G.dX); r.setAttribute('y', BASE); r.setAttribute('width', G.dW); r.setAttribute('height', G.dH); }
+      dLabel.setAttribute('transform', `translate(${(G.dX + G.dW + 24).toFixed(1)} ${FOOT - 104})`);
+      dClip.setAttribute('x', -6); dClip.setAttribute('y', -6);   // in the label's own units (it is moved into place)
+      dNum.textContent = `${Math.round((gBot - BASE) * 14 / (BASE - XH))}px`;
+      for (const r of trBar.querySelectorAll('rect')) { r.setAttribute('x', G.trX); r.setAttribute('width', G.trW); }
+      [G.s[0], G.t[0]].forEach((tx, i) => trTicks[i] && trTicks[i].setAttribute('x', (tx - 2).toFixed(1)));
+      trLabel.setAttribute('transform', `translate(${G.trX.toFixed(1)} ${BASE + 104})`);
+      trClip.setAttribute('x', -6); trClip.setAttribute('y', -6);
+      for (const r of aBar.querySelectorAll('rect')) { r.setAttribute('x', G.aX); r.setAttribute('y', tTop); r.setAttribute('width', G.aW); r.setAttribute('height', G.aH); }
+      aLabel.setAttribute('transform', `translate(${(G.aX - 330).toFixed(1)} ${(tTop - 8).toFixed(1)})`);
+      aClip.setAttribute('x', -6); aClip.setAttribute('y', -6);
+      aNum.textContent = `${Math.round((XH - tTop) * 14 / (BASE - XH))}px`;
+      G.ready = true;
+    };
 
     const paint = (t, drift) => {
-      const back = seg(t, 5800, 6600);                   // everything lets go together
-      // the hand's path and its two drags
-      // once the hand is busy with the kerning, the x-height marker lets go: attention has moved on (the user,
-      // 2026-12-05: "the first should go out like disappearing since attention is not there anymore")
-      const gone = seg(t, 2900, 3500);
-      const rise = seg(t, 1120, 1900) * (1 - back) * (1 - gone);
-      const close = seg(t, 2920, 3700) * (1 - back);
+      const relax = seg(t, 15900, 16500);                // the kerning lets go as the loop comes round
+      const gone = seg(t, 2900, 3500);                   // x-height goes once the hand is on the kerning
+      const rise = seg(t, 1120, 1900) * (1 - gone);
+      const close = seg(t, 2920, 3700) * (1 - relax);
+      const kOut = seg(t, 4300, 4800);                   // kerning goes once the hand heads for the word
+      const sc = G.ready ? seg(t, 4850, 6200) * (1 - seg(t, 14100, 15400)) : 0;
+      const S = G.ready ? G.S : 0, P = (pt) => [pt[0] - S, pt[1]];     // word units to frame units, once scrolled
+      const GR = [1300, 720];                            // where the hand holds the word to drag it
+      const dIn = seg(t, 7100, 7900), dOut = seg(t, 8800, 9300);
+      const trIn = seg(t, 8800, 9600), trOut = seg(t, 10600, 11100);
+      const aIn = seg(t, 10600, 11400), aOut = seg(t, 13300, 13800);
+      const g = G.ready ? G : null;
+      const D0 = g ? P([g.dX + g.dW / 2, BASE + 4]) : REST, D1 = g ? [D0[0], BASE + g.dH] : REST;
+      const TR0 = g ? P([g.trX, BASE + 38]) : REST, TR1 = g ? [TR0[0] + g.trW, TR0[1]] : REST;
+      const A0 = g ? P([g.aX + g.aW / 2, XH - 4]) : REST, A1 = g ? [A0[0], g.tTop + 4] : REST;
+      const AWAY2 = [900, 1150];
+
       let at;
       if (t < 300) at = REST;
       else if (t < 1000) at = travel(REST, X0, span(t, 300, 1000));
       else if (t < 1900) at = [X0[0], BASE - 6 - (BASE - 6 - X1[1]) * seg(t, 1120, 1900)];
       else if (t < 2800) at = travel(X1, K0, span(t, 2000, 2800));
-      else if (t < 3700) at = [K0[0] - 26 * close, K0[1]];
-      else if (t < 4700) at = travel([K0[0] - 26, K0[1]], AWAY, span(t, 3900, 4700));
-      else at = travel(AWAY, REST, span(t, 6200, 7100));
-      const p = Math.max(pressAt(t, 1000, 1900), pressAt(t, 2800, 3700));
-      // the pointing finger to aim, the closed hand while it holds and drags
-      const grabbing = (t >= 1000 && t < 2000) || (t >= 2800 && t < 3800);
+      else if (t < 3800) at = [K0[0] - KERN * close, K0[1]];
+      else if (t < 4750) at = travel([K0[0] - KERN, K0[1]], GR, span(t, 3900, 4750));
+      else if (t < 6300) at = [GR[0] - S * sc, GR[1]];
+      else if (t < 7000) at = travel([GR[0] - S, GR[1]], D0, span(t, 6300, 7000));
+      else if (t < 7950) at = [D0[0], D0[1] + (D1[1] - D0[1]) * dIn];
+      else if (t < 8700) at = travel(D1, TR0, span(t, 7950, 8700));
+      else if (t < 9700) at = [TR0[0] + (TR1[0] - TR0[0]) * trIn, TR0[1]];
+      else if (t < 10500) at = travel(TR1, A0, span(t, 9700, 10500));
+      else if (t < 11450) at = [A0[0], A0[1] + (A1[1] - A0[1]) * aIn];
+      else if (t < 13300) at = travel(A1, AWAY2, span(t, 11500, 12400));
+      else if (t < 14000) at = travel(AWAY2, [GR[0] - S, GR[1]], span(t, 13300, 14000));
+      else if (t < 15500) at = [GR[0] - S * sc, GR[1]];
+      else at = travel(GR, REST, span(t, 15500, 16500));
+      // the closed hand while it holds something, the pointing finger to aim
+      const holds = [[1000, 1900], [2800, 3700], [4750, 6200], [7000, 7900], [8700, 9600], [10500, 11400], [14000, 15400]];
+      const grabbing = holds.some(([a2, b2]) => t >= a2 && t < b2 + 100);
+      const p = Math.max(...holds.map(([a2, b2]) => pressAt(t, a2, b2)));
       grabHand.style.display = grabbing ? '' : 'none';
       pointHand.style.display = grabbing ? 'none' : '';
       hand.setAttribute('transform', `translate(${(at[0] - 27.5).toFixed(1)} ${(at[1] - 6.9).toFixed(1)})`);
       squeeze.setAttribute('transform', `translate(26.4 13.2) scale(${(1 - 0.14 * p).toFixed(3)}) translate(-26.4 -13.2)`);
 
-      // x-height: the bar follows the hand up; its label comes in once it lets go
+      // the word and everything drawn on it scroll together
+      scroller.setAttribute('transform', `translate(${(-S * sc).toFixed(1)} 0)`);
+
+      // x-height: the bar follows the hand up; its label draws in behind the hand as it crosses the diagonal
       bar.setAttribute('transform', `translate(0 ${BASE}) scale(1 ${rise.toFixed(4)}) translate(0 ${-BASE})`);
-      const xl = (1 - back) * (1 - seg(t, 3100, 3500));
-      // the label draws in behind the hand as it heads off across the diagonal to the kerning: wiped left to right
-      // as the hand passes over it, its number counting with it
       const drawn = t < 2000 ? 0 : t < 2800 ? clamp((at[0] - 406) / 287) : 1;
       xClip.setAttribute('width', (287 * drawn).toFixed(1));
-      xLabel.setAttribute('opacity', xl.toFixed(3));
+      xLabel.setAttribute('opacity', (1 - seg(t, 3100, 3500)).toFixed(3));
       xNum.textContent = `${Math.round(14 * drawn)}px`;
       stripes.setAttribute('patternTransform', `rotate(-30) translate(${(drift % 31.3).toFixed(2)} 0)`);
-      // kerning: the brackets and box come up while the hand travels; the hand pulls the handle and the letters close up
-      const br = seg(t, 2100, 2600, out3) * (1 - back);
+      // kerning: brackets and box come up while the hand travels; the hand pulls the handle and the letters close up
+      const br = seg(t, 2100, 2600, out3) * (1 - kOut);
       kTop.setAttribute('transform', `translate(0 212) scale(1 ${br.toFixed(4)}) translate(0 -212)`);
-      kBot.setAttribute('transform', `translate(${(-26 * close).toFixed(2)} 1168) scale(1 ${br.toFixed(4)}) translate(0 -1168)`);
-      const box = seg(t, 2400, 2900, out3) * (1 - back);
+      kBot.setAttribute('transform', `translate(${(-KERN * close).toFixed(2)} 1168) scale(1 ${br.toFixed(4)}) translate(0 -1168)`);
+      const box = seg(t, 2400, 2900, out3) * (1 - kOut);
       kBox.setAttribute('transform', `translate(1556 0) scale(${box.toFixed(4)} 1) translate(-1556 0)`);
-      for (const s of tails) s.setAttribute('dx', (-26 * close).toFixed(2));
-      const kl = seg(t, 3750, 4250, out3) * (1 - back);
+      for (const s2 of tails) s2.setAttribute('dx', (-KERN * close).toFixed(2));
+      const kl = seg(t, 3750, 4250, out3) * (1 - kOut);
       kLabel.setAttribute('opacity', kl.toFixed(3));
       kLabel.setAttribute('transform', `translate(0 ${(20 * (1 - kl)).toFixed(1)})`);
       kNum.textContent = `${(-0.4 * close).toFixed(1).replace('-0.0', '0.0')}px`;
+      if (!g) return;
+      // descender: dragged down from the baseline to the bottom of the g
+      dBar.setAttribute('transform', `translate(0 ${BASE}) scale(1 ${(dIn * (1 - dOut)).toFixed(4)}) translate(0 ${-BASE})`);
+      dClip.setAttribute('width', (300 * seg(t, 7950, 8500)).toFixed(1));
+      dLabel.setAttribute('opacity', (1 - dOut).toFixed(3));
+      // tracking: drawn across u-s-t, its ticks landing at each letter's edge as the hand passes
+      const trw = trIn * (1 - trOut);
+      trBar.setAttribute('transform', `translate(${g.trX} 0) scale(${trw.toFixed(4)} 1) translate(${-g.trX} 0)`);
+      const handW = at[0] + S * sc;                      // the hand in word units
+      [g.s[0], g.t[0]].forEach((tx, i) => trTicks[i] && trTicks[i].setAttribute('opacity', (t < 9700 ? clamp((handW - tx) / 30) : 1) * (1 - trOut)));
+      trClip.setAttribute('width', (320 * seg(t, 9700, 10200)).toFixed(1));
+      trLabel.setAttribute('opacity', (1 - trOut).toFixed(3));
+      // ascender: dragged up from the x-height to the top of the t
+      aBar.setAttribute('transform', `translate(0 ${XH}) scale(1 ${(aIn * (1 - aOut)).toFixed(4)}) translate(0 ${-XH})`);
+      aClip.setAttribute('width', (320 * seg(t, 11500, 12000)).toFixed(1));
+      aLabel.setAttribute('opacity', (1 - aOut).toFixed(3));
     };
 
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { paint(5000, 0); hand.style.display = 'none'; return undefined; }
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => requestAnimationFrame(measure));
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { paint(4200, 0); hand.style.display = 'none'; return undefined; }
     let raf = 0, last = 0, clock = 0, visible = false;
     const loop = (now) => {
       clock += last ? Math.min(64, now - last) : 16; last = now;
@@ -116,9 +193,15 @@ export default function TypeFigure() {
     </text>
   );
   return (
-    <svg ref={ref} className="tf" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="The word August on its type guides, with the x-height measured at 14px and the kerning between u and g tightened by 0.4px.">
+    <svg ref={ref} className="tf" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="A hand marks up the word August: the x-height at 14px, the kerning between u and g tightened by 0.4px, then it scrolls the word along and marks the descender of the g, the tracking across u-s-t and the ascender of the t.">
       <defs>
-        <clipPath id="tf-band"><rect x="0" y={XH + 1} width={W} height={BASE - XH - 1} /></clipPath>
+        <clipPath id="tf-band"><rect x="-4000" y={XH + 1} width="12000" height={BASE - XH - 1} /></clipPath>
+        <clipPath id="tf-dclip"><rect width="0" height="96" /></clipPath>
+        <clipPath id="tf-trclip"><rect width="0" height="96" /></clipPath>
+        <clipPath id="tf-aclip"><rect width="0" height="96" /></clipPath>
+        <pattern id="tf-hstripes" width="40" height="28" patternUnits="userSpaceOnUse"><rect width="40" height="13" fill="#C9A2F5" /></pattern>
+        <pattern id="tf-vstripes" width="28" height="40" patternUnits="userSpaceOnUse"><rect width="13" height="40" fill="#F9A98F" /></pattern>
+        <pattern id="tf-trdots" width="24" height="30" patternUnits="userSpaceOnUse"><circle cx="12" cy="15" r="4" fill="#F08BD3" /></pattern>
         <clipPath id="tf-xclip"><rect x="406" y="410" width="0" height="96" /></clipPath>
         <clipPath id="tf-top"><rect x="0" y="0" width={W} height={FOOT} /></clipPath>
         <pattern id="tf-stripes" width="31.3" height="40" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><rect width="16.26" height="40" fill="#A7F1CB" /></pattern>
@@ -131,9 +214,39 @@ export default function TypeFigure() {
         {[CAP, XH, BASE, FOOT].map((y) => <line key={y} x1="0" x2={W} y1={y} y2={y} stroke="#CCCCCC" strokeWidth="2" strokeDasharray="32 32" />)}
         {/* the outline underneath, twice as wide, so the white letters on top hide every line where two letters
             overlap: only the word's outer edge shows (the user, 2026-12-05: "no stroke overlap on the August text") */}
-        {word({ fill: 'none', stroke: '#C5B5A0', strokeWidth: 4, strokeLinejoin: 'round' })}
+        <g data-scroll="">
+        {word({ fill: 'none', stroke: '#C5B5A0', strokeWidth: 4, strokeLinejoin: 'round', 'data-outline': '' })}
         {word({ fill: '#fff' })}
         <g clipPath="url(#tf-band)">{word({ fill: '#2A9EFD' })}</g>
+
+        {/* descender (placed once the font is measured) */}
+        <g data-d="bar" style={{ mixBlendMode: 'multiply' }}>
+          <rect fill="#E1C2FC" fillOpacity="0.6" /><rect fill="url(#tf-hstripes)" />
+        </g>
+        <g data-d="label" clipPath="url(#tf-dclip)" opacity="0">
+          <rect width="300" height="81.8" rx="12" fill="#D9B8FB" />
+          <text x="20.5" y="52.5" fontFamily="'Hedvig Letters Serif', Georgia, serif" fontSize="38.35"><tspan fill="#000">descender</tspan><tspan x="208" fill="#7D3FB0" data-d="num">7px</tspan></text>
+        </g>
+        {/* tracking */}
+        <g data-tr="bar" style={{ mixBlendMode: 'multiply' }}>
+          <rect y={BASE + 24} height="30" fill="#FBCBFE" />
+          <rect y={BASE + 24} height="30" fill="url(#tf-trdots)" />
+        </g>
+        <rect data-tr="tick" y={BASE + 10} width="4" height="58" fill="#E85AA8" opacity="0" />
+        <rect data-tr="tick" y={BASE + 10} width="4" height="58" fill="#E85AA8" opacity="0" />
+        <g data-tr="label" clipPath="url(#tf-trclip)" opacity="0">
+          <rect width="300" height="81.8" rx="12" fill="#F7B3E6" />
+          <text x="20.5" y="52.5" fontFamily="'Hedvig Letters Serif', Georgia, serif" fontSize="38.35"><tspan fill="#000">tracking</tspan><tspan x="190" fill="#93245D">-4%</tspan></text>
+        </g>
+        {/* ascender */}
+        <g data-a="bar" style={{ mixBlendMode: 'multiply' }}>
+          <rect fill="#FEC2B5" fillOpacity="0.6" /><rect fill="url(#tf-vstripes)" />
+        </g>
+        <g data-a="label" clipPath="url(#tf-aclip)" opacity="0">
+          <rect width="300" height="81.8" rx="12" fill="#FDB79F" />
+          <text x="20.5" y="52.5" fontFamily="'Hedvig Letters Serif', Georgia, serif" fontSize="38.35"><tspan fill="#000">ascender</tspan><tspan x="196" fill="#B4521D" data-a="num">5px</tspan></text>
+        </g>
+        </g>
 
         {/* x-height */}
         <g data-x="bar" style={{ mixBlendMode: 'multiply' }}>
