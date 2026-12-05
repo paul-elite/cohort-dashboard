@@ -36,13 +36,14 @@ export default function TypeFigure() {
     const q = (s) => svg.querySelector(s);
     const bar = q('[data-x="bar"]'), xCut = q('#tf-xbar path'), dCut = q('#tf-dbar path'), aCut = q('#tf-abar path'), xLabel = q('[data-x="label"]'), xClip = q('#tf-xclip path'), xNum = q('[data-x="num"]'), stripes = q('#tf-stripes');
     const kBox = q('[data-k="box"]'), kTop = q('[data-k="top"]'), kBot = q('[data-k="bottom"]'), kLabel = q('[data-k="label"]'), kNum = q('[data-k="num"]');
-    const tails = [...svg.querySelectorAll('[data-tail]')];
+    const tails = [...svg.querySelectorAll('[data-tail]')], spreads = [...svg.querySelectorAll('[data-trl]')];
 
     const hand = q('[data-hand]'), squeeze = q('[data-press]'), grabHand = q('[data-grab]'), pointHand = q('[data-point]');
     const scroller = q('[data-scroll]');
     const dBar = q('[data-d="bar"]'), dLabel = q('[data-d="label"]'), dClip = q('#tf-dclip rect'), dNum = q('[data-d="num"]');
     const trPairs = [...svg.querySelectorAll('[data-tr="pair"]')], trLabel = q('[data-tr="label"]'), trClip = q('#tf-trclip rect');
-    const blue = q('[data-blue]'), blueCut = q('#tf-blue rect');
+    const blue = q('[data-blue]'), blueCut = q('#tf-blue rect'), trNum = q('[data-tr="num"]');
+    const TRACK = 44;                                     // the most the hand opens each gap: +4% of the size
     const aBar = q('[data-a="bar"]'), aLabel = q('[data-a="label"]'), aClip = q('#tf-aclip rect'), aNum = q('[data-a="num"]');
     // the showcase's human hand runs it (the user, 2026-12-05: "let the hand from showcase control the animation")
     const REST = [1680, 760], X0 = [170, BASE - 6], X1 = [362, 420], K0 = [1790, 1126];   // x-height: corner to corner
@@ -70,7 +71,7 @@ export default function TypeFigure() {
     const G = { ready: false };
     const measure = () => {
       const ol = q('[data-outline]');
-      for (const s2 of tails) s2.setAttribute('dx', '0');
+      for (const s2 of [...tails, ...spreads]) s2.setAttribute('dx', '0');
       const ext = [0, 1, 2, 3, 4, 5].map((i) => ol.getExtentOfChar(i));
       const c = document.createElement('canvas').getContext('2d');
       c.font = `${FS}px 'Hedvig Letters Serif'`;
@@ -122,7 +123,8 @@ export default function TypeFigure() {
       const aIn = seg(t, 12400, 13300), aOut = seg(t, 15200, 15700);
       const D0 = g ? P([g.dX + 6, BASE + 6]) : REST, D1 = g ? P([g.dX + g.dW - 6, BASE + g.dH - 6]) : REST;
       const TR0 = g ? P([g.trX, BASE + 38]) : REST, TR1 = g ? [TR0[0] + g.trW, TR0[1]] : REST;
-      const A0 = g ? P([g.aX + 6, XH - 6]) : REST, A1 = g ? P([g.aX + g.aW - 6, g.tTop + 6]) : REST;
+      const aOff = g ? 3 * TRACK * trIn * (1 - reopen) : 0;   // the t has moved over by three opened gaps
+      const A0 = g ? P([g.aX + aOff + 6, XH - 6]) : REST, A1 = g ? P([g.aX + aOff + g.aW - 6, g.tTop + 6]) : REST;
       const AWAY2 = [900, 1150];
       const KH = [K0[0] - KERN, K0[1]];                  // the kerning handle, pulled in
 
@@ -193,10 +195,20 @@ export default function TypeFigure() {
       dLabel.setAttribute('opacity', (1 - dOut).toFixed(3));
       // tracking: drawn across u-s-t, its ticks landing at each letter's edge as the hand passes
       const handW = at[0] + S * sc;                      // the hand in word units
+      // the hand pulls the tracking open as it drags across u-s-t: every gap widens by the same amount, and each gap's
+      // box is that added space, growing in width and height with it (the user, 2026-12-05: "it should increase in width
+      // and height according to the tracking"); the hand's last pull at the end of the loop closes it again
+      const track = trIn * (1 - reopen), w = TRACK * track;
+      for (const s2 of spreads) s2.setAttribute('dx', w.toFixed(2));
+      const boxH = (BASE - XH) * track, boxY = (XH + BASE) / 2 - boxH / 2;
       trPairs.forEach((el, i) => {
-        const on = (t < 11550 ? out3(clamp((handW - g.pairs[i] + 20) / 60)) : 1) * (1 - trOut) * (t >= 10500 ? 1 : 0);
-        el.setAttribute('transform', `translate(0 ${XH}) scale(1 ${on.toFixed(4)}) translate(0 ${-XH})`);
+        for (const r of el.querySelectorAll('rect')) {
+          r.setAttribute('x', (g.pairs[i] + i * w).toFixed(1)); r.setAttribute('width', w.toFixed(1));
+          r.setAttribute('y', boxY.toFixed(1)); r.setAttribute('height', boxH.toFixed(1));
+        }
+        el.setAttribute('opacity', (1 - trOut).toFixed(3));
       });
+      trNum.textContent = `+${Math.round(4 * track)}%`;
       // the blue follows the hand across, then stays until the word is back at the start
       const bx = g.trX;
       const bw = t < 10600 ? 0 : t < 11550 ? Math.max(0, handW - bx) : g.t[0] + g.t[1] + 400 - bx;
@@ -207,6 +219,8 @@ export default function TypeFigure() {
       // ascender: dragged up from the x-height to the top of the t
       diag(aCut, [g.aX, XH], [g.aX + g.aW, g.tTop], aIn);
       aBar.setAttribute('opacity', (1 - aOut).toFixed(3));
+      aBar.setAttribute('transform', `translate(${aOff.toFixed(1)} 0)`);
+      aLabel.setAttribute('transform', `translate(${(g.aX - 330 + aOff).toFixed(1)} ${(g.tTop - 8).toFixed(1)})`);
       aClip.setAttribute('width', (320 * seg(t, 13400, 13900)).toFixed(1));
       aLabel.setAttribute('opacity', (1 - aOut).toFixed(3));
     };
@@ -228,7 +242,7 @@ export default function TypeFigure() {
 
   const word = (props) => (
     <text x="324" y={BASE} fontFamily="'Hedvig Letters Serif', Georgia, serif" fontSize={FS} letterSpacing={-0.04 * FS} {...props}>
-      <tspan>Au</tspan><tspan data-tail="">gust</tspan>
+      <tspan>Au</tspan><tspan data-tail="">g</tspan><tspan data-trl="">u</tspan><tspan data-trl="">s</tspan><tspan data-trl="">t</tspan>
     </text>
   );
   return (
@@ -284,7 +298,7 @@ export default function TypeFigure() {
         ))}
         <g data-tr="label" clipPath="url(#tf-trclip)" opacity="0">
           <rect width="300" height="81.8" rx="12" fill="#F7B3E6" />
-          <text x="20.5" y="52.5" fontFamily="'Hedvig Letters Serif', Georgia, serif" fontSize="38.35"><tspan fill="#000">tracking</tspan><tspan x="190" fill="#93245D">-4%</tspan></text>
+          <text x="20.5" y="52.5" fontFamily="'Hedvig Letters Serif', Georgia, serif" fontSize="38.35"><tspan fill="#000">tracking</tspan><tspan x="190" fill="#93245D" data-tr="num">+0%</tspan></text>
         </g>
         {/* ascender */}
         <g data-a="bar" clipPath="url(#tf-abar)" style={{ mixBlendMode: 'multiply' }}>
