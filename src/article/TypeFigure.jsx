@@ -354,9 +354,12 @@ export default function TypeFigure() {
       });
       trNum.textContent = `+${Math.round(4 * track)}%`;
       // the blue follows the hand across, then stays until the word is back at the start
-      const bx = g.trX;
-      const bw = t < 10600 ? 0 : t < 11550 ? Math.max(0, handW - bx) : g.t[0] + g.t[1] + 400 - bx;
-      blueCut.setAttribute('x', bx.toFixed(1)); blueCut.setAttribute('width', bw.toFixed(1));
+      // the blue is drawn up by the x-height: as the hand drags the bar from the baseline to the x-height line, the band
+      // fills across the whole word, rising with it (the user, 2026-12-05: "let the tracing of the x-height draw up the
+      // blue we had")
+      const up = seg(t, 1120, 1900);
+      blueCut.setAttribute('x', '-4000'); blueCut.setAttribute('width', '12000');
+      blueCut.setAttribute('y', (BASE - (BASE - XH) * up).toFixed(1)); blueCut.setAttribute('height', ((BASE - XH) * up + 2).toFixed(1));
       blue.setAttribute('opacity', (1 - seg(t, 18300, 18800)).toFixed(3));
       trClip.setAttribute('width', (320 * seg(t, 11600, 12100)).toFixed(1));
       trLabel.setAttribute('opacity', (1 - trOut).toFixed(3));
