@@ -67,7 +67,7 @@ function Resources() {
   if (!files || !files.length) return null;
   return (
     <section className="dt-fm" aria-labelledby="resources">
-      <div className="dt-fm-bar"><h2 id="resources" className="dt-fm-title">Resources</h2></div>
+      <div className="dt-fm-bar"><h2 id="resources" className="dt-fm-title">Get started with these resources</h2></div>
       <ul className="dt-fm-grid">
         {files.map((f) => (
           <li key={f.id}>
