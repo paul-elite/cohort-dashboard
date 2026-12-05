@@ -21,7 +21,7 @@ import React, { useEffect, useRef } from 'react';
 const W = 1952, H = 1820;
 const CAP = 216, XH = 416, BASE = 978, FOOT = 1260;   // the frame's guides
 const FS = 1083.09;                                    // the word's size
-const T = 21000;                                       // one loop, ms
+const T = 28000;                                       // one loop, ms
 
 const clamp = (v) => Math.max(0, Math.min(1, v));
 const out3 = (u) => 1 - (1 - u) ** 3;
@@ -31,6 +31,44 @@ const inOut = (u) => (u < 0.5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2);
 const tact = (u) => 1 - Math.exp(-7 * u) * (Math.cos(9 * u) + (7 / 9) * Math.sin(9 * u));
 // 0 → 1 between a and b (ms), eased
 const seg = (t, a, b, e = inOut) => e(clamp((t - a) / (b - a)));
+
+// One letter drawn alone on a canvas, to find its parts: ink, enclosed counters (whatever a flood fill from the edge
+// can't reach), and a map back to word units. penX is where the letter's pen sits in the word.
+const GK = 0.5;
+function glyphInfo(ch, penX) {
+  const c = document.createElement('canvas'), x = c.getContext('2d');
+  x.font = `${FS * GK}px 'Hedvig Letters Serif'`;
+  const m = x.measureText(ch), pad = 24;
+  const asc = Math.ceil(m.actualBoundingBoxAscent), desc = Math.ceil(m.actualBoundingBoxDescent);
+  const ox = pad + m.actualBoundingBoxLeft, oy = pad + asc;
+  c.width = Math.ceil(m.actualBoundingBoxLeft + m.actualBoundingBoxRight + pad * 2); c.height = asc + desc + pad * 2;
+  x.font = `${FS * GK}px 'Hedvig Letters Serif'`; x.fillStyle = '#000'; x.fillText(ch, ox, oy);
+  const W2 = c.width, H2 = c.height, a = x.getImageData(0, 0, W2, H2).data;
+  const ink = new Uint8Array(W2 * H2);
+  for (let i = 0; i < W2 * H2; i++) ink[i] = a[i * 4 + 3] > 110 ? 1 : 0;
+  const seen = new Uint8Array(W2 * H2), stack = [];
+  for (let i = 0; i < W2; i++) { stack.push(i, (H2 - 1) * W2 + i); }
+  for (let j = 0; j < H2; j++) { stack.push(j * W2, j * W2 + W2 - 1); }
+  while (stack.length) { const i = stack.pop(); if (seen[i] || ink[i]) continue; seen[i] = 1; const px = i % W2, py = (i / W2) | 0;
+    if (px > 0) stack.push(i - 1); if (px < W2 - 1) stack.push(i + 1); if (py > 0) stack.push(i - W2); if (py < H2 - 1) stack.push(i + W2); }
+  // the counters: connected pockets the outside never reached
+  const holes = [], lab = new Int32Array(W2 * H2).fill(-1);
+  for (let i = 0; i < W2 * H2; i++) {
+    if (ink[i] || seen[i] || lab[i] >= 0) continue;
+    const h = { x0: 1e9, y0: 1e9, x1: -1, y1: -1, n: 0 }, k = holes.length, st = [i];
+    while (st.length) { const j = st.pop(); if (ink[j] || seen[j] || lab[j] >= 0) continue; lab[j] = k; h.n++;
+      const px = j % W2, py = (j / W2) | 0; h.x0 = Math.min(h.x0, px); h.x1 = Math.max(h.x1, px); h.y0 = Math.min(h.y0, py); h.y1 = Math.max(h.y1, py);
+      if (px > 0) st.push(j - 1); if (px < W2 - 1) st.push(j + 1); if (py > 0) st.push(j - W2); if (py < H2 - 1) st.push(j + W2); }
+    if (h.n > 40) holes.push(h);
+  }
+  const X = (px) => penX + (px - ox) / GK, Y = (py) => BASE + (py - oy) / GK;
+  // the counters painted, for an overlay image
+  const o = document.createElement('canvas'); o.width = W2; o.height = H2;
+  const oc = o.getContext('2d'), od = oc.createImageData(W2, H2);
+  for (let i = 0; i < W2 * H2; i++) if (lab[i] >= 0 && holes[lab[i]]) { od.data[i * 4] = 40; od.data[i * 4 + 1] = 190; od.data[i * 4 + 2] = 176; od.data[i * 4 + 3] = 255; }
+  oc.putImageData(od, 0, 0);
+  return { ink, W2, H2, X, Y, holes, url: o.toDataURL(), box: [X(0), Y(0), W2 / GK, H2 / GK], ox, oy };
+}
 
 export default function TypeFigure() {
   const ref = useRef(null);
@@ -47,6 +85,11 @@ export default function TypeFigure() {
     const trPairs = [...svg.querySelectorAll('[data-tr="pair"]')], trLabel = q('[data-tr="label"]'), trClip = q('#tf-trclip rect');
     const dRect = q('#tf-drect rect'), aRect = q('#tf-arect rect'), aSelCut = q('#tf-asel path'), aSel = q('[data-a="sel"]'), kRect = q('#tf-krect rect');
     const pRects = [0, 1, 2].map((i) => q(`#tf-p${i} rect`));
+    // the anatomy act (the user, 2026-12-05: "lets have more stuff like aperture, bowls, counters"): parts found on the
+    // letters themselves
+    const gShift = q('[data-gs]'), uShift = q('[data-us]'), cImgA = q('[data-cimg="A"]'), cImgG = q('[data-cimg="g"]');
+    const bowlEl = q('[data-bowl]'), earEl = q('[data-ear]'), apEl = q('[data-ap]'), apexEl = q('[data-apex]');
+    const labs = Object.fromEntries(['bowl', 'ear', 'ap', 'apex', 'counter'].map((k) => [k, { g: q(`[data-lab="${k}"]`), cut: q(`#tf-l-${k} rect`) }]));
     const blue = q('[data-blue]'), blueCut = q('#tf-blue rect'), trNum = q('[data-tr="num"]');
     const TRACK = 44;                                     // the most the hand opens each gap: +4% of the size
     const aBar = q('[data-a="bar"]'), aLabel = q('[data-a="label"]'), aClip = q('#tf-aclip rect'), aNum = q('[data-a="num"]');
@@ -106,10 +149,65 @@ export default function TypeFigure() {
       aLabel.setAttribute('transform', `translate(${(G.aX - 330).toFixed(1)} ${(tTop - 8).toFixed(1)})`);
       aClip.setAttribute('x', -6); aClip.setAttribute('y', -6);
       aNum.textContent = `${Math.round((XH - tTop) * 14 / (BASE - XH))}px`;
+      // the anatomy: apex and counter of the A, bowl, counters and ear of the g, aperture of the u
+      try {
+        const gA = glyphInfo('A', ext[0].x), gG = glyphInfo('g', ext[2].x), gU = glyphInfo('u', ext[3].x);
+        // apex: the A's highest ink
+        let ay = -1, axs = [];
+        for (let py = 0; py < gA.H2 && ay < 0; py++) for (let px = 0; px < gA.W2; px++) if (gA.ink[py * gA.W2 + px]) { ay = py; axs.push(px); }
+        G.apex = [gA.X(axs.reduce((p, v) => p + v, 0) / axs.length), gA.Y(ay)];
+        const hA = gA.holes.sort((p, q2) => q2.n - p.n)[0];
+        G.aCounter = hA ? [gA.X((hA.x0 + hA.x1) / 2), gA.Y((hA.y0 * 0.35 + hA.y1 * 0.65))] : G.apex;
+        // the g: its upper counter is the bowl's inside; the bowl drawn round it, a stroke's width out
+        const gh = gG.holes.sort((p, q2) => p.y0 - q2.y0);
+        const up = gh[0];
+        if (up) {
+          G.bowl = [gG.X((up.x0 + up.x1) / 2), gG.Y((up.y0 + up.y1) / 2), (up.x1 - up.x0) / 2 / GK + 58, (up.y1 - up.y0) / 2 / GK + 52];
+        }
+        // ear: the g's rightmost ink near the x-height line
+        let ex = -1, eyy = 0;
+        for (let py = 0; py < gG.H2; py++) { const yy = gG.Y(py); if (yy < XH - 90 || yy > XH + 110) continue;
+          for (let px = gG.W2 - 1; px > ex; px--) if (gG.ink[py * gG.W2 + px]) { ex = px; eyy = py; break; } }
+        G.ear = [gG.X(ex) - 26, gG.Y(eyy)];
+        // aperture: the gap between the u's arms just under the x-height line
+        const rowY = Math.round(gU.oy - (BASE - (XH + 70)) * GK), runs = [];
+        let inRun = false, st0 = 0;
+        for (let px = 0; px < gU.W2; px++) { const v = gU.ink[rowY * gU.W2 + px]; if (v && !inRun) { inRun = true; st0 = px; } if (!v && inRun) { inRun = false; runs.push([st0, px]); } }
+        if (runs.length >= 2) G.ap = [gU.X(runs[0][1]), gU.X(runs[runs.length - 1][0])];
+        // the overlays: counters of the A and the g
+        for (const [el, gi] of [[cImgA, gA], [cImgG, gG]]) { el.setAttribute('href', gi.url); el.setAttribute('x', gi.box[0]); el.setAttribute('y', gi.box[1]); el.setAttribute('width', gi.box[2]); el.setAttribute('height', gi.box[3]); }
+        if (G.bowl) { const [bx, by, rx, ry] = G.bowl; bowlEl.setAttribute('cx', bx); bowlEl.setAttribute('cy', by); bowlEl.setAttribute('rx', rx); bowlEl.setAttribute('ry', ry);
+          const circ = Math.PI * (3 * (rx + ry) - Math.sqrt((3 * rx + ry) * (rx + 3 * ry))); bowlEl.setAttribute('stroke-dasharray', `${circ} ${circ}`); G.bowlLen = circ; }
+        earEl.setAttribute('cx', G.ear[0]); earEl.setAttribute('cy', G.ear[1]);
+        if (G.ap) { const yA = XH - 46; apEl.setAttribute('d', `M${G.ap[0]} ${yA + 40}V${yA}H${G.ap[1]}V${yA + 40}`); G.apLen = 80 + (G.ap[1] - G.ap[0]); apEl.setAttribute('stroke-dasharray', `${G.apLen} ${G.apLen}`); }
+        apexEl.setAttribute('transform', `translate(${G.apex[0]} ${G.apex[1]})`);
+        const place = (k, x0, y0) => labs[k].g.setAttribute('transform', `translate(${x0.toFixed(1)} ${y0.toFixed(1)})`);
+        if (G.bowl) place('bowl', G.bowl[0] - G.bowl[2] - 150, G.bowl[1] - 40);   // to the bowl's left, clear of the ear
+        place('ear', G.ear[0] + 70, G.ear[1] - 150);
+        if (G.ap) place('ap', G.ap[0] - 40, XH - 170);
+        place('apex', G.apex[0] + 70, G.apex[1] - 10);
+        place('counter', G.aCounter[0] + 120, G.aCounter[1] - 40);
+        G.parts = true;
+      } catch (e) { G.parts = false; }
       G.ready = true;
     };
 
-    const paint = (t, drift) => {
+    // the anatomy beats are slotted into the loop where the hand would otherwise move on: everything else waits
+    const INS = [[7950, 2800], [13950, 1600], [18300, 2600]];
+    const remap = (tn) => {
+      let shift = 0;
+      for (let k = 0; k < INS.length; k++) {
+        const [at0, len] = INS[k], s0 = at0 + shift;
+        if (tn < s0) return { t: tn - shift, ins: -1, local: 0 };
+        if (tn < s0 + len) return { t: at0, ins: k, local: tn - s0 };
+        shift += len;
+      }
+      return { t: tn - shift, ins: -1, local: 0 };
+    };
+    const I1 = 7950, I2 = 13950 + 2800, I3 = 18300 + 2800 + 1600;   // where each beat starts, in loop time
+
+    const paint = (tn, drift) => {
+      const { t, ins, local } = remap(tn);
       // the kerning closes when the hand pulls the handle in, and opens again only when the hand pulls it back out at
       // the end (the user, 2026-12-05: "when the kerning increases, it should be the hand that increases it")
       const reopen = seg(t, 19000, 19700);
@@ -131,6 +229,11 @@ export default function TypeFigure() {
       const aOff = g ? 3 * TRACK * trIn * (1 - reopen) : 0;   // the t has moved over by three opened gaps
       const A0 = g ? P([g.aX + aOff + 6, XH - 6]) : REST, A1 = g ? P([g.aX + aOff + g.aW - 6, g.tTop + 6]) : REST;
       const AWAY2 = [900, 1150];
+      // where the anatomy beats hand the hand back to the rest of the loop
+      const track0 = trIn * (1 - reopen), gsx0 = -KERN * close;
+      const EARP = g && g.parts ? P([g.ear[0] + gsx0, g.ear[1]]) : D1;
+      const APEND = g && g.parts && g.ap ? P([g.ap[1] + gsx0 + TRACK * track0, XH - 46]) : A1;
+      const ACP = g && g.parts ? P(g.aCounter) : [GB[0] + S2 / 2, GB[1]];
       const KH = [K0[0] - KERN, K0[1]];                  // the kerning handle, pulled in
 
       let at;
@@ -143,24 +246,56 @@ export default function TypeFigure() {
       else if (t < 6300) at = [GR[0] - S1 * s1, GR[1]];
       else if (t < 7000) at = travel([GR[0] - S1, GR[1]], D0, span(t, 6300, 7000));
       else if (t < 7950) at = [D0[0] + (D1[0] - D0[0]) * dIn, D0[1] + (D1[1] - D0[1]) * dIn];
-      else if (t < 8650) at = travel(D1, GR, span(t, 7950, 8600));
+      else if (t < 8650) at = travel(EARP, GR, span(t, 7950, 8600));
       else if (t < 9850) at = [GR[0] - (S2 - S1) * s2, GR[1]];
       else if (t < 10600) at = travel([GR[0] - (S2 - S1), GR[1]], TR0, span(t, 9900, 10600));
       else if (t < 11550) at = [TR0[0] + (TR1[0] - TR0[0]) * trIn, TR0[1]];
       else if (t < 12400) at = travel(TR1, A0, span(t, 11600, 12400));
       else if (t < 13350) at = [A0[0] + (A1[0] - A0[0]) * aIn, A0[1] + (A1[1] - A0[1]) * aIn];
-      else if (t < 15200) at = travel(A1, AWAY2, span(t, 13400, 14300));
+      else if (t < 13950) at = A1;
+      else if (t < 15200) at = travel(APEND, AWAY2, span(t, 13950, 14600));
       else if (t < 16000) at = travel(AWAY2, GB, span(t, 15200, 15900));
       else if (t < 16950) at = [GB[0] + (S2 / 2) * b1, GB[1]];
       else if (t < 17350) at = travel([GB[0] + S2 / 2, GB[1]], GB, span(t, 16950, 17300));
       else if (t < 18300) at = [GB[0] + (S2 / 2) * b2, GB[1]];
-      else if (t < 19000) at = travel([GB[0] + S2 / 2, GB[1]], KH, span(t, 18300, 18950));
+      else if (t < 19000) at = travel(ACP, KH, span(t, 18300, 18950));
       else if (t < 19800) at = [KH[0] + KERN * reopen, KH[1]];
       else at = travel(K0, REST, span(t, 19800, 20800));
       // the closed hand while it holds something, the pointing finger to aim
+      // the anatomy beats: where the hand goes, and its taps and drags
+      const gsx = -KERN * close, usx = gsx + TRACK * track0;
+      let beatHold = null;
+      if (ins >= 0 && g && g.parts) {
+        const L = local;
+        if (ins === 0) {
+          const [bx, by, rx, ry] = g.bowl || [g.dX, BASE - 200, 80, 80];
+          const B0 = P([bx + gsx, by - ry]), E = P([g.ear[0] + gsx, g.ear[1]]);
+          if (L < 600) at = travel(D1, B0, L / 600);
+          else if (L < 1500) { const th = -Math.PI / 2 + 2 * Math.PI * seg(L, 700, 1500); at = P([bx + gsx + rx * Math.cos(th), by + ry * Math.sin(th)]); }
+          else if (L < 1700) at = B0;
+          else if (L < 2300) at = travel(B0, E, (L - 1700) / 600);
+          else at = E;
+          beatHold = [[600, 1500], [2300, 2400]];
+        } else if (ins === 1) {
+          const ap = g.ap || [g.u[0] + 100, g.u[0] + 300];
+          const A0p = P([ap[0] + usx, XH - 46]), A1p = P([ap[1] + usx, XH - 46]);
+          if (L < 500) at = travel(A1, A0p, L / 500);
+          else if (L < 1200) at = [A0p[0] + (A1p[0] - A0p[0]) * seg(L, 600, 1200), A0p[1]];
+          else at = A1p;
+          beatHold = [[500, 1200]];
+        } else {
+          const AX = P(g.apex), AC = P(g.aCounter), from = [GB[0] + S2 / 2, GB[1]];
+          if (L < 600) at = travel(from, AX, L / 600);
+          else if (L < 1100) at = AX;
+          else if (L < 1700) at = travel(AX, AC, (L - 1100) / 600);
+          else at = AC;
+          beatHold = [[600, 700], [1700, 1800]];
+        }
+      }
       const holds = [[1000, 1900], [2800, 3700], [4750, 6200], [7000, 7900], [8650, 9800], [10600, 11500], [12400, 13300], [16000, 16900], [17350, 18250], [19000, 19700]];
-      const grabbing = holds.some(([a2, b2_]) => t >= a2 && t < b2_ + 100);
-      const p = Math.max(...holds.map(([a2, b2_]) => pressAt(t, a2, b2_)));
+      const tt = beatHold ? local : t, hl = beatHold || holds;
+      const grabbing = hl.some(([a2, b2_]) => tt >= a2 && tt < b2_ + 100);
+      const p = Math.max(...hl.map(([a2, b2_]) => pressAt(tt, a2, b2_)));
       grabHand.style.display = grabbing ? '' : 'none';
       pointHand.style.display = grabbing ? 'none' : '';
       hand.setAttribute('transform', `translate(${(at[0] - 27.5).toFixed(1)} ${(at[1] - 6.9).toFixed(1)})`);
@@ -233,6 +368,30 @@ export default function TypeFigure() {
       aRect.setAttribute('width', g.aW.toFixed(1)); aRect.setAttribute('height', (XH - g.tTop).toFixed(1));
       diag(aSelCut, [g.aX + aOff, XH], [g.aX + aOff + g.aW, g.tTop], aIn);
       aSel.setAttribute('opacity', (1 - aOut).toFixed(3));
+      // the anatomy
+      if (!g.parts) return;
+      gShift.setAttribute('transform', `translate(${gsx.toFixed(1)} 0)`);
+      uShift.setAttribute('transform', `translate(${usx.toFixed(1)} 0)`);
+      const lab = (k, wipe, op) => { labs[k].cut.setAttribute('width', (330 * wipe).toFixed(1)); labs[k].g.setAttribute('opacity', op.toFixed(3)); };
+      const fadeG = 1 - seg(t, 8700, 9200), fadeU = 1 - seg(t, 15200, 15700), fadeA = 1 - seg(t, 19800, 20200);
+      const bowlDraw = seg(tn, I1 + 700, I1 + 1500, (u) => u);
+      bowlEl.setAttribute('stroke-dashoffset', ((g.bowlLen || 0) * (1 - bowlDraw)).toFixed(1));
+      bowlEl.setAttribute('opacity', (bowlDraw > 0 ? fadeG : 0).toFixed(3));
+      cImgG.setAttribute('opacity', (0.55 * seg(tn, I1 + 1500, I1 + 1800) * fadeG).toFixed(3));
+      earEl.setAttribute('r', (46 * seg(tn, I1 + 2350, I1 + 2600, out3)).toFixed(1));
+      earEl.setAttribute('opacity', fadeG.toFixed(3));
+      lab('bowl', seg(tn, I1 + 1500, I1 + 1900), fadeG);
+      lab('ear', seg(tn, I1 + 2450, I1 + 2800), fadeG);
+      const apDraw = seg(tn, I2 + 600, I2 + 1200, (u) => u);
+      apEl.setAttribute('stroke-dashoffset', ((g.apLen || 0) * (1 - apDraw)).toFixed(1));
+      apEl.setAttribute('opacity', (apDraw > 0 ? fadeU : 0).toFixed(3));
+      lab('ap', seg(tn, I2 + 1200, I2 + 1600), fadeU);
+      const apexPop = seg(tn, I3 + 650, I3 + 900, out3);
+      apexEl.setAttribute('transform', `translate(${g.apex[0].toFixed(1)} ${g.apex[1].toFixed(1)}) scale(${apexPop.toFixed(3)})`);
+      apexEl.setAttribute('opacity', fadeA.toFixed(3));
+      lab('apex', seg(tn, I3 + 750, I3 + 1100), fadeA);
+      cImgA.setAttribute('opacity', (0.55 * seg(tn, I3 + 1750, I3 + 2050) * fadeA).toFixed(3));
+      lab('counter', seg(tn, I3 + 1850, I3 + 2250), fadeA);
       aLabel.setAttribute('transform', `translate(${(g.aX - 330 + aOff).toFixed(1)} ${(g.tTop - 8).toFixed(1)})`);
       aClip.setAttribute('width', (320 * seg(t, 13400, 13900)).toFixed(1));
       aLabel.setAttribute('opacity', (1 - aOut).toFixed(3));
@@ -253,6 +412,13 @@ export default function TypeFigure() {
     return () => { io.disconnect(); cancelAnimationFrame(raf); };
   }, []);
 
+  // a part's name, written in when its time comes (wiped through its clip)
+  const label = (k, text, bg) => (
+    <g data-lab={k} clipPath={`url(#tf-l-${k})`} opacity="0">
+      <rect width={44 + text.length * 19.5} height="81.8" rx="12" fill={bg} />
+      <text x="20.5" y="52.5" fontFamily="'Hedvig Letters Serif', Georgia, serif" fontSize="38.35" fill="#000">{text}</text>
+    </g>
+  );
   const word = (props) => (
     <text x="324" y={BASE} fontFamily="'Hedvig Letters Serif', Georgia, serif" fontSize={FS} letterSpacing={-0.04 * FS} {...props}>
       <tspan>Au</tspan><tspan data-tail="">g</tspan><tspan data-trl="">u</tspan><tspan data-trl="">s</tspan><tspan data-trl="">t</tspan>
@@ -270,6 +436,7 @@ export default function TypeFigure() {
         <pattern id="tf-vstripes" width="28" height="40" patternUnits="userSpaceOnUse"><rect width="13" height="40" fill="#F9A98F" /></pattern>
         <pattern id="tf-trdots" width="24" height="30" patternUnits="userSpaceOnUse"><circle cx="12" cy="15" r="4" fill="#F08BD3" /></pattern>
         <clipPath id="tf-xbar"><path d="M0 0Z" /></clipPath>
+        {['bowl', 'ear', 'ap', 'apex', 'counter'].map((k) => <clipPath key={k} id={`tf-l-${k}`}><rect x="-6" y="-6" width="0" height="96" /></clipPath>)}
         <clipPath id="tf-xrect"><rect x="164" y="414.3" width="204" height={BASE - 414.3} /></clipPath>
         <clipPath id="tf-drect"><rect width="0" height="0" /></clipPath>
         <clipPath id="tf-arect"><rect width="0" height="0" /></clipPath>
@@ -333,6 +500,22 @@ export default function TypeFigure() {
           <rect width="300" height="81.8" rx="12" fill="#FDB79F" />
           <text x="20.5" y="52.5" fontFamily="'Hedvig Letters Serif', Georgia, serif" fontSize="38.35"><tspan fill="#000">ascender</tspan><tspan x="196" fill="#B4521D" data-a="num">5px</tspan></text>
         </g>
+        {/* the anatomy: bowl, counters and ear of the g; aperture of the u; apex and counter of the A */}
+        <g data-gs="">
+          <image data-cimg="g" opacity="0" preserveAspectRatio="none" style={{ mixBlendMode: 'multiply' }} />
+          <ellipse data-bowl="" fill="none" stroke="#F08A24" strokeWidth="10" strokeLinecap="round" opacity="0" />
+          <circle data-ear="" r="0" fill="#E1C2FC" fillOpacity="0.45" stroke="#7D3FB0" strokeWidth="8" opacity="0" />
+          {label('bowl', 'bowl', '#FBD3A8')}
+          {label('ear', 'ear', '#D9B8FB')}
+        </g>
+        <g data-us="">
+          <path data-ap="" fill="none" stroke="#0379BE" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" opacity="0" />
+          {label('ap', 'aperture', '#96EDFE')}
+        </g>
+        <image data-cimg="A" opacity="0" preserveAspectRatio="none" style={{ mixBlendMode: 'multiply' }} />
+        <g data-apex="" opacity="0"><circle r="34" fill="#FEC2B5" fillOpacity="0.5" stroke="#E2431D" strokeWidth="8" /><circle r="8" fill="#E2431D" /></g>
+        {label('apex', 'apex', '#FEC2B5')}
+        {label('counter', 'counter', '#A8F0E6')}
         </g>
 
         {/* x-height */}
