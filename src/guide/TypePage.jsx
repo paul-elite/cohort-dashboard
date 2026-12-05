@@ -38,29 +38,36 @@ export default function TypePage({ slug = 'typography' }) {
             </span>
             <Roll alt="@elitethedev">Paul Elite</Roll>
           </a><span className="dt-date">{date}</span></span>
-          {intro && (
-            <section className="bk" aria-labelledby="bk-1">
-              <h2 id="bk-1" className="bk-h">{intro.chapter}</h2>
-              {intro.lead.map((p) => <p key={p.slice(0, 24)}>{p}</p>)}
-              <ul className="bk-kinds">
-                {intro.kinds.map((k) => (
-                  <li key={k.name} className="bk-kind">
-                    <span className="bk-art" aria-hidden="true">
-                      {k.font
-                        ? <span style={{ fontFamily: k.font, fontWeight: k.weight || 400, letterSpacing: k.spacing || 0 }}>{k.sample}</span>
-                        : <HugeiconsIcon icon={ICONS[k.icon][0]} size={30} color={ICONS[k.icon][1]} strokeWidth={1.6} />}
-                    </span>
-                    <div>
-                      <h3 className="bk-name">{k.name}</h3>
-                      <p className="bk-desc">{k.note}</p>
-                      <p className="bk-use"><strong>Use it for:</strong> {k.use}</p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-              <p className="bk-end">{intro.close}</p>
+          {intro && (intro.sections || [intro]).map((sec, n) => (
+            <section key={sec.chapter} className="bk" aria-labelledby={`bk-${n}`}>
+              <h2 id={`bk-${n}`} className="bk-h">{sec.chapter}</h2>
+              {(sec.lead || []).map((p) => <p key={p.slice(0, 32)}>{p}</p>)}
+              {sec.kinds && (
+                <ul className="bk-kinds">
+                  {sec.kinds.map((k) => {
+                    const wide = k.swatches || k.code || k.sample;
+                    return (
+                      <li key={k.name} className={'bk-kind' + (wide ? ' bk-wide' : '')}>
+                        <span className="bk-art" aria-hidden="true">
+                          {k.font && <span style={{ fontFamily: k.font, fontWeight: k.weight || 400, letterSpacing: k.spacing || 0 }}>{k.sample}</span>}
+                          {k.icon && <HugeiconsIcon icon={ICONS[k.icon][0]} size={30} color={ICONS[k.icon][1]} strokeWidth={1.6} />}
+                          {k.swatches && <span className="bk-swatches">{k.swatches.map((c, i) => <i key={i} style={{ background: c }} title={c} />)}</span>}
+                          {k.sample && typeof k.sample === 'object' && <span className="bk-sample" style={{ color: k.sample.fg, background: k.sample.bg }}>Aa <small>Read me on a sunny day</small></span>}
+                          {k.code && <code className="bk-code">{k.code}</code>}
+                        </span>
+                        <div>
+                          <h3 className="bk-name">{k.name}</h3>
+                          <p className="bk-desc">{k.note}</p>
+                          <p className="bk-use"><strong>{k.label || 'Use it for:'}</strong> {k.use}</p>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+              {sec.close && <p className="bk-end">{sec.close}</p>}
             </section>
-          )}
+          ))}
         </article>
       </div>
     </main>
