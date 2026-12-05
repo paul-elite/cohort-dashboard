@@ -359,7 +359,8 @@ export default function TypeFigure() {
       // fills across the whole word, rising with it (the user, 2026-12-05: "let the tracing of the x-height draw up the
       // blue we had")
       const up = seg(t, 1120, 1900);
-      blueCut.setAttribute('x', '-4000'); blueCut.setAttribute('width', '12000');
+      // only on the letters the hand measured, "Au": the rest of the word stays white (the user, 2026-12-05)
+      blueCut.setAttribute('x', '-4000'); blueCut.setAttribute('width', (4000 + g.g[0] - 8).toFixed(1));
       blueCut.setAttribute('y', (BASE - (BASE - XH) * up).toFixed(1)); blueCut.setAttribute('height', ((BASE - XH) * up + 2).toFixed(1));
       blue.setAttribute('opacity', (1 - seg(t, 18300, 18800)).toFixed(3));
       trClip.setAttribute('width', (320 * seg(t, 11600, 12100)).toFixed(1));
