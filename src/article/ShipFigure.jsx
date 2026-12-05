@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import {
   ChatFeedback01Icon, Search01Icon, Quiz03Icon, SquareArrowReload01Icon, Discount01Icon, CloudServerIcon, Rocket01Icon,
-  Analytics01Icon, UserGroupIcon, Bug01Icon, ChartLineData01Icon, CustomerSupportIcon, Target02Icon, Megaphone01Icon, RoadIcon,
+  Analytics01Icon, UserGroupIcon, Bug01Icon, ChartLineData01Icon, CustomerSupportIcon, Target02Icon, Megaphone01Icon, MapsIcon,
 } from '@hugeicons/core-free-icons';
 
 /* The "Product Life Cycle: Build What Ships" figure, live (the user, 2026-12-04: "lets animate the build products that
@@ -33,7 +33,7 @@ const WORDS = [
   ['ITERATING', SquareArrowReload01Icon, 'green'], ['PRICING', Discount01Icon, 'lime'], ['CI/CD', CloudServerIcon, 'orange'],
   ['LAUNCH', Rocket01Icon, 'orange'], ['ANALYTICS', Analytics01Icon, 'blue'], ['USERS', UserGroupIcon, 'purple'],
   ['BUGS', Bug01Icon, 'pink'], ['METRICS', ChartLineData01Icon, 'green'], ['SUPPORT', CustomerSupportIcon, 'blue'],
-  ['GOALS', Target02Icon, 'lime'], ['MARKETING', Megaphone01Icon, 'pink'], ['ROADMAP', RoadIcon, 'orange'],
+  ['GOALS', Target02Icon, 'lime'], ['MARKETING', Megaphone01Icon, 'pink'], ['ROADMAP', MapsIcon, 'orange'],
 ];
 // as drawn in Figma, for reduced motion: [slot, word]
 const DRAWN = [[slotAt(1025.1, 875.5), 0], [slotAt(1259.06, -12), 2], [slotAt(1493.03, 1500.2), 3], [slotAt(1726.99, 489.2), 4], [slotAt(1960.96, 1500.2), 5]];

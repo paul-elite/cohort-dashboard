@@ -3,6 +3,12 @@ import { Roll, Words } from '../article/Article.jsx';
 import './guide.css';
 import '../article/article.css';
 import SiteTop from '../article/SiteTop.jsx';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { Message01Icon, Image01Icon, Video01Icon, Mic01Icon, SourceCodeIcon } from '@hugeicons/core-free-icons';
+import { INTROS } from './intros.js';
+
+// the AI kinds' icons, in the topic icons' colours
+const ICONS = { chat: [Message01Icon, '#0379BE'], image: [Image01Icon, '#93245D'], video: [Video01Icon, '#F38830'], voice: [Mic01Icon, '#3E8E60'], code: [SourceCodeIcon, '#7D3FB0'] };
 
 /* A handbook emptied to its title (the user, 2026-12-04: "take out everything in the direction type page", then
    "do the same for the other one, the ai one"). Only the title is left, set like the homepage's: the display title
@@ -17,6 +23,7 @@ export const EMPTIED = {
 
 export default function TypePage({ slug = 'typography' }) {
   const { title, date } = EMPTIED[slug];
+  const intro = INTROS[slug];
   useEffect(() => { document.title = `${title} · Design Tales`; }, [title]);
   return (
     <main className="ar dt">
@@ -31,6 +38,29 @@ export default function TypePage({ slug = 'typography' }) {
             </span>
             <Roll alt="@elitethedev">Paul Elite</Roll>
           </a><span className="dt-date">{date}</span></span>
+          {intro && (
+            <section className="bk" aria-labelledby="bk-1">
+              <h2 id="bk-1" className="bk-h">{intro.chapter}</h2>
+              {intro.lead.map((p) => <p key={p.slice(0, 24)}>{p}</p>)}
+              <ul className="bk-kinds">
+                {intro.kinds.map((k) => (
+                  <li key={k.name} className="bk-kind">
+                    <span className="bk-art" aria-hidden="true">
+                      {k.font
+                        ? <span style={{ fontFamily: k.font, fontWeight: k.weight || 400, letterSpacing: k.spacing || 0 }}>{k.sample}</span>
+                        : <HugeiconsIcon icon={ICONS[k.icon][0]} size={30} color={ICONS[k.icon][1]} strokeWidth={1.6} />}
+                    </span>
+                    <div>
+                      <h3 className="bk-name">{k.name}</h3>
+                      <p className="bk-desc">{k.note}</p>
+                      <p className="bk-use"><strong>Use it for:</strong> {k.use}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+              <p className="bk-end">{intro.close}</p>
+            </section>
+          )}
         </article>
       </div>
     </main>

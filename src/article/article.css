@@ -848,3 +848,16 @@ html[data-tone="neutral"] .sh-tile { background: var(--grain-d) 0 0 / 128px 128p
   clip-path: polygon(0 0, 100% 0, 100% 12.13%, 12.875% 12.13%, 12.875% 100%, 0 100%); }
 /* the Design Better with AI figure (TypeFigure.jsx): one SVG in the Figma frame's units */
 .dt-fig svg.tf { display: block; width: 100%; height: auto; border-radius: 18px; box-shadow: 0 0 0 1px rgba(130, 100, 20, .12); }
+/* the books' opening chapter (TypePage + guide/intros.js): a short read, then one card per kind */
+.bk { margin-top: 3.2em; }
+.ar-article .bk-h { margin: 0 0 .8em; font-family: 'Hedvig Letters Serif', Georgia, serif; font-weight: 400; font-size: 1.6em; line-height: 1.15; letter-spacing: -0.01em; color: var(--dark); }
+.ar-article ul.bk-kinds { list-style: none; margin: 2em 0; padding: 0; display: grid; gap: 12px; }
+.ar-article ul.bk-kinds > li { margin: 0; padding-left: 0; }
+.ar-article ul.bk-kinds > li::before { content: none; display: none; }
+.ar-article ul.bk-kinds > li.bk-kind { display: grid; grid-template-columns: 76px 1fr; gap: 18px; align-items: start; padding: 18px; border-radius: 14px; background: var(--card); }
+.bk-art { width: 76px; height: 76px; border-radius: 10px; display: grid; place-items: center; background: var(--a); color: var(--dark); font-size: 40px; line-height: 1; }
+.ar-article .bk-name { margin: 2px 0 .3em; font-size: 1.05em; font-weight: 600; color: var(--dark); }
+.ar-article .bk-kind p { margin: 0 0 .45em; font-size: 1em; line-height: 1.55; }
+.ar-article .bk-kind p:last-child { margin-bottom: 0; }
+.bk-use strong { color: var(--dark); font-weight: 600; }
+@media (max-width: 520px) { .ar-article ul.bk-kinds > li.bk-kind { grid-template-columns: 56px 1fr; gap: 14px; padding: 14px; } .bk-art { width: 56px; height: 56px; font-size: 30px; } }
