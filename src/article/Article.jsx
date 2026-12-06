@@ -74,7 +74,7 @@ function Resources() {
         {files.map((f) => (
           <li key={f.id}>
             <a className="dt-fm-tile" href={f.href || '#'}>
-              <span className="dt-fm-art"><img src={artOf(f)} width="100" height="139" alt="" /></span>
+              <span className="dt-fm-art"><img src={artOf(f)} width="150" height="209" alt="" /></span>
               <span className="dt-fm-name">{f.name}</span>
               <span className="dt-fm-meta">{relativeTime(f.added_at)}</span>
             </a>

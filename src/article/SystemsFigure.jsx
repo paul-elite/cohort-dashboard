@@ -6,7 +6,9 @@ import React, { useEffect, useRef, useState } from 'react';
    "the hand cursor should just move and show sizes and design system details of the component already there, cursor
    should move in dips and with easings to match": two cursors, always labelled "Agent" and "Human", take turns while the other glides along to watch (never parked): a pink Agent arrow and a human one (an arrow that turns into a hand where it points; "lets have two cursors, agent and human, use the hand when you need to"), travelling between the components on a gently dipping curve,
    eased in and out ("the dip is too much, reduce it by half"); where it stops, a Figma-style selection lands on that
-   component and its specs show (sizes, spacing, type tokens). The tour ends on the frame as drawn in Figma (the third
+   component and its specs show (sizes, spacing, type tokens). Only the selected component shows anything: its own
+   size, padding, gap and radius, never its children's or its parent's, even inside the same auto layout (the user,
+   2026-12-05); the list frame is plain until it is the one selected. The tour ends on the frame as drawn in Figma (the third
    row selected, 64PX / 16PX / TEXT-SM / 80PX X 64PX) and goes round again.
    It plays like a video: hidden from screen readers, deaf to the pointer, paused off screen, and still on the Figma
    state with reduced motion. */
@@ -17,17 +19,17 @@ const SIDE = [[527, 210], [724, 210], [822, 252], [987, 210], [1085, 210]];
 // each stop: where the hand points, the selection's box (stage units), and the specs to show [text, x, y, kind]
 const STOPS = [
   { who: 'agent', ink: 'title', hand: [1060, 500], box: [786, 446, 348, 70], chips: [['TEXT-2XL · BOLD', 790, 540, 'blue'], ['32PX', 815, 576, 'pink']] },
-  { who: 'human', hand: [1110, 806], box: [750, 724, 850, 138], chips: [['64PX', 724, 793, 'pink'], ['16PX', 896, 793, 'pink'], ['TEXT-LG', 1000, 840, 'blue'], ['850PX X 138PX', 1080, 888, 'pink']] },
-  { who: 'human', ink: 'admin', hand: [440, 668], box: [256, 622, 230, 68], chips: [['12PX', 300, 600, 'pink'], ['ICON 24PX', 236, 716, 'pink'], ['TEXT-BASE', 392, 716, 'blue']] },
-  { who: 'agent', hand: [1180, 310], box: [790, 265, 810, 63], chips: [['RADIUS 12PX', 800, 356, 'pink'], ['TEXT-SM', 990, 356, 'blue']] },
-  { who: 'agent', hand: [1420, 1250], box: [750, 423, 850, 889], chips: [['600PX X 480PX', 1414, 1363, 'pink'], ['32PX', 815, 546, 'pink']] },
+  { who: 'human', hand: [1110, 806], box: [750, 724, 850, 138], chips: [['64PX', 724, 793, 'pink'], ['16PX', 896, 793, 'pink'], ['850PX X 138PX', 1080, 888, 'pink']] },
+  { who: 'human', ink: 'admin', hand: [440, 668], box: [256, 622, 230, 68], chips: [['GAP 12PX', 256, 716, 'pink'], ['230PX X 68PX', 400, 716, 'pink']] },
+  { who: 'agent', hand: [1180, 310], box: [790, 265, 810, 63], chips: [['RADIUS 12PX', 800, 356, 'pink'], ['810PX X 63PX', 990, 356, 'pink']] },
+  { who: 'agent', hand: [1420, 1250], box: [750, 423, 850, 889], chips: [['850PX X 889PX', 1360, 1340, 'pink'], ['PADDING 32PX', 790, 1340, 'pink']] },
   // the sidebar is a component too (the user, 2026-12-05: "even the sidebar component on the design system shot
   // should be clickable"): the panel, its section label, and an item in each section
   { who: 'human', hand: [640, 1290], box: [207, 371, 517, 1121], chips: [['SURFACE-2', 236, 398, 'blue'], ['517PX', 392, 398, 'pink']] },
   { who: 'agent', ink: 'recents', hand: [356, 482], box: [250, 445, 130, 50], chips: [] },
-  { who: 'human', hand: [540, 560], box: [251, 515, 317, 82], chips: [['ICON 58PX', 251, 625, 'pink'], ['GAP 25PX', 420, 625, 'pink']] },
-  { who: 'agent', hand: [540, 1020], box: [251, 975, 317, 82], chips: [['RADIUS 10PX', 251, 1085, 'blue'], ['58PX', 450, 1085, 'pink']] },
-  { who: 'human', hand: [1000, 946], box: [750, 868, 850, 131], band: true, chips: [['64PX', 724, 929, 'pink'], ['16PX', 896, 929, 'pink'], ['TEXT-SM', 1048, 966, 'blue'], ['80PX X 64PX', 782, 1017, 'pink']] },
+  { who: 'human', hand: [540, 560], box: [251, 515, 317, 82], chips: [['GAP 25PX', 251, 625, 'pink'], ['317PX X 82PX', 400, 625, 'pink']] },
+  { who: 'agent', hand: [540, 1020], box: [251, 975, 317, 82], chips: [['RADIUS 10PX', 251, 1085, 'pink'], ['317PX X 82PX', 450, 1085, 'pink']] },
+  { who: 'human', hand: [1000, 946], box: [750, 868, 850, 131], band: true, chips: [['64PX', 724, 929, 'pink'], ['16PX', 896, 929, 'pink'], ['850PX X 131PX', 782, 1017, 'pink']] },
 ];
 // each cursor's colour, from the logo (2026-12-04): the human's selections and specs in green, the agent's in pink
 const INK = { human: '#00AC3A', agent: '#FF4D8C' };
@@ -80,7 +82,7 @@ function inkOf(el, stageEl, scale) {
 function chipsFor(ink, [x, y, w, h]) {
   if (ink === 'title') return [['TEXT-2XL · BOLD', x, y + h + 26, 'blue'], ['32PX', x + 24, y + h + 62, 'pink']];
   if (ink === 'recents') return [['TEXT-SM · MUTED', x, y + h + 26, 'blue']];
-  return [['12PX', x + 72, y - 24, 'pink'], ['ICON 24PX', x - 8, y + h + 26, 'pink'], ['TEXT-BASE', x + 150, y + h + 26, 'blue']];
+  return [['GAP 12PX', x, y + h + 26, 'pink'], [`${Math.round(w)}PX X ${Math.round(h)}PX`, x + 140, y + h + 26, 'pink']];
 }
 
 const easeInOut = (u) => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2);
@@ -180,7 +182,6 @@ export default function SystemsFigure() {
     const mbox = base.ink && measured[base.ink];
     return { who, key: sel[who], ...(mbox ? { ...base, box: mbox, chips: chipsFor(base.ink, mbox) } : base), ink: INK[who] };
   });
-  const band = views.find((v) => v.band);
   return (
     <div className="sf" ref={box} role="img" aria-label="The Admin Staff screen with a design-system inspector: two cursors, a human and an agent, wander on their own between the title, the rows, the sidebar, the address bar and the frame, and each component shows its sizes, spacing and type tokens.">
       <div className="sf-stage" aria-hidden="true">
@@ -202,15 +203,13 @@ export default function SystemsFigure() {
               {ROWS.map((ry, i) => (
                 <div key={ry} className={'sf-row' + (i === 1 ? ' on' : '')} style={{ top: ry - 423 - 49 }}>
                   <span className="sf-av" style={{ background: i === 1 ? '#FBC90A' : '#F6D9E4' }}><b>OF</b></span>
-                  <span className="sf-cell sf-name"><i className={i === 2 && band ? 'sel' : ''} style={i === 2 && band ? { '--ink': band.ink } : undefined} /><b>Osa Fuego</b></span>
+                  <span className="sf-cell sf-name"><i /><b>Osa Fuego</b></span>
                   <span className="sf-cell sf-type"><i /><b>Refund</b></span>
                 </div>
               ))}
             </div>
           </div>
         </div>
-        {/* the frame's own selection, always there, as in Figma */}
-        <div className="sf-fsel"><i style={{ left: -8, top: -8 }} /><i style={{ left: -8, top: 881 }} /></div>
         {/* the inspectors: each cursor's own selection on the component under it, and its specs */}
         {views.map(({ who, key, box: [bx, by, bw, bh], band: isBand, chips, ink }) => (
           <React.Fragment key={who}>
