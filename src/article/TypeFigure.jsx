@@ -6,7 +6,7 @@ import React, { useEffect, useRef } from 'react';
    toolbars) shows through unchanged:
      - "August" in Hedvig Letters Serif on the frame's guides (cap line, x-height, baseline), white with a beige outline,
        blue inside the x-height band;
-     - the x-height marker: the striped green bar rises from the baseline to the x-height line, its stripes drifting,
+     - the x-height marker: the solid green bar rises from the baseline to the x-height line, its stripes drifting,
        and its label slides in, counting up to 14px;
      - the kerning marker: its two brackets draw in from top and bottom, the yellow box opens between u and g, and the
        letters after it close up as the value counts to -0.4px;
@@ -361,8 +361,9 @@ export default function TypeFigure() {
       const up = seg(t, 1120, 1900);
       // "August" is one text element: the fill selects the whole word, never "Au" apart from "gust" (the user, 2026-12-05)
       blueCut.setAttribute('x', '-4000'); blueCut.setAttribute('width', '12000');
-      blueCut.setAttribute('y', (BASE - (BASE - XH) * up).toFixed(1)); blueCut.setAttribute('height', ((BASE - XH) * up + 2).toFixed(1));
-      blue.setAttribute('opacity', (1 - seg(t, 18300, 18800)).toFixed(3));
+      // the block rises from the foot of the letters to their top as the bar goes from baseline to x-height
+      blueCut.setAttribute('y', (FOOT - FOOT * up).toFixed(1)); blueCut.setAttribute('height', (FOOT * up + 2).toFixed(1));
+      blue.setAttribute('opacity', (1 - gone).toFixed(3));          // and goes with the x-height marker
       trClip.setAttribute('width', (320 * seg(t, 11600, 12100)).toFixed(1));
       trLabel.setAttribute('opacity', (1 - trOut).toFixed(3));
       // ascender: dragged up from the x-height to the top of the t
@@ -433,7 +434,7 @@ export default function TypeFigure() {
     <svg ref={ref} className="tf" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="A hand marks up the word August: the x-height at 14px, the kerning between u and g tightened by 0.4px, then it scrolls the word along and marks the descender of the g, the tracking across u-s-t and the ascender of the t.">
       <defs>
         <clipPath id="tf-blue"><rect x="0" y="0" width="0" height="2000" /></clipPath>
-        <clipPath id="tf-band"><rect x="-4000" y={XH + 1} width="12000" height={BASE - XH - 1} /></clipPath>
+        <clipPath id="tf-band"><rect x="-4000" y="0" width="12000" height="2000" /></clipPath>
         <clipPath id="tf-dclip"><rect width="0" height="96" /></clipPath>
         <clipPath id="tf-trclip"><rect width="0" height="96" /></clipPath>
         <clipPath id="tf-aclip"><rect width="0" height="96" /></clipPath>
@@ -472,11 +473,13 @@ export default function TypeFigure() {
             2026-12-05: "by default the entire August is white, it's the drawing of the tracking that makes it blue") */}
         {/* the x-height band in the letters, in the x-height marker's own striped green (the user, 2026-12-05: "let the
             tracing colour carry the colour of the fill pattern") */}
-        <g clipPath="url(#tf-band)" data-blue=""><g clipPath="url(#tf-blue)">{word({ fill: '#B4F0CF' })}{word({ fill: 'url(#tf-lstripes)' })}</g></g>
+        {/* a solid block in the marker's green, masked in the whole of every letter, not striped and not just the band
+            (the user, 2026-12-05) */}
+        <g clipPath="url(#tf-band)" data-blue=""><g clipPath="url(#tf-blue)">{word({ fill: '#5FD394' })}</g></g>
 
         {/* descender (placed once the font is measured) */}
         <g data-d="bar" clipPath="url(#tf-dbar)" style={{ mixBlendMode: 'multiply' }}>
-          <rect fill="#E1C2FC" fillOpacity="0.6" /><rect fill="url(#tf-hstripes)" />
+          <rect fill="#E1C2FC" />
           {/* the part of the letters under it, selected in the marker's colour */}
           <g clipPath="url(#tf-drect)">{word({ fill: '#9B6BE0' })}</g>
         </g>
@@ -490,7 +493,6 @@ export default function TypeFigure() {
         {[0, 1, 2].map((i) => (
           <g key={i} data-tr="pair" style={{ mixBlendMode: 'multiply' }}>
             <rect y={XH} width="60" height={BASE - XH} fill="#FBCBFE" />
-            <rect y={XH} width="60" height={BASE - XH} fill="url(#tf-trdots)" />
             <rect y={XH} width="60" height={BASE - XH} fill="none" stroke="#E85AA8" strokeWidth="3" />
             <g clipPath={`url(#tf-p${i})`}>{word({ fill: '#E05AAE' })}</g>
           </g>
@@ -501,7 +503,7 @@ export default function TypeFigure() {
         </g>
         {/* ascender */}
         <g data-a="bar" clipPath="url(#tf-abar)" style={{ mixBlendMode: 'multiply' }}>
-          <rect fill="#FEC2B5" fillOpacity="0.6" /><rect fill="url(#tf-vstripes)" />
+          <rect fill="#FEC2B5" />
         </g>
         <g data-a="sel" clipPath="url(#tf-asel)" style={{ mixBlendMode: 'multiply' }}><g clipPath="url(#tf-arect)">{word({ fill: '#EE7B4F' })}</g></g>
         <g data-a="label" clipPath="url(#tf-aclip)" opacity="0">
@@ -528,8 +530,7 @@ export default function TypeFigure() {
 
         {/* x-height */}
         <g data-x="bar" clipPath="url(#tf-xbar)" style={{ mixBlendMode: 'multiply' }}>
-          <rect x="164" y="414.3" width="204" height={BASE - 414.3} fill="#A7F1CB" fillOpacity="0.55" />
-          <rect x="164" y="414.3" width="204" height={BASE - 414.3} fill="url(#tf-stripes)" />
+          <rect x="164" y="414.3" width="204" height={BASE - 414.3} fill="#A7F1CB" />
           {/* the part of the letters under it, selected in the marker's colour */}
           <g clipPath="url(#tf-xrect)">{word({ fill: '#3FBF7F' })}</g>
         </g>
@@ -541,7 +542,6 @@ export default function TypeFigure() {
         {/* kerning */}
         <g data-k="box" style={{ mixBlendMode: 'multiply' }}>
           <rect x="1556" y="416" width="208" height="560" fill="#FEED9A" />
-          <rect x="1556" y="416" width="208" height="560" fill="url(#tf-kdots)" />
           <rect x="1554.5" y="414.5" width="211" height="563" fill="none" stroke="#FDC705" strokeWidth="3" />
         </g>
         <g data-k="sel" clipPath="url(#tf-krect)" style={{ mixBlendMode: 'multiply' }}>{word({ fill: '#E8B400' })}</g>
