@@ -85,8 +85,8 @@ export default function TypeFigure() {
     const trPairs = [...svg.querySelectorAll('[data-tr="pair"]')], trLabel = q('[data-tr="label"]'), trClip = q('#tf-trclip rect');
     const dRect = q('#tf-drect rect'), aRect = q('#tf-arect rect'), aSelCut = q('#tf-asel path'), aSel = q('[data-a="sel"]'), kRect = q('#tf-krect rect');
     const pRects = [0, 1, 2].map((i) => q(`#tf-p${i} rect`));
-    const dBand = q('#tf-dband rect'), tBand = q('#tf-tband rect'), aBand = q('#tf-aband rect');
-    const dBandG = q('[data-band="d"]'), tBandG = q('[data-band="t"]'), aBandG = q('[data-band="a"]');
+    const dBand = q('#tf-dband rect'), aBand = q('#tf-aband rect');
+    const dBandG = q('[data-band="d"]'), aBandG = q('[data-band="a"]');
     // the anatomy act (the user, 2026-12-05: "lets have more stuff like aperture, bowls, counters"): parts found on the
     // letters themselves
     const gShift = q('[data-gs]'), uShift = q('[data-us]'), cImgA = q('[data-cimg="A"]'), cImgG = q('[data-cimg="g"]');
@@ -345,8 +345,9 @@ export default function TypeFigure() {
       // and height according to the tracking"); the hand's last pull at the end of the loop closes it again
       const track = trIn * (1 - reopen), w = TRACK * track;
       for (const s2 of spreads) s2.setAttribute('dx', w.toFixed(2));
-      const boxH = (BASE - XH) * track, boxY = (XH + BASE) / 2 - boxH / 2;
-      tBand.setAttribute('y', boxY.toFixed(1)); tBand.setAttribute('height', boxH.toFixed(1)); tBandG.setAttribute('opacity', (1 - trOut).toFixed(3));
+      // opening works like closing: each gap's box is always the full x-height band and only widens as the hand pulls
+      // the letters apart, the way the kerning box narrows as they close (the user, 2026-12-05)
+      const boxH = BASE - XH, boxY = XH;
       trPairs.forEach((el, i) => {
         for (const r of el.querySelectorAll('rect')) {
           r.setAttribute('x', (g.pairs[i] + i * w).toFixed(1)); r.setAttribute('width', w.toFixed(1));
@@ -441,7 +442,6 @@ export default function TypeFigure() {
       <defs>
         <clipPath id="tf-blue"><rect x="0" y="0" width="0" height="2000" /></clipPath>
         <clipPath id="tf-dband"><rect x="-4000" y={BASE} width="12000" height="0" /></clipPath>
-        <clipPath id="tf-tband"><rect x="-4000" y={XH} width="12000" height="0" /></clipPath>
         <clipPath id="tf-aband"><rect x="-4000" y={XH} width="12000" height="0" /></clipPath>
         <clipPath id="tf-band"><rect x="-4000" y={XH + 1} width="12000" height={BASE - XH - 1} /></clipPath>
         <clipPath id="tf-dclip"><rect width="0" height="96" /></clipPath>
@@ -486,10 +486,8 @@ export default function TypeFigure() {
             (the user, 2026-12-05: solid, not striped; "x-height shouldn't occupy all the text, just the x-height") */}
         <g clipPath="url(#tf-band)" data-blue=""><g clipPath="url(#tf-blue)">{word({ fill: '#5FD394' })}</g></g>
         {/* the other markers the same way: each one's colour across the whole word, only in its own area (the user,
-            2026-12-05): the descender below the baseline, the tracking between x-height and baseline, the ascender
-            above the x-height */}
+            2026-12-05): the descender below the baseline, the ascender above the x-height; tracking keeps to its gaps */}
         <g data-band="d" clipPath="url(#tf-dband)" opacity="0">{word({ fill: '#9B6BE0' })}</g>
-        <g data-band="t" clipPath="url(#tf-tband)" opacity="0">{word({ fill: '#E05AAE' })}</g>
         <g data-band="a" clipPath="url(#tf-aband)" opacity="0">{word({ fill: '#EE7B4F' })}</g>
 
         {/* descender (placed once the font is measured) */}
