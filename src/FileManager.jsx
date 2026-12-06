@@ -11,7 +11,7 @@ import { COHORT } from './data.js';
 
 // a file can have its own cover, named after its id (public/icons/cover-<id>.svg); the rest use their kind's art
 const COVERS = new Set(['directing-type', 'ai-literacy', 'color', 'motion']);
-const artOf = (f) => (COVERS.has(f.id) ? `/icons/cover-${f.id}.svg?v=5` : ART[f.icon] || ART.zip);
+const artOf = (f) => (COVERS.has(f.id) ? `/icons/cover-${f.id}.svg?v=6` : ART[f.icon] || ART.zip);
 const ART = { recording: '/icons/recording.svg', font: '/icons/font.svg', audio: '/icons/audio.svg', zip: '/icons/zip.svg', book: '/icons/book.svg' };
 const KINDS = [['all', 'All kinds'], ['recording', 'Videos'], ['font', 'Fonts'], ['audio', 'Audio'], ['zip', 'Archives'], ['book', 'Books']];
 const SORTS = { name: 'Name', kind: 'Kind', added: 'Date added' };
