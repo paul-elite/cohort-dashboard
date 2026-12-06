@@ -134,7 +134,8 @@ export default function TypeFigure() {
       // the word travels the whole way across in two drags (the user, 2026-12-05: "the entire august should not just
       // scroll a little"): first until the g is whole at the left, then on until A, u and g have gone and "ust" fills
       // the frame
-      G.S1 = Math.max(0, G.g[0] - 150);
+      // the first drag stops with the s just cropped at the right edge (the user, 2026-12-05), not the t
+      G.S1 = Math.max(0, G.s[0] + G.s[1] * 0.8 - W);
       G.S2 = Math.max(G.S1, G.u[0] - 150);
       G.dX = G.g[0] + G.g[1] * 0.18; G.dW = G.g[1] * 0.64; G.dH = Math.min(gBot, FOOT - 6) - BASE;
       G.pairs = [G.u[0], G.s[0], G.t[0]];               // the gaps g|u, u|s, s|t
@@ -357,13 +358,15 @@ export default function TypeFigure() {
       // kerning: brackets and box come up while the hand travels; the hand pulls the handle and the letters close up
       const br = seg(t, 2100, 2600, out3) * (1 - kOut);
       const brBack = seg(t, 18600, 18950, out3) * (1 - seg(t, 19800, 20200));   // the handle, back for the hand to pull
-      kTop.setAttribute('transform', `translate(0 212) scale(1 ${br.toFixed(4)}) translate(0 -212)`);
+      // the reopening at the end shows everything the first kerning did: both handles, the patterned box, the
+      // selection and the label counting back to 0 (the user, 2026-12-05)
+      kTop.setAttribute('transform', `translate(0 212) scale(1 ${Math.max(br, brBack).toFixed(4)}) translate(0 -212)`);
       kBot.setAttribute('transform', `translate(${(-KERN * close).toFixed(2)} 1168) scale(1 ${Math.max(br, brBack).toFixed(4)}) translate(0 -1168)`);
-      const box = seg(t, 2400, 2900, out3) * (1 - kOut);
+      const box = Math.max(seg(t, 2400, 2900, out3) * (1 - kOut), brBack);
       kBox.setAttribute('transform', `translate(1556 0) scale(${box.toFixed(4)} 1) translate(-1556 0)`);
       kRect.setAttribute('width', (208 * box).toFixed(1));
       for (const s2 of tails) s2.setAttribute('dx', (-KERN * close).toFixed(2));
-      const kl = seg(t, 3750, 4250, out3) * (1 - kOut);
+      const kl = Math.max(seg(t, 3750, 4250, out3) * (1 - kOut), brBack);
       kLabel.setAttribute('opacity', kl.toFixed(3));
       kLabel.setAttribute('transform', `translate(0 ${(20 * (1 - kl)).toFixed(1)})`);
       kNum.textContent = `${(-0.4 * close).toFixed(1).replace('-0.0', '0.0')}px`;
