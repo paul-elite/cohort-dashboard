@@ -208,6 +208,9 @@ export default function Article() {
           <h2 id="scope">Scope of work</h2>
           <p className="dt-balance">The programme covers these six topics. There is a more detailed table of contents on <a href="/timeline">the cohort timeline</a>.</p>
           <ol className="dt-toc">{TOPICS.map((t) => <li key={t.id}><a href={'#' + t.id} style={{ '--tu': TOPIC_INK[TOPICS.indexOf(t)] }}><span className="dt-toc-ico" aria-hidden="true"><img className="ico-l" src={`/article/icons/topic-${TOPICS.indexOf(t) + 1}.svg?v=10`} width="16" height="16" alt="" /><img className="ico-d" src={`/article/icons/topic-${TOPICS.indexOf(t) + 1}-dark.svg?v=7`} width="16" height="16" alt="" /></span><span className="dt-toc-t">{t.name}</span></a></li>)}</ol>
+          {/* the six topic figures as one reel (the user, 2026-12-06): each recorded from this page at 2x, sped up 1.3x and
+              joined with short crossfades (public/article/topics.mp4) */}
+          <figure className="dt-fig dt-reel"><video src="/article/topics.mp4?v=1" poster="/article/topics-poster.jpg?v=1" width="1352" height="1260" autoPlay={!window.matchMedia("(prefers-reduced-motion: reduce)").matches} muted loop playsInline preload="metadata" aria-label="The six topics, one after another: prompt engineering, design systems, shipping, AI literacy, motion and type" /></figure>
 
           {TOPICS.map(({ id, name, img, body }, i) => (
             <section key={id} id={id} className="dt-topic">

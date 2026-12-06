@@ -883,3 +883,7 @@ html[data-tone="neutral"] .sh-tile { background: var(--grain-d) 0 0 / 128px 128p
 .ar-article .bk-sample, .ar-article .bk-code { width: 100%; box-sizing: border-box; }
 /* the Human cursor's tag in sans serif (the user, 2026-12-05); Agent keeps the serif */
 .sf-human span { font: 400 24px/30px 'Hedvig Letters Sans', Inter, sans-serif !important; }
+
+/* the six-topic reel under the scope list (2026-12-06) */
+.dt-fig.dt-reel video { display: block; width: 100%; height: auto; border-radius: 18px; box-shadow: 0 0 0 1px rgba(130, 100, 20, .12); background: #F8F1E3; }
+html[data-tone="neutral"] .dt-fig.dt-reel video { box-shadow: 0 0 0 1px rgba(240, 220, 170, .14); }
