@@ -458,7 +458,7 @@
 /* a book resting on the page: a soft shadow pooled under the bottom edge (the user, 2026-12-05) */
 .dt-fm-art { position: relative; }
 .dt-fm-art::after { content: ''; position: absolute; left: 8%; right: 4%; bottom: -7px; height: 14px; z-index: -1; border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(40, 30, 15, .28), rgba(40, 30, 15, 0)); filter: blur(2px); }
+  background: radial-gradient(closest-side, rgba(120, 108, 70, .2), rgba(120, 108, 70, 0)); filter: blur(2px); }  /* lighter, yellow-grey (the user, 2026-12-05) */
 html[data-tone="neutral"] .dt-fm-art::after { background: radial-gradient(closest-side, rgba(0, 0, 0, .7), rgba(0, 0, 0, 0)); }
 .dt-fm-art img { display: block; width: 150px; height: 209px; }  /* 1.5x (the user, 2026-12-05) */
 .ar-article .dt-fm-name { max-width: 100%; margin-top: 6px; padding: 1px 6px; font-size: 14px; line-height: 18px; letter-spacing: normal; color: #2E3238; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
