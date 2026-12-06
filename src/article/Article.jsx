@@ -59,7 +59,7 @@ const TOPICS = [
    Add or remove a file in Admin and it changes in both places. */
 const COVERS = new Set(['directing-type', 'ai-literacy', 'color', 'motion']);
 const ART = { recording: '/icons/recording.svg', font: '/icons/font.svg', audio: '/icons/audio.svg', zip: '/icons/zip.svg', book: '/icons/book.svg' };
-const artOf = (f) => (COVERS.has(f.id) ? `/icons/cover-${f.id}.svg?v=6` : ART[f.icon] || ART.zip);
+const artOf = (f) => (COVERS.has(f.id) ? `/icons/cover-${f.id}.svg?v=7` : ART[f.icon] || ART.zip);
 function Resources() {
   const [files, setFiles] = useState(null);
   useEffect(() => {
@@ -207,7 +207,7 @@ export default function Article() {
 
           <h2 id="scope">Scope of work</h2>
           <p className="dt-balance">The programme covers these six topics. There is a more detailed table of contents on <a href="/timeline">the cohort timeline</a>.</p>
-          <ol className="dt-toc">{TOPICS.map((t) => <li key={t.id}><a href={'#' + t.id} style={{ '--tu': TOPIC_INK[TOPICS.indexOf(t)] }}><span className="dt-toc-ico" aria-hidden="true"><img className="ico-l" src={`/article/icons/topic-${TOPICS.indexOf(t) + 1}.svg?v=6`} width="16" height="16" alt="" /><img className="ico-d" src={`/article/icons/topic-${TOPICS.indexOf(t) + 1}-dark.svg?v=7`} width="16" height="16" alt="" /></span><span className="dt-toc-t">{t.name}</span></a></li>)}</ol>
+          <ol className="dt-toc">{TOPICS.map((t) => <li key={t.id}><a href={'#' + t.id} style={{ '--tu': TOPIC_INK[TOPICS.indexOf(t)] }}><span className="dt-toc-ico" aria-hidden="true"><img className="ico-l" src={`/article/icons/topic-${TOPICS.indexOf(t) + 1}.svg?v=7`} width="16" height="16" alt="" /><img className="ico-d" src={`/article/icons/topic-${TOPICS.indexOf(t) + 1}-dark.svg?v=7`} width="16" height="16" alt="" /></span><span className="dt-toc-t">{t.name}</span></a></li>)}</ol>
 
           {TOPICS.map(({ id, name, img, body }, i) => (
             <section key={id} id={id} className="dt-topic">
