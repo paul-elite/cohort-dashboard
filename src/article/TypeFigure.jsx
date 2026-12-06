@@ -35,7 +35,7 @@ const seg = (t, a, b, e = inOut) => e(clamp((t - a) / (b - a)));
 // One letter drawn alone on a canvas, to find its parts: ink, enclosed counters (whatever a flood fill from the edge
 // can't reach), and a map back to word units. penX is where the letter's pen sits in the word.
 const GK = 0.5;
-function glyphInfo(ch, penX, rgb = [40, 190, 176]) {
+function glyphInfo(ch, penX, rgb = [40, 190, 176], hatch = null) {
   const c = document.createElement('canvas'), x = c.getContext('2d');
   x.font = `${FS * GK}px 'Hedvig Letters Serif'`;
   const m = x.measureText(ch), pad = 24;
@@ -65,7 +65,9 @@ function glyphInfo(ch, penX, rgb = [40, 190, 176]) {
   // the counters painted, for an overlay image
   const o = document.createElement('canvas'); o.width = W2; o.height = H2;
   const oc = o.getContext('2d'), od = oc.createImageData(W2, H2);
-  for (let i = 0; i < W2 * H2; i++) if (lab[i] >= 0 && holes[lab[i]]) { od.data[i * 4] = rgb[0]; od.data[i * 4 + 1] = rgb[1]; od.data[i * 4 + 2] = rgb[2]; od.data[i * 4 + 3] = 255; }
+  // with `hatch`, a crosshatch of that colour over the fill (the g's counters: the bowl's own pattern, the user 2026-12-06)
+  for (let i = 0; i < W2 * H2; i++) if (lab[i] >= 0 && holes[lab[i]]) { const px = i % W2, py = (i / W2) | 0, on = hatch && (px % 11 < 3 || py % 11 < 3), c2 = on ? hatch : rgb;
+    od.data[i * 4] = c2[0]; od.data[i * 4 + 1] = c2[1]; od.data[i * 4 + 2] = c2[2]; od.data[i * 4 + 3] = 255; }
   oc.putImageData(od, 0, 0);
   return { ink, W2, H2, X, Y, holes, url: o.toDataURL(), box: [X(0), Y(0), W2 / GK, H2 / GK], ox, oy };
 }
@@ -90,7 +92,7 @@ export default function TypeFigure() {
     const dBandG = q('[data-band="d"]'), aBandG = q('[data-band="a"]');
     // the anatomy act (the user, 2026-12-05: "lets have more stuff like aperture, bowls, counters"): parts found on the
     // letters themselves
-    const gShift = q('[data-gs]'), uShift = q('[data-us]'), cImgA = q('[data-cimg="A"]'), cImgG = q('[data-cimg="g"]');
+    const gShift = q('[data-gs]'), uShift = q('[data-us]'), cImgA = q('[data-cimg="A"]'), cImgG = q('[data-cimg="g"]'), gCut = q('#tf-gclip path');
     const bowlEl = q('[data-bowl]'), earEl = q('[data-ear]'), apEl = q('[data-ap]'), apexEl = q('[data-apex]');
     const apImg = q('[data-apimg]'), apCut = q('#tf-apclip path');
     const labs = Object.fromEntries(['bowl', 'ear', 'ap', 'apex', 'counter'].map((k) => [k, { g: q(`[data-lab="${k}"]`), cut: q(`#tf-l-${k} rect`) }]));
@@ -156,7 +158,7 @@ export default function TypeFigure() {
       aNum.textContent = `${Math.round((XH - tTop) * 14 / (BASE - XH))}px`;
       // the anatomy: apex and counter of the A, bowl, counters and ear of the g, aperture of the u
       try {
-        const gA = glyphInfo('A', ext[0].x), gG = glyphInfo('g', ext[2].x, [247, 178, 110]), gU = glyphInfo('u', ext[3].x);
+        const gA = glyphInfo('A', ext[0].x), gG = glyphInfo('g', ext[2].x, [254, 226, 198], [248, 190, 130]), gU = glyphInfo('u', ext[3].x);
         // the descender box: the g's own ink below the baseline, edge to edge (the user, 2026-12-05: it should select
         // the whole lower part of the g), in the word's kerned units
         { let x0 = 1e9, x1 = -1, y1 = -1;
@@ -209,6 +211,7 @@ export default function TypeFigure() {
           G.apDepth = gU.Y(y1) - XH; G.apL = gU.X(runs[0][1]) - 4; G.apR = gU.X(runs[runs.length - 1][0]) + 4;
         }
         // the overlays: counters of the A and the g
+        G.gBox = gG.box;
         for (const [el, gi] of [[cImgA, gA], [cImgG, gG]]) { el.setAttribute('href', gi.url); el.setAttribute('x', gi.box[0]); el.setAttribute('y', gi.box[1]); el.setAttribute('width', gi.box[2]); el.setAttribute('height', gi.box[3]); }
         // the bowl as a path from the top, clockwise: the hand rides this same path, so the line is drawn exactly under
         // it (the user, 2026-12-05: "the hand should track 1 to 1 with the circular drawing of the bowl")
@@ -446,8 +449,11 @@ export default function TypeFigure() {
       const fadeG = 1 - seg(t, 8700, 9200), fadeU = 1 - seg(t, 15200, 15700), fadeA = 1 - seg(t, 19800, 20200);
       const bowlDraw = seg(tn, I1 + 700, I1 + 1500);          // the same progress the hand rides
       bowlEl.setAttribute('stroke-dashoffset', ((g.bowlLen || 0) * (1 - bowlDraw)).toFixed(1));
-      bowlEl.setAttribute('opacity', (bowlDraw > 0 ? fadeG : 0).toFixed(3));
-      cImgG.setAttribute('opacity', (0.55 * seg(tn, I1 + 1500, I1 + 1800) * fadeG).toFixed(3));
+      // no ring round the bowl (the user, 2026-12-06: "take out the outer circle on bowl"): the path stays, unseen, for the
+      // hand to ride, and the counter fills in diagonally, corner to corner, as the hand goes round
+      bowlEl.setAttribute('opacity', '0');
+      if (g.gBox && g.bowl) diag(gCut, [g.bowl[0] - g.bowl[2], g.bowl[1] - g.bowl[3]], [g.gBox[0] + g.gBox[2], g.gBox[1] + g.gBox[3]], bowlDraw);
+      cImgG.setAttribute('opacity', (bowlDraw > 0 ? 0.9 * fadeG : 0).toFixed(3));
       earEl.setAttribute('r', (46 * seg(tn, I1 + 2350, I1 + 2600, out3)).toFixed(1));
       earEl.setAttribute('opacity', fadeG.toFixed(3));
       lab('bowl', seg(tn, I1 + 1500, I1 + 1900), fadeG);
@@ -501,6 +507,7 @@ export default function TypeFigure() {
       <defs>
         <clipPath id="tf-blue"><rect x="0" y="0" width="0" height="2000" /></clipPath>
         <clipPath id="tf-apclip"><path d="M0 0Z" /></clipPath>
+        <clipPath id="tf-gclip"><path d="M0 0Z" /></clipPath>
         <clipPath id="tf-dband"><path d="M0 0Z" /></clipPath>
         <clipPath id="tf-aband"><rect x="-4000" y={XH} width="12000" height="0" /></clipPath>
         <clipPath id="tf-band"><rect x="-4000" y={XH + 1} width="12000" height={BASE - XH - 1} /></clipPath>
@@ -588,7 +595,7 @@ export default function TypeFigure() {
         </g>
         {/* the anatomy: bowl, counters and ear of the g; aperture of the u; apex and counter of the A */}
         <g data-gs="">
-          <image data-cimg="g" opacity="0" preserveAspectRatio="none" style={{ mixBlendMode: 'multiply' }} />
+          <image data-cimg="g" clipPath="url(#tf-gclip)" opacity="0" preserveAspectRatio="none" style={{ mixBlendMode: 'multiply' }} />
           <path data-bowl="" fill="none" stroke="#F08A24" strokeWidth="10" strokeLinecap="round" opacity="0" />
           <circle data-ear="" r="0" fill="#E1C2FC" fillOpacity="0.45" stroke="#7D3FB0" strokeWidth="8" opacity="0" />
           {label('bowl', 'bowl', '#FBD3A8')}
