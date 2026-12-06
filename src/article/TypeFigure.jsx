@@ -91,6 +91,7 @@ export default function TypeFigure() {
     // letters themselves
     const gShift = q('[data-gs]'), uShift = q('[data-us]'), cImgA = q('[data-cimg="A"]'), cImgG = q('[data-cimg="g"]');
     const bowlEl = q('[data-bowl]'), earEl = q('[data-ear]'), apEl = q('[data-ap]'), apexEl = q('[data-apex]');
+    const apImg = q('[data-apimg]'), apCut = q('#tf-apclip rect');
     const labs = Object.fromEntries(['bowl', 'ear', 'ap', 'apex', 'counter'].map((k) => [k, { g: q(`[data-lab="${k}"]`), cut: q(`#tf-l-${k} rect`) }]));
     const blue = q('[data-blue]'), blueCut = q('#tf-blue rect'), trNum = q('[data-tr="num"]');
     const TRACK = 44;                                     // the most the hand opens each gap: +4% of the size
@@ -176,10 +177,30 @@ export default function TypeFigure() {
         let inRun = false, st0 = 0;
         for (let px = 0; px < gU.W2; px++) { const v = gU.ink[rowY * gU.W2 + px]; if (v && !inRun) { inRun = true; st0 = px; } if (!v && inRun) { inRun = false; runs.push([st0, px]); } }
         if (runs.length >= 2) G.ap = [gU.X(runs[0][1]), gU.X(runs[runs.length - 1][0])];
+        // the aperture's space: the open pocket between the arms, below the x-height line (flood from the middle of the
+        // opening, never above the line), painted solid for the overlay that draws down into it (the user, 2026-12-05)
+        if (runs.length >= 2) {
+          const top = Math.max(0, Math.round(gU.oy - (BASE - XH) * GK)), W2 = gU.W2, H2 = gU.H2;
+          const seed = rowY * W2 + Math.round((runs[0][1] + runs[runs.length - 1][0]) / 2);
+          const fill = new Uint8Array(W2 * H2), st = [seed]; let y1 = rowY;
+          while (st.length) { const j = st.pop(); if (fill[j] || gU.ink[j]) continue; const px = j % W2, py = (j / W2) | 0; if (py < top) continue;
+            fill[j] = 1; y1 = Math.max(y1, py);
+            if (px > 0) st.push(j - 1); if (px < W2 - 1) st.push(j + 1); if (py > top) st.push(j - W2); if (py < H2 - 1) st.push(j + W2); }
+          const o = document.createElement('canvas'); o.width = W2; o.height = H2;
+          const oc = o.getContext('2d'), od = oc.createImageData(W2, H2);
+          for (let i = 0; i < W2 * H2; i++) if (fill[i]) { od.data[i * 4] = 150; od.data[i * 4 + 1] = 237; od.data[i * 4 + 2] = 254; od.data[i * 4 + 3] = 255; }
+          oc.putImageData(od, 0, 0);
+          apImg.setAttribute('href', o.toDataURL()); apImg.setAttribute('x', gU.X(0)); apImg.setAttribute('y', gU.Y(0));
+          apImg.setAttribute('width', W2 / GK); apImg.setAttribute('height', H2 / GK);
+          G.apDepth = gU.Y(y1) - XH;
+        }
         // the overlays: counters of the A and the g
         for (const [el, gi] of [[cImgA, gA], [cImgG, gG]]) { el.setAttribute('href', gi.url); el.setAttribute('x', gi.box[0]); el.setAttribute('y', gi.box[1]); el.setAttribute('width', gi.box[2]); el.setAttribute('height', gi.box[3]); }
-        if (G.bowl) { const [bx, by, rx, ry] = G.bowl; bowlEl.setAttribute('cx', bx); bowlEl.setAttribute('cy', by); bowlEl.setAttribute('rx', rx); bowlEl.setAttribute('ry', ry);
-          const circ = Math.PI * (3 * (rx + ry) - Math.sqrt((3 * rx + ry) * (rx + 3 * ry))); bowlEl.setAttribute('stroke-dasharray', `${circ} ${circ}`); G.bowlLen = circ; }
+        // the bowl as a path from the top, clockwise: the hand rides this same path, so the line is drawn exactly under
+        // it (the user, 2026-12-05: "the hand should track 1 to 1 with the circular drawing of the bowl")
+        if (G.bowl) { const [bx, by, rx, ry] = G.bowl;
+          bowlEl.setAttribute('d', `M${bx} ${by - ry}A${rx} ${ry} 0 1 1 ${bx} ${by + ry}A${rx} ${ry} 0 1 1 ${bx} ${by - ry}`);
+          const circ = bowlEl.getTotalLength(); bowlEl.setAttribute('stroke-dasharray', `${circ} ${circ}`); G.bowlLen = circ; }
         earEl.setAttribute('cx', G.ear[0]); earEl.setAttribute('cy', G.ear[1]);
         if (G.ap) { const yA = XH - 46; apEl.setAttribute('d', `M${G.ap[0]} ${yA + 40}V${yA}H${G.ap[1]}V${yA + 40}`); G.apLen = 80 + (G.ap[1] - G.ap[0]); apEl.setAttribute('stroke-dasharray', `${G.apLen} ${G.apLen}`); }
         apexEl.setAttribute('transform', `translate(${G.apex[0]} ${G.apex[1]})`);
@@ -240,27 +261,27 @@ export default function TypeFigure() {
 
       let at;
       if (t < 300) at = REST;
-      else if (t < 1000) at = travel(REST, X0, span(t, 300, 1000));
+      else if (t < 1000) at = travel(REST, X0, span(t, 300, 720));
       else if (t < 1900) { const u = seg(t, 1120, 1900); at = [X0[0] + (X1[0] - X0[0]) * u, X0[1] + (X1[1] - X0[1]) * u]; }
-      else if (t < 2800) at = travel(X1, K0, span(t, 2000, 2800));
+      else if (t < 2800) at = travel(X1, K0, span(t, 2000, 2520));
       else if (t < 3800) at = [K0[0] - KERN * close, K0[1]];
-      else if (t < 4750) at = travel(KH, GR, span(t, 3900, 4750));
+      else if (t < 4750) at = travel(KH, GR, span(t, 3900, 4450));
       else if (t < 6300) at = [GR[0] - S1 * s1, GR[1]];
-      else if (t < 7000) at = travel([GR[0] - S1, GR[1]], D0, span(t, 6300, 7000));
+      else if (t < 7000) at = travel([GR[0] - S1, GR[1]], D0, span(t, 6300, 6600));
       else if (t < 7950) at = [D0[0] + (D1[0] - D0[0]) * dIn, D0[1] + (D1[1] - D0[1]) * dIn];
-      else if (t < 8650) at = travel(EARP, GR, span(t, 7950, 8600));
+      else if (t < 8650) at = travel(EARP, GR, span(t, 7950, 8300));
       else if (t < 9850) at = [GR[0] - (S2 - S1) * s2, GR[1]];
-      else if (t < 10600) at = travel([GR[0] - (S2 - S1), GR[1]], TR0, span(t, 9900, 10600));
+      else if (t < 10600) at = travel([GR[0] - (S2 - S1), GR[1]], TR0, span(t, 9900, 10200));
       else if (t < 11550) at = [TR0[0] + (TR1[0] - TR0[0]) * trIn, TR0[1]];
-      else if (t < 12400) at = travel(TR1, A0, span(t, 11600, 12400));
+      else if (t < 12400) at = travel(TR1, A0, span(t, 11600, 12000));
       else if (t < 13350) at = [A0[0] + (A1[0] - A0[0]) * aIn, A0[1] + (A1[1] - A0[1]) * aIn];
       else if (t < 13950) at = A1;
       else if (t < 15200) at = travel(APEND, AWAY2, span(t, 13950, 14600));
-      else if (t < 16000) at = travel(AWAY2, GB, span(t, 15200, 15900));
+      else if (t < 16000) at = travel(AWAY2, GB, span(t, 15200, 15550));
       else if (t < 16950) at = [GB[0] + (S2 / 2) * b1, GB[1]];
-      else if (t < 17350) at = travel([GB[0] + S2 / 2, GB[1]], GB, span(t, 16950, 17300));
+      else if (t < 17350) at = travel([GB[0] + S2 / 2, GB[1]], GB, span(t, 16950, 17100));
       else if (t < 18300) at = [GB[0] + (S2 / 2) * b2, GB[1]];
-      else if (t < 19000) at = travel(ACP, KH, span(t, 18300, 18950));
+      else if (t < 19000) at = travel(ACP, KH, span(t, 18300, 18600));
       else if (t < 19800) at = [KH[0] + KERN * reopen, KH[1]];
       else at = travel(K0, REST, span(t, 19800, 20800));
       // the closed hand while it holds something, the pointing finger to aim
@@ -272,19 +293,19 @@ export default function TypeFigure() {
         if (ins === 0) {
           const [bx, by, rx, ry] = g.bowl || [g.dX, BASE - 200, 80, 80];
           const B0 = P([bx + gsx, by - ry]), E = P([g.ear[0] + gsx, g.ear[1]]);
-          if (L < 600) at = travel(D1, B0, L / 600);
-          else if (L < 1500) { const th = -Math.PI / 2 + 2 * Math.PI * seg(L, 700, 1500); at = P([bx + gsx + rx * Math.cos(th), by + ry * Math.sin(th)]); }
+          if (L < 600) at = travel(D1, B0, Math.min(1, L / 400));
+          else if (L < 1500) { const pt = bowlEl.getPointAtLength((g.bowlLen || 0) * seg(L, 700, 1500)); at = P([pt.x + gsx, pt.y]); }
           else if (L < 1700) at = B0;
           else if (L < 2300) at = travel(B0, E, (L - 1700) / 600);
           else at = E;
-          beatHold = [[600, 1500], [2300, 2400]];
+          beatHold = [[550, 1500], [2300, 2400]];
         } else if (ins === 1) {
           const ap = g.ap || [g.u[0] + 100, g.u[0] + 300];
           const A0p = P([ap[0] + usx, XH - 46]), A1p = P([ap[1] + usx, XH - 46]);
-          if (L < 500) at = travel(A1, A0p, L / 500);
+          if (L < 600) at = travel(A1, A0p, Math.min(1, L / 300));
           else if (L < 1200) at = [A0p[0] + (A1p[0] - A0p[0]) * seg(L, 600, 1200), A0p[1]];
           else at = A1p;
-          beatHold = [[500, 1200]];
+          beatHold = [[450, 1200]];
         } else {
           const AX = P(g.apex), AC = P(g.aCounter), from = [GB[0] + S2 / 2, GB[1]];
           if (L < 600) at = travel(from, AX, L / 600);
@@ -294,7 +315,9 @@ export default function TypeFigure() {
           beatHold = [[600, 700], [1700, 1800]];
         }
       }
-      const holds = [[1000, 1900], [2800, 3700], [4750, 6200], [7000, 7900], [8650, 9800], [10600, 11500], [12400, 13300], [16000, 16900], [17350, 18250], [19000, 19700]];
+      // each drag: the hand arrives pointing, pauses, closes into the grab ~150ms before it pulls, then drags (the user,
+      // 2026-12-05: "a slight pause, the transformation of the cursor and then the drag")
+      const holds = [[970, 1900], [2770, 3700], [4700, 6200], [6850, 7900], [8550, 9800], [10450, 11500], [12250, 13300], [15850, 16900], [17200, 18250], [18850, 19700]];
       const tt = beatHold ? local : t, hl = beatHold || holds;
       const grabbing = hl.some(([a2, b2_]) => tt >= a2 && tt < b2_ + 100);
       const p = Math.max(...hl.map(([a2, b2_]) => pressAt(tt, a2, b2_)));
@@ -334,10 +357,14 @@ export default function TypeFigure() {
       if (!g) return;
       // descender: dragged down from the baseline to the bottom of the g
       diag(dCut, [g.dX, BASE], [g.dX + g.dW, BASE + g.dH], dIn);
-      dBar.setAttribute('opacity', (1 - dOut).toFixed(3));
-      dClip.setAttribute('width', (300 * seg(t, 7950, 8500)).toFixed(1));
-      dLabel.setAttribute('opacity', (1 - dOut).toFixed(3));
-      dBand.setAttribute('height', (g.dH * dIn + 2).toFixed(1)); dBandG.setAttribute('opacity', (dIn > 0 ? 1 - dOut : 0).toFixed(3));
+      // the descender finishes with its own drag (label written as the hand reaches the bottom) and goes before the
+      // hand turns to the g's bowl, so it never mixes with the anatomy (the user, 2026-12-05)
+      const dGone = Math.max(dOut, seg(tn, I1 + 500, I1 + 850));
+      dBar.setAttribute('opacity', (1 - dGone).toFixed(3));
+      dClip.setAttribute('width', (300 * seg(t, 7350, 7950)).toFixed(1));
+      dLabel.setAttribute('opacity', (1 - dGone).toFixed(3));
+      // from just under the baseline, so the round letters' overshoot doesn't show as slivers
+      dBand.setAttribute('height', (Math.max(0, g.dH - 12) * dIn + 1).toFixed(1)); dBandG.setAttribute('opacity', (dIn > 0 ? 1 - dGone : 0).toFixed(3));
       // tracking: drawn across u-s-t, its ticks landing at each letter's edge as the hand passes
       const handW = at[0] + S * sc;                      // the hand in word units
       // the hand pulls the tracking open as it drags across u-s-t: every gap widens by the same amount, and each gap's
@@ -387,7 +414,7 @@ export default function TypeFigure() {
       uShift.setAttribute('transform', `translate(${usx.toFixed(1)} 0)`);
       const lab = (k, wipe, op) => { labs[k].cut.setAttribute('width', (330 * wipe).toFixed(1)); labs[k].g.setAttribute('opacity', op.toFixed(3)); };
       const fadeG = 1 - seg(t, 8700, 9200), fadeU = 1 - seg(t, 15200, 15700), fadeA = 1 - seg(t, 19800, 20200);
-      const bowlDraw = seg(tn, I1 + 700, I1 + 1500, (u) => u);
+      const bowlDraw = seg(tn, I1 + 700, I1 + 1500);          // the same progress the hand rides
       bowlEl.setAttribute('stroke-dashoffset', ((g.bowlLen || 0) * (1 - bowlDraw)).toFixed(1));
       bowlEl.setAttribute('opacity', (bowlDraw > 0 ? fadeG : 0).toFixed(3));
       cImgG.setAttribute('opacity', (0.55 * seg(tn, I1 + 1500, I1 + 1800) * fadeG).toFixed(3));
@@ -398,6 +425,8 @@ export default function TypeFigure() {
       const apDraw = seg(tn, I2 + 600, I2 + 1200, (u) => u);
       apEl.setAttribute('stroke-dashoffset', ((g.apLen || 0) * (1 - apDraw)).toFixed(1));
       apEl.setAttribute('opacity', (apDraw > 0 ? fadeU : 0).toFixed(3));
+      apCut.setAttribute('height', (((g.apDepth || 0) + 4) * apDraw).toFixed(1));   // the space fills down from the x-height
+      apImg.setAttribute('opacity', (apDraw > 0 ? fadeU : 0).toFixed(3));
       lab('ap', seg(tn, I2 + 1200, I2 + 1600), fadeU);
       const apexPop = seg(tn, I3 + 650, I3 + 900, out3);
       apexEl.setAttribute('transform', `translate(${g.apex[0].toFixed(1)} ${g.apex[1].toFixed(1)}) scale(${apexPop.toFixed(3)})`);
@@ -441,7 +470,8 @@ export default function TypeFigure() {
     <svg ref={ref} className="tf" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="A hand marks up the word August: the x-height at 14px, the kerning between u and g tightened by 0.4px, then it scrolls the word along and marks the descender of the g, the tracking across u-s-t and the ascender of the t.">
       <defs>
         <clipPath id="tf-blue"><rect x="0" y="0" width="0" height="2000" /></clipPath>
-        <clipPath id="tf-dband"><rect x="-4000" y={BASE} width="12000" height="0" /></clipPath>
+        <clipPath id="tf-apclip"><rect x="-4000" y={XH - 2} width="12000" height="0" /></clipPath>
+        <clipPath id="tf-dband"><rect x="-4000" y={BASE + 12} width="12000" height="0" /></clipPath>
         <clipPath id="tf-aband"><rect x="-4000" y={XH} width="12000" height="0" /></clipPath>
         <clipPath id="tf-band"><rect x="-4000" y={XH + 1} width="12000" height={BASE - XH - 1} /></clipPath>
         <clipPath id="tf-dclip"><rect width="0" height="96" /></clipPath>
@@ -492,7 +522,7 @@ export default function TypeFigure() {
 
         {/* descender (placed once the font is measured) */}
         <g data-d="bar" clipPath="url(#tf-dbar)" style={{ mixBlendMode: 'multiply' }}>
-          <rect fill="#E1C2FC" />
+          <rect fill="#E1C2FC" fillOpacity="0.6" /><rect fill="url(#tf-hstripes)" />
           {/* the part of the letters under it, selected in the marker's colour */}
           <g clipPath="url(#tf-drect)">{word({ fill: '#9B6BE0' })}</g>
         </g>
@@ -506,8 +536,9 @@ export default function TypeFigure() {
         {[0, 1, 2].map((i) => (
           <g key={i} data-tr="pair" style={{ mixBlendMode: 'multiply' }}>
             <rect y={XH} width="60" height={BASE - XH} fill="#FBCBFE" />
+            <rect y={XH} width="60" height={BASE - XH} fill="url(#tf-trdots)" />
             <rect y={XH} width="60" height={BASE - XH} fill="none" stroke="#E85AA8" strokeWidth="3" />
-            <g clipPath={`url(#tf-p${i})`}>{word({ fill: '#E05AAE' })}</g>
+            {/* the space only, never the letters beside it (the user, 2026-12-05: "tracking should select the space and not the text") */}
           </g>
         ))}
         <g data-tr="label" clipPath="url(#tf-trclip)" opacity="0">
@@ -516,7 +547,7 @@ export default function TypeFigure() {
         </g>
         {/* ascender */}
         <g data-a="bar" clipPath="url(#tf-abar)" style={{ mixBlendMode: 'multiply' }}>
-          <rect fill="#FEC2B5" />
+          <rect fill="#FEC2B5" fillOpacity="0.6" /><rect fill="url(#tf-vstripes)" />
         </g>
         <g data-a="sel" clipPath="url(#tf-asel)" style={{ mixBlendMode: 'multiply' }}><g clipPath="url(#tf-arect)">{word({ fill: '#EE7B4F' })}</g></g>
         <g data-a="label" clipPath="url(#tf-aclip)" opacity="0">
@@ -526,12 +557,13 @@ export default function TypeFigure() {
         {/* the anatomy: bowl, counters and ear of the g; aperture of the u; apex and counter of the A */}
         <g data-gs="">
           <image data-cimg="g" opacity="0" preserveAspectRatio="none" style={{ mixBlendMode: 'multiply' }} />
-          <ellipse data-bowl="" fill="none" stroke="#F08A24" strokeWidth="10" strokeLinecap="round" opacity="0" />
+          <path data-bowl="" fill="none" stroke="#F08A24" strokeWidth="10" strokeLinecap="round" opacity="0" />
           <circle data-ear="" r="0" fill="#E1C2FC" fillOpacity="0.45" stroke="#7D3FB0" strokeWidth="8" opacity="0" />
           {label('bowl', 'bowl', '#FBD3A8')}
           {label('ear', 'ear', '#D9B8FB')}
         </g>
         <g data-us="">
+          <image data-apimg="" clipPath="url(#tf-apclip)" opacity="0" preserveAspectRatio="none" />
           <path data-ap="" fill="none" stroke="#0379BE" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" opacity="0" />
           {label('ap', 'aperture', '#96EDFE')}
         </g>
@@ -543,7 +575,9 @@ export default function TypeFigure() {
 
         {/* x-height */}
         <g data-x="bar" clipPath="url(#tf-xbar)" style={{ mixBlendMode: 'multiply' }}>
-          <rect x="164" y="414.3" width="204" height={BASE - 414.3} fill="#A7F1CB" />
+          {/* the drawn rectangles keep their pattern; only the letter masks are plain colour (the user, 2026-12-05) */}
+          <rect x="164" y="414.3" width="204" height={BASE - 414.3} fill="#A7F1CB" fillOpacity="0.55" />
+          <rect x="164" y="414.3" width="204" height={BASE - 414.3} fill="url(#tf-stripes)" />
           {/* the part of the letters under it, selected in the marker's colour */}
           <g clipPath="url(#tf-xrect)">{word({ fill: '#3FBF7F' })}</g>
         </g>
@@ -555,6 +589,7 @@ export default function TypeFigure() {
         {/* kerning */}
         <g data-k="box" style={{ mixBlendMode: 'multiply' }}>
           <rect x="1556" y="416" width="208" height="560" fill="#FEED9A" />
+          <rect x="1556" y="416" width="208" height="560" fill="url(#tf-kdots)" />
           <rect x="1554.5" y="414.5" width="211" height="563" fill="none" stroke="#FDC705" strokeWidth="3" />
         </g>
         <g data-k="sel" clipPath="url(#tf-krect)" style={{ mixBlendMode: 'multiply' }}>{word({ fill: '#E8B400' })}</g>
