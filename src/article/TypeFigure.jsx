@@ -35,7 +35,7 @@ const seg = (t, a, b, e = inOut) => e(clamp((t - a) / (b - a)));
 // One letter drawn alone on a canvas, to find its parts: ink, enclosed counters (whatever a flood fill from the edge
 // can't reach), and a map back to word units. penX is where the letter's pen sits in the word.
 const GK = 0.5;
-function glyphInfo(ch, penX) {
+function glyphInfo(ch, penX, rgb = [40, 190, 176]) {
   const c = document.createElement('canvas'), x = c.getContext('2d');
   x.font = `${FS * GK}px 'Hedvig Letters Serif'`;
   const m = x.measureText(ch), pad = 24;
@@ -65,7 +65,7 @@ function glyphInfo(ch, penX) {
   // the counters painted, for an overlay image
   const o = document.createElement('canvas'); o.width = W2; o.height = H2;
   const oc = o.getContext('2d'), od = oc.createImageData(W2, H2);
-  for (let i = 0; i < W2 * H2; i++) if (lab[i] >= 0 && holes[lab[i]]) { od.data[i * 4] = 40; od.data[i * 4 + 1] = 190; od.data[i * 4 + 2] = 176; od.data[i * 4 + 3] = 255; }
+  for (let i = 0; i < W2 * H2; i++) if (lab[i] >= 0 && holes[lab[i]]) { od.data[i * 4] = rgb[0]; od.data[i * 4 + 1] = rgb[1]; od.data[i * 4 + 2] = rgb[2]; od.data[i * 4 + 3] = 255; }
   oc.putImageData(od, 0, 0);
   return { ink, W2, H2, X, Y, holes, url: o.toDataURL(), box: [X(0), Y(0), W2 / GK, H2 / GK], ox, oy };
 }
@@ -92,7 +92,7 @@ export default function TypeFigure() {
     // letters themselves
     const gShift = q('[data-gs]'), uShift = q('[data-us]'), cImgA = q('[data-cimg="A"]'), cImgG = q('[data-cimg="g"]');
     const bowlEl = q('[data-bowl]'), earEl = q('[data-ear]'), apEl = q('[data-ap]'), apexEl = q('[data-apex]');
-    const apImg = q('[data-apimg]'), apCut = q('#tf-apclip rect');
+    const apImg = q('[data-apimg]'), apCut = q('#tf-apclip path');
     const labs = Object.fromEntries(['bowl', 'ear', 'ap', 'apex', 'counter'].map((k) => [k, { g: q(`[data-lab="${k}"]`), cut: q(`#tf-l-${k} rect`) }]));
     const blue = q('[data-blue]'), blueCut = q('#tf-blue rect'), trNum = q('[data-tr="num"]');
     const TRACK = 44;                                     // the most the hand opens each gap: +4% of the size
@@ -156,7 +156,7 @@ export default function TypeFigure() {
       aNum.textContent = `${Math.round((XH - tTop) * 14 / (BASE - XH))}px`;
       // the anatomy: apex and counter of the A, bowl, counters and ear of the g, aperture of the u
       try {
-        const gA = glyphInfo('A', ext[0].x), gG = glyphInfo('g', ext[2].x), gU = glyphInfo('u', ext[3].x);
+        const gA = glyphInfo('A', ext[0].x), gG = glyphInfo('g', ext[2].x, [247, 178, 110]), gU = glyphInfo('u', ext[3].x);
         // the descender box: the g's own ink below the baseline, edge to edge (the user, 2026-12-05: it should select
         // the whole lower part of the g), in the word's kerned units
         { let x0 = 1e9, x1 = -1, y1 = -1;
@@ -200,11 +200,13 @@ export default function TypeFigure() {
             if (px > 0) st.push(j - 1); if (px < W2 - 1) st.push(j + 1); if (py > top) st.push(j - W2); if (py < H2 - 1) st.push(j + W2); }
           const o = document.createElement('canvas'); o.width = W2; o.height = H2;
           const oc = o.getContext('2d'), od = oc.createImageData(W2, H2);
-          for (let i = 0; i < W2 * H2; i++) if (fill[i]) { od.data[i * 4] = 150; od.data[i * 4 + 1] = 237; od.data[i * 4 + 2] = 254; od.data[i * 4 + 3] = 255; }
+          // a pale blue block with darker diagonal stripes, like the other markers' patterns (the user, 2026-12-05)
+          for (let i = 0; i < W2 * H2; i++) if (fill[i]) { const px = i % W2, py = (i / W2) | 0, on = ((px + py * 0.577) % 15.6) < 8;
+            od.data[i * 4] = on ? 110 : 199; od.data[i * 4 + 1] = on ? 168 : 224; od.data[i * 4 + 2] = on ? 245 : 255; od.data[i * 4 + 3] = 255; }
           oc.putImageData(od, 0, 0);
           apImg.setAttribute('href', o.toDataURL()); apImg.setAttribute('x', gU.X(0)); apImg.setAttribute('y', gU.Y(0));
           apImg.setAttribute('width', W2 / GK); apImg.setAttribute('height', H2 / GK);
-          G.apDepth = gU.Y(y1) - XH;
+          G.apDepth = gU.Y(y1) - XH; G.apL = gU.X(runs[0][1]) - 4; G.apR = gU.X(runs[runs.length - 1][0]) + 4;
         }
         // the overlays: counters of the A and the g
         for (const [el, gi] of [[cImgA, gA], [cImgG, gG]]) { el.setAttribute('href', gi.url); el.setAttribute('x', gi.box[0]); el.setAttribute('y', gi.box[1]); el.setAttribute('width', gi.box[2]); el.setAttribute('height', gi.box[3]); }
@@ -450,7 +452,7 @@ export default function TypeFigure() {
       const apDraw = seg(tn, I2 + 600, I2 + 1200, (u) => u);
       apEl.setAttribute('stroke-dashoffset', ((g.apLen || 0) * (1 - apDraw)).toFixed(1));
       apEl.setAttribute('opacity', (apDraw > 0 ? fadeU : 0).toFixed(3));
-      apCut.setAttribute('height', (((g.apDepth || 0) + 4) * apDraw).toFixed(1));   // the space fills down from the x-height
+      if (g.apL != null) diag(apCut, [g.apL, XH - 2], [g.apR, XH + g.apDepth + 4], apDraw);   // drawn in diagonally
       apImg.setAttribute('opacity', (apDraw > 0 ? fadeU : 0).toFixed(3));
       lab('ap', seg(tn, I2 + 1200, I2 + 1600), fadeU);
       const apexPop = seg(tn, I3 + 650, I3 + 900, out3);
@@ -495,7 +497,7 @@ export default function TypeFigure() {
     <svg ref={ref} className="tf" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="A hand marks up the word August: the x-height at 14px, the kerning between u and g tightened by 0.4px, then it scrolls the word along and marks the descender of the g, the tracking across u-s-t and the ascender of the t.">
       <defs>
         <clipPath id="tf-blue"><rect x="0" y="0" width="0" height="2000" /></clipPath>
-        <clipPath id="tf-apclip"><rect x="-4000" y={XH - 2} width="12000" height="0" /></clipPath>
+        <clipPath id="tf-apclip"><path d="M0 0Z" /></clipPath>
         <clipPath id="tf-dband"><path d="M0 0Z" /></clipPath>
         <clipPath id="tf-aband"><rect x="-4000" y={XH} width="12000" height="0" /></clipPath>
         <clipPath id="tf-band"><rect x="-4000" y={XH + 1} width="12000" height={BASE - XH - 1} /></clipPath>
@@ -591,8 +593,8 @@ export default function TypeFigure() {
         </g>
         <g data-us="">
           <image data-apimg="" clipPath="url(#tf-apclip)" opacity="0" preserveAspectRatio="none" />
-          <path data-ap="" fill="none" stroke="#0379BE" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" opacity="0" />
-          {label('ap', 'aperture', '#96EDFE')}
+          <path data-ap="" fill="none" stroke="#1F5FBF" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" opacity="0" />
+          {label('ap', 'aperture', '#B9D6FF')}
         </g>
         <image data-cimg="A" opacity="0" preserveAspectRatio="none" style={{ mixBlendMode: 'multiply' }} />
         <g data-apex="" opacity="0"><circle r="34" fill="#FEC2B5" fillOpacity="0.5" stroke="#E2431D" strokeWidth="8" /><circle r="8" fill="#E2431D" /></g>
