@@ -361,8 +361,8 @@ export default function TypeFigure() {
       const up = seg(t, 1120, 1900);
       // "August" is one text element: the fill selects the whole word, never "Au" apart from "gust" (the user, 2026-12-05)
       blueCut.setAttribute('x', '-4000'); blueCut.setAttribute('width', '12000');
-      // the block rises from the foot of the letters to their top as the bar goes from baseline to x-height
-      blueCut.setAttribute('y', (FOOT - FOOT * up).toFixed(1)); blueCut.setAttribute('height', (FOOT * up + 2).toFixed(1));
+      // the block rises from the baseline to the x-height line with the bar
+      blueCut.setAttribute('y', (BASE - (BASE - XH) * up).toFixed(1)); blueCut.setAttribute('height', ((BASE - XH) * up + 2).toFixed(1));
       blue.setAttribute('opacity', (1 - gone).toFixed(3));          // and goes with the x-height marker
       trClip.setAttribute('width', (320 * seg(t, 11600, 12100)).toFixed(1));
       trLabel.setAttribute('opacity', (1 - trOut).toFixed(3));
@@ -434,7 +434,7 @@ export default function TypeFigure() {
     <svg ref={ref} className="tf" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="A hand marks up the word August: the x-height at 14px, the kerning between u and g tightened by 0.4px, then it scrolls the word along and marks the descender of the g, the tracking across u-s-t and the ascender of the t.">
       <defs>
         <clipPath id="tf-blue"><rect x="0" y="0" width="0" height="2000" /></clipPath>
-        <clipPath id="tf-band"><rect x="-4000" y="0" width="12000" height="2000" /></clipPath>
+        <clipPath id="tf-band"><rect x="-4000" y={XH + 1} width="12000" height={BASE - XH - 1} /></clipPath>
         <clipPath id="tf-dclip"><rect width="0" height="96" /></clipPath>
         <clipPath id="tf-trclip"><rect width="0" height="96" /></clipPath>
         <clipPath id="tf-aclip"><rect width="0" height="96" /></clipPath>
@@ -473,8 +473,8 @@ export default function TypeFigure() {
             2026-12-05: "by default the entire August is white, it's the drawing of the tracking that makes it blue") */}
         {/* the x-height band in the letters, in the x-height marker's own striped green (the user, 2026-12-05: "let the
             tracing colour carry the colour of the fill pattern") */}
-        {/* a solid block in the marker's green, masked in the whole of every letter, not striped and not just the band
-            (the user, 2026-12-05) */}
+        {/* a solid block in the marker's green, masked in the letters, only between the baseline and the x-height line
+            (the user, 2026-12-05: solid, not striped; "x-height shouldn't occupy all the text, just the x-height") */}
         <g clipPath="url(#tf-band)" data-blue=""><g clipPath="url(#tf-blue)">{word({ fill: '#5FD394' })}</g></g>
 
         {/* descender (placed once the font is measured) */}
