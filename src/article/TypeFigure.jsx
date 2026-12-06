@@ -85,7 +85,7 @@ export default function TypeFigure() {
     const trPairs = [...svg.querySelectorAll('[data-tr="pair"]')], trLabel = q('[data-tr="label"]'), trClip = q('#tf-trclip rect');
     const dRect = q('#tf-drect rect'), aRect = q('#tf-arect rect'), aSelCut = q('#tf-asel path'), aSel = q('[data-a="sel"]'), kRect = q('#tf-krect rect');
     const pRects = [0, 1, 2].map((i) => q(`#tf-p${i} rect`));
-    const dBand = q('#tf-dband rect'), aBand = q('#tf-aband rect');
+    const dBand = q('#tf-dband path'), aBand = q('#tf-aband rect');
     const dBandG = q('[data-band="d"]'), aBandG = q('[data-band="a"]');
     // the anatomy act (the user, 2026-12-05: "lets have more stuff like aperture, bowls, counters"): parts found on the
     // letters themselves
@@ -155,6 +155,16 @@ export default function TypeFigure() {
       // the anatomy: apex and counter of the A, bowl, counters and ear of the g, aperture of the u
       try {
         const gA = glyphInfo('A', ext[0].x), gG = glyphInfo('g', ext[2].x), gU = glyphInfo('u', ext[3].x);
+        // the descender box: the g's own ink below the baseline, edge to edge (the user, 2026-12-05: it should select
+        // the whole lower part of the g), in the word's kerned units
+        { let x0 = 1e9, x1 = -1, y1 = -1;
+          for (let py = 0; py < gG.H2; py++) { if (gG.Y(py) < BASE + 8) continue;
+            for (let px = 0; px < gG.W2; px++) if (gG.ink[py * gG.W2 + px]) { x0 = Math.min(x0, px); x1 = Math.max(x1, px); y1 = Math.max(y1, py); } }
+          if (x1 > 0) {
+            G.dX = gG.X(x0) - KERN - 10; G.dW = gG.X(x1) - gG.X(x0) + 20; G.dH = Math.min(gG.Y(y1) + 8, FOOT - 2) - BASE;
+            for (const r of [...dBar.querySelectorAll(':scope > rect'), dRect]) { r.setAttribute('x', G.dX); r.setAttribute('y', BASE); r.setAttribute('width', G.dW); r.setAttribute('height', G.dH); }
+            dLabel.setAttribute('transform', `translate(${(G.dX + G.dW + 24).toFixed(1)} ${FOOT - 104})`);
+          } }
         // apex: the A's highest ink
         let ay = -1, axs = [];
         for (let py = 0; py < gA.H2 && ay < 0; py++) for (let px = 0; px < gA.W2; px++) if (gA.ink[py * gA.W2 + px]) { ay = py; axs.push(px); }
@@ -366,8 +376,8 @@ export default function TypeFigure() {
       dBar.setAttribute('opacity', (1 - dGone).toFixed(3));
       dClip.setAttribute('width', (300 * seg(t, 7350, 7950)).toFixed(1));
       dLabel.setAttribute('opacity', (1 - dGone).toFixed(3));
-      // from just under the baseline, so the round letters' overshoot doesn't show as slivers
-      dBand.setAttribute('height', (Math.max(0, g.dH - 12) * dIn + 1).toFixed(1)); dBandG.setAttribute('opacity', (dIn > 0 ? 1 - dGone : 0).toFixed(3));
+      // the letters coloured under the same diagonal the box draws with
+      dBand.setAttribute('d', dCut.getAttribute('d')); dBandG.setAttribute('opacity', (dIn > 0 ? 1 - dGone : 0).toFixed(3));
       // tracking: drawn across u-s-t, its ticks landing at each letter's edge as the hand passes
       const handW = at[0] + S * sc;                      // the hand in word units
       // the hand pulls the tracking open as it drags across u-s-t: every gap widens by the same amount, and each gap's
@@ -474,7 +484,7 @@ export default function TypeFigure() {
       <defs>
         <clipPath id="tf-blue"><rect x="0" y="0" width="0" height="2000" /></clipPath>
         <clipPath id="tf-apclip"><rect x="-4000" y={XH - 2} width="12000" height="0" /></clipPath>
-        <clipPath id="tf-dband"><rect x="-4000" y={BASE + 12} width="12000" height="0" /></clipPath>
+        <clipPath id="tf-dband"><path d="M0 0Z" /></clipPath>
         <clipPath id="tf-aband"><rect x="-4000" y={XH} width="12000" height="0" /></clipPath>
         <clipPath id="tf-band"><rect x="-4000" y={XH + 1} width="12000" height={BASE - XH - 1} /></clipPath>
         <clipPath id="tf-dclip"><rect width="0" height="96" /></clipPath>
@@ -520,7 +530,7 @@ export default function TypeFigure() {
         <g clipPath="url(#tf-band)" data-blue=""><g clipPath="url(#tf-blue)">{word({ fill: '#5FD394' })}</g></g>
         {/* the other markers the same way: each one's colour across the whole word, only in its own area (the user,
             2026-12-05): the descender below the baseline, the ascender above the x-height; tracking keeps to its gaps */}
-        <g data-band="d" clipPath="url(#tf-dband)" opacity="0">{word({ fill: '#9B6BE0' })}</g>
+        <g clipPath="url(#tf-drect)"><g data-band="d" clipPath="url(#tf-dband)" opacity="0">{word({ fill: '#9B6BE0' })}</g></g>
         <g data-band="a" clipPath="url(#tf-aband)" opacity="0">{word({ fill: '#EE7B4F' })}</g>
 
         {/* descender (placed once the font is measured) */}
