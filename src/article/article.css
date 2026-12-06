@@ -883,3 +883,6 @@ html[data-tone="neutral"] .sh-tile { background: var(--grain-d) 0 0 / 128px 128p
 .ar-article .bk-sample, .ar-article .bk-code { width: 100%; box-sizing: border-box; }
 /* the Human cursor's tag in sans serif (the user, 2026-12-05); Agent keeps the serif */
 .sf-human span { font: 400 24px/30px 'Hedvig Letters Sans', Inter, sans-serif !important; }
+/* the dotted band is yellow (the user, 2026-12-06), in light and dark mode alike; its dots and letters are muted
+   dark yellows (DotBand.jsx), so its resting dots ignore the page's --dot-ink */
+html .ar canvas.dt-dots, canvas.dt-dots { background: #F7D54A !important; --dot: rgba(92, 78, 30, .32); }
