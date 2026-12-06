@@ -82,6 +82,7 @@ export default function TypeFigure() {
     const hand = q('[data-hand]'), squeeze = q('[data-press]'), grabHand = q('[data-grab]'), pointHand = q('[data-point]');
     const scroller = q('[data-scroll]');
     const dBar = q('[data-d="bar"]'), dLabel = q('[data-d="label"]'), dClip = q('#tf-dclip rect'), dNum = q('[data-d="num"]');
+    const trTop = q('[data-trh="top"]'), trBot = q('[data-trh="bottom"]');
     const trPairs = [...svg.querySelectorAll('[data-tr="pair"]')], trLabel = q('[data-tr="label"]'), trClip = q('#tf-trclip rect');
     const dRect = q('#tf-drect rect'), aRect = q('#tf-arect rect'), aSelCut = q('#tf-asel path'), aSel = q('[data-a="sel"]'), kRect = q('#tf-krect rect');
     const pRects = [0, 1, 2].map((i) => q(`#tf-p${i} rect`));
@@ -262,7 +263,9 @@ export default function TypeFigure() {
       const trIn = seg(t, 10600, 11500), trOut = seg(t, 12400, 12900);
       const aIn = seg(t, 12400, 13300), aOut = seg(t, 15200, 15700);
       const D0 = g ? P([g.dX + 6, BASE + 6]) : REST, D1 = g ? P([g.dX + g.dW - 6, BASE + g.dH - 6]) : REST;
-      const TR0 = g ? P([g.trX, BASE + 38]) : REST, TR1 = g ? [TR0[0] + g.trW, TR0[1]] : REST;
+      // tracking is pulled by one gap's handle, the s|t gap as the control (the user, 2026-12-05): its right edge moves by
+      // all three opened gaps, and the hand holds it
+      const TR0 = g ? P([g.pairs[2] + 26, BASE + 150]) : REST, TR1 = g ? [TR0[0] + 3 * TRACK, TR0[1]] : REST;
       const aOff = g ? 3 * TRACK * trIn * (1 - reopen) : 0;   // the t has moved over by three opened gaps
       const A0 = g ? P([g.aX + aOff + 6, XH - 6]) : REST, A1 = g ? P([g.aX + aOff + g.aW - 6, g.tTop + 6]) : REST;
       const AWAY2 = [900, 1150];
@@ -391,6 +394,12 @@ export default function TypeFigure() {
       // opening works like closing: each gap's box is always the full x-height band and only widens as the hand pulls
       // the letters apart, the way the kerning box narrows as they close (the user, 2026-12-05)
       const boxH = BASE - XH, boxY = XH;
+      // the control gap's handles, as on the kerning: up at its left edge, down at its right edge, rising in as the hand
+      // comes over and going with the tracking
+      const hIn = seg(t, 9900, 10300, out3) * (1 - trOut);
+      const cL = g.pairs[2] + 2 * w, cR = cL + w;
+      trTop.setAttribute('transform', `translate(${cL.toFixed(1)} 212) scale(1 ${hIn.toFixed(4)}) translate(0 -212)`);
+      trBot.setAttribute('transform', `translate(${cR.toFixed(1)} ${BASE + 192}) scale(1 ${hIn.toFixed(4)}) translate(0 ${-(BASE + 192)})`);
       trPairs.forEach((el, i) => {
         for (const r of el.querySelectorAll('rect')) {
           r.setAttribute('x', (g.pairs[i] + i * w).toFixed(1)); r.setAttribute('width', w.toFixed(1));
@@ -557,6 +566,8 @@ export default function TypeFigure() {
             {/* the space only, never the letters beside it (the user, 2026-12-05: "tracking should select the space and not the text") */}
           </g>
         ))}
+        <g data-trh="top" fill="#E85AA8"><rect x="-52" y="212" width="52" height="96" rx="10" /><rect x="-4" y="244" width="4" height={XH - 244} /></g>
+        <g data-trh="bottom" fill="#E85AA8"><rect x="0" y={BASE} width="4" height="172" /><rect x="0" y={BASE + 108} width="52" height="84" rx="10" /></g>
         <g data-tr="label" clipPath="url(#tf-trclip)" opacity="0">
           <rect width="300" height="81.8" rx="12" fill="#F7B3E6" />
           <text x="20.5" y="52.5" fontFamily="'Hedvig Letters Serif', Georgia, serif" fontSize="38.35"><tspan fill="#000">tracking</tspan><tspan x="190" fill="#93245D" data-tr="num">+0%</tspan></text>
