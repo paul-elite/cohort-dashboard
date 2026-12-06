@@ -248,8 +248,8 @@ export default function TypeFigure() {
       // the kerning closes when the hand pulls the handle in, and opens again only when the hand pulls it back out at
       // the end (the user, 2026-12-05: "when the kerning increases, it should be the hand that increases it")
       const reopen = seg(t, 19000, 19700);
-      const gone = seg(t, 2900, 3500);                   // x-height goes once the hand is on the kerning
-      const close = seg(t, 2920, 3700) * (1 - reopen);
+      const gone = seg(t, 2450, 2850);                   // x-height goes as the hand clicks on the kerning
+      const close = seg(t, 3050, 3700) * (1 - reopen);
       const kOut = seg(t, 4300, 4800);                   // kerning goes once the hand heads for the word
       const g = G.ready ? G : null;
       const S1 = g ? g.S1 : 0, S2 = g ? g.S2 : 0;
@@ -282,7 +282,7 @@ export default function TypeFigure() {
       if (t < 300) at = REST;
       else if (t < 1000) at = travel(REST, X0, span(t, 300, 720));
       else if (t < 1900) { const u = seg(t, 1120, 1900); at = [X0[0] + (X1[0] - X0[0]) * u, X0[1] + (X1[1] - X0[1]) * u]; }
-      else if (t < 2800) at = travel(X1, K0, span(t, 2000, 2520));
+      else if (t < 2800) at = travel(X1, K0, span(t, 2000, 2400));
       else if (t < 3800) at = [K0[0] - KERN * close, K0[1]];
       else if (t < 4750) at = travel(KH, GR, span(t, 3900, 4450));
       else if (t < 6300) at = [GR[0] - S1 * s1, GR[1]];
@@ -336,10 +336,11 @@ export default function TypeFigure() {
       }
       // each drag: the hand arrives pointing, pauses, closes into the grab ~150ms before it pulls, then drags (the user,
       // 2026-12-05: "a slight pause, the transformation of the cursor and then the drag")
-      const holds = [[970, 1900], [2770, 3700], [4700, 6200], [6850, 7900], [8550, 9800], [10450, 11500], [12250, 13300], [15850, 16900], [17200, 18250], [18850, 19700]];
+      const holds = [[970, 1900], [2900, 3700], [4700, 6200], [6850, 7900], [8550, 9800], [10450, 11500], [12250, 13300], [15850, 16900], [17200, 18250], [18850, 19700]];
       const tt = beatHold ? local : t, hl = beatHold || holds;
       const grabbing = hl.some(([a2, b2_]) => tt >= a2 && tt < b2_ + 100);
-      const p = Math.max(...hl.map(([a2, b2_]) => pressAt(tt, a2, b2_)));
+      const taps = beatHold ? [] : [[2420, 2500]];          // the click that brings up the kerning
+      const p = Math.max(...hl.map(([a2, b2_]) => pressAt(tt, a2, b2_)), ...taps.map(([a2, b2_]) => pressAt(tt, a2, b2_)));
       grabHand.style.display = grabbing ? '' : 'none';
       pointHand.style.display = grabbing ? 'none' : '';
       hand.setAttribute('transform', `translate(${(at[0] - 27.5).toFixed(1)} ${(at[1] - 6.9).toFixed(1)})`);
@@ -356,18 +357,20 @@ export default function TypeFigure() {
       const front = (y) => (t < 2000 ? 300 : t < 2800 ? at[0] - 0.46 * (y - at[1]) : 2000);
       xClip.setAttribute('d', `M300 400 L${front(400).toFixed(1)} 400 L${front(510).toFixed(1)} 510 L300 510 Z`);
       const drawn = clamp((front(458) - 406) / 287);
-      xLabel.setAttribute('opacity', (1 - seg(t, 3100, 3500)).toFixed(3));
+      xLabel.setAttribute('opacity', (1 - gone).toFixed(3));
       xNum.textContent = `${Math.round(14 * drawn)}px`;
       stripes.setAttribute('patternTransform', `rotate(-30) translate(${(drift % 31.3).toFixed(2)} 0)`);
       lstripes.setAttribute('patternTransform', `rotate(-30) translate(${(drift % 31.3).toFixed(2)} 0)`);
       // kerning: brackets and box come up while the hand travels; the hand pulls the handle and the letters close up
-      const br = seg(t, 2100, 2600, out3) * (1 - kOut);
+      // kerning is introduced by a click: the hand arrives at the gap, clicks, and only then do the handles and box come
+      // up (the user, 2026-12-05); then it grabs and pulls
+      const br = seg(t, 2560, 2860, out3) * (1 - kOut);
       const brBack = seg(t, 18600, 18950, out3) * (1 - seg(t, 19800, 20200));   // the handle, back for the hand to pull
       // the reopening at the end shows everything the first kerning did: both handles, the patterned box, the
       // selection and the label counting back to 0 (the user, 2026-12-05)
       kTop.setAttribute('transform', `translate(0 212) scale(1 ${Math.max(br, brBack).toFixed(4)}) translate(0 -212)`);
       kBot.setAttribute('transform', `translate(${(-KERN * close).toFixed(2)} 1168) scale(1 ${Math.max(br, brBack).toFixed(4)}) translate(0 -1168)`);
-      const box = Math.max(seg(t, 2400, 2900, out3) * (1 - kOut), brBack);
+      const box = Math.max(seg(t, 2640, 2940, out3) * (1 - kOut), brBack);
       kBox.setAttribute('transform', `translate(1556 0) scale(${box.toFixed(4)} 1) translate(-1556 0)`);
       kRect.setAttribute('width', (208 * box).toFixed(1));
       for (const s2 of tails) s2.setAttribute('dx', (-KERN * close).toFixed(2));
