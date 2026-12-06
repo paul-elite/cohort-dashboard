@@ -15,5 +15,8 @@ export const BOOKS = [
   // now ("we are just about to start filling them"): their pages show only the title (TypePage)
   { slug: 'color', paths: ['/color', '/colour'], name: 'Color', line: 'Colour for building with AI.', glyph: '◐', toc: [], listed: false, empty: true, load: () => Promise.resolve({}) },
   { slug: 'motion', paths: ['/motion'], name: 'Motion', line: 'Motion for building with AI.', glyph: '↝', toc: [], listed: false, empty: true, load: () => Promise.resolve({}) },
+  // a Prompt Engineering file beside Design Systems (the user, 2026-12-06: "add the other two topics that are not yet
+  // present" to the resources), empty for now like Color and Motion
+  { slug: 'prompt-engineering', paths: ['/prompt-engineering'], name: 'Prompt Engineering', line: 'Prompts and context for building with AI.', glyph: '>_', toc: [], listed: false, empty: true, load: () => Promise.resolve({}) },
 ];
 export const bookAt = (path) => BOOKS.find((b) => b.paths.includes(path));

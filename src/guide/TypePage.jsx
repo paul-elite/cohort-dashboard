@@ -19,6 +19,7 @@ export const EMPTIED = {
   'ai-literacy': { title: 'AI Literacy', date: '15 October 2026' },
   color: { title: 'Color', date: '4 December 2026' },
   motion: { title: 'Motion', date: '4 December 2026' },
+  'prompt-engineering': { title: 'Prompt Engineering', date: '6 December 2026' },
 };
 
 export default function TypePage({ slug = 'typography' }) {

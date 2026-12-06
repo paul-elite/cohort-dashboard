@@ -57,7 +57,7 @@ const TOPICS = [
    dashboard"): the dashboard's "Shared in DesignTales" files, read from the same table (published rows, in the order
    set in Admin), drawn as the dashboard's Overview draws them: an icon grid of covers, name, and when it was added.
    Add or remove a file in Admin and it changes in both places. */
-const COVERS = new Set(['directing-type', 'ai-literacy', 'color', 'motion']);
+const COVERS = new Set(['directing-type', 'ai-literacy', 'color', 'motion', 'prompt-engineering', 'design-systems']);
 const ART = { recording: '/icons/recording.svg', font: '/icons/font.svg', audio: '/icons/audio.svg', zip: '/icons/zip.svg', book: '/icons/book.svg' };
 const artOf = (f) => (COVERS.has(f.id) ? `/icons/cover-${f.id}.svg?v=10` : ART[f.icon] || ART.zip);
 function Resources() {
