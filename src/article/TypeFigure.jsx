@@ -240,7 +240,10 @@ export default function TypeFigure() {
       const g = G.ready ? G : null;
       const S1 = g ? g.S1 : 0, S2 = g ? g.S2 : 0;
       // how far the word has travelled: two drags left, two drags back
-      const s1 = seg(t, 4850, 6200, tact), s2 = seg(t, 8700, 9800, tact), b1 = seg(t, 16000, 16900, tact), b2 = seg(t, 17350, 18250, tact);
+      // each drag moves the word exactly as far as the hand moves, evenly eased over the whole drag, not flung by a spring
+      // (the user, 2026-12-05: "not too sturdy, the distance scrolled should map with the distance travelled by the hand")
+      const glide = (u) => 0.5 - 0.5 * Math.cos(Math.PI * u);
+      const s1 = seg(t, 4850, 6200, glide), s2 = seg(t, 8700, 9800, glide), b1 = seg(t, 16000, 16900, glide), b2 = seg(t, 17350, 18250, glide);
       const cur = (S1 * s1 + (S2 - S1) * s2) * (1 - 0.5 * b1 - 0.5 * b2);
       const P = (pt) => [pt[0] - cur, pt[1]];            // word units to frame units, as scrolled now
       const GR = [1700, 720], GB = [160, 720];           // where the hand takes hold of the word
