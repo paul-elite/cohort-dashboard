@@ -85,6 +85,8 @@ export default function TypeFigure() {
     const trPairs = [...svg.querySelectorAll('[data-tr="pair"]')], trLabel = q('[data-tr="label"]'), trClip = q('#tf-trclip rect');
     const dRect = q('#tf-drect rect'), aRect = q('#tf-arect rect'), aSelCut = q('#tf-asel path'), aSel = q('[data-a="sel"]'), kRect = q('#tf-krect rect');
     const pRects = [0, 1, 2].map((i) => q(`#tf-p${i} rect`));
+    const dBand = q('#tf-dband rect'), tBand = q('#tf-tband rect'), aBand = q('#tf-aband rect');
+    const dBandG = q('[data-band="d"]'), tBandG = q('[data-band="t"]'), aBandG = q('[data-band="a"]');
     // the anatomy act (the user, 2026-12-05: "lets have more stuff like aperture, bowls, counters"): parts found on the
     // letters themselves
     const gShift = q('[data-gs]'), uShift = q('[data-us]'), cImgA = q('[data-cimg="A"]'), cImgG = q('[data-cimg="g"]');
@@ -335,6 +337,7 @@ export default function TypeFigure() {
       dBar.setAttribute('opacity', (1 - dOut).toFixed(3));
       dClip.setAttribute('width', (300 * seg(t, 7950, 8500)).toFixed(1));
       dLabel.setAttribute('opacity', (1 - dOut).toFixed(3));
+      dBand.setAttribute('height', (g.dH * dIn + 2).toFixed(1)); dBandG.setAttribute('opacity', (dIn > 0 ? 1 - dOut : 0).toFixed(3));
       // tracking: drawn across u-s-t, its ticks landing at each letter's edge as the hand passes
       const handW = at[0] + S * sc;                      // the hand in word units
       // the hand pulls the tracking open as it drags across u-s-t: every gap widens by the same amount, and each gap's
@@ -343,6 +346,7 @@ export default function TypeFigure() {
       const track = trIn * (1 - reopen), w = TRACK * track;
       for (const s2 of spreads) s2.setAttribute('dx', w.toFixed(2));
       const boxH = (BASE - XH) * track, boxY = (XH + BASE) / 2 - boxH / 2;
+      tBand.setAttribute('y', boxY.toFixed(1)); tBand.setAttribute('height', boxH.toFixed(1)); tBandG.setAttribute('opacity', (1 - trOut).toFixed(3));
       trPairs.forEach((el, i) => {
         for (const r of el.querySelectorAll('rect')) {
           r.setAttribute('x', (g.pairs[i] + i * w).toFixed(1)); r.setAttribute('width', w.toFixed(1));
@@ -368,6 +372,8 @@ export default function TypeFigure() {
       trLabel.setAttribute('opacity', (1 - trOut).toFixed(3));
       // ascender: dragged up from the x-height to the top of the t
       diag(aCut, [g.aX, XH], [g.aX + g.aW, g.tTop], aIn);
+      aBand.setAttribute('y', (XH - (XH - g.tTop) * aIn).toFixed(1)); aBand.setAttribute('height', ((XH - g.tTop) * aIn).toFixed(1));
+      aBandG.setAttribute('opacity', (aIn > 0 ? 1 - aOut : 0).toFixed(3));
       aBar.setAttribute('opacity', (1 - aOut).toFixed(3));
       aBar.setAttribute('transform', `translate(${aOff.toFixed(1)} 0)`);
       aRect.setAttribute('x', (g.aX + aOff).toFixed(1)); aRect.setAttribute('y', g.tTop.toFixed(1));
@@ -434,6 +440,9 @@ export default function TypeFigure() {
     <svg ref={ref} className="tf" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="A hand marks up the word August: the x-height at 14px, the kerning between u and g tightened by 0.4px, then it scrolls the word along and marks the descender of the g, the tracking across u-s-t and the ascender of the t.">
       <defs>
         <clipPath id="tf-blue"><rect x="0" y="0" width="0" height="2000" /></clipPath>
+        <clipPath id="tf-dband"><rect x="-4000" y={BASE} width="12000" height="0" /></clipPath>
+        <clipPath id="tf-tband"><rect x="-4000" y={XH} width="12000" height="0" /></clipPath>
+        <clipPath id="tf-aband"><rect x="-4000" y={XH} width="12000" height="0" /></clipPath>
         <clipPath id="tf-band"><rect x="-4000" y={XH + 1} width="12000" height={BASE - XH - 1} /></clipPath>
         <clipPath id="tf-dclip"><rect width="0" height="96" /></clipPath>
         <clipPath id="tf-trclip"><rect width="0" height="96" /></clipPath>
@@ -476,6 +485,12 @@ export default function TypeFigure() {
         {/* a solid block in the marker's green, masked in the letters, only between the baseline and the x-height line
             (the user, 2026-12-05: solid, not striped; "x-height shouldn't occupy all the text, just the x-height") */}
         <g clipPath="url(#tf-band)" data-blue=""><g clipPath="url(#tf-blue)">{word({ fill: '#5FD394' })}</g></g>
+        {/* the other markers the same way: each one's colour across the whole word, only in its own area (the user,
+            2026-12-05): the descender below the baseline, the tracking between x-height and baseline, the ascender
+            above the x-height */}
+        <g data-band="d" clipPath="url(#tf-dband)" opacity="0">{word({ fill: '#9B6BE0' })}</g>
+        <g data-band="t" clipPath="url(#tf-tband)" opacity="0">{word({ fill: '#E05AAE' })}</g>
+        <g data-band="a" clipPath="url(#tf-aband)" opacity="0">{word({ fill: '#EE7B4F' })}</g>
 
         {/* descender (placed once the font is measured) */}
         <g data-d="bar" clipPath="url(#tf-dbar)" style={{ mixBlendMode: 'multiply' }}>
@@ -552,7 +567,7 @@ export default function TypeFigure() {
         <rect x="1441" y="1086.5" width="305.4" height="81.8" rx="12" fill="#FDC705" />
         <text x="1461.5" y="1139" fontFamily="'Hedvig Letters Serif', Georgia, serif" fontSize="38.35"><tspan fill="#000">kerning</tspan><tspan x="1618" fill="#976236" data-k="num">-0.4px</tspan></text>
       </g>
-      {/* the showcase's human hand, with its tag */}
+      {/* the showcase's human hand, without its tag (the user, 2026-12-05: "no need for the human label") */}
       <g data-hand="" transform={`translate(${1680 - 27.5} ${760 - 6.9})`} style={{ filter: 'drop-shadow(0 3px 4px rgba(0,0,0,.18))' }}>
         <g data-press="">
           {/* while it drags, the closed grabbing hand (Hugeicons hand-grab, filled white like the pointer), placed so
@@ -571,8 +586,6 @@ export default function TypeFigure() {
             <path d="M11.4929 9V11.4211M11.4929 9V4C11.4929 3.17157 10.8213 2.5 9.99289 2.5C9.16446 2.5 8.49289 3.17157 8.49289 4V14L6.18518 11.8369C5.38668 11.238 4.24541 11.4616 3.73188 12.3174C3.40149 12.8681 3.41319 13.5587 3.76205 14.0979L6.32173 18.0095C7.39715 19.6529 7.93486 20.4746 8.74311 20.9492C8.82434 20.9969 8.90722 21.0417 8.99161 21.0836C9.83135 21.5 10.8133 21.5 12.7773 21.5H13.4925C16.3015 21.5 17.7059 21.5 18.7148 20.8259C19.1517 20.534 19.5267 20.1589 19.8186 19.7221C20.4926 18.7131 20.4925 17.3087 20.4924 14.4997L20.4923 13.6755C20.4923 13.0472 20.4923 12.733 20.4223 12.4754C20.2362 11.7908 19.7013 11.256 19.0167 11.07C18.7592 11 18.445 11 17.8166 11M11.4929 9C12.4245 9 12.8904 9 13.2578 9.15218C13.7479 9.35512 14.1372 9.7444 14.3403 10.2344C14.4925 10.6019 14.4926 11.0677 14.4928 11.9993L14.4929 12.3546M17.4929 13L17.4928 12.7667C17.4927 12.053 17.4927 11.6962 17.4026 11.4063C17.2071 10.7776 16.7148 10.2854 16.0861 10.0901C15.7962 10 15.4394 10 14.7257 10" fill="none" stroke="#2e2a23" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
           </g>
         </g>
-        <rect x="44" y="70" width="112" height="44" rx="22" fill="#00AC3A" />
-        <text x="100" y="100" textAnchor="middle" fontFamily="'Hedvig Letters Sans', Inter, sans-serif" fontSize="29" fill="#fff">Human</text>
       </g>
     </svg>
   );
