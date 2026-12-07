@@ -376,7 +376,7 @@ const SCENES = {
           <pattern id="cp-sl-dots" x={SL.x0} y={SL.y - SL.h / 2} width="6" height="5" patternUnits="userSpaceOnUse"><circle cx="3" cy="2.5" r="1.05" fill="currentColor" fillOpacity=".32" /></pattern>
           <clipPath id="cp-sl-track"><rect x={SL.x0} y={SL.y - SL.h / 2} width={SL.x1 - SL.x0} height={SL.h} rx={SL.h / 2} /></clipPath>
         </defs>
-        <rect x={SL.x0} y={SL.y - SL.h / 2} width={SL.x1 - SL.x0} height={SL.h} rx={SL.h / 2} fill="currentColor" fillOpacity=".05" />
+        <rect x={SL.x0} y={SL.y - SL.h / 2} width={SL.x1 - SL.x0} height={SL.h} rx={SL.h / 2} fill="currentColor" fillOpacity=".1" />   {/* the track keeps its fill; the dots are extra (the user) */}
         <rect x={SL.x0} y={SL.y - SL.h / 2} width={SL.x1 - SL.x0} height={SL.h} clipPath="url(#cp-sl-track)" fill="url(#cp-sl-dots)" />
         <rect x={SL.x0} y={SL.y - SL.h / 2} width={Math.max(SL.h, x - SL.x0 + 6)} height={SL.h} rx={SL.h / 2} fill={PINK} />
         <rect className="cp-knob" x={x - 7} y={SL.y - (held ? 18 : 17)} width="14" height={held ? 36 : 34} rx="7" fill="#fff" stroke={held ? PINK : 'currentColor'} strokeOpacity={held ? 1 : 0.18} strokeWidth="1.5" filter="drop-shadow(0 1px 2px rgba(0,0,0,.18))" />
