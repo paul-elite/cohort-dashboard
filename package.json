@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "node scripts/toc.mjs && vite build",
+    "build": "node scripts/toc.mjs && node scripts/skills-index.mjs && vite build",
     "preview": "vite preview"
   },
   "dependencies": {

@@ -998,3 +998,6 @@ html[data-tone="neutral"] .cg-tile[aria-pressed="true"] { background: #FEFCF5; b
 .cg-tile, html[data-tone="neutral"] .cg-tile { background: transparent; box-shadow: none; }
 .cg-tile:hover, html[data-tone="neutral"] .cg-tile:hover { background: color-mix(in srgb, var(--card) 60%, transparent); }
 .cg-tile[aria-pressed="true"], html[data-tone="neutral"] .cg-tile[aria-pressed="true"] { background: var(--card); box-shadow: none; }
+/* the skill line is now a terminal command (2026-12-07): monospace, on one line, inside the same quote panel */
+.bk-skill-cmd { align-items: center; }
+.bk-skill-cmd code { font: 14px/1.6 'Spline Sans Mono', ui-monospace, Menlo, monospace; font-size-adjust: none; white-space: nowrap; overflow-x: auto; overflow-wrap: normal; scrollbar-width: none; }

@@ -1,0 +1,12 @@
+{
+  "$schema": "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
+  "skills": [
+    {
+      "name": "better-cursors",
+      "description": "Rules for cursors in interfaces and in scripted demos. Use when choosing CSS cursor values for elements, building custom cursors, or animating a cursor in a product demo, walkthrough, video or scripted showcase (paths, easing, lean, timing, clicks, rest). From the free Better Cursors handbook by Paul Elite (cohort.paulelite.com/cursors).",
+      "type": "skill-md",
+      "url": "https://cohort.paulelite.com/skills/better-cursors/SKILL.md",
+      "digest": "sha256:4d6a8149d651705bb8ddc8f0521b099a627af10e2f61c5db10b4e803ec40367e"
+    }
+  ]
+}

@@ -14,13 +14,13 @@ import CursorArt from './CursorArt.jsx';
 // edge"). The file itself and the zip stay one click away underneath.
 function SkillCard({ skill }) {
   const [copied, setCopied] = React.useState(false);
-  const line = `Follow the Better Cursors skill at https://cohort.paulelite.com${skill.md} for every cursor in this project.`;
+  const line = 'npx skills add cohort.paulelite.com';   // the user, 2026-12-07: "i want them to use the skill by running an npx command"; the site publishes /.well-known/agent-skills/index.json (scripts/skills-index.mjs)
   const copy = () => navigator.clipboard?.writeText(line).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1600); });
   return (
     <section className="bk-skill" aria-labelledby="bk-skill-h">
       <h2 id="bk-skill-h" className="bk-skill-h">Use it as a skill</h2>
-      <div className="bk-skill-cmd"><code>{line}</code><button type="button" onClick={copy} aria-label="Copy the skill prompt" aria-live="polite">{copied ? 'Copied' : 'Copy'}</button></div>
-      <p className="bk-skill-foot">Paste it into Claude, ChatGPT or your coding agent. <a href={skill.md} target="_blank" rel="noopener noreferrer">Read the skill</a> · <a href={skill.zip} download>Download it</a></p>
+      <div className="bk-skill-cmd"><code>{line}</code><button type="button" onClick={copy} aria-label="Copy the command" aria-live="polite">{copied ? 'Copied' : 'Copy'}</button></div>
+      <p className="bk-skill-foot">Run it in your project’s terminal. It adds the skill to Claude Code, Cursor, Codex and other coding agents. <a href={skill.md} target="_blank" rel="noopener noreferrer">Read the skill</a> · <a href={skill.zip} download>Download it</a></p>
     </section>
   );
 }
