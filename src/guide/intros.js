@@ -148,6 +148,7 @@ export const INTROS = {
       {
         chapter: "Why a cursor changes its state",
         lead: [
+          "First, a quick word on words, because people use them loosely. The cursor is the general on-screen indicator you move with a mouse or trackpad. A pointer is more specific: the arrow {cur:default}, or the hand {cur:pointer} that shows up over things you can click. Mind you, CSS takes the narrowest meaning of all: cursor: pointer means the hand.",
           "Every time your cursor changes, it is making you a promise before you click. The hand {cur:pointer} says “this does something”. The text beam {cur:text} says “you can type or select here”. The arrows {cur:col-resize} say “you can drag this edge”. The circle with a line through it {cur:not-allowed} says “not right now”.",
         ],
         grid: true,
