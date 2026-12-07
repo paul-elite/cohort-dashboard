@@ -32,6 +32,45 @@ function SkillCard({ skill }) {
   );
 }
 
+// "On this page", fixed at the top left (the user, 2026-12-07: "lets have a page nav by the left top"), after
+// interfaces.dev's sidebar: each section with a short tick, the one being read darker with a longer tick; a click
+// scrolls to it. Hidden where there is no room beside the article.
+function PageNav({ sections }) {
+  const items = sections.map((sec, n) => ({ id: `bk-${n}`, label: sec.chapter })).filter((x) => x.label);
+  const [on, setOn] = React.useState(items[0]?.id);
+  useEffect(() => {
+    let raf = 0;
+    const pick = () => {
+      raf = 0;
+      let cur = items[0]?.id;
+      for (const it of items) { const el = document.getElementById(it.id); if (el && el.getBoundingClientRect().top < 160) cur = it.id; }
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) cur = items[items.length - 1]?.id;
+      setOn(cur);
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(pick); };
+    pick();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => { window.removeEventListener('scroll', onScroll); cancelAnimationFrame(raf); };
+  }, [sections]);
+  const go = (e, id) => {
+    e.preventDefault();
+    const el = document.getElementById(id); if (!el) return;
+    const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 110, behavior: smooth ? 'smooth' : 'auto' });
+    history.replaceState(null, '', `#${id}`);
+  };
+  return (
+    <nav className="pn" aria-label="On this page">
+      <p className="pn-title"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h7" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" /></svg>On this page</p>
+      <ul>
+        {items.map((it) => (
+          <li key={it.id}><a href={`#${it.id}`} onClick={(e) => go(e, it.id)} aria-current={on === it.id ? 'location' : undefined}><i aria-hidden="true" />{it.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
 // before and after as tabs (the user, 2026-12-07: "the before and after should be tab based"): one example, two tabs;
 // switching restarts the sequence from the top
 function BeforeAfter({ items }) {
@@ -163,6 +202,7 @@ export default function TypePage({ slug = 'typography' }) {
   return (
     <main className="ar dt">
       <SiteTop />
+      {intro?.sections && <PageNav sections={intro.sections} />}
       <div className="ar-wrap">
         <article className="ar-article dt-article tp-article">
           <h1 className="ar-title" aria-label={title}><span aria-hidden="true"><Words text={title} /></span></h1>

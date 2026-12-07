@@ -1224,3 +1224,18 @@ html[data-tone="neutral"] .ar-article .ba-foot { background: rgba(255, 255, 255,
 @media (max-width: 1279px) and (min-width: 641px) { .ar-article ul.cg-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 /* a little more room after the cursor grid, before "When to change" (the user, 2026-12-07) */
 .ar-article section.bk:has(.cg) + section.bk { margin-top: 56px; }
+
+/* On this page, top left (2026-12-07): fixed beside the article, ticks after interfaces.dev's sidebar */
+.pn { position: fixed; top: 104px; left: 28px; z-index: 5; width: 230px; display: none; }
+@media (min-width: 1300px) { .pn { display: block; } }
+.pn-title { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font: 500 14px 'Hedvig Letters Sans', Inter, sans-serif; color: var(--dark); }
+.pn ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.pn li { margin: 0; padding: 0; }
+.pn li::before { content: none; }
+.pn a { display: flex; align-items: center; gap: 12px; padding: 5px 0; font: 400 13.5px/1.35 'Hedvig Letters Sans', Inter, sans-serif; color: color-mix(in srgb, var(--dark) 55%, transparent); text-decoration: none; background: none; transition: color 150ms ease; }
+.pn a:hover { color: var(--dark); }
+.pn a i { flex: none; width: 12px; height: 1.5px; border-radius: 1px; background: color-mix(in srgb, var(--dark) 22%, transparent); transition: width 200ms ease-out, background-color 150ms ease; }
+.pn a[aria-current] { color: var(--dark); }
+.pn a[aria-current] i { width: 24px; background: var(--dark); }
+.pn a:focus-visible { outline: 2px solid var(--dark); outline-offset: 2px; border-radius: 4px; }
+@media (prefers-reduced-motion: reduce) { .pn a, .pn a i { transition: none; } }
