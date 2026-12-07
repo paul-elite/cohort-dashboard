@@ -94,7 +94,7 @@ export default function TypeFigure() {
     // letters themselves
     const gShift = q('[data-gs]'), uShift = q('[data-us]'), cImgA = q('[data-cimg="A"]'), cImgG = q('[data-cimg="g"]'), gCut = q('#tf-gclip path');
     const bowlEl = q('[data-bowl]'), earEl = q('[data-ear]'), apEl = q('[data-ap]'), apexEl = q('[data-apex]');
-    const apImg = q('[data-apimg]'), apCut = q('#tf-apclip path');
+    const apImg = q('[data-apimg]'), apCut = q('#tf-apclip path'), earImg = q('[data-earimg]'), earCut = q('#tf-earclip path');
     const labs = Object.fromEntries(['bowl', 'ear', 'ap', 'apex', 'counter'].map((k) => [k, { g: q(`[data-lab="${k}"]`), cut: q(`#tf-l-${k} rect`) }]));
     const blue = q('[data-blue]'), blueCut = q('#tf-blue rect'), trNum = q('[data-tr="num"]');
     const TRACK = 44;                                     // the most the hand opens each gap: +4% of the size
@@ -186,6 +186,33 @@ export default function TypeFigure() {
         for (let py = 0; py < gG.H2; py++) { const yy = gG.Y(py); if (yy < XH - 90 || yy > XH + 110) continue;
           for (let px = gG.W2 - 1; px > ex; px--) if (gG.ink[py * gG.W2 + px]) { ex = px; eyy = py; break; } }
         G.ear = [gG.X(ex) - 26, gG.Y(eyy)];
+        // the ear filled whole (the user, 2026-12-06: "the ear selection should fill all the portion of the ear and not
+        // just click a dot"): the g's ink beyond the bowl's outer right edge, above the bowl's middle, painted purple
+        // with a diagonal stripe and drawn in diagonally like the other parts; the hand presses its middle
+        if (up) {
+          const W2 = gG.W2, H2 = gG.H2, yc = Math.round((up.y0 + up.y1) / 2);
+          let xr = up.x1 + 1; while (xr < W2 - 1 && gG.ink[yc * W2 + xr]) xr++;          // the bowl's outer right edge
+          const xc = Math.round((up.x0 + up.x1) / 2); let yt = up.y0 - 1; while (yt > 0 && gG.ink[yt * W2 + xc]) yt--;   // and top
+          // the bowl's ring as an ellipse round the counter, as thick as its strokes; ink outside it, right of the
+          // bowl's middle and above its centre, is the ear
+          const cx = (up.x0 + up.x1) / 2, cy = (up.y0 + up.y1) / 2;
+          const rx = (up.x1 - up.x0) / 2 + (xr - up.x1) * 1.15, ry = (up.y1 - up.y0) / 2 + (up.y0 - yt) * 1.15;
+          const fill = new Uint8Array(W2 * H2); let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;
+          for (let py = 0; py < yc; py++) for (let px = Math.round(cx); px < W2; px++) {
+            if (!gG.ink[py * W2 + px] || ((px - cx) / rx) ** 2 + ((py - cy) / ry) ** 2 <= 1) continue;
+            fill[py * W2 + px] = 1; x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py); }
+          if (x1 > 0) {
+            const o = document.createElement('canvas'); o.width = W2; o.height = H2;
+            const oc = o.getContext('2d'), od = oc.createImageData(W2, H2);
+            for (let i = 0; i < W2 * H2; i++) if (fill[i]) { const px = i % W2, py = (i / W2) | 0, on = ((px + py) % 12) < 5;
+              const c2 = on ? [196, 150, 246] : [233, 214, 253]; od.data[i * 4] = c2[0]; od.data[i * 4 + 1] = c2[1]; od.data[i * 4 + 2] = c2[2]; od.data[i * 4 + 3] = 255; }
+            oc.putImageData(od, 0, 0);
+            earImg.setAttribute('href', o.toDataURL()); earImg.setAttribute('x', gG.X(0)); earImg.setAttribute('y', gG.Y(0));
+            earImg.setAttribute('width', W2 / GK); earImg.setAttribute('height', H2 / GK);
+            G.earBox = [gG.X(x0) - 4, gG.Y(y0) - 4, gG.X(x1 + 1) + 4, gG.Y(y1 + 1) + 4];
+            G.ear = [(G.earBox[0] + G.earBox[2]) / 2, (G.earBox[1] + G.earBox[3]) / 2];
+          }
+        }
         // aperture: the gap between the u's arms just under the x-height line
         const rowY = Math.round(gU.oy - (BASE - (XH + 70)) * GK), runs = [];
         let inRun = false, st0 = 0;
@@ -454,8 +481,15 @@ export default function TypeFigure() {
       bowlEl.setAttribute('opacity', '0');
       if (g.gBox && g.bowl) diag(gCut, [g.bowl[0] - g.bowl[2], g.bowl[1] - g.bowl[3]], [g.gBox[0] + g.gBox[2], g.gBox[1] + g.gBox[3]], bowlDraw);
       cImgG.setAttribute('opacity', (bowlDraw > 0 ? 0.9 * fadeG : 0).toFixed(3));
-      earEl.setAttribute('r', (46 * seg(tn, I1 + 2350, I1 + 2600, out3)).toFixed(1));
-      earEl.setAttribute('opacity', fadeG.toFixed(3));
+      const earDraw = seg(tn, I1 + 2350, I1 + 2750);
+      if (g.earBox) {                                         // the whole ear, drawn in corner to corner
+        diag(earCut, [g.earBox[0], g.earBox[1]], [g.earBox[2], g.earBox[3]], earDraw);
+        earImg.setAttribute('opacity', (earDraw > 0 ? fadeG : 0).toFixed(3));
+        earEl.setAttribute('opacity', '0');
+      } else {
+        earEl.setAttribute('r', (46 * seg(tn, I1 + 2350, I1 + 2600, out3)).toFixed(1));
+        earEl.setAttribute('opacity', fadeG.toFixed(3));
+      }
       lab('bowl', seg(tn, I1 + 1500, I1 + 1900), fadeG);
       lab('ear', seg(tn, I1 + 2450, I1 + 2800), fadeG);
       const apDraw = seg(tn, I2 + 600, I2 + 1200, (u) => u);
@@ -507,6 +541,7 @@ export default function TypeFigure() {
       <defs>
         <clipPath id="tf-blue"><rect x="0" y="0" width="0" height="2000" /></clipPath>
         <clipPath id="tf-apclip"><path d="M0 0Z" /></clipPath>
+        <clipPath id="tf-earclip"><path d="M0 0Z" /></clipPath>
         <clipPath id="tf-gclip"><path d="M0 0Z" /></clipPath>
         <clipPath id="tf-dband"><path d="M0 0Z" /></clipPath>
         <clipPath id="tf-aband"><rect x="-4000" y={XH} width="12000" height="0" /></clipPath>
@@ -597,6 +632,7 @@ export default function TypeFigure() {
         <g data-gs="">
           <image data-cimg="g" clipPath="url(#tf-gclip)" opacity="0" preserveAspectRatio="none" style={{ mixBlendMode: 'multiply' }} />
           <path data-bowl="" fill="none" stroke="#F08A24" strokeWidth="10" strokeLinecap="round" opacity="0" />
+          <image data-earimg="" clipPath="url(#tf-earclip)" opacity="0" preserveAspectRatio="none" style={{ mixBlendMode: 'multiply' }} />
           <circle data-ear="" r="0" fill="#E1C2FC" fillOpacity="0.45" stroke="#7D3FB0" strokeWidth="8" opacity="0" />
           {label('bowl', 'bowl', '#FBD3A8')}
           {label('ear', 'ear', '#D9B8FB')}
