@@ -1006,3 +1006,8 @@ html[data-tone="neutral"] .cg-tile[aria-pressed="true"] { background: #FEFCF5; b
 .ar-article .cg-pane p { margin: 0 0 .8em; }
 /* the chosen cursor's block is white (user, 2026-12-07: "lets try a white background for the selected cursor component") */
 .cg-big, html[data-tone="neutral"] .cg-big { background: #fff; }
+/* the white ground belongs to the chosen tile in the grid; the offset description carries no picture, only words
+   (user, 2026-12-07: "by white background, i meant the actual cursor on the grid, there should be no pic attached to
+   the one on the offset") */
+.cg-tile[aria-pressed="true"], html[data-tone="neutral"] .cg-tile[aria-pressed="true"] { background: #fff; }
+.cg-css { margin-top: 6px; }

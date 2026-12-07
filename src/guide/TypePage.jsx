@@ -50,7 +50,6 @@ function CursorGrid({ kinds }) {
         ))}
       </ul>
       <aside className="cg-pane" aria-live="polite">
-        <div className="cg-big" style={{ cursor: cur.c }}><span key={cur.c} className="cg-big-art"><CursorArt name={cur.c} /></span></div>
         <code className="cg-css">cursor: {cur.c};</code>
         <h3 className="bk-name">{cur.k.name}</h3>
         <p className="bk-desc">{cur.k.note}</p>
