@@ -1053,3 +1053,6 @@ html[data-tone="neutral"] .cp [stroke="#D92D20"] { stroke: #FF7B70; }
 .bk-skill-wrap { margin: 2em 0 0; }
 .ar-article .bk-skill-wrap p.bk-skill-lead { margin: 0 0 .6em; }
 .bk-skill-wrap .bk-skill { margin: 0; }
+/* page titles on phones start 100px lower, clear of the frosted header (the user, 2026-12-07: "the padding above
+   'better cursors' is not yet fixed") */
+@media (max-width: 800px) { .dt .ar-wrap { padding-top: 172px !important; } }
