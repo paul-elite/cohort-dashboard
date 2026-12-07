@@ -1,25 +1,5 @@
-<svg width="25" height="25" viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
-<g id="Cursor / Zoom Out">
-<g id="Oval 38" filter="url(#filter0_d_0_1)">
-<use xlink:href="#stroke0_0_1" fill="#363B3E"/>
-<mask id="stroke1_0_1" maskUnits="userSpaceOnUse" x="3" y="2" width="19" height="19" fill="black">
-<rect fill="white" x="3" y="2" width="19" height="19"/>
-<use xlink:href="#stroke0_0_1"/>
-</mask>
-<path d="M18 10C18 6.13401 14.866 3 11 3C7.13401 3 4 6.13401 4 10C4 13.866 7.13401 17 11 17C12.5684 17 14.0163 16.4842 15.1834 15.6129L18.5705 19L20 17.5705L16.6129 14.1834C17.4842 13.0163 18 11.5684 18 10Z" stroke-width="2" stroke="white" stroke-opacity="0.8" mask="url(#stroke1_0_1)"/>
-</g>
-<path id="Oval" d="M16 10.0108C16 12.7663 13.7663 15 11.0108 15C8.25539 15 6.02167 12.7663 6.02167 10.0108C6.02167 7.25539 8.25539 5.02167 11.0108 5.02167C13.7663 5.02167 16 7.25539 16 10.0108ZM14 11V8.99999H7.99999V11L14 11Z" fill-rule="evenodd" clip-rule="evenodd" fill="white"/>
-</g>
-<defs>
-<filter id="filter0_d_0_1" x="0" y="0" width="24.4142" height="24.4142" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
-<feFlood flood-opacity="0" result="BackgroundImageFix"/>
-<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
-<feOffset dy="1"/>
-<feGaussianBlur stdDeviation="1.5"/>
-<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.25 0"/>
-<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_1"/>
-<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_0_1" result="shape"/>
-</filter>
-<path id="stroke0_0_1" d="M11 3C14.866 3 18 6.13401 18 10C18 11.5684 17.4842 13.0163 16.6129 14.1834L20 17.5705L18.5705 19L15.1834 15.6129C14.0163 16.4842 12.5684 17 11 17C7.13401 17 4 13.866 4 10C4 6.13401 7.13401 3 11 3Z" fill-rule="evenodd" clip-rule="evenodd"/>
-</defs>
+<svg width="256" height="256" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M162.872 195.533C149.397 203.282 133.765 207.72 117.12 207.72C66.3763 207.72 25.2402 166.584 25.2402 115.84C25.2402 65.096 66.3763 23.96 117.12 23.96C167.864 23.96 209 65.096 209 115.84C209 132.929 204.323 148.949 196.187 162.663L224.67 191.579C233.74 200.785 233.628 215.601 224.422 224.67C215.215 233.739 200.399 233.628 191.33 224.421L162.872 195.533Z" fill="#FFFFFF"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M179.2 115.84C179.2 150.126 151.406 177.92 117.12 177.92C82.8344 177.92 55.0402 150.126 55.0402 115.84C55.0402 81.5541 82.8344 53.76 117.12 53.76C151.406 53.76 179.2 81.5541 179.2 115.84ZM164.971 173.439C151.996 184.23 135.316 190.72 117.12 190.72C75.7651 190.72 42.2402 157.195 42.2402 115.84C42.2402 74.4849 75.7651 40.96 117.12 40.96C158.475 40.96 192 74.4849 192 115.84C192 134.391 185.254 151.367 174.081 164.447L212.56 203.509C215.04 206.027 215.01 210.079 212.492 212.559C209.973 215.04 205.921 215.009 203.441 212.491L164.971 173.439Z" fill="#363B3E"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M79.3597 116.48C79.3597 112.945 82.2251 110.08 85.7597 110.08L151.04 110.08C154.574 110.08 157.44 112.945 157.44 116.48C157.44 120.015 154.574 122.88 151.04 122.88L85.7597 122.88C82.2251 122.88 79.3597 120.015 79.3597 116.48Z" fill="#363B3E" stroke="#363B3E" stroke-width="8" stroke-linecap="round"/>
 </svg>

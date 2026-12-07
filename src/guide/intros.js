@@ -215,7 +215,7 @@ export const INTROS = {
           { name: 'Copy and alias', cursor: 'copy', cursors: ['copy', 'alias'], note: 'Badges on the arrow while you drag: a green plus means dropping makes a copy, a curved arrow means it makes a shortcut to the original.', label: 'When:', use: 'Dragging with a modifier key held, or onto a target that copies or links instead of moving.' },
           { name: 'Help and context menu', cursor: 'help', cursors: ['help', 'context-menu'], note: 'A question mark means more information is here. The arrow with a small menu means a click opens options.', label: 'When:', use: 'Help on a “what is this?” term; context-menu where a menu is the only thing a click does.' },
         ],
-        close: 'The cursor pictures: the minimal set from the “GUI – Cursors” Figma community file, with a few from “Mac cursors” by Rasmus Andersson (both CC BY 4.0) and the arrow drawn without its tail. Hover progress or wait to see them load.',
+        close: 'The cursor pictures: Bibata Modern by Abdulkaiz Khatri (GPL-3.0), a rounded set, recoloured to this page’s charcoal. Hover progress or wait to see them load.',
       },
       {
         chapter: 'When to change, and when to leave it alone',
