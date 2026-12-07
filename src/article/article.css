@@ -1197,3 +1197,9 @@ html[data-tone="neutral"] .ar-article .ba-tab[aria-selected="true"] { background
 @keyframes cur-wait-spin { to { transform: rotate(360deg); } }
 .cg-tile:hover img[src*="/wait.svg"], .cg-tile[aria-pressed="true"] img[src*="/wait.svg"] { animation: cur-wait-spin 900ms linear infinite; transform-origin: 50% 50%; }
 @media (prefers-reduced-motion: reduce) { .cg-tile img[src*="/wait.svg"] { animation: none !important; } }
+/* the hotspots row (2026-12-07) */
+.ar-article .hs { padding: 28px 20px 22px; }
+.ar-article .hs-row { justify-content: center; gap: clamp(18px, 5vw, 44px); }
+.hs-item { display: grid; justify-items: center; gap: 10px; }
+.hs-tile, .hs-tile img { width: 56px; height: 56px; }
+.hs-item small { font: 12px 'Spline Sans Mono', ui-monospace, monospace; color: color-mix(in srgb, var(--dark) 60%, transparent); }

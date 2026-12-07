@@ -236,7 +236,21 @@ export const INTROS = {
         kinds: [
           { name: "Bigger than life, on purpose", note: "In a product video or a demo, draw the cursor at about one and a half times its real size. Most people will watch on a phone, and a life-size cursor turns into a speck. The text beam {cur:text} is the exception: keep it closer to life size, about 1.15 times, because it marks a line of text and should not tower over it.", label: "", use: "Every example on this page does exactly that: the arrow {cur:default} and the hands {cur:pointer} at one and a half times, the beam at 1.15." },
           { name: "Scale it with the stage", note: "The cursor is part of the scene, not a sticker on top of it. When the demo shrinks to fit a phone, or the camera zooms into a button, the cursor scales with the interface, so it keeps its size relative to what it points at and still lands exactly where it should.", label: "", use: "Never pin it to a fixed pixel size while everything around it zooms. A cursor that stays tiny while the button fills the screen looks pasted on." },
-          { name: "Scale from the hotspot", note: "Every scale the cursor does, the press or a change of shape, pivots on the hotspot: the tip of the arrow, the fingertip of the hand. Scale from the middle instead, and the click point slides away while the cursor is pressing.", css: ".cursor {\n  transform-origin: 4px 2px;  /* the tip */\n  /* lets go softly */\n  transition: transform 260ms cubic-bezier(.22, 1, .36, 1);\n}\n.cursor.is-pressed {\n  transform: scale(.9);\n  transition: transform 80ms ease-out;  /* down fast */\n}", label: "", use: "Down to 90% in about 80 milliseconds, then let it go softly over about a quarter of a second, like a finger lifting." },
+          {
+            name: "Scale from the hotspot",
+            hot: [
+              ["default", 0.219, 0.102, "the tip"],
+              ["pointer", 0.39, 0.14, "the fingertip"],
+              ["text", 0.5, 0.5, "the middle"],
+              ["crosshair", 0.5, 0.5, "the middle"],
+              ["grab", 0.516, 0.609, "the palm"],
+            ],
+            pre: "First, what is a hotspot? Every cursor is a small picture, but only one pixel of it does the clicking. That pixel is the hotspot. On the arrow {cur:default} it is the very tip; on the pointing hand {cur:pointer}, the tip of the index finger; on the text beam {cur:text} and the crosshair, the middle; on the open hand {cur:grab}, the palm. Everything else is just drawing around it. The pink dots below mark each one.",
+            note: "Every scale the cursor does, the press or a change of shape, pivots on the hotspot: the tip of the arrow, the fingertip of the hand. Scale from the middle instead, and the click point slides away while the cursor is pressing.",
+            css: ".cursor {\n  transform-origin: 4px 2px;  /* the tip */\n  /* lets go softly */\n  transition: transform 260ms cubic-bezier(.22, 1, .36, 1);\n}\n.cursor.is-pressed {\n  transform: scale(.9);\n  transition: transform 80ms ease-out;  /* down fast */\n}",
+            label: "",
+            use: "Down to 90% in about 80 milliseconds, then let it go softly over about a quarter of a second, like a finger lifting.",
+          },
         ],
         refs: [
           { title: "Stageshow", by: "Benji Taylor", url: "https://benji.org/stageshow", note: "Scripted product demos where the cursor is part of the stage, changes shape as it crosses into an element, and presses you can see." },

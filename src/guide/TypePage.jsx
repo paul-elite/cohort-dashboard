@@ -176,6 +176,20 @@ export default function TypePage({ slug = 'typography' }) {
                         </figure>
                       )}
                       <h3 className="bk-step-h">{k.name}</h3>
+                      {k.pre && <p>{rich(k.pre)}</p>}
+                      {/* where each cursor clicks (the user, 2026-12-07: "what is a hotspot") */}
+                      {k.hot && (
+                        <figure className="bk-fig cgal hs">
+                          <div className="cgal-cur hs-row">
+                            {k.hot.map(([c, hx, hy, where]) => (
+                              <span key={c} className="hs-item">
+                                <span className="cgal-tile hs-tile"><img src={`/cursors/${c}.svg?v=7`} width="56" height="56" alt={`${c} cursor`} draggable={false} /><i className="cgal-hot" style={{ left: `${hx * 100}%`, top: `${hy * 100}%` }} /></span>
+                                <small>{where}</small>
+                              </span>
+                            ))}
+                          </div>
+                        </figure>
+                      )}
                       <p>{rich(k.note)}{k.code && <> <code className="ic">{k.code}</code></>}</p>
                       {k.css && <pre className="bk-pre"><code>{k.css}</code></pre>}
                       <p>{k.label !== '' && <><strong className="bk-step-l">{k.label || 'Use it for:'}</strong> </>}{rich(k.use)}</p>
