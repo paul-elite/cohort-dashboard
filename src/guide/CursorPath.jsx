@@ -43,17 +43,17 @@ const track = (start, steps) => (t) => {
 const inBox = ([x, y], b) => x > b.x && x < b.x + b.w && y > b.y && y < b.y + b.h;
 const PINK = '#FF4D8C';
 // the component scenes (2026-12-07, the user: "examples with the cursors interacting with actual components")
-const LINK = { x: 318, y: 50, w: 178, h: 30 };
-const FIELD = { x: 190, y: 40, w: 290, h: 48 };
+const LINK = { x: 348, y: 50, w: 178, h: 30 };   // the components are centred in the 600 x 130 frame (the user, 2026-12-07)
+const FIELD = { x: 155, y: 52, w: 290, h: 48 };
 const TYPED = 'paul@designtales.co';
-const linkAt = track([80, 112], [{ wait: 300 }, { to: [400, 68], ctrl: [220, 122], dur: 900 }]);
-const fieldAt = track([70, 114], [{ wait: 300 }, { to: [300, 66], ctrl: [170, 120], dur: 850 }]);
-const sliderAt = track([70, 114], [{ wait: 300 }, { to: [180, 64], ctrl: [110, 110], dur: 800 }, { wait: 250 }, { to: [420, 64], dur: 900 }]);
+const linkAt = track([100, 112], [{ wait: 300 }, { to: [430, 68], ctrl: [240, 122], dur: 900 }]);
+const fieldAt = track([70, 120], [{ wait: 300 }, { to: [265, 78], ctrl: [150, 126], dur: 850 }]);
+const sliderAt = track([70, 122], [{ wait: 300 }, { to: [180, 78], ctrl: [110, 124], dur: 800 }, { wait: 250 }, { to: [420, 78], dur: 900 }]);
 const splitAt = track([150, 112], [{ wait: 300 }, { to: [300, 66], ctrl: [220, 118], dur: 800 }, { wait: 250 }, { to: [400, 66], dur: 700 }]);
-const offAt = track([80, 104], [{ wait: 300 }, { to: [445, 64], ctrl: [250, 118], dur: 950 }]);
-const SL = { x0: 120, x1: 480, y: 64, from: 180, to: 420, down: 1350, drag: [1350, 2250], up: 2500 };
+const offAt = track([95, 108], [{ wait: 300 }, { to: [460, 56], ctrl: [265, 118], dur: 950 }]);
+const SL = { x0: 120, x1: 480, y: 78, from: 180, to: 420, down: 1350, drag: [1350, 2250], up: 2500 };
 const SP = { x: 300, down: 1350, drag: [1350, 2050], up: 2300 };
-const OFF = { x: 380, y: 42, w: 130, h: 44 };
+const OFF = { x: 395, y: 34, w: 130, h: 44 };
 
 // a scene: the cursors it moves, and what to draw under them
 const SCENES = {
@@ -154,7 +154,7 @@ const SCENES = {
     under: (t) => {
       const on = inBox(linkAt(t), LINK);
       return (<>
-        <text x="60" y="70" className="cp-ui" fillOpacity=".55">Need the details?</text>
+        <text x="90" y="70" className="cp-ui" fillOpacity=".55">Need the details?</text>
         <text x={LINK.x} y="70" className="cp-ui" fill={on ? PINK : 'currentColor'}>Read the full guide →</text>
         <line x1={LINK.x} x2={LINK.x + 162} y1="75" y2="75" stroke={on ? PINK : 'currentColor'} strokeOpacity={on ? 1 : 0.3} strokeWidth="1.5" />
       </>);
@@ -220,8 +220,8 @@ const SCENES = {
     under: (t) => {
       const on = inBox(offAt(t), OFF);
       return (<>
-        <rect x="60" y="42" width="290" height="44" rx="10" fill="currentColor" fillOpacity=".04" stroke="currentColor" strokeOpacity=".2" strokeWidth="1.5" />
-        <text x="76" y="70" className="cp-ui" fillOpacity=".35">Untitled post</text>
+        <rect x="75" y="34" width="290" height="44" rx="10" fill="currentColor" fillOpacity=".04" stroke="currentColor" strokeOpacity=".2" strokeWidth="1.5" />
+        <text x="91" y="62" className="cp-ui" fillOpacity=".35">Untitled post</text>
         <g opacity=".35"><SiteButton {...OFF} look="ink" label="Publish" /></g>
         {on && <text x={OFF.x + OFF.w / 2} y={OFF.y + 70} textAnchor="middle" className="cp-ui cp-small" fill={PINK}>Add a title first</text>}
       </>);

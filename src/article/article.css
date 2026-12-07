@@ -1113,3 +1113,5 @@ html[data-tone="neutral"] .cg-tile[aria-pressed="true"] { background: rgba(255, 
 /* lighter still (the user, 2026-12-07) */
 .cg-tile[aria-pressed="true"], html[data-tone="neutral"] .cg-tile[aria-pressed="true"] { background: #F3F1EB; }
 html[data-tone="neutral"] .cg-tile[aria-pressed="true"] { background: rgba(255, 255, 255, .045); }
+.ar-article .bk-fig-lead { margin-top: 1.6em; margin-bottom: 1.8em; }
+.ar-article .bk-fig-lead + .bk-fig-lead { margin-top: -0.8em; }

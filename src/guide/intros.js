@@ -172,28 +172,21 @@ export const INTROS = {
         close: 'The cursor pictures: Bibata Modern by Abdulkaiz Khatri (GPL-3.0), a rounded set, in the colours people know: black with a white edge, and white hands with a black edge. Hover progress or wait to see them load.',
       },
       {
+        // (2026-12-07, the user: "nothing like cursor meets real component. just use them on real components where
+        // applicable") the live components sit under the rules they show: { fig } items in the lead
         chapter: 'When to change, and when to leave it alone',
         lead: [
           'Change exactly at the edge of what responds. The cursor should change the moment the pointer enters the area that will react, and change back the moment it leaves. If the hand shows over padding that does nothing, or the arrow stays over half of a card that is clickable, the promise is wrong.',
+          { fig: 'link' },
           'Change before the action, not after. The point is to warn. A cursor that only changes once the drag has started has told the person nothing.',
+          { fig: 'field' },
           'Change during the action when the action changes. Grab becomes grabbing on press. A resize arrow stays a resize arrow while dragging, even when the pointer slides off the edge, so the hand does not flicker between states.',
+          { fig: 'slider' },
+          { fig: 'split' },
           'Never change for decoration. A custom cursor “because it looks cool” over a hero image is noise. Change means something, or it means nothing ever again.',
           'Do not fake states. A hand on something disabled, or a text beam on a button, breaks the one rule people rely on.',
+          { fig: 'disabled' },
           'Remember the people with no cursor at all. Touch screens have no hover, so a cursor change can be a hint, never the only one. Keyboard users need a visible focus ring for the same information.',
-        ],
-      },
-      {
-        // (2026-12-07, the user: "examples with the cursors interacting with actual components")
-        chapter: 'Cursors meeting real components',
-        lead: [
-          'A cursor change only makes sense next to the thing that caused it. Here are the everyday ones, each with the component answering back, which is the half people forget.',
-        ],
-        kinds: [
-          { name: 'A link', path: 'link', note: 'The arrow turns into the hand the moment it crosses onto the words, not before and not after. The link answers at the same instant: its colour changes and its underline firms up, so the cursor and the page agree.', label: 'Watch for:', use: 'The hand appearing over the gap between words, or over empty space beside the link. The clickable area and the hand should match exactly.' },
-          { name: 'A text field', path: 'field', note: 'Over the box the arrow becomes the text beam, which says “you can type here”. One click and the field takes focus: the ring appears, the placeholder goes, the caret starts to blink and the words arrive.', label: 'Watch for:', use: 'The beam should cover the whole box, padding included, not just the line of text inside it.' },
-          { name: 'A slider', path: 'slider', note: 'An open hand over the thumb says it can be picked up. On press the hand closes, and the thumb, the fill and the number all follow it one to one. On release the hand opens again.', label: 'Watch for:', use: 'The hand closing on the press, not on the first move, and the thumb never lagging behind the cursor.' },
-          { name: 'A split view', path: 'split', note: 'On the divider between two panels the cursor becomes the column-resize arrows, and the divider lights up so it is clear what is about to move. Dragging reflows both panels live.', label: 'Watch for:', use: 'A hit area a few pixels wider than the visible line, so people do not have to hunt for it.' },
-          { name: 'A disabled button', path: 'disabled', note: 'Hovering a button that cannot be pressed yet shows the not-allowed cursor, and the reason appears right beside it. The cursor says no; the words say why.', label: 'Watch for:', use: 'Never show not-allowed without a reason nearby. A no without a why is a dead end.' },
         ],
       },
       {

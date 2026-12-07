@@ -97,7 +97,7 @@ export default function TypePage({ slug = 'typography' }) {
           {intro && (intro.sections || [intro]).map((sec, n) => (
             <section key={sec.chapter} className="bk" aria-labelledby={`bk-${n}`}>
               <h2 id={`bk-${n}`} className="bk-h">{sec.chapter}</h2>
-              {(sec.lead || []).map((p) => <p key={p.slice(0, 32)}>{p}</p>)}
+              {(sec.lead || []).map((p) => (typeof p === 'string' ? <p key={p.slice(0, 32)}>{p}</p> : <figure key={p.fig} className="bk-fig bk-fig-lead"><CursorPath kind={p.fig} /></figure>))}
               {sec.kinds && sec.grid && <CursorGrid kinds={sec.kinds} />}
               {/* (2026-12-07, the user: "make the examples have more surface area, extract those text and make them
                   regular text") a section with moving examples reads as prose: each step is a large example on its
