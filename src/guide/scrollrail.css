@@ -76,3 +76,19 @@
 .sr-mark span { color: #6f6a5c; }
 .sr-mark:hover span, .sr-mark:focus-visible span { color: #111; }
 .sr-now b { font: 400 13px/12px 'Hedvig Letters Serif', Georgia, serif; letter-spacing: 0; color: #111; }
+/* rounded bars in three greys (the user, 2026-12-06: "2x 8px rectangles totally rounded … another 2x16px that would
+   show the exact point, 3 shades of grey: lightest for points not reached, medium for points read and darkest for
+   current point"). Section ticks keep a little more length (12px) so their names have something to point at. */
+.sr { --sr-ahead: #E2DED3; --sr-read: #A39E91; --sr-here: #2A2927; }
+html[data-tone="neutral"] .sr { --sr-ahead: rgba(237, 234, 226, .14); --sr-read: rgba(237, 234, 226, .42); --sr-here: #EDEAE2; }
+.sr-tick i, .sr-tick:nth-child(4n) i { width: 8px; height: 2px; border-radius: 999px; background: var(--sr-ahead); }
+.sr-tick.is-read i { background: var(--sr-read); }
+.sr-tick:hover i { width: 16px; background: var(--sr-here); }
+.sr-mark i { width: 12px; height: 2px; border-radius: 999px; background: var(--sr-ahead); }
+.sr-mark.is-read i { background: var(--sr-read); }
+.sr-mark:hover i, .sr-mark:focus-visible i { width: 16px; background: var(--sr-here); }
+.sr-now i { width: 16px; height: 2px; border-radius: 999px; background: var(--sr-here); }
+.sr-now b { color: var(--sr-here); }
+html[data-tone="neutral"] .sr-mark span { color: rgba(237, 234, 226, .6); }
+html[data-tone="neutral"] .sr-mark:hover span, html[data-tone="neutral"] .sr-mark:focus-visible span { color: var(--sr-here); }
+.sr-tick.is-under i { opacity: 0; }

@@ -5,7 +5,9 @@ import React, { useEffect, useRef, useState } from 'react';
    - a faint tick every 10px; under the pointer a tick grows and darkens, and a click goes to that point;
    - a darker tick where each section starts; hovering the ruler (or tabbing to a section) shows the names;
    - a blue marker where the reader is, with how far through they are, 0.00 to 1.00.
-   Hidden on narrow screens, as theirs is. The same component is in the portfolio (components/home/ScrollRail.tsx). */
+   Hidden on narrow screens, as theirs is.
+   Since 2026-12-06 (the user): every line is a fully rounded 8 x 2px bar, the reader's place a 16 x 2px one, in three
+   greys: lightest for what is still ahead, medium for what has been read, darkest for where the reader is. The same component is in the portfolio (components/home/ScrollRail.tsx). */
 const GAP = 10;
 
 export default function ScrollRail({ sections }) {
@@ -51,14 +53,16 @@ export default function ScrollRail({ sections }) {
   for (let i = 1; i < placed.length; i++) placed[i].ly = Math.max(placed[i].ly, placed[i - 1].ly + 15);
   for (let i = placed.length - 1; i >= 0; i--) placed[i].ly = Math.min(placed[i].ly, (i === placed.length - 1 ? h - 1 : placed[i + 1].ly - 15));
 
+  // the plain tick nearest each section's tick steps aside, so the two never print as a doubled bar
+  const under = new Set(placed.map((m) => Math.round(m.ty / GAP)));
   return (
     <nav className="sr" aria-label="Sections">
       <div className="sr-rail" ref={rail}>
         {h > 0 && Array.from({ length: n }, (_, i) => (
-          <span key={i} className="sr-tick" style={{ top: i * GAP }} onClick={() => goTo(i / (n - 1))} aria-hidden="true"><i /></span>
+          <span key={i} className={'sr-tick' + (i / (n - 1) <= p ? ' is-read' : '') + (under.has(i) ? ' is-under' : '')} style={{ top: i * GAP }} onClick={() => goTo(i / (n - 1))} aria-hidden="true"><i /></span>
         ))}
         {placed.map((m) => (
-          <a key={m.id} href={`#${m.id}`} className="sr-mark" style={{ top: m.ly }}><span>{m.label}</span><i style={{ transform: `translateY(${m.ty - m.ly}px)` }} /></a>
+          <a key={m.id} href={`#${m.id}`} className={'sr-mark' + (m.at <= p ? ' is-read' : '')} style={{ top: m.ly }}><span>{m.label}</span><i style={{ transform: `translateY(${m.ty - m.ly}px)` }} /></a>
         ))}
         {h > 0 && <span className="sr-now" style={{ transform: `translateY(${y(p)}px)` }} aria-hidden="true"><b>{p.toFixed(2)}</b><i /></span>}
       </div>

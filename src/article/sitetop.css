@@ -41,3 +41,34 @@ html[data-tone="neutral"] .dt-top .dt-nav .dt-join .dt-roll > span { color: #191
 .dt-top .dt-join:hover .dt-roll > span:first-child, .dt-top .dt-join:focus-visible .dt-roll > span:first-child { transform: translateY(-110%); }
 .dt-top .dt-join:hover .dt-roll > span:last-child, .dt-top .dt-join:focus-visible .dt-roll > span:last-child { transform: translateY(0); }
 @media (prefers-reduced-motion: reduce) { .dt-top .dt-roll > span { transition: none; } }
+
+/* the light/dark switch, also on the article pages (the user, 2026-12-06: "light mode and dark mode should be on the
+   article pages too"): the same rules as the front page's (article.css), for pages that don't load that file */
+.dt-theme { display: inline-grid; place-items: center; width: 34px; height: 34px; margin-right: 6px; border: 0; border-radius: 999px; background: transparent; color: var(--ink); cursor: pointer; transition: background-color 150ms ease, color 150ms ease, transform 150ms ease-out; position: relative; }
+.dt-theme::before { content: ''; position: absolute; inset: -5px; }
+.dt-theme:hover { background: color-mix(in srgb, var(--dark) 8%, transparent); color: var(--dark); }
+.dt-theme:active { transform: scale(.94); }
+.dt-theme svg { display: block; }
+.dt-theme { border-radius: 10px !important; background: var(--card) !important; }
+.dt-theme:hover { background: color-mix(in srgb, var(--card), var(--dark) 8%) !important; }
+.dt-theme svg { position: absolute; left: 50%; top: 50%; margin: -9px 0 0 -9px;
+  transition: opacity 200ms ease-out, transform 260ms cubic-bezier(.2, .8, .3, 1), filter 200ms ease-out; will-change: transform; }
+.dt-theme .dt-theme-sun { opacity: 0; transform: rotate(-90deg) scale(.5); filter: blur(2px); }
+.dt-theme .dt-theme-moon { opacity: 1; transform: none; filter: none; }
+.dt-theme.is-dark .dt-theme-sun { opacity: 1; transform: none; filter: none; }
+.dt-theme.is-dark .dt-theme-moon { opacity: 0; transform: rotate(90deg) scale(.5); filter: blur(2px); }
+@media (prefers-reduced-motion: reduce) { .dt-theme svg { transition: opacity 120ms ease; transform: none !important; filter: none !important; } }
+/* the switch's half-filled circle turns 180° between modes, with a slight overshoot */
+.dt-theme .dt-theme-half { opacity: 1 !important; filter: none !important; transform: rotate(90deg); transition: transform 420ms cubic-bezier(.3, 1.35, .5, 1); }
+.dt-theme.is-dark .dt-theme-half { transform: rotate(270deg); }   /* a quarter turn on from before (user, 2026-12-04) */
+@media (prefers-reduced-motion: reduce) { .dt-theme .dt-theme-half { transition: none; } }
+/* the switch matches the Join button's height (36px) and is square at it (user, 2026-12-04) */
+.dt-theme { width: 36px !important; height: 36px !important; }
+.dt-theme { margin-right: 0 !important; }
+/* dark mode on the article pages (2026-12-06): the handbooks', timeline's and letter's text that was set in fixed
+   dark colours follows the page's own ink instead */
+html[data-tone="neutral"] .ar .gd-chapter > h2, html[data-tone="neutral"] .ar h3.gd-h3, html[data-tone="neutral"] .ar em.ar-key,
+html[data-tone="neutral"] .ar h2.tl-h, html[data-tone="neutral"] .ar .col-tr > span:first-child, html[data-tone="neutral"] .sr-now b { color: var(--dark) !important; }
+html[data-tone="neutral"] .ar .col-tr > span, html[data-tone="neutral"] .lt-fields label > span { color: var(--ink) !important; }
+html[data-tone="neutral"] .ar .gd-fix { background: var(--card) !important; }
+html[data-tone="neutral"] .ar .gd-fix-tag { color: color-mix(in srgb, var(--dark) 55%, transparent) !important; }

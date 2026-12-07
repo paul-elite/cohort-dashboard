@@ -248,7 +248,7 @@ function Block({ b, left }) {
    them, SHEETS and SKILL). */
 export default function Guide({ book, slug }) {
   const { GUIDE, CHAPTERS, SHEETS, SKILL } = book;
-  useEffect(() => { document.title = `${GUIDE.name}: ${GUIDE.kicker}`; document.documentElement.dataset.tone = 'tint'; }, []);
+  useEffect(() => { document.title = `${GUIDE.name}: ${GUIDE.kicker}`; }, []);   // light or dark is the reader's choice now (2026-12-06)
 
   // where the reader is, for the contents: what's been read, where they are, what's still to come
   const index = [...CHAPTERS.map((c) => ({ id: c.id, label: c.nav })), ...(SHEETS ? [{ id: 'sheets', label: 'Cheat sheets' }] : []), ...(SKILL ? [{ id: 'skill', label: 'The skill' }] : [])];
