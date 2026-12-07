@@ -159,8 +159,27 @@ function CursorGrid({ kinds }) {
   const tiles = kinds.flatMap((k) => (k.cursors || [k.cursor]).map((c) => ({ c, k })));
   const [pick, setPick] = React.useState(tiles[0].c);
   const cur = tiles.find((t) => t.c === pick) || tiles[0];
+  // on phones (the user, 2026-12-07) the description is a white card under the grid, tied to the chosen tile by a stroke:
+  // the tile and the card share an outline and a line runs from the tile's foot into the card
+  const root = React.useRef(null);
+  const [tie, setTie] = React.useState(null);
+  React.useLayoutEffect(() => {
+    const measure = () => {
+      const box = root.current; if (!box) return;
+      if (!window.matchMedia('(max-width: 640px)').matches) { setTie(null); return; }
+      const tile = box.querySelector('.cg-tile[aria-pressed="true"]'), pane = box.querySelector('.cg-pane'), grid = box.querySelector('.cg-grid');
+      if (!tile || !pane || !grid) return;
+      // the line starts under the grid, in the chosen tile's column, so it never crosses the other cursors
+      const b = box.getBoundingClientRect(), t = tile.getBoundingClientRect(), g = grid.getBoundingClientRect(), p = pane.getBoundingClientRect();
+      setTie({ x: t.left + t.width / 2 - b.left, top: g.bottom - b.top + 6, h: p.top - g.bottom - 6 });
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, [pick]);
   return (
-    <div className="cg">
+    <div className="cg" ref={root}>
+      {tie && tie.h > 0 && <span className="cg-tie" aria-hidden="true" style={{ left: tie.x, top: tie.top, height: tie.h }}><i /></span>}
       <ul className="cg-grid">
         {tiles.map(({ c }) => (
           <li key={c}>

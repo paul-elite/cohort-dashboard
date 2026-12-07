@@ -1239,3 +1239,16 @@ html[data-tone="neutral"] .ar-article .ba-foot { background: rgba(255, 255, 255,
 .pn a[aria-current] i { width: 24px; background: var(--dark); }
 .pn a:focus-visible { outline: 2px solid var(--dark); outline-offset: 2px; border-radius: 4px; }
 @media (prefers-reduced-motion: reduce) { .pn a, .pn a i { transition: none; } }
+
+/* phones (2026-12-07): the description is a white card tied to the chosen tile by one stroke */
+@media (max-width: 640px) {
+  .ar-article .cg-pane { position: relative; padding: 16px 16px 14px !important; margin-top: 18px; border-radius: 14px !important; background: #fff !important; box-shadow: 0 0 0 1px color-mix(in srgb, var(--dark) 16%, transparent); }
+  .cg-tile[aria-pressed="true"], html[data-tone="neutral"] .cg-tile[aria-pressed="true"] { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dark) 22%, transparent) !important; }
+  .cg-tie { position: absolute; z-index: 1; width: 1px; margin-left: -.5px; background: color-mix(in srgb, var(--dark) 22%, transparent); pointer-events: none; transition: left 240ms cubic-bezier(.65, 0, .35, 1), top 240ms cubic-bezier(.65, 0, .35, 1), height 240ms cubic-bezier(.65, 0, .35, 1); }
+  .cg-tie i { position: absolute; left: 50%; bottom: -3px; width: 7px; height: 7px; margin-left: -3.5px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px color-mix(in srgb, var(--dark) 30%, transparent); }
+  html[data-tone="neutral"] .ar-article .cg-pane { background: #2A2927 !important; box-shadow: 0 0 0 1px rgba(255, 255, 255, .12); }
+  html[data-tone="neutral"] .cg-tie { background: rgba(255, 255, 255, .2); }
+  html[data-tone="neutral"] .cg-tie i { background: #2A2927; box-shadow: 0 0 0 1px rgba(255, 255, 255, .3); }
+}
+@media (prefers-reduced-motion: reduce) { .cg-tie { transition: none; } }
+@media (max-width: 640px) { .cg-tie::before { content: ""; position: absolute; left: 50%; top: -3px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: color-mix(in srgb, var(--dark) 30%, transparent); } }
