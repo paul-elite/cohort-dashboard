@@ -1004,3 +1004,5 @@ html[data-tone="neutral"] .cg-tile[aria-pressed="true"] { background: #FEFCF5; b
 .cg-big, html[data-tone="neutral"] .cg-big { background: var(--card); border-radius: 14px; height: 150px; }
 .cg-css { margin: 14px 0 10px; }
 .ar-article .cg-pane p { margin: 0 0 .8em; }
+/* the chosen cursor's block is white (user, 2026-12-07: "lets try a white background for the selected cursor component") */
+.cg-big, html[data-tone="neutral"] .cg-big { background: #fff; }
