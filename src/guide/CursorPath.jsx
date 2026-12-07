@@ -12,6 +12,7 @@ const W = 600, H = 130;
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);   // easeInOutCubic
 const lin = (t) => t;
 const sine = (t) => (1 - Math.cos(Math.PI * t)) / 2;                                // speed is a smooth bell: sin(πt)
+const cubic = (a, c1, c2, b, t) => { const u = 1 - t; return [0, 1].map((i) => u * u * u * a[i] + 3 * u * u * t * c1[i] + 3 * u * t * t * c2[i] + t * t * t * b[i]); };
 const quad = (a, c, b, t) => [(1 - t) * (1 - t) * a[0] + 2 * (1 - t) * t * c[0] + t * t * b[0], (1 - t) * (1 - t) * a[1] + 2 * (1 - t) * t * c[1] + t * t * b[1]];
 // the arrow without a tail (2026-12-07), tip at 0,0
 const ARROW = 'M0 0 L14.5 6.2 L7.9 8.6 L5.4 15.2 Z';
@@ -19,14 +20,17 @@ const ARROW = 'M0 0 L14.5 6.2 L7.9 8.6 L5.4 15.2 Z';
 // a scene: the cursors it moves, and what to draw under them
 const SCENES = {
   // the curve against the ruler line it replaces
+  // (2026-12-07, the user: the dip should tilt to one side, not sit dead centre) a wrist swings out early and
+  // straightens towards the target, so the lowest point sits about a third of the way along; the cursor rides the
+  // very curve that is drawn
   dip: {
     loop: 2600,
-    cursors: [{ from: [50, 34], ctrl: [300, 112], to: [550, 34], dur: 1100, start: 300, fn: ease }],
+    cursors: [{ from: [50, 34], c1: [130, 112], c2: [330, 104], to: [550, 34], dur: 1100, start: 300, fn: ease }],
     under: () => (<>
       <path d="M50 34 L550 34" stroke="currentColor" strokeOpacity=".25" strokeWidth="1.5" strokeDasharray="4 6" fill="none" />
-      <path d="M50 34 Q300 112 550 34" stroke="#255AF6" strokeOpacity=".45" strokeWidth="2" fill="none" />
+      <path d="M50 34 C130 112 330 104 550 34" stroke="#255AF6" strokeOpacity=".45" strokeWidth="2" fill="none" />
       <text x="300" y="24" textAnchor="middle" className="cp-lab">the ruler line</text>
-      <text x="300" y="98" textAnchor="middle" className="cp-lab cp-blue">the dip a wrist makes</text>
+      <text x="232" y="112" textAnchor="middle" className="cp-lab cp-blue">the dip a wrist makes</text>
     </>),
   },
   // linear on top, eased below; the dots are where each cursor is at equal moments in time
@@ -125,7 +129,7 @@ const lean = (c, t) => {
 };
 const posAt = (c, t) => {
   const k = c.fn(Math.min(1, Math.max(0, (t - c.start) / c.dur)));
-  return c.ctrl ? quad(c.from, c.ctrl, c.to, k) : [c.from[0] + (c.to[0] - c.from[0]) * k, c.from[1] + (c.to[1] - c.from[1]) * k];
+  return c.c1 ? cubic(c.from, c.c1, c.c2, c.to, k) : c.ctrl ? quad(c.from, c.ctrl, c.to, k) : [c.from[0] + (c.to[0] - c.from[0]) * k, c.from[1] + (c.to[1] - c.from[1]) * k];
 };
 
 export default function CursorPath({ kind }) {
