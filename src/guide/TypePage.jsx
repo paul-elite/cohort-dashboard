@@ -65,7 +65,7 @@ export const EMPTIED = {
   color: { title: 'Color', date: '4 December 2026' },
   motion: { title: 'Motion', date: '4 December 2026' },
   'prompt-engineering': { title: 'Prompt Engineering', date: '6 December 2026' },
-  cursors: { title: 'Better Cursors', date: '6 December 2026' },
+  cursors: { title: 'Better Cursors', date: '30 November 2026' },
 };
 
 export default function TypePage({ slug = 'typography' }) {
