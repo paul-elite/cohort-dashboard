@@ -1325,3 +1325,8 @@ html[data-tone="neutral"][data-scrolling] .pn a[aria-current] { color: #FBA523; 
 
 /* the report's title, darker than its body */
 .cp .cp-doc-title { font-weight: 500; fill: var(--dark); }
+/* the toast in the follow-the-eye example (2026-12-07) */
+.cp .cp-toast-t { font-size: 14px; fill: #FEFCF5; }
+html[data-tone="neutral"] .cp .cp-toast { fill: #EDEAE2; }
+html[data-tone="neutral"] .cp .cp-toast-t { fill: #191815; }
+html[data-tone="neutral"] .cp text.cp-toast-t { fill: #191815 !important; }
