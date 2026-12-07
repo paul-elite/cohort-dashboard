@@ -1263,3 +1263,5 @@ html[data-tone="neutral"] .cp .cp-blue { fill: var(--acc, #FF4D8C); }
 /* a little more room between topics (the user, 2026-12-07) */
 .pn ul { gap: 9px; }
 .pn a { padding: 2px 0; }
+/* every nav line balanced, no one-word orphans (the user, 2026-12-07) */
+.pn a { text-wrap: balance; }
