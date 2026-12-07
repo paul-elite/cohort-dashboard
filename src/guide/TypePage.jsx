@@ -47,10 +47,16 @@ function PageNav({ sections }) {
       if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) cur = items[items.length - 1]?.id;
       setOn(cur);
     };
-    const onScroll = () => { if (!raf) raf = requestAnimationFrame(pick); };
+    // yellow while the page scrolls, a very light grey once it is still (the user, 2026-12-07)
+    let idle = 0;
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(pick);
+      document.documentElement.setAttribute('data-scrolling', '');
+      clearTimeout(idle); idle = setTimeout(() => document.documentElement.removeAttribute('data-scrolling'), 420);
+    };
     pick();
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => { window.removeEventListener('scroll', onScroll); cancelAnimationFrame(raf); };
+    return () => { window.removeEventListener('scroll', onScroll); cancelAnimationFrame(raf); clearTimeout(idle); document.documentElement.removeAttribute('data-scrolling'); };
   }, [sections]);
   const go = (e, id) => {
     e.preventDefault();
@@ -154,6 +160,27 @@ function highlightCss(code) {
     });
     return <React.Fragment key={li}>{body}{li < code.split('\n').length - 1 ? '\n' : null}</React.Fragment>;
   });
+}
+
+// long code folds (the user, 2026-12-07: "the code should not be more than a given number of lines else control it with a
+// progressive blur and a show more button"): past MAX_LINES the block is cut at that height under a blur that thickens
+// towards the edge, with Show more; open, it runs to full height and the button reads Show less
+const MAX_LINES = 8;
+function Fold({ lines, lineHeight, pad, children }) {
+  const long = lines > MAX_LINES;
+  const [open, setOpen] = React.useState(false);
+  const inner = React.useRef(null);
+  const [full, setFull] = React.useState(null);
+  React.useLayoutEffect(() => { if (inner.current) setFull(inner.current.scrollHeight); }, [children]);
+  if (!long) return children;
+  const shut = MAX_LINES * lineHeight + pad;
+  return (
+    <div className={'fold' + (open ? ' open' : '')}>
+      <div className="fold-body" ref={inner} style={{ maxHeight: open ? (full || 2000) : shut }}>{children}</div>
+      <div className="fold-veil" aria-hidden="true"><i /><i /><i /></div>
+      <button type="button" className="fold-btn" aria-expanded={open} onClick={() => setOpen((v) => !v)}>{open ? 'Show less' : 'Show more'}</button>
+    </div>
+  );
 }
 
 // small cursors inside sentences (2026-12-07, the user: "small versions of the cursor being spoken about infused in
@@ -306,7 +333,7 @@ export default function TypePage({ slug = 'typography' }) {
                         </figure>
                       )}
                       <p>{rich(k.note)}{k.code && <> <code className="ic">{k.code}</code></>}</p>
-                      {k.css && <pre className="bk-pre"><code>{highlightCss(k.css)}</code></pre>}
+                      {k.css && <Fold lines={k.css.split('\n').length} lineHeight={21.45} pad={16}><pre className="bk-pre"><code>{highlightCss(k.css)}</code></pre></Fold>}
                       <p>{k.label !== '' && <><strong className="bk-step-l">{k.label || 'Use it for:'}</strong> </>}{rich(k.use)}</p>
                     </div>
                   ))}
@@ -328,7 +355,7 @@ export default function TypePage({ slug = 'typography' }) {
                           {k.icon && <HugeiconsIcon icon={ICONS[k.icon][0]} size={30} color={ICONS[k.icon][1]} strokeWidth={1.6} />}
                           {k.swatches && <span className="bk-swatches">{k.swatches.map((c, i) => <i key={i} style={{ background: c }} title={c} />)}</span>}
                           {k.sample && typeof k.sample === 'object' && <span className="bk-sample" style={{ color: k.sample.fg, background: k.sample.bg }}>Aa <small>Read me on a sunny day</small></span>}
-                          {k.code && <code className="bk-code">{k.code}</code>}
+                          {k.code && <Fold lines={k.code.split('\n').length} lineHeight={22.4} pad={14}><code className="bk-code">{k.code}</code></Fold>}
                         </span>}
                         <div>
                           <h3 className="bk-name">{k.name}</h3>

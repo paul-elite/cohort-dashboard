@@ -248,8 +248,10 @@ const SCENES = {
     under: (t) => {
       const grow = (from, w) => Math.max(0, Math.min(w, ((t - from) / 700) * w));
       return (<>
-        <text x="140" y="44" className="cp-field-text cp-head">Quarterly report</text>
-        {[[1400, 300, 64], [1900, 270, 82], [2400, 190, 100]].map(([from, w, y]) => <rect key={y} x="140" y={y} width={grow(from, w)} height="8" rx="4" fill="currentColor" fillOpacity=".14" />)}
+        {/* a document in a white frame, its title darker than the body (the user, 2026-12-07) */}
+        <rect className="cp-panel" x="118" y="12" width="330" height="108" rx="12" fill="#fff" stroke="currentColor" strokeOpacity=".08" />
+        <text x="140" y="44" className="cp-field-text cp-head cp-doc-title">Quarterly report</text>
+        {[[1400, 286, 58], [1900, 256, 78], [2400, 180, 98]].map(([from, w, y]) => <rect key={y} x="140" y={y} width={grow(from, w)} height="12" rx="6" fill="currentColor" fillOpacity=".1" />)}
         <text x="516" y="118" textAnchor="end" className="cp-lab">{t > 1250 ? 'parked' : ''}</text>
       </>);
     },
@@ -259,8 +261,8 @@ const SCENES = {
     loop: 4000,
     cursors: [{ at: (t) => [196 + 2.2 * Math.sin(t / 260), 58 + 1.8 * Math.sin(t / 340 + 1)], turn: 'none' }, { at: () => [406, 58], turn: 'none' }],
     under: () => (<>
-      <text x="200" y="112" textAnchor="middle" className="cp-lab cp-red">drifting</text>
-      <text x="410" y="112" textAnchor="middle" className="cp-lab cp-green">dead still</text>
+      <text x="200" y="112" textAnchor="middle" className="cp-lab">drifting</text>
+      <text x="410" y="112" textAnchor="middle" className="cp-lab">dead still</text>
     </>),
   },
   // correction: a long move to a small target goes a few pixels past, comes back, settles, presses
