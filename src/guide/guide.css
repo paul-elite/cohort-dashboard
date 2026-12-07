@@ -942,3 +942,6 @@ html[data-tone="neutral"] .ar-toc-link[data-state="ahead"] { color: rgba(255, 25
 html[data-tone="neutral"] .ar-toc-link[data-state="read"] { color: rgba(255, 255, 255, 0.58); }
 html[data-tone="neutral"] .ar-toc-link[data-state="current"], html[data-tone="neutral"] .ar-back:hover { color: #EDEAE2; }
 html[data-tone="neutral"] .ar .col-th { border-bottom-color: rgba(255, 255, 255, 0.5); }
+/* section headers half as heavy (the user, 2026-12-07: "reduce the width of the section headers by 50, like
+   halfway"): their stroke from 0.4px to 0.2px, on every article page */
+.ar-article h2 { -webkit-text-stroke-width: 0.2px !important; }
