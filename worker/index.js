@@ -444,7 +444,7 @@ async function pay(req, env, url) {
     body: JSON.stringify({
       product_cart: [{ product_id: env.BACHS_PRODUCT_ID, quantity: 1 }],
       reference, metadata: { email, cohort: String(reg.cohort_number ?? '') },
-      success_url: `${url.origin}/?paid=${reference}#join`, cancel_url: `${url.origin}/?pay=cancelled#join`,
+      success_url: `${url.origin}/join?paid=${reference}`, cancel_url: `${url.origin}/join?pay=cancelled`,
     }),
   });
   if (!r.ok || !r.body.checkout_url) {

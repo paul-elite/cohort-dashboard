@@ -4,7 +4,7 @@ import ThemeSwitch from './ThemeSwitch.jsx';
 
 /* The front page's header for the other public pages: the wordmark home, the light/dark switch (2026-12-06), and Join
    the cohort (Selar), under the progressive blur (sitetop.css). */
-const JOIN = 'https://selar.com/7x516z4bo7';
+const JOIN = '/join';
 
 export default function SiteTop() {
   return (

@@ -1,0 +1,21 @@
+/* the Join page (join/Join.jsx): one field and a button, in the handbooks' column */
+.ar-article.jn { min-height: 56vh; }
+.ar-article.jn > p { max-width: 34rem; }
+.ar-article p.jn-price { margin: 1.4em 0 .2em; font-size: 1.05em; color: var(--dark); }
+.ar-article p.jn-price strong { font-size: 1.5em; font-weight: 600; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.jn-form { margin-top: 1.6em; max-width: 34rem; }
+.jn-form label { display: block; margin-bottom: 6px; font-size: 14px; color: var(--dark); }
+.jn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.jn-row input { flex: 1 1 220px; min-width: 0; height: 44px; padding: 0 14px; border: 0; border-radius: 10px; background: var(--card); color: var(--dark); font: 400 16px 'Hedvig Letters Sans', Inter, sans-serif; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dark) 14%, transparent); transition: box-shadow 150ms ease; }
+.jn-row input::placeholder { color: color-mix(in srgb, var(--dark) 40%, transparent); }
+.jn-row input:focus { outline: none; box-shadow: inset 0 0 0 2px #255AF6; }
+.jn-row input[aria-invalid="true"] { box-shadow: inset 0 0 0 2px #D92D20; }
+.jn-row .dt-btn { height: 44px; border: 0; cursor: pointer; white-space: nowrap; transition: transform 150ms ease-out, opacity 150ms ease; }
+.jn-row .dt-btn:active:not(:disabled) { transform: scale(.97); }
+.jn-row .dt-btn:disabled { opacity: .6; cursor: progress; }
+.jn-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.ar-article p.jn-err { margin: 8px 0 0; font-size: 14px; color: #D92D20; }
+.ar-article p.jn-small { margin: 14px 0 0; font-size: 13.5px; }
+.ar-article p.jn-note { margin: 1.2em 0 0; padding: 12px 14px; border-radius: 10px; background: var(--card); font-size: 14.5px; }
+html[data-tone="neutral"] .ar-article p.jn-err { color: #FF8A80; }
+@media (prefers-reduced-motion: reduce) { .jn-row .dt-btn, .jn-row input { transition: none; } }

@@ -30,7 +30,7 @@ export default function LetterRead() {
           <div className="lt-letter lr-letter">
             <div className="lt-body">{body.join('\n\n')}{'\n\n'}{signOff}</div>
             <div className="lr-cta">
-              <p>Cover {name ? `${first}’s` : 'their'} place for $80, or ₦100,000. Early access is 33% off until Sunday 6 December 2026.</p>
+              <p>Cover {name ? `${first}’s` : 'their'} place for $80, or ₦100,000.</p>
               <div className="lr-actions">
                 <a href={SELAR} className="dt-btn"><Roll>{name ? `Pay for ${first}’s place` : 'Pay for the place'}</Roll></a>
                 <a href="/" className="lr-more">See the full programme</a>

@@ -1,5 +1,6 @@
 // Where every join / pay button goes (the user, 2026-12-03: "this is the selar link for all CTAs … not bachs, selar").
-export const SELAR = 'https://selar.com/7x516z4bo7';
+// since 2026-12-07 this is the site's own join page (Bachs checkout); the name is kept for the files that import it
+export const SELAR = '/join';
 
 /* The words on the cohort's front page: "AI for Designers", the copy the user supplied on 2026-11-28 ("our
    content"), fitted to the page's sections. Edit freely; the layout reads everything from here.

@@ -968,3 +968,7 @@ html[data-tone="neutral"] .cg-tile:hover { background: #E4E0D6; }
 html[data-tone="neutral"] .cg-tile[aria-pressed="true"] { background: #FEFCF5; box-shadow: inset 0 0 0 2px #255AF6; }
 @media (max-width: 640px) { .cg { grid-template-columns: 1fr; } .cg-pane { position: static; } .cg-big { height: 104px; } }
 @media (prefers-reduced-motion: reduce) { .cg-big-art { animation: none; } .cg-tile { transition: none; } }
+/* the pane sits squarely beside the tiles: same top, same height, no drifting on scroll (the user, 2026-12-07: "the
+   grid with the information is on an offset, not with them") */
+.cg { align-items: stretch; }
+.cg-pane { position: static; top: auto; align-self: stretch; }

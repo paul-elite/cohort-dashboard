@@ -18,7 +18,8 @@ import ThemeSwitch from './ThemeSwitch.jsx';
    Figma frames, exactly as published on Substack (public/article/topic-1…6.webp; "get me exactly those frames
    in images first"). Figures.jsx holds an earlier interactive take, unused for now. The cohort's old front page lives on at /register. Copy is the article's
    own; spelling slips fixed, nothing else changed. */
-const JOIN = 'https://selar.com/7x516z4bo7';
+// every Join button goes to the site's own join page, which takes the email and opens Bachs' checkout (2026-12-07)
+const JOIN = '/join';
 const LAST = 'https://elitethedev.substack.com/p/what-does-it-even-mean-to-be-a-designer';
 // the Design Tales wordmark's colours (public/brand/designtales.svg)
 // a button label that rolls up out of the button and back in from below on hover (article.css .dt-roll)
@@ -189,7 +190,6 @@ export default function Article() {
               <div><dt>Sessions</dt><dd>6 in total, over two weeks</dd></div>
               <div><dt>When</dt><dd>Wednesdays are theory classes. Saturdays and Sundays we build products live in session.</dd></div>
               <div><dt>Investment</dt><dd>$80, or ₦100,000</dd></div>
-              <div><dt>Early access</dt><dd>33% off, until Sunday 6 December 2026</dd></div>
             </dl>
           </section>
           <div className="dt-cta">

@@ -34,6 +34,8 @@ const letter = path === '/letter';
 const letterFor = path.startsWith('/letter/for/');
 // The cohort timeline (2026-12-03): sessions in order and every handbook chapter, from src/timeline/timeline.js.
 const timeline = path === '/timeline';
+// Joining and paying (2026-12-07): one field, then Bachs' checkout
+const join = path === '/join';
 // the old cohort page at /register is retired (the user, 2026-12-04: "forget about that other site totally"):
 // anyone who still has the link lands on the homepage
 // reloading lands you where you were (the user, 2026-12-04): the public pages build after load, too late for the
@@ -57,7 +59,7 @@ function keepScroll() {
 }
 
 if (path === '/register') location.replace('/' + location.search);
-else if (path === '' || guide || letter || letterFor || timeline) {
+else if (path === '' || guide || letter || letterFor || timeline || join) {
   keepScroll();
   // a long page that scrolls, unlike the dashboard's window (workspace.css locks html and body to the screen)
   document.documentElement.classList.add('lp-doc');
@@ -70,7 +72,8 @@ else if (path === '' || guide || letter || letterFor || timeline) {
     const dark = saved === 'dark';
     document.documentElement.dataset.tone = dark ? 'neutral' : 'tint';
   }
-  if (timeline) import('./timeline/Timeline.jsx').then(({ default: Timeline }) => root.render(<React.StrictMode><Timeline /></React.StrictMode>));
+  if (join) import('./join/Join.jsx').then(({ default: Join }) => root.render(<React.StrictMode><Join /></React.StrictMode>));
+  else if (timeline) import('./timeline/Timeline.jsx').then(({ default: Timeline }) => root.render(<React.StrictMode><Timeline /></React.StrictMode>));
   else if (letterFor) import('./letter/LetterRead.jsx').then(({ default: LetterRead }) => root.render(<React.StrictMode><LetterRead /></React.StrictMode>));
   else if (letter) import('./letter/Letter.jsx').then(({ default: Letter }) => root.render(<React.StrictMode><Letter /></React.StrictMode>));
   // Directing Type and AI Literacy are emptied to their titles (2026-12-04): its own small page, not the handbook template

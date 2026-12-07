@@ -1,4 +1,3 @@
-import { SELAR } from '../register/copy.js';
 
 /* The letter's words, shared by the page where someone writes it (/letter) and the page their employer reads it on
    (/letter/for/<name>). From Paul, about the person who asks for it (the user, 2026-12-04). */
@@ -27,8 +26,8 @@ export function letterParts(name, { boss = '', forReader = false } = {}) {
     `Whether ${first} designs, codes or does a bit of both, they will come back able to bring AI into their everyday work, from research and prototyping through to building and shipping, with workflows the rest of the team can pick up too.`,
     'The time: six live online sessions from Wednesday 9 to Sunday 20 December 2026. Wednesdays are theory classes; on Saturdays and Sundays we build products live in session.',
     forReader
-      ? 'The fee is $80, or ₦100,000, and early access is 33% off until Sunday 6 December 2026.'
-      : `The fee is $80, or ₦100,000, and early access is 33% off until Sunday 6 December 2026. Registration is here: ${SELAR}.`,
+      ? 'The fee is $80, or ₦100,000.'
+      : 'The fee is $80, or ₦100,000. Registration is here: https://cohort.paulelite.com/join.',
     'The full programme is at https://cohort.paulelite.com. If you have any questions, I’m happy to answer them.',
     'Kind regards,\nPaul Elite\nDesign Tales · cohort.paulelite.com',
   ];
