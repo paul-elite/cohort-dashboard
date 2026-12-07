@@ -3,9 +3,11 @@ import { createRoot } from 'react-dom/client';
 import './styles.css';
 import './workspace.css';
 import { hydrate } from './data.js';
+import { startManners } from './manners.js';
 import { fetchContent, readCache, writeCache } from './content.js';
 import { bookAt } from './guide/books.js';
 
+startManners();
 const root = createRoot(document.getElementById('root'));
 const path = location.pathname.replace(/\/+$/, '');
 

@@ -9,8 +9,8 @@ import React from 'react';
 
 const NAMES = ['default', 'pointer', 'text', 'vertical-text', 'grab', 'grabbing', 'move', 'col-resize', 'ew-resize', 'ns-resize',
   'nwse-resize', 'crosshair', 'cell', 'not-allowed', 'zoom-in', 'zoom-out', 'copy', 'alias', 'help', 'context-menu'];
-const SOFT = { filter: 'drop-shadow(0 1px 1.5px rgba(0,0,0,.25))' };
-const File = ({ name, size = 28 }) => (<img src={`/cursors/${name}.svg?v=3`} width={size} height={size} alt="" draggable={false} style={SOFT} />);
+const SOFT = { filter: 'drop-shadow(0 .5px 1px rgba(0,0,0,.12))' };   // lighter (the user, 2026-12-07: "reduce the shadow of the rendered cursors")
+const File = ({ name, size = 28 }) => (<img src={`/cursors/${name}.svg?v=5`} width={size} height={size} alt="" draggable={false} style={SOFT} />);
 
 // The default arrow: the set's rounded, tail-less head.
 export function Arrow() { return <File name="default" />; }

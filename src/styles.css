@@ -1074,3 +1074,11 @@ html.lp-doc::-webkit-scrollbar-track { background: transparent; }
 html.lp-doc::-webkit-scrollbar-thumb { background: #cdc6b2; background-clip: padding-box; border: 5px solid transparent; border-radius: 999px; min-height: 48px; }
 html.lp-doc::-webkit-scrollbar-thumb:hover { background-color: #a9a28d; }
 html.lp-doc::-webkit-scrollbar-corner { background: transparent; }
+
+/* Interaction manners (2026-12-07; the listeners are in the manners script): controls and art do not select or drag,
+   text does; one selection colour; no double-tap zoom delay on controls. */
+::selection { background: rgba(37, 90, 246, .2); color: inherit; }
+:where(button, [role="button"], [role="tab"], [role="switch"], [role="menuitem"], summary, select) { -webkit-user-select: none; user-select: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+:where(img, svg, canvas) { -webkit-user-drag: none; }
+:where([aria-hidden="true"], canvas, img[alt=""]) { -webkit-user-select: none; user-select: none; }
+:where(input, textarea, [contenteditable]) { -webkit-user-select: text; user-select: text; }
