@@ -1203,3 +1203,6 @@ html[data-tone="neutral"] .ar-article .ba-tab[aria-selected="true"] { background
 .hs-item { display: grid; justify-items: center; gap: 10px; }
 .hs-tile, .hs-tile img { width: 56px; height: 56px; }
 .hs-item small { font: 12px 'Spline Sans Mono', ui-monospace, monospace; color: color-mix(in srgb, var(--dark) 60%, transparent); }
+/* between-the-moves examples (2026-12-07) */
+.cp .cp-head { font-size: 22px; }
+html[data-tone="neutral"] .cp .cp-ink-t-stroke { stroke: #191815; }

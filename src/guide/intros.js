@@ -258,14 +258,15 @@ export const INTROS = {
       },
       {
         chapter: "What a hand does between the moves",
+        prose: true,
         lead: [
           "Movement is only half of it. The other half is what the cursor does when nothing is happening.",
         ],
         kinds: [
-          { name: "Rest where it does no harm", note: "When the viewer should be reading, park the cursor off to the side, never on top of the text or the thing you want them to see. A cursor parked on a headline is a thumb on a photo.", label: "", use: "Park it there between the steps of a walkthrough, and any time text is animating in." },
-          { name: "Keep it still when it is still", note: "No idle jitter, no breathing, no drifting. A real hand at rest is at rest. That fake “alive” wobble only pulls the eye away from the product.", label: "", use: "Every pause, keep it dead still. Stillness is what makes the next move readable." },
-          { name: "One small correction, rarely", note: "A tiny overshoot and correction now and then, a few pixels, feels human. Every move doing it? That just looks drunk.", label: "", use: "Once in a sequence at most, and save it for a long move to a small target." },
-          { name: "Follow the eye, not the code", note: "Move to whatever the viewer should look at next, in the order they would look at it. If something updates somewhere else on the screen, let the cursor pause so the eye can travel there.", label: "", use: "Plan the cursor’s route like a camera move. What do you want them to see, and when?" },
+          { name: "Rest where it does no harm", path: "rest", note: "When the viewer should be reading, park the cursor off to the side, never on top of the text or the thing you want them to see. A cursor parked on a headline is a thumb on a photo.", label: "", use: "Park it there between the steps of a walkthrough, and any time text is animating in." },
+          { name: "Keep it still when it is still", path: "still", note: "No idle jitter, no breathing, no drifting. A real hand at rest is at rest. That fake “alive” wobble only pulls the eye away from the product.", label: "", use: "Every pause, keep it dead still. Stillness is what makes the next move readable." },
+          { name: "One small correction, rarely", path: "correct", note: "A tiny overshoot and correction now and then, a few pixels, feels human. Every move doing it? That just looks drunk.", label: "", use: "Once in a sequence at most, and save it for a long move to a small target." },
+          { name: "Follow the eye, not the code", path: "eye", note: "Move to whatever the viewer should look at next, in the order they would look at it. If something updates somewhere else on the screen, let the cursor pause so the eye can travel there.", label: "", use: "Plan the cursor’s route like a camera move. What do you want them to see, and when?" },
         ],
       },
       {

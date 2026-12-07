@@ -172,6 +172,11 @@ const zigScene = (turn, label) => {
   };
 };
 
+const restAt = track([300, 40], [{ wait: 400 }, { to: [530, 108], ctrl: [460, 40], dur: 750 }]);
+const SMALL = { x: 468, y: 49, w: 32, h: 32 };
+const correctAt = track([70, 112], [{ wait: 300 }, { to: [491, 61], ctrl: [250, 124], dur: 950 }, { to: [484, 66], dur: 180 }]);
+const eyeAt = track([60, 116], [{ wait: 300 }, { to: [146, 66], ctrl: [80, 110], dur: 750 }, { wait: 1100 }, { to: [330, 98], ctrl: [240, 112], dur: 700 }]);
+
 // a scene: the cursors it moves, and what to draw under them
 const SCENES = {
   before: seqScene('bad'),
@@ -214,6 +219,65 @@ const SCENES = {
       <FieldBlock x={119} y={44} w={230} h={44} />
       <text x="300" y="24" textAnchor="middle" className="cp-lab">{t > 1150 && t < 1350 ? 'settle…' : t >= 1350 && t < 1700 ? 'press' : ''}</text>
     </>),
+  },
+  // between the moves (2026-12-07, the user: "this should be normal writings with depictions")
+  // rest: it leaves the headline and parks off to the side while the text writes itself in
+  rest: {
+    loop: 4200,
+    cursors: [{ at: restAt, turn: 'none' }],
+    under: (t) => {
+      const grow = (from, w) => Math.max(0, Math.min(w, ((t - from) / 700) * w));
+      return (<>
+        <text x="140" y="44" className="cp-field-text cp-head">Quarterly report</text>
+        {[[1400, 300, 64], [1900, 270, 82], [2400, 190, 100]].map(([from, w, y]) => <rect key={y} x="140" y={y} width={grow(from, w)} height="8" rx="4" fill="currentColor" fillOpacity=".14" />)}
+        <text x="516" y="118" textAnchor="end" className="cp-lab">{t > 1250 ? 'parked' : ''}</text>
+      </>);
+    },
+  },
+  // still: one cursor drifts with a fake "alive" wobble, the other is dead still
+  still: {
+    loop: 4000,
+    cursors: [{ at: (t) => [196 + 2.2 * Math.sin(t / 260), 58 + 1.8 * Math.sin(t / 340 + 1)], turn: 'none' }, { at: () => [406, 58], turn: 'none' }],
+    under: () => (<>
+      <text x="200" y="112" textAnchor="middle" className="cp-lab cp-red">drifting</text>
+      <text x="410" y="112" textAnchor="middle" className="cp-lab cp-green">dead still</text>
+    </>),
+  },
+  // correction: a long move to a small target goes a few pixels past, comes back, settles, presses
+  correct: {
+    loop: 3200,
+    cursors: [{ at: correctAt, turn: 'none', press: 1700 }],
+    kindAt: (t, p) => (inBox(p, SMALL) ? 'pointer' : 'arrow'),
+    under: (t) => {
+      const cx = SMALL.x + SMALL.w / 2, cy = SMALL.y + SMALL.h / 2, down = t >= 1700 && t < 1820;
+      return (<>
+        <g transform={down ? `translate(${cx} ${cy}) scale(.92) translate(${-cx} ${-cy})` : undefined}>
+          <rect className="cp-ink" x={SMALL.x} y={SMALL.y} width={SMALL.w} height={SMALL.h} rx="9" fill="#111" />
+          <path d={`M${cx} ${cy - 7}v14M${cx - 7} ${cy}h14`} stroke="#fff" className="cp-ink-t-stroke" strokeWidth="2" strokeLinecap="round" />
+        </g>
+        <text x={cx} y={SMALL.y - 14} textAnchor="middle" className="cp-lab">{t > 1150 && t < 1650 ? 'a few pixels past, then back' : ''}</text>
+      </>);
+    },
+  },
+  // follow the eye: press Save, the notice appears across the screen, the cursor waits for the eye, then follows it
+  eye: {
+    loop: 4400,
+    cursors: [{ at: eyeAt, turn: 'none', press: 1300 }],
+    target: { x: 80, y: 43, w: 130, h: 44, label: 'Save', look: 'ink' },
+    kindAt: (t, p) => (inBox(p, { x: 80, y: 43, w: 130, h: 44 }) ? 'pointer' : 'arrow'),
+    under: (t) => {
+      const on = t >= 1450, o = Math.min(1, Math.max(0, (t - 1450) / 200));
+      return (<>
+        {on && (
+          <g opacity={o} transform={`translate(0 ${(1 - o) * 6})`}>
+            <rect className="cp-panel" x="360" y="40" width="170" height="50" rx="12" fill="#fff" stroke="currentColor" strokeOpacity=".12" />
+            <circle cx="386" cy="65" r="10" fill="#00AC3A" /><path d="M381.5 65.3l3 3 5.5-6" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            <text x="406" y="70" className="cp-ui cp-field-label">Changes saved</text>
+          </g>
+        )}
+        <text x="290" y="26" textAnchor="middle" className="cp-lab">{t > 1500 && t < 2150 ? 'pause: the eye goes first' : ''}</text>
+      </>);
+    },
   },
   // depth on the click (2026-12-07, the user: the House of Mation video's 2D-to-3D step, "the perspective distort for
   // click to sell the effect"): as it presses, the cursor tips back as if pushed into the screen and its shadow tightens
