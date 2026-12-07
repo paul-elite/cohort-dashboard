@@ -1040,7 +1040,7 @@ html[data-tone="neutral"] .cg-tile[aria-pressed="true"] { background: rgba(255, 
 html[data-tone="neutral"] .ar-article .bk-art:has(.bk-cur) { background: rgba(255, 255, 255, .06) !important; }
 html[data-tone="neutral"] .bk-cur small { color: #EDEAE2; }
 /* the moving demos: a light cursor with a dark edge, and blues lifted so they read on the dark ground */
-html[data-tone="neutral"] .cp .cp-arrow { fill: #F2EFE8; stroke: #141311; }
+html[data-tone="neutral"] .cp .cp-arrow { fill: #000; stroke: #fff; }
 html[data-tone="neutral"] .cp [stroke="#255AF6"] { stroke: #8FA9FF; }
 html[data-tone="neutral"] .cp circle[fill="#255AF6"], html[data-tone="neutral"] .cp path[fill="#255AF6"] { fill: #8FA9FF; }
 html[data-tone="neutral"] .cp .cp-blue { fill: #8FA9FF; }
@@ -1055,3 +1055,37 @@ html[data-tone="neutral"] .cp [stroke="#D92D20"] { stroke: #FF7B70; }
 /* page titles on phones start 100px lower, clear of the frosted header (the user, 2026-12-07: "the padding above
    'better cursors' is not yet fixed") */
 @media (max-width: 800px) { .dt .ar-wrap { padding-top: 172px !important; } }
+
+/* examples as prose (2026-12-07): a big example, then plain text */
+.bk-flow { margin: 2.2em 0 0; }
+.bk-step + .bk-step { margin-top: 3.2em; }
+.ar-article .bk-fig { margin: 0 0 1.4em; padding: clamp(28px, 6vw, 56px) clamp(14px, 4vw, 40px); border-radius: 16px; background: var(--card); color: var(--dark); }
+@media (min-width: 900px) { .ar-article .bk-fig { margin-left: -40px; margin-right: -40px; } }
+.ar-article .bk-fig .cp { display: block; width: 100%; height: auto; background: none; border-radius: 0; }
+.bk-fig-art { display: grid; place-items: center; min-height: 180px; }
+.bk-fig-cur { display: flex; gap: 40px; }
+.bk-fig-cur .cur-img, .bk-fig-cur > svg, .bk-fig-cur > span { width: 64px !important; height: 64px !important; }
+.bk-fig-cur img { width: 100%; height: 100%; }
+.ar-article .bk-step-h { margin: 0 0 .5em; font-size: 1.15em; font-weight: 600; color: var(--dark); }
+.bk-step-l { color: var(--dark); font-weight: 600; }
+.ar-article .bk-fig .cp { overflow: visible; }
+@media (max-width: 640px) {
+  .ar-article .bk-fig { margin-left: -12px; margin-right: -12px; padding: 32px 22px; }
+  .ar-article .bk-fig .cp .cp-lab { font-size: 18px; }
+}
+
+/* Copied: green with a check (2026-12-07) */
+.bk-skill-cmd button { display: inline-flex; align-items: center; gap: 5px; }
+.bk-skill-cmd button.is-copied, .bk-skill-cmd button.is-copied:hover { background: #17891B; color: #fff; }
+html[data-tone="neutral"] .bk-skill-cmd button.is-copied { background: #2E9B3A; color: #fff; }
+
+/* the pane's CSS, under the text (2026-12-07) */
+.ar-article .cg-pane .cg-css-label { margin: 1.1em 0 .4em; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; opacity: .55; }
+.ar-article .cg-pane pre.cg-css { margin: 0; padding: 10px 12px; border-radius: 10px; background: color-mix(in srgb, var(--dark) 6%, transparent); opacity: 1; white-space: pre; overflow-x: auto; }
+.ar-article .cg-pane pre.cg-css code { font: 12.5px 'Spline Sans Mono', ui-monospace, monospace; color: var(--dark); background: none; padding: 0; }
+
+/* grid and pane (2026-12-07): twice the gap, the pane sticky beside the grid, the cursor's name bolder */
+.cg-pane-wrap { position: absolute; left: calc(100% + 56px); top: 0; bottom: 0; width: 250px; }
+.cg-pane-wrap .cg-pane { position: sticky; top: 96px; left: auto; width: auto; }
+@media (max-width: 1279px) { .cg-pane-wrap { position: static; width: auto; } .cg-pane-wrap .cg-pane { position: static; } }
+.ar-article.dt-article .cg-pane h3.bk-name { font-weight: 700 !important; font-size: 1.1em !important; -webkit-text-stroke: .6px currentColor; letter-spacing: .02em; }

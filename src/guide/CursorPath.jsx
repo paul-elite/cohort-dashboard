@@ -183,10 +183,10 @@ export default function CursorPath({ kind }) {
             <g transform={`translate(${x} ${y}) rotate(${lean(c, t).toFixed(2)}) scale(${down ? 0.86 : 1})`} opacity={c.ghost ? 0.4 : 1}>
               {hot
                 ? <g className="cur-img" transform={`translate(${-hot[0]} ${-hot[1]})`}>
-                    <image className="cur-l" href={`/cursors/${k}.svg?v=5`} width={ART} height={ART} />
-                    <image className="cur-d" href={`/cursors/dark/${k}.svg?v=5`} width={ART} height={ART} />
+                    <image className="cur-l" href={`/cursors/${k}.svg?v=6`} width={ART} height={ART} />
+                    <image className="cur-d" href={`/cursors/dark/${k}.svg?v=6`} width={ART} height={ART} />
                   </g>
-                : <path className="cp-arrow" d={ARROW} fill="#111" stroke="#fff" strokeWidth="1.4" strokeLinejoin="round" />}
+                : <path className="cp-arrow" d={ARROW} fill="#000" stroke="#fff" strokeWidth="1.4" strokeLinejoin="round" />}
             </g>
           </g>
         );

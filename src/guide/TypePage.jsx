@@ -26,7 +26,7 @@ function SkillCard({ skill }) {
     <section className="bk-skill-wrap" aria-label="Use it as a skill">
       <p className="bk-skill-lead">Use it as a skill</p>
       <div className="bk-skill">
-        <div className="bk-skill-cmd"><code>{line}</code><button type="button" onClick={copy} aria-label="Copy the command" aria-live="polite">{copied ? 'Copied' : 'Copy'}</button></div>
+        <div className="bk-skill-cmd"><code>{line}</code><button type="button" onClick={copy} className={copied ? 'is-copied' : undefined} aria-label="Copy the command" aria-live="polite">{copied ? <><svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>Copied</> : 'Copy'}</button></div>
       </div>
     </section>
   );
@@ -51,13 +51,18 @@ function CursorGrid({ kinds }) {
           </li>
         ))}
       </ul>
+      {/* the pane rides down beside the grid while it scrolls (2026-12-07): the wrap is as tall as the grid */}
+      <div className="cg-pane-wrap">
       <aside className="cg-pane" aria-live="polite">
         {/* (2026-12-07, the user: no names on the grid; the cursor's name is the pane's title) */}
         <h3 className="bk-name">{cur.c}</h3>
-        <code className="cg-css">cursor: {cur.c};</code>
         <p className="bk-desc">{cur.k.note}</p>
         <p className="bk-use"><strong>{cur.k.label || 'When:'}</strong> {cur.k.use}</p>
+        {/* (2026-12-07, the user: "cursor: grabbing should be specified as css under") */}
+        <p className="cg-css-label">CSS</p>
+        <pre className="cg-css"><code>{`cursor: ${cur.c};`}</code></pre>
       </aside>
+      </div>
     </div>
   );
 }
@@ -94,7 +99,26 @@ export default function TypePage({ slug = 'typography' }) {
               <h2 id={`bk-${n}`} className="bk-h">{sec.chapter}</h2>
               {(sec.lead || []).map((p) => <p key={p.slice(0, 32)}>{p}</p>)}
               {sec.kinds && sec.grid && <CursorGrid kinds={sec.kinds} />}
-              {sec.kinds && !sec.grid && (
+              {/* (2026-12-07, the user: "make the examples have more surface area, extract those text and make them
+                  regular text") a section with moving examples reads as prose: each step is a large example on its
+                  own, then its title, note and takeaway as ordinary article text */}
+              {sec.kinds && !sec.grid && sec.kinds.some((k) => k.path) && (
+                <div className="bk-flow">
+                  {sec.kinds.map((k) => (
+                    <div key={k.name} className="bk-step">
+                      {(k.path || k.cursor) && (
+                        <figure className={'bk-fig' + (k.path ? '' : ' bk-fig-art')} style={k.cursor ? { cursor: k.cursor } : undefined}>
+                          {k.path ? <CursorPath kind={k.path} /> : <span className="bk-fig-cur">{(k.cursors || [k.cursor]).map((c) => <CursorArt key={c} name={c} />)}</span>}
+                        </figure>
+                      )}
+                      <h3 className="bk-step-h">{k.name}</h3>
+                      <p>{k.note}</p>
+                      <p><strong className="bk-step-l">{k.label || 'Use it for:'}</strong> {k.use}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
+              {sec.kinds && !sec.grid && !sec.kinds.some((k) => k.path) && (
                 <ul className="bk-kinds">
                   {sec.kinds.map((k) => {
                     const wide = k.swatches || k.code || k.sample || k.path || (k.cursors && k.cursors.length > 2);

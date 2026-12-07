@@ -136,7 +136,50 @@ export const INTROS = {
           // the opening as the user rewrote it in Figma (AI for Designers cohort page, frame 268:242, 2026-12-07)
           'During UI animations, the cursor is the viewer’s tour guide, although UI changes could happen without it, whenever present, it directs the viewer’s gaze and set the general pace of the animation.',
           'Cursor movements have the power to make or break your animations.',
-          'We start with the second job, because it is the one nobody teaches.',
+          // (2026-12-07) the states grid moved up, under the opening, at the user's request
+          'First, what a cursor tells the person using it. Then the part nobody teaches: how it should move in a demo.',
+        ],
+      },
+      {
+        chapter: 'Why a cursor changes its state',
+        lead: [
+          'A cursor change is a promise made before the click. The hand appears and says “this does something”. The text beam says “you can type or select here”. The arrows say “you can drag this edge”. The circle with a line says “not right now”.',
+          'It is the cheapest feedback in the whole interface. The person learns what a thing does without trying it, without reading a label, without risking a wrong click. That is why getting it wrong hurts: a cursor that promises a click on something that does nothing is a small lie, and people stop trusting the rest.',
+        ],
+      },
+      {
+        chapter: 'The states, and when each one appears',
+        grid: true,   // drawn as a grid of tiles with a pane beside it (TypePage CursorGrid)
+        lead: [
+          'Pick a cursor to see what it says and when to use it. Each tile shows a drawing of the cursor, and hovering a tile changes your own pointer to the real one. You only name the state in CSS: the system draws it, so Windows and Linux people see their own versions of the same idea.',
+        ],
+        kinds: [
+          { name: 'Default arrow', cursor: 'default', note: 'The resting state. Nothing special happens here.', label: 'When:', use: 'Everywhere that is not interactive. In app-like tools (editors, dashboards, desktop-style apps) many teams keep the arrow on buttons too, the way desktop apps do.' },
+          { name: 'Pointer (the hand)', cursor: 'pointer', note: 'This takes you somewhere or does something on click.', label: 'When:', use: 'Links, always. Buttons, cards and tabs on websites, where people expect the hand. Pick one rule for buttons and keep it across the whole product.' },
+          { name: 'Text beam', cursor: 'text', cursors: ['text', 'vertical-text'], note: 'You can type here, or select this text. It lies on its side over vertical writing.', label: 'When:', use: 'Inputs and text areas, and readable text people may want to copy. Never on a button label: it tells people the button is text.' },
+          { name: 'Grab and grabbing', cursor: 'grab', cursors: ['grab', 'grabbing'], note: 'An open hand says “you can pick this up”. It closes into grabbing while held.', label: 'When:', use: 'Draggable cards, sliders’ tracks, canvases you can pan. Switch to grabbing on press, back to grab on release.' },
+          { name: 'Move', cursor: 'move', note: 'Four arrows: this moves freely in any direction.', label: 'When:', use: 'Objects on a design canvas, windows, anything you reposition rather than pick up.' },
+          { name: 'Resize', cursor: 'col-resize', cursors: ['col-resize', 'ew-resize', 'ns-resize', 'nwse-resize'], note: 'Arrows across a line or along an edge: this boundary can be dragged. There is one for every direction: a bar between columns or rows, side to side, up and down, and the two diagonals for corners. Each direction also has a one-way version for an edge that is already at its limit.', label: 'When:', use: 'Panel splitters, table columns, the corners and edges of a selected box. Match the arrow to the direction it actually moves.' },
+          { name: 'Crosshair', cursor: 'crosshair', note: 'Precision. You are about to draw, pick or measure.', label: 'When:', use: 'Drawing tools, colour pickers, screenshot and crop selections.' },
+          { name: 'Cell', cursor: 'cell', note: 'A thick plus: you are over a cell, or a set of cells, that can be selected.', label: 'When:', use: 'Spreadsheets and data grids, where a click selects the cell rather than placing a text cursor.' },
+          { name: 'Progress', cursor: 'progress', note: 'Busy, but you can still work: the arrow with a small spinner at its foot.', label: 'When:', use: 'Something loads in the background and the screen is still usable. Prefer it to wait.' },
+          { name: 'Wait', cursor: 'wait', note: 'Busy, and you cannot do anything until it finishes. macOS draws a spinning wheel; Windows draws a ring, and once drew an hourglass.', label: 'When:', use: 'Almost never on the web. If the whole screen is blocked, show a real loading state instead of only a spinner on the cursor.' },
+          { name: 'Not allowed', cursor: 'not-allowed', note: 'You cannot do this right now: the arrow with a struck-through circle at its foot.', label: 'When:', use: 'A disabled control, or a drop target that will not accept what you are dragging. Pair it with a reason nearby: “Add a name first”.' },
+          { name: 'Zoom in and out', cursor: 'zoom-in', cursors: ['zoom-in', 'zoom-out'], note: 'A magnifier with a plus or a minus: clicking changes the scale.', label: 'When:', use: 'Images that open larger, canvases in zoom mode. Switch to zoom-out once the thing is already large.' },
+          { name: 'Copy and alias', cursor: 'copy', cursors: ['copy', 'alias'], note: 'Badges on the arrow while you drag: a green plus means dropping makes a copy, a curved arrow means it makes a shortcut to the original.', label: 'When:', use: 'Dragging with a modifier key held, or onto a target that copies or links instead of moving.' },
+          { name: 'Help and context menu', cursor: 'help', cursors: ['help', 'context-menu'], note: 'A question mark means more information is here. The arrow with a small menu means a click opens options.', label: 'When:', use: 'Help on a “what is this?” term; context-menu where a menu is the only thing a click does.' },
+        ],
+        close: 'The cursor pictures: Bibata Modern by Abdulkaiz Khatri (GPL-3.0), a rounded set, in the colours people know: black with a white edge, and white hands with a black edge. Hover progress or wait to see them load.',
+      },
+      {
+        chapter: 'When to change, and when to leave it alone',
+        lead: [
+          'Change exactly at the edge of what responds. The cursor should change the moment the pointer enters the area that will react, and change back the moment it leaves. If the hand shows over padding that does nothing, or the arrow stays over half of a card that is clickable, the promise is wrong.',
+          'Change before the action, not after. The point is to warn. A cursor that only changes once the drag has started has told the person nothing.',
+          'Change during the action when the action changes. Grab becomes grabbing on press. A resize arrow stays a resize arrow while dragging, even when the pointer slides off the edge, so the hand does not flicker between states.',
+          'Never change for decoration. A custom cursor “because it looks cool” over a hero image is noise. Change means something, or it means nothing ever again.',
+          'Do not fake states. A hand on something disabled, or a text beam on a button, breaks the one rule people rely on.',
+          'Remember the people with no cursor at all. Touch screens have no hover, so a cursor change can be a hint, never the only one. Keyboard users need a visible focus ring for the same information.',
         ],
       },
       {
@@ -184,49 +227,6 @@ export const INTROS = {
           { name: '5. Let the scene answer', cursor: 'pointer', note: 'The best cursor animations are not a cursor moving over a picture. The interface reacts: buttons light up as the cursor passes, the arrow becomes a hand over links and a text beam over fields, a dragged card moves with the hand one to one, a menu opens from the button that was pressed.', label: 'Do it:', use: 'Animate every hover and state change the cursor would trigger in the real product. That is what makes a video feel like the product, not a slideshow of it.' },
         ],
         close: 'Simply put: choose it, move it, click it, polish it, and make the screen answer it. Skip the polish if you must; never skip the answering.',
-      },
-      {
-        chapter: 'Why a cursor changes its state',
-        lead: [
-          'Now the first job: when a person is driving.',
-          'A cursor change is a promise made before the click. The hand appears and says “this does something”. The text beam says “you can type or select here”. The arrows say “you can drag this edge”. The circle with a line says “not right now”.',
-          'It is the cheapest feedback in the whole interface. The person learns what a thing does without trying it, without reading a label, without risking a wrong click. That is why getting it wrong hurts: a cursor that promises a click on something that does nothing is a small lie, and people stop trusting the rest.',
-        ],
-      },
-      {
-        chapter: 'The states, and when each one appears',
-        grid: true,   // drawn as a grid of tiles with a pane beside it (TypePage CursorGrid)
-        lead: [
-          'Pick a cursor to see what it says and when to use it. Each tile shows a drawing of the cursor, and hovering a tile changes your own pointer to the real one. You only name the state in CSS: the system draws it, so Windows and Linux people see their own versions of the same idea.',
-        ],
-        kinds: [
-          { name: 'Default arrow', cursor: 'default', note: 'The resting state. Nothing special happens here.', label: 'When:', use: 'Everywhere that is not interactive. In app-like tools (editors, dashboards, desktop-style apps) many teams keep the arrow on buttons too, the way desktop apps do.' },
-          { name: 'Pointer (the hand)', cursor: 'pointer', note: 'This takes you somewhere or does something on click.', label: 'When:', use: 'Links, always. Buttons, cards and tabs on websites, where people expect the hand. Pick one rule for buttons and keep it across the whole product.' },
-          { name: 'Text beam', cursor: 'text', cursors: ['text', 'vertical-text'], note: 'You can type here, or select this text. It lies on its side over vertical writing.', label: 'When:', use: 'Inputs and text areas, and readable text people may want to copy. Never on a button label: it tells people the button is text.' },
-          { name: 'Grab and grabbing', cursor: 'grab', cursors: ['grab', 'grabbing'], note: 'An open hand says “you can pick this up”. It closes into grabbing while held.', label: 'When:', use: 'Draggable cards, sliders’ tracks, canvases you can pan. Switch to grabbing on press, back to grab on release.' },
-          { name: 'Move', cursor: 'move', note: 'Four arrows: this moves freely in any direction.', label: 'When:', use: 'Objects on a design canvas, windows, anything you reposition rather than pick up.' },
-          { name: 'Resize', cursor: 'col-resize', cursors: ['col-resize', 'ew-resize', 'ns-resize', 'nwse-resize'], note: 'Arrows across a line or along an edge: this boundary can be dragged. There is one for every direction: a bar between columns or rows, side to side, up and down, and the two diagonals for corners. Each direction also has a one-way version for an edge that is already at its limit.', label: 'When:', use: 'Panel splitters, table columns, the corners and edges of a selected box. Match the arrow to the direction it actually moves.' },
-          { name: 'Crosshair', cursor: 'crosshair', note: 'Precision. You are about to draw, pick or measure.', label: 'When:', use: 'Drawing tools, colour pickers, screenshot and crop selections.' },
-          { name: 'Cell', cursor: 'cell', note: 'A thick plus: you are over a cell, or a set of cells, that can be selected.', label: 'When:', use: 'Spreadsheets and data grids, where a click selects the cell rather than placing a text cursor.' },
-          { name: 'Progress', cursor: 'progress', note: 'Busy, but you can still work: the arrow with a small spinner at its foot.', label: 'When:', use: 'Something loads in the background and the screen is still usable. Prefer it to wait.' },
-          { name: 'Wait', cursor: 'wait', note: 'Busy, and you cannot do anything until it finishes. macOS draws a spinning wheel; Windows draws a ring, and once drew an hourglass.', label: 'When:', use: 'Almost never on the web. If the whole screen is blocked, show a real loading state instead of only a spinner on the cursor.' },
-          { name: 'Not allowed', cursor: 'not-allowed', note: 'You cannot do this right now: the arrow with a struck-through circle at its foot.', label: 'When:', use: 'A disabled control, or a drop target that will not accept what you are dragging. Pair it with a reason nearby: “Add a name first”.' },
-          { name: 'Zoom in and out', cursor: 'zoom-in', cursors: ['zoom-in', 'zoom-out'], note: 'A magnifier with a plus or a minus: clicking changes the scale.', label: 'When:', use: 'Images that open larger, canvases in zoom mode. Switch to zoom-out once the thing is already large.' },
-          { name: 'Copy and alias', cursor: 'copy', cursors: ['copy', 'alias'], note: 'Badges on the arrow while you drag: a green plus means dropping makes a copy, a curved arrow means it makes a shortcut to the original.', label: 'When:', use: 'Dragging with a modifier key held, or onto a target that copies or links instead of moving.' },
-          { name: 'Help and context menu', cursor: 'help', cursors: ['help', 'context-menu'], note: 'A question mark means more information is here. The arrow with a small menu means a click opens options.', label: 'When:', use: 'Help on a “what is this?” term; context-menu where a menu is the only thing a click does.' },
-        ],
-        close: 'The cursor pictures: Bibata Modern by Abdulkaiz Khatri (GPL-3.0), a rounded set, recoloured to this page’s charcoal. Hover progress or wait to see them load.',
-      },
-      {
-        chapter: 'When to change, and when to leave it alone',
-        lead: [
-          'Change exactly at the edge of what responds. The cursor should change the moment the pointer enters the area that will react, and change back the moment it leaves. If the hand shows over padding that does nothing, or the arrow stays over half of a card that is clickable, the promise is wrong.',
-          'Change before the action, not after. The point is to warn. A cursor that only changes once the drag has started has told the person nothing.',
-          'Change during the action when the action changes. Grab becomes grabbing on press. A resize arrow stays a resize arrow while dragging, even when the pointer slides off the edge, so the hand does not flicker between states.',
-          'Never change for decoration. A custom cursor “because it looks cool” over a hero image is noise. Change means something, or it means nothing ever again.',
-          'Do not fake states. A hand on something disabled, or a text beam on a button, breaks the one rule people rely on.',
-          'Remember the people with no cursor at all. Touch screens have no hover, so a cursor change can be a hint, never the only one. Keyboard users need a visible focus ring for the same information.',
-        ],
       },
       {
         chapter: 'Custom cursors without the pain',
