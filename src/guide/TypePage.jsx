@@ -26,7 +26,7 @@ function SkillCard({ skill }) {
     <section className="bk-skill-wrap" aria-label="Use it as a skill">
       <p className="bk-skill-lead">Use it as a skill</p>
       <div className="bk-skill">
-        <div className="bk-skill-cmd"><code>{line}</code><button type="button" onClick={copy} className={copied ? 'is-copied' : undefined} aria-label="Copy the command" aria-live="polite">{copied ? <><svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>Copied</> : 'Copy'}</button></div>
+        <div className="bk-skill-cmd"><code>{line}</code><button type="button" onClick={copy} className={copied ? 'is-copied' : undefined} aria-label="Copy the command" aria-live="polite">{copied && <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>}<Roll>{copied ? 'Copied' : 'Copy'}</Roll></button></div>
       </div>
     </section>
   );
@@ -177,7 +177,7 @@ function SkillFile({ skill }) {
       <div className="sf-card">
         <div className="sf-bar"><svg viewBox="0 0 20 16" width="18" height="15" aria-hidden="true"><rect x=".75" y=".75" width="18.5" height="14.5" rx="3" fill="none" stroke="currentColor" strokeWidth="1.3" /><path d="M4 11V5l2.5 3L9 5v6M13.5 5v6m-2-2 2 2 2-2" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" /></svg><code>skills/{skill.name}/SKILL.md</code></div>
         <pre className="sf-text"><code>{head}</code></pre>
-        <a className="sf-view" href={skill.md} target="_blank" rel="noopener noreferrer">View file <span aria-hidden="true">↗</span></a>
+        <a className="sf-view" href={skill.md} target="_blank" rel="noopener noreferrer"><Roll>View file</Roll> <span aria-hidden="true">↗</span></a>
       </div>
     </section>
   );
@@ -198,7 +198,7 @@ function Fold({ lines, lineHeight, pad, children }) {
   return (
     <div className={'fold' + (open ? ' open' : '')}>
       <div className="fold-body" ref={inner} style={{ maxHeight: open ? (full || 2000) : shut }}>{children}</div>
-      <button type="button" className="fold-btn" aria-expanded={open} onClick={() => setOpen((v) => !v)}>{open ? 'Show less' : 'Show more'}</button>
+      <button type="button" className="fold-btn" aria-expanded={open} onClick={() => setOpen((v) => !v)}><Roll>{open ? 'Show less' : 'Show more'}</Roll></button>
     </div>
   );
 }

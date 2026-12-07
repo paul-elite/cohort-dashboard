@@ -1402,3 +1402,9 @@ html[data-tone="neutral"] .ar-article a.sf-view { background: #2A2927; box-shado
 /* the cursor's name one weight lower, first letter a capital (the user, 2026-12-07) */
 .ar-article.dt-article .cg-pane h3.bk-name { font-weight: 600 !important; -webkit-text-stroke: 0; }
 .ar-article .cg-pane h3.bk-name::first-letter { text-transform: uppercase; }
+
+/* every button's label rolls on hover, the newer ones too (the user, 2026-12-07) */
+:is(.bk-skill-cmd button, .fold-btn, a.sf-view):hover .dt-roll > span:first-child,
+:is(.bk-skill-cmd button, .fold-btn, a.sf-view):focus-visible .dt-roll > span:first-child { transform: translateY(-110%); }
+:is(.bk-skill-cmd button, .fold-btn, a.sf-view):hover .dt-roll > span:last-child,
+:is(.bk-skill-cmd button, .fold-btn, a.sf-view):focus-visible .dt-roll > span:last-child { transform: translateY(0); }
