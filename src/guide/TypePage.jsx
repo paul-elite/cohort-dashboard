@@ -61,10 +61,9 @@ function PageNav({ sections }) {
   };
   return (
     <nav className="pn" aria-label="On this page">
-      <p className="pn-title"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h7" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" /></svg>On this page</p>
       <ul>
         {items.map((it) => (
-          <li key={it.id}><a href={`#${it.id}`} onClick={(e) => go(e, it.id)} aria-current={on === it.id ? 'location' : undefined}><i aria-hidden="true" />{it.label}</a></li>
+          <li key={it.id}><a href={`#${it.id}`} onClick={(e) => go(e, it.id)} aria-current={on === it.id ? 'location' : undefined}>{it.label}</a></li>
         ))}
       </ul>
     </nav>

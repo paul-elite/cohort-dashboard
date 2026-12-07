@@ -1257,3 +1257,6 @@ html[data-tone="neutral"] .ar-article .ba-foot { background: rgba(255, 255, 255,
 /* each example's labels in its own accent (2026-12-07) */
 .cp .cp-blue { fill: var(--acc-t, #E0306F); }
 html[data-tone="neutral"] .cp .cp-blue { fill: var(--acc, #FF4D8C); }
+/* the page nav, plainer (the user, 2026-12-07): no heading, no ticks, tighter */
+.pn ul { gap: 0; }
+.pn a { display: block; padding: 3px 0; line-height: 1.3; }
