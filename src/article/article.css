@@ -1265,3 +1265,11 @@ html[data-tone="neutral"] .cp .cp-blue { fill: var(--acc, #FF4D8C); }
 .pn a { padding: 2px 0; }
 /* every nav line balanced, no one-word orphans (the user, 2026-12-07) */
 .pn a { text-wrap: balance; }
+/* the before/after box is the same size as every other example (the user, 2026-12-07): same width (it breaks out of the
+   column the same 40px on desktop), corners and inner padding; the pill sits in its own row underneath */
+.ar-article .ba { padding: 0; border-radius: 16px; border: 0; }
+@media (min-width: 900px) { .ar-article .ba { margin-left: -40px; margin-right: -40px; } }
+.ar-article .ba-stage { padding: clamp(28px, 6vw, 56px) clamp(14px, 4vw, 40px) 8px; }
+.ar-article .ba-foot { padding: 0 0 clamp(16px, 3vw, 24px); }
+@media (max-width: 640px) { .ar-article .ba { margin-left: -12px; margin-right: -12px; } }
+@media (max-width: 640px) { .ar-article .ba-stage { padding: 32px 22px 8px; } }
