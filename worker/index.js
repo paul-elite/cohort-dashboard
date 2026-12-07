@@ -532,9 +532,41 @@ async function bachsHook(req, env) {
   return json({ received: true });
 }
 
+// pages with their own share card: the app is one index.html, so the Worker swaps the title and OG tags
+const SHARE = {
+  '/cursors': {
+    title: 'Better Cursors · Design Tales',
+    desc: 'How cursors should move in demos, and when they should change.',
+    image: '/og-cursors.png',
+    alt: 'Better Cursors',
+  },
+};
+SHARE['/better-cursors'] = SHARE['/cursors'];
+
+async function sharePage(req, env, url, s) {
+  const res = await env.ASSETS.fetch(req);
+  if (!(res.headers.get('content-type') || '').includes('text/html')) return res;
+  const img = url.origin + s.image;
+  const set = (v) => ({ element(el) { el.setAttribute('content', v); } });
+  return new HTMLRewriter()
+    .on('title', { element(el) { el.setInnerContent(s.title); } })
+    .on('meta[name="description"]', set(s.desc))
+    .on('meta[property="og:url"]', set(url.origin + url.pathname))
+    .on('meta[property="og:title"]', set(s.title))
+    .on('meta[name="twitter:title"]', set(s.title))
+    .on('meta[property="og:description"]', set(s.desc))
+    .on('meta[name="twitter:description"]', set(s.desc))
+    .on('meta[property="og:image"]', set(img))
+    .on('meta[name="twitter:image"]', set(img))
+    .on('meta[property="og:image:alt"]', set(s.alt))
+    .transform(res);
+}
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
+    const share = SHARE[url.pathname.replace(/\/$/, '')];
+    if (share && req.method === 'GET') return sharePage(req, env, url, share);
     if (url.pathname === '/join' && req.method === 'GET') { try { return await join(req, env, url); } catch (e) { console.error(e); return Response.redirect(`${url.origin}/join?pay=failed`, 302); } }
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(req);
     // writes only as JSON from this site: a form on another site can't send that without asking first
