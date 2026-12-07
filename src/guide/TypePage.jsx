@@ -8,6 +8,22 @@ import { Message01Icon, Image01Icon, Video01Icon, Mic01Icon, SourceCodeIcon } fr
 import { INTROS } from './intros.js';
 import CursorPath from './CursorPath.jsx';
 
+// a book that is also an agent skill offers it under the byline: download it, read it, or paste one line to install
+function SkillCard({ skill }) {
+  const [copied, setCopied] = React.useState(false);
+  const url = `https://cohort.paulelite.com${skill.md}`;
+  const cmd = `mkdir -p ~/.claude/skills/${skill.name} && curl -fsSL ${url} -o ~/.claude/skills/${skill.name}/SKILL.md`;
+  const copy = () => { navigator.clipboard?.writeText(cmd).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1600); }); };
+  return (
+    <section className="bk-skill" aria-labelledby="bk-skill-h">
+      <h2 id="bk-skill-h" className="bk-skill-h">Use it as a skill</h2>
+      <p>Everything on this page, written as rules an AI agent follows. Add it to Claude Code, or any tool that reads SKILL.md files, and it will set cursors and script demo cursors the way this book describes.</p>
+      <div className="bk-skill-cmd"><code>{cmd}</code><button type="button" onClick={copy} aria-label="Copy the install command">{copied ? 'Copied' : 'Copy'}</button></div>
+      <div className="bk-skill-links"><a href={skill.zip} download className="bk-skill-btn">Download the skill</a><a href={skill.md} className="bk-skill-link" target="_blank" rel="noopener noreferrer">Read SKILL.md</a></div>
+    </section>
+  );
+}
+
 // the AI kinds' icons, in the topic icons' colours
 const ICONS = { chat: [Message01Icon, '#0379BE'], image: [Image01Icon, '#93245D'], video: [Video01Icon, '#F38830'], voice: [Mic01Icon, '#3E8E60'], code: [SourceCodeIcon, '#7D3FB0'] };
 
@@ -41,6 +57,7 @@ export default function TypePage({ slug = 'typography' }) {
             </span>
             <Roll alt="@elitethedev">Paul Elite</Roll>
           </a><span className="dt-date">{date}</span></span>
+          {intro?.skill && <SkillCard skill={intro.skill} />}
           {intro && (intro.sections || [intro]).map((sec, n) => (
             <section key={sec.chapter} className="bk" aria-labelledby={`bk-${n}`}>
               <h2 id={`bk-${n}`} className="bk-h">{sec.chapter}</h2>

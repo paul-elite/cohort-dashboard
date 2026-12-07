@@ -1,0 +1,78 @@
+---
+name: better-cursors
+description: Rules for cursors in interfaces and in scripted demos. Use when choosing CSS cursor values for elements, building custom cursors, or animating a cursor in a product demo, walkthrough, video or scripted showcase (paths, easing, lean, timing, clicks, rest). From the free Better Cursors handbook by Paul Elite (cohort.paulelite.com/cursors).
+---
+
+# Better Cursors
+
+The cursor is the user's hand inside the product. It has two jobs:
+
+1. **In an interface**, it tells people what a click will do *before* they click.
+2. **In a demo** (product video, walkthrough, scripted showcase), it must move like a real hand, or the product looks fake even when it is real.
+
+Apply the part that matches the task. Full handbook with live examples: https://cohort.paulelite.com/cursors
+
+## Part 1: Scripted cursors in demos
+
+### Movement
+- **Curve every move.** Real hands pivot at the wrist, so paths dip into a shallow arc. Bend each move by about 10% of the distance travelled (a quadratic curve with its control point offset from the midpoint). Only very short hops may be straight.
+- **Ease along the path, not per axis.** Shape *progress along the curve* with an ease-in-out, so speed rises from zero to a peak mid-move and falls back to zero on arrival. Never ease x and y separately (it warps the curve). A sine ease gives a smooth bell-shaped speed; cubic is fine too.
+- **Lean into the move.** Tilt the cursor up to 8° into the direction of travel, pivoting on the tip, scaled by current speed: no speed, no lean. Upright when still, landing, or pressing. If anyone notices the rotation, it is too much. Never spin the cursor to face its path.
+- **Time by distance.** ~300 ms for a short hop, 700–900 ms across the screen. Longer moves take longer but not proportionally. Never longer than ~1 s for one move.
+
+### Clicks
+- **Arrive, settle, press.** Stop on the target for 150–300 ms before clicking, so the viewer sees what is about to be pressed.
+- **Press the middle** of the button, icon or card (a little above centre is fine). Never the top edge or a corner, even if the cursor covers part of the label.
+- **Make the press visible.** Shrink the cursor to ~85% over ~80 ms, release back to full size with a touch of overshoot, and press the button down on the very same frame. For important clicks, a small ring spreading from the tip.
+
+### Between moves
+- **Rest out of the way.** Park the cursor off to the side while the viewer reads or text animates. Never on top of the text or the thing to look at.
+- **Still means still.** No idle jitter, breathing or drifting.
+- **At most one small correction** (a few px overshoot and back) in a sequence, on a long move to a small target.
+- **Follow the eye.** Move in the order the viewer should look. If the UI updates elsewhere, pause so the eye can travel there.
+
+### Product videos
+1. Choose the cursor first: the familiar OS arrow and hand as vectors, scaled 1.5–2× so it reads on phones, with a soft shadow. One style for the whole video.
+2. Fix the movement (above).
+3. Make the click a moment (above).
+4. Finishing layer, last: motion blur on fast travel only, never while slowing or still; the shadow stays put while pressing; the cursor is never the brightest thing on screen.
+5. Let the scene answer: hovers light up as the cursor passes, the arrow becomes a hand over links and a text beam over fields, dragged items move 1:1, menus open from the button pressed. Same frame as the cursor.
+
+## Part 2: Cursor states in interfaces
+
+A cursor change is a promise made before the click. Use standard CSS values so people get their own system cursors.
+
+| State | CSS | Use it when |
+|---|---|---|
+| Default arrow | `default` | Nothing interactive. In app-like tools many keep the arrow on buttons too, as desktop apps do. |
+| Pointer (hand) | `pointer` | Links, always. Buttons, cards, tabs on websites. Pick one rule for buttons and keep it product-wide. |
+| Text beam | `text` | Inputs, text areas, copyable text. Never on a button label. |
+| Grab / grabbing | `grab` / `grabbing` | Draggable cards, slider tracks, pannable canvases. Grabbing on press, grab on release. |
+| Move | `move` | Freely repositioned objects (canvas items, windows). |
+| Resize | `ew-resize`, `ns-resize`, `nesw-resize`, `nwse-resize`, `col-resize`, `row-resize` | Splitters, table columns, edges and corners of a selected box. Match the real direction. |
+| Crosshair | `crosshair` | Drawing, colour picking, screenshot or crop selection. |
+| Progress | `progress` | Background loading while the screen stays usable. Prefer to `wait`. |
+| Wait | `wait` | Almost never on the web; show a real loading state instead. |
+| Not allowed | `not-allowed` | Disabled controls, refused drop targets. Pair with a visible reason ("Add a name first"). |
+| Zoom | `zoom-in` / `zoom-out` | Images that open larger, canvases in zoom mode. |
+| Help / copy / context menu | `help`, `copy`, `context-menu` | More info, drop-makes-a-copy, click opens options. |
+
+### When to change
+- **Exactly at the edge of what responds**: on entering the area that reacts, back on leaving. No hand over dead padding; no arrow over half of a clickable card.
+- **Before the action**, never only after it starts.
+- **During the action when it changes**: grab → grabbing on press; a resize arrow stays while dragging even if the pointer slips off the edge.
+- **Never for decoration**, and never fake a state (hand on disabled, text beam on a button).
+- **Not the only signal**: touch has no hover and keyboard users need visible focus, so a cursor change is a hint, never the only one.
+
+### Custom cursors
+- Always set the hotspot and a standard fallback: `cursor: url(brush.svg) 4 28, crosshair;`
+- No lagging followers that replace the real cursor; keep the real one visible and on time.
+- 16–32 px; off on touch devices; calm under `prefers-reduced-motion`.
+
+## Checklist before you finish
+- [ ] Every interactive element has the right `cursor`, set on its exact hit area.
+- [ ] Disabled controls use `not-allowed` with a visible reason.
+- [ ] Demo moves are curved, eased along the path, lean ≤ 8° with speed, and timed by distance.
+- [ ] Every click settles, presses the middle, and the UI reacts on the same frame.
+- [ ] The cursor rests out of the way and never jitters.
+- [ ] Reduced motion: no lean, blur or scaling; at most a short fade.

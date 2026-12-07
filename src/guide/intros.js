@@ -126,6 +126,9 @@ export const INTROS = {
   // `path` cards draw a scripted cursor travelling a path (TypePage CursorPath); `cursor` cards wear the real cursor,
   // so readers can hover them and feel it.
   cursors: {
+    // the book as an agent skill (the user, 2026-12-06: "let this cursor also be a skill that can be accessed from the
+    // page"): public/skills/better-cursors/SKILL.md, and the same folder zipped
+    skill: { name: 'better-cursors', md: '/skills/better-cursors/SKILL.md', zip: '/skills/better-cursors.zip' },
     sections: [
       {
         chapter: 'The smallest thing on the screen does the most work',

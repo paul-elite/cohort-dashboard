@@ -895,3 +895,18 @@ html .ar canvas.dt-dots, canvas.dt-dots { background: #F7D54A !important; --dot:
 .bk-cur { display: grid; justify-items: center; gap: 4px; font: 500 13px 'Hedvig Letters Sans', Inter, sans-serif; color: var(--dark); opacity: .7; }
 .bk-cur small { font: 10px 'Spline Sans Mono', ui-monospace, monospace; opacity: .8; }
 .ar-article ul.bk-kinds > li.bk-kind.bk-bare { grid-template-columns: 1fr; }
+/* a book that is also an agent skill (Better Cursors, 2026-12-06): the card under the byline */
+.bk-skill { margin: 2em 0 0; padding: 18px; border-radius: 14px; background: var(--card); }
+.ar-article .bk-skill .bk-skill-h { margin: 0 0 .35em !important; font-size: 1em; }
+.ar-article .bk-skill p { margin: 0 0 14px; }
+.bk-skill-cmd { display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 14px; border-radius: 10px; background: var(--a, #fefcf5); }
+.bk-skill-cmd code { flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; font: 12.5px/1.6 'Spline Sans Mono', ui-monospace, Menlo, monospace; color: var(--dark); scrollbar-width: none; }
+.bk-skill-cmd button { flex: none; height: 30px; padding: 0 12px; border: 0; border-radius: 8px; background: var(--card); color: var(--dark); font: 500 13px 'Hedvig Letters Sans', Inter, sans-serif; cursor: pointer; transition: transform 150ms ease-out, background-color 150ms ease; font-variant-numeric: tabular-nums; }
+.bk-skill-cmd button:hover { background: color-mix(in srgb, var(--card), var(--dark) 8%); }
+.bk-skill-cmd button:active { transform: scale(.97); }
+.bk-skill-links { display: flex; align-items: center; gap: 16px; margin-top: 14px; }
+.ar-article a.bk-skill-btn { display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border-radius: 10px; background: #111; color: #fff; text-decoration: none; background-image: none; font-size: 14px; transition: transform 150ms ease-out; }
+.ar-article a.bk-skill-btn:active { transform: scale(.97); }
+html[data-tone="neutral"] .ar-article a.bk-skill-btn { background: #EDEAE2; color: #191815; }
+.ar-article a.bk-skill-link { font-size: 14px; color: var(--dark); }
+@media (prefers-reduced-motion: reduce) { .bk-skill-cmd button, .ar-article a.bk-skill-btn { transition: none; } }
