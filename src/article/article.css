@@ -1330,3 +1330,19 @@ html[data-tone="neutral"][data-scrolling] .pn a[aria-current] { color: #FBA523; 
 html[data-tone="neutral"] .cp .cp-toast { fill: #EDEAE2; }
 html[data-tone="neutral"] .cp .cp-toast-t { fill: #191815; }
 html[data-tone="neutral"] .cp text.cp-toast-t { fill: #191815 !important; }
+
+/* code blocks styled like the examples (the user, 2026-12-07): the example's grey, corners and width, and the code
+   indented so its text starts on the same line as the paragraphs */
+.ar-article pre.bk-pre { background: var(--card); border: 0; border-radius: 16px; padding: 22px 40px; }
+.ar-article .fold { border-radius: 16px; }
+.ar-article .fold-body { border-radius: 16px; }
+@media (min-width: 900px) {
+  .ar-article .bk-step > pre.bk-pre, .ar-article .bk-step > .fold { margin-left: -40px; margin-right: -40px; }
+}
+@media (max-width: 899px) { .ar-article pre.bk-pre { padding: 20px 0 20px 0; padding-inline: 0; } .ar-article pre.bk-pre { padding: 20px 16px; } }
+@media (max-width: 640px) {
+  .ar-article .bk-step > pre.bk-pre, .ar-article .bk-step > .fold { margin-left: -12px; margin-right: -12px; }
+  .ar-article pre.bk-pre { padding: 18px 12px; }
+}
+html[data-tone="neutral"] .ar-article pre.bk-pre { background: var(--card); }
+@media (min-width: 641px) and (max-width: 899px) { .ar-article .bk-step > pre.bk-pre, .ar-article .bk-step > .fold { margin-left: -16px; margin-right: -16px; } }
