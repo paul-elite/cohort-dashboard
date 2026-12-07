@@ -40,7 +40,7 @@ Apply the part that matches the task. Full handbook with live examples: https://
 
 ## Part 2: Cursor states in interfaces
 
-A cursor change is a promise made before the click. Use standard CSS values so people get their own system cursors.
+A cursor change is a promise made before the click. Use standard CSS values so people get their own system cursors: you name the state, the operating system draws it (macOS, Windows and Linux each have their own drawing of the same idea, e.g. `wait` is a spinning wheel on macOS and a ring on Windows).
 
 | State | CSS | Use it when |
 |---|---|---|
@@ -49,13 +49,16 @@ A cursor change is a promise made before the click. Use standard CSS values so p
 | Text beam | `text` | Inputs, text areas, copyable text. Never on a button label. |
 | Grab / grabbing | `grab` / `grabbing` | Draggable cards, slider tracks, pannable canvases. Grabbing on press, grab on release. |
 | Move | `move` | Freely repositioned objects (canvas items, windows). |
-| Resize | `ew-resize`, `ns-resize`, `nesw-resize`, `nwse-resize`, `col-resize`, `row-resize` | Splitters, table columns, edges and corners of a selected box. Match the real direction. |
+| Resize | `ew-resize`, `ns-resize`, `nesw-resize`, `nwse-resize`, `col-resize`, `row-resize`, and one-way `n-`, `e-`, `s-`, `w-resize` | Splitters, table columns, edges and corners of a selected box. Match the real direction. |
 | Crosshair | `crosshair` | Drawing, colour picking, screenshot or crop selection. |
 | Progress | `progress` | Background loading while the screen stays usable. Prefer to `wait`. |
 | Wait | `wait` | Almost never on the web; show a real loading state instead. |
 | Not allowed | `not-allowed` | Disabled controls, refused drop targets. Pair with a visible reason ("Add a name first"). |
 | Zoom | `zoom-in` / `zoom-out` | Images that open larger, canvases in zoom mode. |
-| Help / copy / context menu | `help`, `copy`, `context-menu` | More info, drop-makes-a-copy, click opens options. |
+| Cell | `cell` | Spreadsheet and data-grid cells that a click selects. |
+| Vertical text | `vertical-text` | Text set vertically. |
+| Copy / alias | `copy`, `alias` | While dragging: dropping makes a copy, or a shortcut to the original. |
+| Help / context menu | `help`, `context-menu` | More information here; a click opens a menu of options. |
 
 ### When to change
 - **Exactly at the edge of what responds**: on entering the area that reacts, back on leaving. No hand over dead padding; no arrow over half of a clickable card.

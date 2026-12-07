@@ -1,0 +1,22 @@
+<svg width="18" height="22" viewBox="0 0 18 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+<!-- macOS cursor, from "Mac cursors" by Rasmus Andersson (rsms.me), CC BY 4.0 -->
+<g id="resize (north-south)">
+<g id="resize (north-south)_2" filter="url(#filter0_d_0_1)">
+<g id="north-south">
+<path id="Fill 1" d="M9 1.60001L3 7.58001H7V9.60001V11.6H3L9 17.6L15 11.6H11V9.60001V7.58001H15L9 1.60001ZM9 3.01401L12.586 6.58101H10V9.10101V12.6H12.586L9 16.186L5.414 12.6H8V9.10101V6.58101H5.414L9 3.01401Z" fill-rule="evenodd" clip-rule="evenodd" fill="white"/>
+<path id="Fill 2" d="M10 9.10001V6.58001H12.586L9 3.01401L5.414 6.58001H8V9.10001V12.6H5.414L9 16.186L12.586 12.6H10V9.10001Z" fill-rule="evenodd" clip-rule="evenodd" fill="black"/>
+</g>
+</g>
+</g>
+<defs>
+<filter id="filter0_d_0_1" x="-2.6" y="-0.999994" width="23.2" height="23.2" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="1"/>
+<feGaussianBlur stdDeviation="1.3"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.32 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_1"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_0_1" result="shape"/>
+</filter>
+</defs>
+</svg>

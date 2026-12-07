@@ -78,13 +78,15 @@ export default function TypePage({ slug = 'typography' }) {
               {sec.kinds && (
                 <ul className="bk-kinds">
                   {sec.kinds.map((k) => {
-                    const wide = k.swatches || k.code || k.sample || k.path;
+                    const wide = k.swatches || k.code || k.sample || k.path || (k.cursors && k.cursors.length > 2);
                     const bare = !wide && !k.font && !k.icon && !k.cursor;   // a card with words only
                     return (
                       <li key={k.name} className={'bk-kind' + (wide ? ' bk-wide' : '') + (bare ? ' bk-bare' : '')}>
                         {!bare && <span className="bk-art" aria-hidden={k.cursor ? undefined : 'true'} style={k.cursor ? { cursor: k.cursor } : undefined} title={k.cursor ? `cursor: ${k.cursor}` : undefined}>
                           {k.path && <CursorPath kind={k.path} />}
-                          {k.cursor && <span className="bk-cur"><span className="bk-cur-art">{(k.cursors || [k.cursor]).map((c) => <CursorArt key={c} name={c} />)}</span><small>{k.cursor}</small></span>}
+                          {k.cursor && (k.cursors && k.cursors.length > 2
+                            ? <span className="bk-cur-row">{k.cursors.map((c) => <span key={c} className="bk-cur" style={{ cursor: c }} title={`cursor: ${c}`}><span className="bk-cur-art"><CursorArt name={c} /></span><small>{c}</small></span>)}</span>
+                            : <span className="bk-cur"><span className="bk-cur-art">{(k.cursors || [k.cursor]).map((c) => <CursorArt key={c} name={c} />)}</span><small>{k.cursor}</small></span>)}
                           {k.font && <span style={{ fontFamily: k.font, fontWeight: k.weight || 400, letterSpacing: k.spacing || 0 }}>{k.sample}</span>}
                           {k.icon && <HugeiconsIcon icon={ICONS[k.icon][0]} size={30} color={ICONS[k.icon][1]} strokeWidth={1.6} />}
                           {k.swatches && <span className="bk-swatches">{k.swatches.map((c, i) => <i key={i} style={{ background: c }} title={c} />)}</span>}

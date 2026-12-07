@@ -1,0 +1,17 @@
+<svg width="22" height="13" viewBox="0 0 22 13" fill="none" xmlns="http://www.w3.org/2000/svg">
+<!-- macOS cursor, from "Mac cursors" by Rasmus Andersson (rsms.me), CC BY 4.0 -->
+<g id="ibeam-vertical" filter="url(#filter0_d_0_1)">
+<path id="Vector" d="M11.104 3.62309V5.12629M11.104 5.12629V6.62309M11.104 5.12629L15.9304 5.12629M11.104 5.12629L5.38984 5.12629M15.9304 5.12629C17.4043 4.63401 18.1721 3.0968 18.104 1.62309M15.9304 5.12629C17.4735 5.57598 18.1731 7.12855 18.104 8.62309M5.38984 5.12629C3.86295 5.57127 3.03518 7.13463 3.10398 8.62309M5.38984 5.12629C3.87101 4.619 3.03451 3.12615 3.10398 1.62309" stroke="black"/>
+</g>
+<defs>
+<filter id="filter0_d_0_1" x="-2.43187e-05" y="4.76837e-07" width="21.2087" height="12.2462" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="1"/>
+<feGaussianBlur stdDeviation="1.3"/>
+<feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.32 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_1"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_0_1" result="shape"/>
+</filter>
+</defs>
+</svg>

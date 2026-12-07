@@ -933,3 +933,9 @@ html[data-tone="neutral"] .bk-cur-art { --ss-cursor-edge: #fff; --ss-cursor-line
 /* the cursor boxes stay light in dark mode: the cursors are drawn for a light screen */
 html[data-tone="neutral"] .ar-article .bk-art:has(.bk-cur) { background: #FEFCF5 !important; }
 html[data-tone="neutral"] .bk-cur small { color: #2A2927; }
+/* the cursor pictures from files (2026-12-07), and a strip of several for one card */
+.bk-cur-art img { display: block; flex: none; }
+.bk-cur small { white-space: nowrap; font-size: 9.5px !important; }
+.bk-cur-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.bk-cur-row .bk-cur { width: 96px; height: 76px; align-content: center; border-radius: 10px; background: #FEFCF5; }
+.bk-cur-row .bk-cur-art { transform: scale(1.5) !important; }
