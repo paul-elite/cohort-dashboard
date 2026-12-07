@@ -37,7 +37,8 @@ Apply the part that matches the task. Full handbook with live examples: https://
 2. Fix the movement (above).
 3. Make the click a moment (above).
 4. Finishing layer, last: motion blur on fast travel only, never while slowing or still; the shadow stays put while pressing; the cursor is never the brightest thing on screen.
-5. Let the scene answer: hovers light up as the cursor passes, the arrow becomes a hand over links and a text beam over fields, dragged items move 1:1, menus open from the button pressed. Same frame as the cursor.
+5. Optional, depth on the click: as it presses, tip the cursor back in perspective around its hotspot (about `perspective(160px) rotateX(24deg) scale(.92)`), with its shadow tightening, for exactly as long as the press. Only on clicks that matter; if it reads as a flip, it is too much.
+6. Let the scene answer: hovers light up as the cursor passes, the arrow becomes a hand over links and a text beam over fields, dragged items move 1:1, menus open from the button pressed. Same frame as the cursor.
 
 ### Swapping the drawn cursor
 - Start the change arrow → hand (or any state) on the exact frame the tip crosses the target's edge, the same frame the target starts to react.

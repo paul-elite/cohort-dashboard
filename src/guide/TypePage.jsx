@@ -44,16 +44,19 @@ function BeforeAfter({ items }) {
     setOn(n); e.currentTarget.parentElement.children[n].focus();
   };
   return (
+    // laid out like interfaces.dev's skill pages (the user, 2026-12-07): one card, the example on top, and a small
+    // Before / After pill centred in a grey strip along the bottom
     <section className="ba" aria-label="The same sequence without and with the skill">
-      <div className="ba-tabs" role="tablist" aria-label="Before and after">
-        {items.map((b, i) => (
-          <button key={b.kind} type="button" role="tab" id={`ba-tab-${i}`} aria-selected={i === on} aria-controls="ba-panel" tabIndex={i === on ? 0 : -1} onClick={() => setOn(i)} onKeyDown={move} className="ba-tab">{b.tab}</button>
-        ))}
-      </div>
-      <figure className="bk-fig ba-fig" role="tabpanel" id="ba-panel" aria-labelledby={`ba-tab-${on}`}>
+      <div className="ba-stage" role="tabpanel" id="ba-panel" aria-labelledby={`ba-tab-${on}`}>
         <CursorPath key={cur.kind} kind={cur.kind} />
-        {cur.note && <figcaption className="ba-cap">{cur.note}</figcaption>}
-      </figure>
+      </div>
+      <div className="ba-foot">
+        <div className="ba-tabs" role="tablist" aria-label="Without and with the skill">
+          {items.map((b, i) => (
+            <button key={b.kind} type="button" role="tab" id={`ba-tab-${i}`} aria-selected={i === on} aria-controls="ba-panel" tabIndex={i === on ? 0 : -1} onClick={() => setOn(i)} onKeyDown={move} className="ba-tab" aria-label={b.tab}>{b.short}</button>
+          ))}
+        </div>
+      </div>
     </section>
   );
 }

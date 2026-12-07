@@ -168,6 +168,14 @@ const SCENES = {
       <text x="300" y="24" textAnchor="middle" className="cp-lab">{t > 1150 && t < 1350 ? 'settle…' : t >= 1350 && t < 1700 ? 'press' : ''}</text>
     </>),
   },
+  // depth on the click (2026-12-07, the user: the House of Mation video's 2D-to-3D step, "the perspective distort for
+  // click to sell the effect"): as it presses, the cursor tips back as if pushed into the screen and its shadow tightens
+  depth: {
+    loop: 2800,
+    cursors: [{ from: [100, 116], ctrl: [240, 126], to: [300, 66], dur: 900, start: 250, fn: ease, press: 1350, kind: 'hover', depth: true }],
+    target: { x: 240, y: 44, w: 120, h: 44, label: 'Upgrade', look: 'pay' },
+    under: () => null,
+  },
   // where the press lands: the rim (wrong) and the middle (right)
   middle: {
     loop: 2600,
@@ -421,6 +429,11 @@ const pressAt = (t, p) => {
   if (d < 370) return 0.9 + 0.1 * outQuint((d - 110) / 260);
   return 1;
 };
+// depth on the click, faked in 2D: rotateX in perspective, pivoting on the hotspot, flattens the cursor's height and
+// narrows it a touch; k runs 0 to 1 with the press
+const depthK = (press) => Math.min(1, Math.max(0, (1 - press) / 0.1));
+const tilt = (press) => { const k = depthK(press); return ` scale(${(1 - 0.05 * k).toFixed(3)} ${(1 - 0.22 * k).toFixed(3)}) skewX(${(-5 * k).toFixed(2)})`; };
+const shade = (press) => { const k = depthK(press); return `drop-shadow(0 ${(3 - 2.2 * k).toFixed(2)}px ${(3.5 - 2.5 * k).toFixed(2)}px rgba(0,0,0,${(0.22 + 0.1 * k).toFixed(2)}))`; };
 // when the cursor changes shape: the new one grows in from the hotspot over 200ms, the old one leaves in 100ms
 const changeAt = (c, t, scene, k) => {
   for (let d = 16; d <= 208; d += 16) {
@@ -479,7 +492,7 @@ export default function CursorPath({ kind }) {
         return (
           <g key={i}>
             {c.carry && <rect className="cp-card" x={x - 26} y={y - 13} width="52" height="26" rx="7" fill="currentColor" fillOpacity=".07" stroke="currentColor" strokeOpacity=".3" strokeWidth="1.5" />}
-            <g transform={`translate(${x} ${y}) rotate(${turnAt(c, t).toFixed(2)}) scale(${press.toFixed(3)})`} opacity={(c.hideFrom && t >= c.hideFrom) || (c.hideWhen && t >= c.hideWhen[0] && t < c.hideWhen[1]) ? 0 : c.ghost ? 0.4 : 1}>
+            <g transform={`translate(${x} ${y}) rotate(${turnAt(c, t).toFixed(2)}) scale(${press.toFixed(3)})${c.depth ? tilt(press) : ''}`} style={c.depth ? { filter: shade(press) } : undefined} opacity={(c.hideFrom && t >= c.hideFrom) || (c.hideWhen && t >= c.hideWhen[0] && t < c.hideWhen[1]) ? 0 : c.ghost ? 0.4 : 1}>
               {ch && ch.d < 100 && <Glyph k={ch.prev} scale={SIZE(ch.prev) * (1 - 0.4 * (ch.d / 100))} opacity={1 - ch.d / 100} />}
               <Glyph k={k} scale={SIZE(k) * (ch ? grow : 1)} opacity={ch ? Math.min(1, u * 1.6) : 1} />
             </g>
