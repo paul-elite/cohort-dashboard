@@ -133,7 +133,6 @@ export const INTROS = {
       {
         chapter: 'The smallest thing on the screen does the most work',
         lead: [
-          'This one is free. No sign-up, no payment, no catch. Read it, share it, steal from it.',
           'The cursor is the user’s hand inside your product. It is the only thing on the screen that moves because a person moved. Every other pixel waits for it.',
           'That gives it two jobs. When a person is driving, the cursor has to tell them, before they click, what will happen if they do. When you are driving, in a demo, a product video or a walkthrough, the cursor has to move like a real hand, or the whole thing feels fake even when the product is real.',
           'We start with the second job, because it is the one nobody teaches.',
