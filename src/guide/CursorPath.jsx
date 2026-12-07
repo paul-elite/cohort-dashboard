@@ -73,7 +73,7 @@ const typedWidth = (text) => {
 const linkAt = track([100, 112], [{ wait: 300 }, { to: [430, 68], ctrl: [240, 122], dur: 900 }]);
 const fieldAt = track([70, 120], [{ wait: 300 }, { to: [265, 78], ctrl: [150, 126], dur: 850 }]);
 // (2026-12-07, the user: "the slider should be slid front and slide back") one grab: forward, a beat, back again
-const sliderAt = track([60, 122], [{ wait: 300 }, { to: [170, 76], ctrl: [100, 124], dur: 800 }, { wait: 250 }, { to: [430, 76], dur: 900 }, { wait: 300 }, { to: [170, 76], dur: 900 }]);
+const sliderAt = track([60, 124], [{ wait: 300 }, { to: [170, 82], ctrl: [100, 126], dur: 800 }, { wait: 250 }, { to: [430, 82], dur: 900 }, { wait: 300 }, { to: [170, 82], dur: 900 }]);
 const splitAt = track([150, 112], [{ wait: 300 }, { to: [300, 66], ctrl: [220, 118], dur: 800 }, { wait: 250 }, { to: [400, 66], dur: 700 }]);
 // the publish sequence's beats, in ms: arrive on the disabled button, the tooltip after a 300ms hover, a refused try,
 // back to the field, click, type, success, back to the button, a press that works
@@ -82,7 +82,7 @@ const OFF_TITLE = 'My first post';
 const offAt = track([70, 122], [{ wait: 300 }, { to: [425, 80], ctrl: [230, 126], dur: 850 }, { wait: 1300 }, { to: [235, 80], ctrl: [330, 118], dur: 750 }, { wait: 1950 }, { to: [425, 80], ctrl: [330, 116], dur: 700 }]);
 // (2026-12-07, the user: a better slider, much wider, with a vertical rounded-rectangle handle) a thick 20px track and a
 // tall pill handle
-const SL = { x0: 80, x1: 520, y: 76, h: 20, from: 170, to: 430, down: 1350, drag: [1350, 3450], up: 3650 };
+const SL = { x0: 80, x1: 520, y: 82, h: 40, from: 170, to: 430, down: 1350, drag: [1350, 3450], up: 3650 };
 const SP = { x: 300, down: 1350, drag: [1350, 2050], up: 2300 };
 const OFF_FIELD = { x: 128, y: 58, w: 220, h: 44 }, OFF = { x: 360, y: 58, w: 130, h: 44 };   // the field right beside its button
 
@@ -374,17 +374,22 @@ const SCENES = {
       const held = t >= SL.down && t < SL.up;
       const v = Math.round(((x - SL.x0) / (SL.x1 - SL.x0)) * 100);
       return (<>
-        <text x={SL.x0} y={SL.y - 26} className="cp-ui cp-field-label" fillOpacity=".6">Volume</text>
-        <text x={SL.x1} y={SL.y - 26} textAnchor="end" className="cp-ui cp-field-label">{v}%</text>
-        {/* the empty track is dotted (the user, 2026-12-07) */}
+        {/* after the reference the user sent (2026-12-07): a tall rounded track, a light handle sitting inside it, the
+            filled part a soft tint, the value in a small mono chip beside the label */}
+        <text x={SL.x0} y={SL.y - 34} className="cp-ui cp-field-label">Volume</text>
+        <rect className="cp-chip" x={SL.x1 - 46} y={SL.y - 54} width="46" height="26" rx="7" fill="currentColor" fillOpacity=".07" />
+        <text x={SL.x1 - 23} y={SL.y - 36} textAnchor="middle" className="cp-mono cp-small">{v}%</text>
         <defs>
-          <pattern id="cp-sl-dots" x={SL.x0} y={SL.y - SL.h / 2} width="6" height="5" patternUnits="userSpaceOnUse"><circle cx="3" cy="2.5" r="1.05" fill="currentColor" fillOpacity=".32" /></pattern>
-          <clipPath id="cp-sl-track"><rect x={SL.x0} y={SL.y - SL.h / 2} width={SL.x1 - SL.x0} height={SL.h} rx={SL.h / 2} /></clipPath>
+          <pattern id="cp-sl-dots" x={SL.x0} y={SL.y - SL.h / 2} width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3.5" cy="3.5" r="1" fill="currentColor" fillOpacity=".18" /></pattern>
+          <clipPath id="cp-sl-track"><rect x={SL.x0} y={SL.y - SL.h / 2} width={SL.x1 - SL.x0} height={SL.h} rx="12" /></clipPath>
         </defs>
-        <rect x={SL.x0} y={SL.y - SL.h / 2} width={SL.x1 - SL.x0} height={SL.h} rx={SL.h / 2} fill="currentColor" fillOpacity=".1" />   {/* the track keeps its fill; the dots are extra (the user) */}
-        <rect x={SL.x0} y={SL.y - SL.h / 2} width={SL.x1 - SL.x0} height={SL.h} clipPath="url(#cp-sl-track)" fill="url(#cp-sl-dots)" />
-        <rect x={SL.x0} y={SL.y - SL.h / 2} width={Math.max(SL.h, x - SL.x0 + 6)} height={SL.h} rx={SL.h / 2} fill={ACC} />
-        <rect className="cp-knob" x={x - 7} y={SL.y - (held ? 18 : 17)} width="14" height={held ? 36 : 34} rx="7" fill="#fff" stroke={held ? ACC : 'currentColor'} strokeOpacity={held ? 1 : 0.18} strokeWidth="1.5" filter="drop-shadow(0 1px 2px rgba(0,0,0,.18))" />
+        <g clipPath="url(#cp-sl-track)">
+          <rect x={SL.x0} y={SL.y - SL.h / 2} width={SL.x1 - SL.x0} height={SL.h} fill="currentColor" fillOpacity=".08" />
+          <rect x={x} y={SL.y - SL.h / 2} width={Math.max(0, SL.x1 - x)} height={SL.h} fill="url(#cp-sl-dots)" />   {/* dots only on the empty part */}
+          <rect x={SL.x0} y={SL.y - SL.h / 2} width={Math.max(0, x - SL.x0)} height={SL.h} fill={ACC} fillOpacity=".28" />
+        </g>
+        <rect x={SL.x0 + 0.5} y={SL.y - SL.h / 2 + 0.5} width={SL.x1 - SL.x0 - 1} height={SL.h - 1} rx="11.5" fill="none" stroke="currentColor" strokeOpacity=".08" />
+        <rect className="cp-knob" x={x - 13} y={SL.y - (held ? 16.5 : 16)} width="26" height={held ? 33 : 32} rx="8" fill="#fff" filter="drop-shadow(0 1px 2px rgba(0,0,0,.2))" />
       </>);
     },
   },

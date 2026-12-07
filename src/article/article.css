@@ -1273,3 +1273,4 @@ html[data-tone="neutral"] .cp .cp-blue { fill: var(--acc, #FF4D8C); }
 .ar-article .ba-foot { padding: 0 0 clamp(16px, 3vw, 24px); }
 @media (max-width: 640px) { .ar-article .ba { margin-left: -12px; margin-right: -12px; } }
 @media (max-width: 640px) { .ar-article .ba-stage { padding: 32px 22px 8px; } }
+html[data-tone="neutral"] .cp .cp-knob { fill: #E4E1DA; }
