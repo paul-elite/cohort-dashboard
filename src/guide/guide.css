@@ -25,7 +25,7 @@ html:has(.ar) {
   --serif: 'Hedvig Letters Serif', Georgia, 'Times New Roman', serif;
   /* the names the specimens were written with, in the template's colours */
   --dark: #2A2927;   /* was #111: no pure black text on the pages, dark grey instead (user, 2026-12-04) */
-  --ink: #545454;
+  --ink: #626262;
   --dim: rgba(0, 0, 0, 0.4);
   --line: rgba(130, 100, 20, 0.16);
   --a: #fefcf5;
@@ -135,7 +135,7 @@ html:has(.ar) {
 .ar-article li { text-wrap: pretty; }
 .ar-article :where(p, li) {
   -webkit-text-stroke: 0.125px currentColor;
-  color: #545454;
+  color: #626262;
 }
 /* sections set apart by white space alone, as the template's 'no-rules' articles are */
 .ar-article h2,
@@ -224,7 +224,7 @@ html:has(.ar) {
   grid-template-columns: 34% 1fr;
   padding: 9px 0;
   border-bottom: 0.5px solid rgba(130, 100, 20, 0.22);
-  color: #545454;
+  color: #626262;
 }
 .ar .col-tr > span:first-child { padding-right: 12px; color: #2A2927; }
 .ar .col-th { color: #2A2927; -webkit-text-stroke: 0.3px currentColor; border-bottom-color: rgba(0, 0, 0, 0.3); }
@@ -254,7 +254,7 @@ html:has(.ar) {
 }
 .ar .gd-sheets a:hover { box-shadow: 0 0 0 0.5px rgba(130, 100, 20, 0.22), 0 2px 10px 2px rgba(130, 100, 20, 0.1); }
 .ar .gd-sheets strong { font-weight: 400; font-size: 14px; color: #2A2927; -webkit-text-stroke: 0.3px currentColor; }
-.ar .gd-sheets span { font-size: 13px; line-height: 1.45; color: #545454; }
+.ar .gd-sheets span { font-size: 13px; line-height: 1.45; color: #626262; }
 .ar .gd-sheets em { margin-top: 8px; font-style: normal; font-size: 12px; color: rgba(0, 0, 0, 0.4); }
 /* the specimens are interface type, so they stay in the sans; a little wider than the text on wide screens,
    as the template's demos are */
@@ -803,7 +803,7 @@ html:has(.ar) {
   border: 0;
   border-radius: 7px;
   background: rgba(0, 0, 0, 0.05);
-  color: #545454;
+  color: #626262;
   font: 12px/16px 'Hedvig Letters Sans', system-ui, sans-serif;
   letter-spacing: 0;
   white-space: nowrap;
@@ -945,3 +945,6 @@ html[data-tone="neutral"] .ar .col-th { border-bottom-color: rgba(255, 255, 255,
 /* section headers half as heavy (the user, 2026-12-07: "reduce the width of the section headers by 50, like
    halfway"): their stroke from 0.4px to 0.2px, on every article page */
 .ar-article h2 { -webkit-text-stroke-width: 0.2px !important; }
+/* the smaller headings halved too (the user, 2026-12-07): 0.3px to 0.15px. The same day the body grey went a
+   little brighter, #545454 to #626262 (6:1 on the page's cream). */
+.ar-article h3 { -webkit-text-stroke-width: 0.15px !important; }

@@ -508,7 +508,7 @@ html:has(.dt) { scroll-behavior: smooth; }
 .dt-nav .dt-menu { display: inline-flex; align-items: center; gap: 5px; }
 .dt-lock { flex: none; opacity: .55; transform: translateY(-1px); }
 /* the six topic names in the same colour as the body text, not the faded grey (user, 2026-12-04) */
-.ar-article .dt-toc a, .ar-article .dt-toc a .dt-toc-t, .ar-article .dt-toc span.dt-toc-t { color: #545454 !important; }
+.ar-article .dt-toc a, .ar-article .dt-toc a .dt-toc-t, .ar-article .dt-toc span.dt-toc-t { color: #626262 !important; }
 .ar-article .dt-toc a:hover .dt-toc-t { color: #2A2927 !important; }
 /* "one of my recent articles": hovering the link shows the article's Substack share card above it
    (user, 2026-12-04). It grows out of the link, quick and small; pointer devices only. */
