@@ -197,7 +197,7 @@ export const INTROS = {
         chapter: 'The states, and when each one appears',
         grid: true,   // drawn as a grid of tiles with a pane beside it (TypePage CursorGrid)
         lead: [
-          'Pick a cursor to see what it says and when to use it. Each tile shows the cursor as macOS draws it, and hovering a tile changes your own pointer to the real one. You only name the state in CSS: the system draws it, so Windows and Linux people see their own versions of the same idea.',
+          'Pick a cursor to see what it says and when to use it. Each tile shows a drawing of the cursor, and hovering a tile changes your own pointer to the real one. You only name the state in CSS: the system draws it, so Windows and Linux people see their own versions of the same idea.',
         ],
         kinds: [
           { name: 'Default arrow', cursor: 'default', note: 'The resting state. Nothing special happens here.', label: 'When:', use: 'Everywhere that is not interactive. In app-like tools (editors, dashboards, desktop-style apps) many teams keep the arrow on buttons too, the way desktop apps do.' },
@@ -209,13 +209,13 @@ export const INTROS = {
           { name: 'Crosshair', cursor: 'crosshair', note: 'Precision. You are about to draw, pick or measure.', label: 'When:', use: 'Drawing tools, colour pickers, screenshot and crop selections.' },
           { name: 'Cell', cursor: 'cell', note: 'A thick plus: you are over a cell, or a set of cells, that can be selected.', label: 'When:', use: 'Spreadsheets and data grids, where a click selects the cell rather than placing a text cursor.' },
           { name: 'Progress', cursor: 'progress', note: 'Busy, but you can still work: the arrow with a small spinner at its foot.', label: 'When:', use: 'Something loads in the background and the screen is still usable. Prefer it to wait.' },
-          { name: 'Wait', cursor: 'wait', note: 'Busy, and you cannot do anything until it finishes. macOS draws its spinning wheel; Windows draws a ring, and once drew an hourglass.', label: 'When:', use: 'Almost never on the web. If the whole screen is blocked, show a real loading state instead of only a spinner on the cursor.' },
-          { name: 'Not allowed', cursor: 'not-allowed', note: 'You cannot do this right now. On macOS it is the arrow with a struck-through circle at its foot.', label: 'When:', use: 'A disabled control, or a drop target that will not accept what you are dragging. Pair it with a reason nearby: “Add a name first”.' },
+          { name: 'Wait', cursor: 'wait', note: 'Busy, and you cannot do anything until it finishes. macOS draws a spinning wheel; Windows draws a ring, and once drew an hourglass.', label: 'When:', use: 'Almost never on the web. If the whole screen is blocked, show a real loading state instead of only a spinner on the cursor.' },
+          { name: 'Not allowed', cursor: 'not-allowed', note: 'You cannot do this right now: the arrow with a struck-through circle at its foot.', label: 'When:', use: 'A disabled control, or a drop target that will not accept what you are dragging. Pair it with a reason nearby: “Add a name first”.' },
           { name: 'Zoom in and out', cursor: 'zoom-in', cursors: ['zoom-in', 'zoom-out'], note: 'A magnifier with a plus or a minus: clicking changes the scale.', label: 'When:', use: 'Images that open larger, canvases in zoom mode. Switch to zoom-out once the thing is already large.' },
           { name: 'Copy and alias', cursor: 'copy', cursors: ['copy', 'alias'], note: 'Badges on the arrow while you drag: a green plus means dropping makes a copy, a curved arrow means it makes a shortcut to the original.', label: 'When:', use: 'Dragging with a modifier key held, or onto a target that copies or links instead of moving.' },
           { name: 'Help and context menu', cursor: 'help', cursors: ['help', 'context-menu'], note: 'A question mark means more information is here. The arrow with a small menu means a click opens options.', label: 'When:', use: 'Help on a “what is this?” term; context-menu where a menu is the only thing a click does.' },
         ],
-        close: 'The cursor pictures: macOS’s own shapes from “Mac cursors” by Rasmus Andersson (CC BY 4.0), with the arrow drawn without its tail.',
+        close: 'The cursor pictures: the minimal set from the “GUI – Cursors” Figma community file, with a few from “Mac cursors” by Rasmus Andersson (both CC BY 4.0) and the arrow drawn without its tail. Hover progress or wait to see them load.',
       },
       {
         chapter: 'When to change, and when to leave it alone',

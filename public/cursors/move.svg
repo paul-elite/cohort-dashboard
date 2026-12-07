@@ -1,23 +1,24 @@
-<svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
-<!-- macOS cursor, from "Mac cursors" by Rasmus Andersson (rsms.me), CC BY 4.0 -->
-<g id="move">
-<g id="move_2" filter="url(#filter0_d_0_1)">
-<g id="move_3">
-<path id="Fill 1" d="M12.585 7.58701H13.585V6.58701H12.585V7.58701ZM12.585 12.587H13.585V11.587H12.585V12.587ZM7.58501 7.58701H8.58501V6.58701H7.58501V7.58701ZM7.58501 12.587H8.58501V11.587H7.58501V12.587ZM10.585 1.60001L2.60001 9.58801L7.82201 14.809L10.585 17.572L18.569 9.58701L10.585 1.60001Z" fill-rule="evenodd" clip-rule="evenodd" fill="white"/>
-<path id="Fill 2" d="M17.1514 9.58412L14.5944 6.77512V8.60412H10.5854H6.58441V6.77512L4.01341 9.58412L6.58541 12.3921L6.58441 10.5841H10.5854H14.5944L14.5934 12.3921L17.1514 9.58412Z" fill-rule="evenodd" clip-rule="evenodd" fill="black"/>
-<path id="Fill 3" d="M11.5723 9.58699H11.5853V5.58599L13.3923 5.58699L10.5853 3.01599L7.7763 5.58599H9.5853V9.58699H9.5933V13.589L7.7653 13.588L10.5723 16.165L13.3773 13.589H11.5723V9.58699Z" fill-rule="evenodd" clip-rule="evenodd" fill="black"/>
-</g>
+<svg width="26" height="26" viewBox="0 0 26 26" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="Cursor / Move">
+<g id="Rectangle 254" filter="url(#filter0_d_0_1)">
+<use xlink:href="#stroke0_0_1" fill="#363B3E"/>
+<mask id="stroke1_0_1" maskUnits="userSpaceOnUse" x="2.59998" y="1.60001" width="20" height="20" fill="black">
+<rect fill="white" x="2.59998" y="1.60001" width="20" height="20"/>
+<use xlink:href="#stroke0_0_1"/>
+</mask>
+<path d="M13.6 10.6V6.60001H11.6V10.6H7.59998V12.6H11.6V16.6H13.6V12.6H17.6V10.6H13.6ZM12.6 2.60001L15.6 6.60001H9.59998L12.6 2.60001ZM3.59998 11.6L7.59998 8.60001V14.6L3.59998 11.6ZM21.6 11.6L17.6 14.6V8.60001L21.6 11.6ZM12.6 20.6L15.6 16.6H9.59998L12.6 20.6Z" stroke-width="2" stroke="white" stroke-opacity="0.8" mask="url(#stroke1_0_1)"/>
 </g>
 </g>
 <defs>
-<filter id="filter0_d_0_1" x="-0.999994" y="-0.999994" width="23.2" height="23.2" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<filter id="filter0_d_0_1" x="0" y="0" width="25.2" height="25.2" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
 <feFlood flood-opacity="0" result="BackgroundImageFix"/>
 <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
 <feOffset dy="1"/>
-<feGaussianBlur stdDeviation="1.3"/>
-<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.32 0"/>
+<feGaussianBlur stdDeviation="1.5"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.25 0"/>
 <feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_1"/>
 <feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_0_1" result="shape"/>
 </filter>
+<path id="stroke0_0_1" d="M13.6 10.6V6.60001H11.6V10.6H7.59998V12.6H11.6V16.6H13.6V12.6H17.6V10.6H13.6ZM12.6 2.60001L15.6 6.60001H9.59998L12.6 2.60001ZM3.59998 11.6L7.59998 8.60001V14.6L3.59998 11.6ZM21.6 11.6L17.6 14.6V8.60001L21.6 11.6ZM12.6 20.6L15.6 16.6H9.59998L12.6 20.6Z" fill-rule="evenodd" clip-rule="evenodd"/>
 </defs>
 </svg>

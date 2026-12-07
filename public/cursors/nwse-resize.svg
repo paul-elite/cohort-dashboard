@@ -1,22 +1,24 @@
-<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-<!-- macOS cursor, from "Mac cursors" by Rasmus Andersson (rsms.me), CC BY 4.0 -->
-<g id="resize (northwest-southeast)">
-<g id="resize (northwest-southeast)_2" filter="url(#filter0_d_0_1)">
-<g id="northwest-southeast">
-<path id="Fill 1" d="M6.84301 9.07L10.915 13.138L8.08601 15.966L16.559 15.953L16.572 7.483L13.731 10.325L9.65601 6.257L8.24201 4.842L11.086 2H2.60001V10.484L5.42901 7.657L6.84301 9.07Z" fill-rule="evenodd" clip-rule="evenodd" fill="white"/>
-<path id="Fill 2" d="M7.90361 8.7165L12.3306 13.1405L10.5026 14.9685L15.5586 14.9525L15.5726 9.8985L13.7306 11.7395L9.30261 7.3175L6.82861 4.8425L8.67261 2.9995H3.59961V8.0705L5.42961 6.2425L7.90361 8.7165Z" fill-rule="evenodd" clip-rule="evenodd" fill="black"/>
-</g>
+<svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="Cursor / Resize NW SE">
+<g id="Rectangle 254" filter="url(#filter0_d_0_1)">
+<use xlink:href="#stroke0_0_1" fill="#363B3E"/>
+<mask id="stroke1_0_1" maskUnits="userSpaceOnUse" x="2.13193" y="1.13193" width="17" height="17" fill="black">
+<rect fill="white" x="2.13193" y="1.13193" width="17" height="17"/>
+<use xlink:href="#stroke0_0_1"/>
+</mask>
+<path d="M6.86877 7.23719L13.0267 13.3951L10.974 15.4477L17.1319 16.1319L16.4477 9.97403L14.3951 12.0267L8.23719 5.86877L10.2898 3.81614L4.13193 3.13193L4.81614 9.28982L6.86877 7.23719V7.23719Z" stroke-width="2" stroke="white" stroke-opacity="0.8" mask="url(#stroke1_0_1)"/>
 </g>
 </g>
 <defs>
-<filter id="filter0_d_0_1" x="-1.99999" y="-1.6" width="23.2" height="23.2" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<filter id="filter0_d_0_1" x="0" y="0" width="21.2639" height="21.2639" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
 <feFlood flood-opacity="0" result="BackgroundImageFix"/>
 <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
 <feOffset dy="1"/>
-<feGaussianBlur stdDeviation="1.3"/>
-<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.32 0"/>
+<feGaussianBlur stdDeviation="1.5"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.25 0"/>
 <feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_1"/>
 <feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_0_1" result="shape"/>
 </filter>
+<path id="stroke0_0_1" d="M6.86877 7.23719L13.0267 13.3951L10.974 15.4477L17.1319 16.1319L16.4477 9.97403L14.3951 12.0267L8.23719 5.86877L10.2898 3.81614L4.13193 3.13193L4.81614 9.28982L6.86877 7.23719V7.23719Z" fill-rule="evenodd" clip-rule="evenodd"/>
 </defs>
 </svg>

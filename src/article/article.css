@@ -972,3 +972,9 @@ html[data-tone="neutral"] .cg-tile[aria-pressed="true"] { background: #FEFCF5; b
    grid with the information is on an offset, not with them") */
 .cg { align-items: stretch; }
 .cg-pane { position: static; top: auto; align-self: stretch; }
+/* the loading pointers load on hover (the user, 2026-12-07): the wheel in progress and wait turns while its tile, the
+   big picture or a card's picture is under the pointer */
+.cur-spin { transform-origin: 0 0; }
+.cg-tile:hover .cur-spin, .cg-big:hover .cur-spin, .bk-art:hover .cur-spin, .cg-tile:focus-visible .cur-spin { animation: cur-spin 900ms linear infinite; }
+@keyframes cur-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .cur-spin { animation: none !important; } }
