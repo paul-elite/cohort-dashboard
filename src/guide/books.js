@@ -18,5 +18,7 @@ export const BOOKS = [
   // a Prompt Engineering file beside Design Systems (the user, 2026-12-06: "add the other two topics that are not yet
   // present" to the resources), empty for now like Color and Motion
   { slug: 'prompt-engineering', paths: ['/prompt-engineering'], name: 'Prompt Engineering', line: 'Prompts and context for building with AI.', glyph: '>_', toc: [], listed: false, empty: true, load: () => Promise.resolve({}) },
+  // Better Cursors (2026-12-06): a free shared book, first in the resources; written in full (guide/intros.js cursors)
+  { slug: 'cursors', paths: ['/cursors', '/better-cursors'], name: 'Better Cursors', line: 'How cursors should move in demos, and when they should change.', glyph: '↖', toc: [], listed: false, empty: true, load: () => Promise.resolve({}) },
 ];
 export const bookAt = (path) => BOOKS.find((b) => b.paths.includes(path));

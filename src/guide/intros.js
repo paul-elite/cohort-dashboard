@@ -119,4 +119,111 @@ export const INTROS = {
       },
     ],
   },
+
+  // Better Cursors (the user, 2026-12-06: "let the first resource be better cursors and let it be completely free,
+  // write all about how cursor should move in dips, also write about why cursor should change status, when they
+  // should change status and all of that"). A public page like the other shared books: no sign-in, nothing to buy.
+  // `path` cards draw a scripted cursor travelling a path (TypePage CursorPath); `cursor` cards wear the real cursor,
+  // so readers can hover them and feel it.
+  cursors: {
+    sections: [
+      {
+        chapter: 'The smallest thing on the screen does the most work',
+        lead: [
+          'This one is free. No sign-up, no payment, no catch. Read it, share it, steal from it.',
+          'The cursor is the user’s hand inside your product. It is the only thing on the screen that moves because a person moved. Every other pixel waits for it.',
+          'That gives it two jobs. When a person is driving, the cursor has to tell them, before they click, what will happen if they do. When you are driving, in a demo, a product video or a walkthrough, the cursor has to move like a real hand, or the whole thing feels fake even when the product is real.',
+          'We start with the second job, because it is the one nobody teaches.',
+        ],
+      },
+      {
+        chapter: 'How a cursor should move in demos',
+        lead: [
+          'Watch someone use a mouse or a trackpad. Their hand never travels in a ruler-straight line at one speed. The wrist pivots, so the path dips into a soft curve. The hand starts slowly, speeds up in the middle, and slows right down as it reaches the target, then it settles, then it clicks.',
+          'A scripted cursor that slides in a straight line at constant speed is the uncanny valley of interfaces. Nobody can say what is wrong, everybody can feel it. These are the rules that fix it.',
+        ],
+        kinds: [
+          { name: 'Travel in a dip, not a ruler line', path: 'dip', note: 'Bend every move into a gentle arc, as if the hand pivots at the wrist. Going right, the path dips a little below the straight line; going up, it bows a little to the side. Keep the bend shallow: about a tenth of the distance travelled.', label: 'Do it:', use: 'Every move longer than a short hop. A curve is the single cheapest way to make a scripted cursor feel human.' },
+          { name: 'Slow out, fast through, slow in', path: 'ease', note: 'Ease in and ease out. The cursor leaves gently, does most of the distance in the middle, and brakes before it arrives. Linear motion at one speed reads as a machine.', label: 'Do it:', use: 'An ease-in-out curve on every move, with the slow end on the arrival: people aim when they are close.' },
+          { name: 'Arrive, settle, then press', path: 'settle', note: 'Stop on the target for a beat before clicking: about 150 to 300 milliseconds. That pause is the viewer’s moment to see what is about to be pressed. Click on arrival and the eye misses it.', label: 'Do it:', use: 'Every click in a demo. Then show the press itself: shrink the cursor a touch, or let the button go down, for about 100 milliseconds.' },
+          { name: 'Aim for the middle', path: 'middle', note: 'Press on the middle of the button, icon or card, a little above the centre if you like. Never the top edge, never a corner. A cursor that clicks the rim of a button looks like it nearly missed.', label: 'Do it:', use: 'Every press, even when the hand covers part of the label. People press the middle of things.' },
+          { name: 'Time it by distance', path: 'distance', note: 'A short hop takes about 300 milliseconds, a trip across the screen about 700 to 900. Longer trips take longer, but not in proportion: the hand speeds up over distance. Never let one move drag past a second.', label: 'Do it:', use: 'Scale duration with distance, with a floor and a ceiling. Same speed for every move looks robotic.' },
+        ],
+        close: 'Simply put: curve it, ease it, settle it, press the middle. Four rules and your demo stops looking like a screen recording of a robot.',
+      },
+      {
+        chapter: 'What a hand does between the moves',
+        lead: [
+          'Movement is half of it. The other half is what the cursor does when nothing is happening.',
+        ],
+        kinds: [
+          { name: 'Rest where it does no harm', note: 'When the viewer should read, park the cursor off to the side, never on top of the text or the thing you want them to see. A cursor parked on a headline is a thumb on a photo.', label: 'Do it:', use: 'Between steps of a walkthrough, and while text animates in.' },
+          { name: 'Keep it still when it is still', note: 'No idle jitter, no breathing, no drifting. A real hand at rest is at rest. Fake “alive” wobble only draws the eye away from the product.', label: 'Do it:', use: 'Every pause. Stillness is what makes the next move readable.' },
+          { name: 'One small correction, rarely', note: 'A tiny overshoot and correction now and then, a few pixels, feels human. Every move doing it feels drunk.', label: 'Do it:', use: 'At most once in a sequence, on a long move to a small target.' },
+          { name: 'Follow the eye, not the code', note: 'Move to what the viewer should look at next, in the order they would look at it. If the product updates somewhere else on the screen, let the cursor pause so the eye can travel there.', label: 'Do it:', use: 'Plan the cursor’s route like a camera move: what do we want them to see, and when.' },
+        ],
+      },
+      {
+        chapter: 'Why a cursor changes its state',
+        lead: [
+          'Now the first job: when a person is driving.',
+          'A cursor change is a promise made before the click. The hand appears and says “this does something”. The text beam says “you can type or select here”. The arrows say “you can drag this edge”. The circle with a line says “not right now”.',
+          'It is the cheapest feedback in the whole interface. The person learns what a thing does without trying it, without reading a label, without risking a wrong click. That is why getting it wrong hurts: a cursor that promises a click on something that does nothing is a small lie, and people stop trusting the rest.',
+        ],
+      },
+      {
+        chapter: 'The states, and when each one appears',
+        lead: [
+          'Hover the small boxes: each one wears the real cursor it describes. These are standard CSS values, so you get your system’s own cursors, the ones people already know.',
+        ],
+        kinds: [
+          { name: 'Default arrow', cursor: 'default', note: 'The resting state. Nothing special happens here.', label: 'When:', use: 'Everywhere that is not interactive. In app-like tools (editors, dashboards, desktop-style apps) many teams keep the arrow on buttons too, the way desktop apps do.' },
+          { name: 'Pointer (the hand)', cursor: 'pointer', note: 'This takes you somewhere or does something on click.', label: 'When:', use: 'Links, always. Buttons, cards and tabs on websites, where people expect the hand. Pick one rule for buttons and keep it across the whole product.' },
+          { name: 'Text beam', cursor: 'text', note: 'You can type here, or select this text.', label: 'When:', use: 'Inputs and text areas, and readable text people may want to copy. Never on a button label: it tells people the button is text.' },
+          { name: 'Grab and grabbing', cursor: 'grab', note: 'An open hand says “you can pick this up”. It closes into grabbing while held.', label: 'When:', use: 'Draggable cards, sliders’ tracks, canvases you can pan. Switch to grabbing on press, back to grab on release.' },
+          { name: 'Move', cursor: 'move', note: 'Four arrows: this moves freely in any direction.', label: 'When:', use: 'Objects on a design canvas, windows, anything you reposition rather than pick up.' },
+          { name: 'Resize', cursor: 'col-resize', note: 'Arrows across a line or edge: this boundary can be dragged. There is one per direction: ew, ns, nesw, nwse, col and row.', label: 'When:', use: 'Panel splitters, table columns, the corners and edges of a selected box. Match the arrow to the direction it actually moves.' },
+          { name: 'Crosshair', cursor: 'crosshair', note: 'Precision. You are about to draw, pick or measure.', label: 'When:', use: 'Drawing tools, colour pickers, screenshot and crop selections.' },
+          { name: 'Progress', cursor: 'progress', note: 'Busy, but you can still work: an arrow with a spinner.', label: 'When:', use: 'Something loads in the background and the screen is still usable. Prefer it to wait.' },
+          { name: 'Wait', cursor: 'wait', note: 'Busy, and you cannot do anything until it finishes.', label: 'When:', use: 'Almost never on the web. If the whole screen is blocked, show a real loading state instead of only a spinner on the cursor.' },
+          { name: 'Not allowed', cursor: 'not-allowed', note: 'You cannot do this right now.', label: 'When:', use: 'A disabled control, or a drop target that will not accept what you are dragging. Pair it with a reason nearby: “Add a name first”.' },
+          { name: 'Zoom in and out', cursor: 'zoom-in', note: 'A magnifier with a plus or minus: clicking changes the scale.', label: 'When:', use: 'Images that open larger, canvases in zoom mode.' },
+          { name: 'Help, copy, context menu', cursor: 'copy', note: 'Smaller signals: help means more information, copy means dropping makes a copy, context-menu means a menu opens.', label: 'When:', use: 'Copy while dragging with a modifier held, help on a “what is this?” term, context-menu where a click opens options.' },
+        ],
+      },
+      {
+        chapter: 'When to change, and when to leave it alone',
+        lead: [
+          'Change exactly at the edge of what responds. The cursor should change the moment the pointer enters the area that will react, and change back the moment it leaves. If the hand shows over padding that does nothing, or the arrow stays over half of a card that is clickable, the promise is wrong.',
+          'Change before the action, not after. The point is to warn. A cursor that only changes once the drag has started has told the person nothing.',
+          'Change during the action when the action changes. Grab becomes grabbing on press. A resize arrow stays a resize arrow while dragging, even when the pointer slides off the edge, so the hand does not flicker between states.',
+          'Never change for decoration. A custom cursor “because it looks cool” over a hero image is noise. Change means something, or it means nothing ever again.',
+          'Do not fake states. A hand on something disabled, or a text beam on a button, breaks the one rule people rely on.',
+          'Remember the people with no cursor at all. Touch screens have no hover, so a cursor change can be a hint, never the only one. Keyboard users need a visible focus ring for the same information.',
+        ],
+      },
+      {
+        chapter: 'Custom cursors without the pain',
+        lead: [
+          'Sometimes a custom cursor earns its place: a drawing tool’s brush, a branded moment on a campaign page, a magnifier over product photos. If you make one, protect the basics.',
+        ],
+        kinds: [
+          { name: 'Keep the hotspot honest', code: 'cursor: url(brush.svg) 4 28, crosshair;', note: 'The two numbers are the hotspot: the exact pixel that clicks. Put it where the tip of your drawing is. A hotspot in the wrong place makes every click miss.', label: 'Rule:', use: 'Always set the hotspot, always end with a standard fallback.' },
+          { name: 'Do not follow with a lag', note: 'Cursors that trail behind the pointer with a smooth delay look fancy in a shot and feel like dragging through honey in use. Precision dies.', label: 'Rule:', use: 'If something follows the pointer, keep the real cursor visible and on time, and let the follower be decoration.' },
+          { name: 'Size, touch, motion', note: 'Keep it 16 to 32 pixels. Turn it off on touch devices, where it never shows anyway, and keep it calm for people who ask for reduced motion.', label: 'Rule:', use: 'Every custom cursor, every time.' },
+        ],
+      },
+      {
+        chapter: 'Directing an AI on cursors',
+        lead: [
+          'AI will happily put cursor: pointer on everything, or forget cursors entirely, and animate a demo cursor in straight lines at constant speed. Tell it the rules.',
+        ],
+        kinds: [
+          { name: 'For an interface', code: 'Set cursors by what each element does:\npointer on links and clickable cards,\ntext on inputs, grab/grabbing on draggables,\nresize arrows on splitters, not-allowed on\ndisabled controls with a visible reason.\nChange exactly at the hit area. No custom cursors.', note: 'Name each state by job, and the edge rule.', label: 'Why it works:', use: 'The AI stops guessing and stops sprinkling pointer on everything.' },
+          { name: 'For a demo', code: 'Script the cursor like a human hand:\ncurved paths (arc about 10% of the distance),\nease-in-out, 300ms short hops to 900ms long,\npause 200ms on the target, press its middle\nwith a 100ms press, rest off to the side\nwhile text animates. No idle jitter.', note: 'Every number from this page, in one brief.', label: 'Why it works:', use: 'Specific numbers beat “make it feel natural”, every single time.' },
+        ],
+        close: 'Simply put: in a demo, move like a hand. In an interface, change only to tell the truth, exactly where the truth starts.',
+      },
+    ],
+  },
 };

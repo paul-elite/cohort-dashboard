@@ -6,6 +6,7 @@ import SiteTop from '../article/SiteTop.jsx';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Message01Icon, Image01Icon, Video01Icon, Mic01Icon, SourceCodeIcon } from '@hugeicons/core-free-icons';
 import { INTROS } from './intros.js';
+import CursorPath from './CursorPath.jsx';
 
 // the AI kinds' icons, in the topic icons' colours
 const ICONS = { chat: [Message01Icon, '#0379BE'], image: [Image01Icon, '#93245D'], video: [Video01Icon, '#F38830'], voice: [Mic01Icon, '#3E8E60'], code: [SourceCodeIcon, '#7D3FB0'] };
@@ -20,6 +21,7 @@ export const EMPTIED = {
   color: { title: 'Color', date: '4 December 2026' },
   motion: { title: 'Motion', date: '4 December 2026' },
   'prompt-engineering': { title: 'Prompt Engineering', date: '6 December 2026' },
+  cursors: { title: 'Better Cursors', date: '6 December 2026' },
 };
 
 export default function TypePage({ slug = 'typography' }) {
@@ -46,16 +48,19 @@ export default function TypePage({ slug = 'typography' }) {
               {sec.kinds && (
                 <ul className="bk-kinds">
                   {sec.kinds.map((k) => {
-                    const wide = k.swatches || k.code || k.sample;
+                    const wide = k.swatches || k.code || k.sample || k.path;
+                    const bare = !wide && !k.font && !k.icon && !k.cursor;   // a card with words only
                     return (
-                      <li key={k.name} className={'bk-kind' + (wide ? ' bk-wide' : '')}>
-                        <span className="bk-art" aria-hidden="true">
+                      <li key={k.name} className={'bk-kind' + (wide ? ' bk-wide' : '') + (bare ? ' bk-bare' : '')}>
+                        {!bare && <span className="bk-art" aria-hidden={k.cursor ? undefined : 'true'} style={k.cursor ? { cursor: k.cursor } : undefined} title={k.cursor ? `cursor: ${k.cursor}` : undefined}>
+                          {k.path && <CursorPath kind={k.path} />}
+                          {k.cursor && <span className="bk-cur">hover<small>{k.cursor}</small></span>}
                           {k.font && <span style={{ fontFamily: k.font, fontWeight: k.weight || 400, letterSpacing: k.spacing || 0 }}>{k.sample}</span>}
                           {k.icon && <HugeiconsIcon icon={ICONS[k.icon][0]} size={30} color={ICONS[k.icon][1]} strokeWidth={1.6} />}
                           {k.swatches && <span className="bk-swatches">{k.swatches.map((c, i) => <i key={i} style={{ background: c }} title={c} />)}</span>}
                           {k.sample && typeof k.sample === 'object' && <span className="bk-sample" style={{ color: k.sample.fg, background: k.sample.bg }}>Aa <small>Read me on a sunny day</small></span>}
                           {k.code && <code className="bk-code">{k.code}</code>}
-                        </span>
+                        </span>}
                         <div>
                           <h3 className="bk-name">{k.name}</h3>
                           <p className="bk-desc">{k.note}</p>
