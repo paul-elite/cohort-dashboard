@@ -163,14 +163,24 @@ const ZIG_D = 'M' + zigSamples.pts.map((q) => q.map((v) => v.toFixed(1)).join(' 
 const ZIG_F = [0.08, 0.2, 0.32, 0.44, 0.56, 0.68, 0.8, 0.92];   // fractions of the distance, so the poses are evenly spaced
 // the moment (in a 2000ms move starting at 0) when the eased cursor has covered fraction f of the way
 const whenDist = (f) => { let lo = 0, hi = 1; for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; if (ease(m) < f) lo = m; else hi = m; } return lo * 2000; };
-const zigScene = (turn, label) => {
+const zigScene = (turn, label, land) => {
   const live = { ...zig(300, 2000), turn }, still = { ...zig(0, 2000), turn };
   return {
     loop: 3400,
     cursors: [live],
-    under: () => (<>
+    under: (t) => (<>
       <path d={ZIG_D} stroke="currentColor" strokeOpacity=".2" strokeWidth="1.5" strokeDasharray="4 6" fill="none" />
       {ZIG_F.map((f) => { const t = whenDist(f); const [x, y] = still.at(t); return <Ghost key={f} x={x} y={y} a={turnAt(still, t)} />; })}
+      {/* where it lands (the user, 2026-12-07: "find a way to highlight where it lands"): a pink ring at the end of the
+          path, and a ripple from the tip the moment it arrives, upright */}
+      {land && (() => {
+        const [lx, ly] = ZIG_PTS[ZIG_PTS.length - 1], arrive = 300 + 2000, d = t - arrive;
+        const r = d >= 0 && d < 600 ? 10 + 22 * (1 - Math.pow(1 - d / 600, 3)) : 0;
+        return (<>
+          <circle cx={lx} cy={ly} r="11" fill={PINK} fillOpacity={d >= 0 ? 0.16 : 0.08} stroke={PINK} strokeWidth="1.5" strokeDasharray={d >= 0 ? undefined : '3 3'} />
+          {r > 0 && <circle cx={lx} cy={ly} r={r} fill="none" stroke={PINK} strokeWidth="2" strokeOpacity={1 - d / 600} />}
+        </>);
+      })()}
       <text x="300" y="124" textAnchor="middle" className="cp-lab cp-blue">{label}</text>
     </>),
   };
@@ -309,7 +319,7 @@ const SCENES = {
   },
   // orientation: the cursor leans into the move, a few degrees at most, and only while it is fast; the faint poses
   // are where it was at equal moments, each with the lean it had then
-  orient: zigScene(undefined, 'optional: faces forward, upright when it lands'),
+  orient: zigScene(undefined, 'optional: faces forward, upright when it lands', true),
 
   // (2026-12-07, the user: a section on orientation, one cursor upright all through and one literally turning to the
   // direction of travel, with the movement) the same arc as orient, so the three read side by side
