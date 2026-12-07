@@ -1347,3 +1347,7 @@ html[data-tone="neutral"] .cp text.cp-toast-t { fill: #191815 !important; }
 html[data-tone="neutral"] .ar-article pre.bk-pre { background: var(--card); }
 @media (min-width: 641px) and (max-width: 899px) { .ar-article .bk-step > pre.bk-pre, .ar-article .bk-step > .fold { margin-left: -16px; margin-right: -16px; } }
 .pn { left: 40px; }   /* a touch back towards the edge (the user, 2026-12-07) */
+/* scrolling: the current topic in its own saturated colour; at rest it is a darker grey (the user, 2026-12-07) */
+html[data-scrolling] .pn a[aria-current], html[data-tone="neutral"][data-scrolling] .pn a[aria-current] { color: var(--c, #FBA523); }
+.pn a[aria-current] { color: color-mix(in srgb, var(--dark) 78%, transparent); }
+html[data-scrolling] .pn a[aria-current] { transition-duration: 80ms; }

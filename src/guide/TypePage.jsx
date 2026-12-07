@@ -35,6 +35,8 @@ function SkillCard({ skill }) {
 // "On this page", fixed at the top left (the user, 2026-12-07: "lets have a page nav by the left top"), after
 // interfaces.dev's sidebar: each section with a short tick, the one being read darker with a longer tick; a click
 // scrolls to it. Hidden where there is no room beside the article.
+// while scrolling, each section lights up in its own brand colour at full saturation (the user, 2026-12-07)
+const NAV_COLOURS = ['#FBA523', '#FF4D8C', '#FE5722', '#00AC3A', '#008FFF', '#9976F2'];
 function PageNav({ sections }) {
   const items = sections.map((sec, n) => ({ id: `bk-${n}`, label: sec.chapter })).filter((x) => x.label);
   const [on, setOn] = React.useState(items[0]?.id);
@@ -68,8 +70,8 @@ function PageNav({ sections }) {
   return (
     <nav className="pn" aria-label="On this page">
       <ul>
-        {items.map((it) => (
-          <li key={it.id}><a href={`#${it.id}`} onClick={(e) => go(e, it.id)} aria-current={on === it.id ? 'location' : undefined}>{it.label}</a></li>
+        {items.map((it, i) => (
+          <li key={it.id}><a href={`#${it.id}`} onClick={(e) => go(e, it.id)} aria-current={on === it.id ? 'location' : undefined} style={{ '--c': NAV_COLOURS[i % NAV_COLOURS.length] }}>{it.label}</a></li>
         ))}
       </ul>
     </nav>
