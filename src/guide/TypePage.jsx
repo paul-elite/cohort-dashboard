@@ -8,29 +8,41 @@ import { Message01Icon, Image01Icon, Video01Icon, Mic01Icon, SourceCodeIcon } fr
 import { INTROS } from './intros.js';
 import CursorPath from './CursorPath.jsx';
 
-// a book that is also an agent skill offers it under the byline: download it, read it, or paste one line to install
+// a book that is also an agent skill offers it under the byline (2026-12-06). First, use it right now (the user: "more
+// like use, not necessarily download"): open Claude or ChatGPT with a message that points the model at the skill, or
+// copy the whole skill as a prompt for any chat. Then, for agents, install it or download it.
 function SkillCard({ skill }) {
-  const [copied, setCopied] = React.useState(false);
+  const [copied, setCopied] = React.useState('');
   const url = `https://cohort.paulelite.com${skill.md}`;
+  const ask = `Use the Better Cursors skill for this chat. Read its rules first: ${url} — then follow them whenever cursors come up (CSS cursor states, custom cursors, or animating a cursor in a demo or product video). Here is what I'm working on: `;
   const cmd = `mkdir -p ~/.claude/skills/${skill.name} && curl -fsSL ${url} -o ~/.claude/skills/${skill.name}/SKILL.md`;
-  const copy = () => { navigator.clipboard?.writeText(cmd).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1600); }); };
+  const flash = (k) => { setCopied(k); setTimeout(() => setCopied(''), 1600); };
+  const copyPrompt = async () => {
+    const md = await fetch(skill.md).then((r) => r.text()).catch(() => '');
+    const body = md.replace(/^---[\s\S]*?---\s*/, '');
+    await navigator.clipboard?.writeText(`Follow these rules for this chat whenever cursors come up.\n\n${body}\n\nHere is what I'm working on: `);
+    flash('prompt');
+  };
+  const copyCmd = () => navigator.clipboard?.writeText(cmd).then(() => flash('cmd'));
   return (
     <section className="bk-skill" aria-labelledby="bk-skill-h">
       <h2 id="bk-skill-h" className="bk-skill-h">Use it as a skill</h2>
-      <p>Everything on this page, written as rules an AI agent follows. Add it to Claude Code, or any tool that reads SKILL.md files, and it will set cursors and script demo cursors the way this book describes.</p>
-      <div className="bk-skill-cmd"><code>{cmd}</code><button type="button" onClick={copy} aria-label="Copy the install command">{copied ? 'Copied' : 'Copy'}</button></div>
-      <div className="bk-skill-links"><a href={skill.zip} download className="bk-skill-btn">Download the skill</a><a href={skill.md} className="bk-skill-link" target="_blank" rel="noopener noreferrer">Read SKILL.md</a></div>
+      <p>Everything on this page, written as rules an AI follows. Open it in your AI chat and ask for what you are building: a demo cursor, a custom cursor, the right cursors for an interface.</p>
+      <div className="bk-skill-links">
+        <a href={`https://claude.ai/new?q=${encodeURIComponent(ask)}`} target="_blank" rel="noopener noreferrer" className="bk-skill-btn">Use in Claude</a>
+        <a href={`https://chatgpt.com/?q=${encodeURIComponent(ask)}`} target="_blank" rel="noopener noreferrer" className="bk-skill-btn bk-skill-quiet">Use in ChatGPT</a>
+        <button type="button" onClick={copyPrompt} className="bk-skill-btn bk-skill-quiet" aria-live="polite">{copied === 'prompt' ? 'Copied' : 'Copy as prompt'}</button>
+      </div>
+      <details className="bk-skill-more">
+        <summary>Install it for an agent</summary>
+        <p>For Claude Code and other tools that read SKILL.md files, so it is there in every project.</p>
+        <div className="bk-skill-cmd"><code>{cmd}</code><button type="button" onClick={copyCmd} aria-label="Copy the install command">{copied === 'cmd' ? 'Copied' : 'Copy'}</button></div>
+        <div className="bk-skill-links"><a href={skill.zip} download className="bk-skill-link">Download the skill</a><a href={skill.md} className="bk-skill-link" target="_blank" rel="noopener noreferrer">Read SKILL.md</a></div>
+      </details>
     </section>
   );
 }
 
-// the AI kinds' icons, in the topic icons' colours
-const ICONS = { chat: [Message01Icon, '#0379BE'], image: [Image01Icon, '#93245D'], video: [Video01Icon, '#F38830'], voice: [Mic01Icon, '#3E8E60'], code: [SourceCodeIcon, '#7D3FB0'] };
-
-/* A handbook emptied to its title (the user, 2026-12-04: "take out everything in the direction type page", then
-   "do the same for the other one, the ai one"). Only the title is left, set like the homepage's: the display title
-   rising in word by word, then the byline with Paul's photo and name, and a date. The handbooks' old words stay in
-   guide/typography.js and guide/ai-literacy.js and the git history, unused. */
 export const EMPTIED = {
   typography: { title: 'Directing Type', date: '15 October 2026' },
   'ai-literacy': { title: 'AI Literacy', date: '15 October 2026' },

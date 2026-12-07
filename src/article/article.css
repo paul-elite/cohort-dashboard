@@ -910,3 +910,16 @@ html .ar canvas.dt-dots, canvas.dt-dots { background: #F7D54A !important; --dot:
 html[data-tone="neutral"] .ar-article a.bk-skill-btn { background: #EDEAE2; color: #191815; }
 .ar-article a.bk-skill-link { font-size: 14px; color: var(--dark); }
 @media (prefers-reduced-motion: reduce) { .bk-skill-cmd button, .ar-article a.bk-skill-btn { transition: none; } }
+/* the skill card's use buttons and the folded install part (2026-12-06) */
+.bk-skill-links { flex-wrap: wrap; gap: 10px 12px !important; }
+.ar-article .bk-skill-btn { border: 0; cursor: pointer; font: 400 14px 'Hedvig Letters Sans', Inter, sans-serif; }
+.ar-article a.bk-skill-btn.bk-skill-quiet, .ar-article button.bk-skill-btn.bk-skill-quiet { display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border-radius: 10px; background: var(--a, #fefcf5); color: var(--dark); text-decoration: none; background-image: none; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dark) 12%, transparent); transition: transform 150ms ease-out, background-color 150ms ease; }
+.ar-article .bk-skill-quiet:hover { background: color-mix(in srgb, var(--a, #fefcf5), var(--dark) 5%) !important; }
+.ar-article .bk-skill-quiet:active { transform: scale(.97); }
+.bk-skill-more { margin-top: 16px; padding-top: 14px; border-top: 1px solid color-mix(in srgb, var(--dark) 10%, transparent); }
+.bk-skill-more summary { cursor: pointer; font-size: 14px; color: var(--dark); list-style: none; }
+.bk-skill-more summary::-webkit-details-marker { display: none; }
+.bk-skill-more summary::before { content: '+'; display: inline-block; width: 1em; font-family: 'Spline Sans Mono', ui-monospace, monospace; }
+.bk-skill-more[open] summary::before { content: '−'; }
+.ar-article .bk-skill-more p { margin: 10px 0 12px; font-size: 14px; }
+.bk-skill-more .bk-skill-links { margin-top: 12px; }
