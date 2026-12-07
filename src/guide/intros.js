@@ -218,7 +218,7 @@ export const INTROS = {
       {
         chapter: "Which way the cursor faces",
         lead: [
-          "A moving cursor has to point somewhere. You have two honest options and one tempting wrong one, and the same arc shows all three.",
+          "A moving cursor has to point somewhere. You have two honest options and one tempting wrong one, and the same zigzag shows all three.",
         ],
         kinds: [
           { name: "Upright the whole way", path: "upright", note: "The arrow keeps the same angle it has on your screen from start to finish. That is what a real cursor does: your computer never turns it, however you move the mouse. You cannot go wrong here.", label: "", use: "Reach for this whenever the demo should look exactly like the product on a real computer. When in doubt, this one." },
@@ -234,7 +234,7 @@ export const INTROS = {
           "Size is where a lot of good demos quietly go wrong. Too small and the viewer loses it; the wrong kind of scaling and it looks pasted on.",
         ],
         kinds: [
-          { name: "Bigger than life, on purpose", note: "In a showcase, draw the cursor at about one and a half times its real size. Most people will watch on a phone, and a life-size cursor turns into a speck. The text beam {cur:text} is the exception: keep it closer to life size, about 1.15 times, because it marks a line of text and should not tower over it.", label: "", use: "Every example on this page does exactly that: the arrow {cur:default} and the hands {cur:pointer} at one and a half times, the beam at 1.15." },
+          { name: "Bigger than life, on purpose", note: "In a product video or a demo, draw the cursor at about one and a half times its real size. Most people will watch on a phone, and a life-size cursor turns into a speck. The text beam {cur:text} is the exception: keep it closer to life size, about 1.15 times, because it marks a line of text and should not tower over it.", label: "", use: "Every example on this page does exactly that: the arrow {cur:default} and the hands {cur:pointer} at one and a half times, the beam at 1.15." },
           { name: "Scale it with the stage", note: "The cursor is part of the scene, not a sticker on top of it. When the demo shrinks to fit a phone, or the camera zooms into a button, the cursor scales with the interface, so it keeps its size relative to what it points at and still lands exactly where it should.", label: "", use: "Never pin it to a fixed pixel size while everything around it zooms. A cursor that stays tiny while the button fills the screen looks pasted on." },
           { name: "Scale from the hotspot", note: "Every scale the cursor does, the press or a change of shape, pivots on the hotspot: the tip of the arrow, the fingertip of the hand. Scale from the middle instead, and the click point slides away while the cursor is pressing.", css: ".cursor {\n  transform-origin: 4px 2px;  /* the tip */\n  /* lets go softly */\n  transition: transform 260ms cubic-bezier(.22, 1, .36, 1);\n}\n.cursor.is-pressed {\n  transform: scale(.9);\n  transition: transform 80ms ease-out;  /* down fast */\n}", label: "", use: "Down to 90% in about 80 milliseconds, then let it go softly over about a quarter of a second, like a finger lifting." },
         ],

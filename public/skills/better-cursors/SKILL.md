@@ -1,6 +1,6 @@
 ---
 name: better-cursors
-description: Rules for cursors in interfaces and in scripted demos. Use when choosing CSS cursor values for elements, building custom cursors, or animating a cursor in a product demo, walkthrough, video or scripted showcase (paths, easing, orientation, timing, clicks, rest, state changes). From the free Better Cursors handbook by Paul Elite (cohort.paulelite.com/cursors).
+description: Rules for cursors in interfaces and in scripted demos. Use when choosing CSS cursor values for elements, building custom cursors, or animating a cursor in a product demo, walkthrough, video or scripted demo (paths, easing, orientation, timing, clicks, rest, state changes). From the free Better Cursors handbook by Paul Elite (cohort.paulelite.com/cursors).
 ---
 
 # Better Cursors
@@ -8,7 +8,7 @@ description: Rules for cursors in interfaces and in scripted demos. Use when cho
 The cursor is the user's hand inside the product. It has two jobs:
 
 1. **In an interface**, it tells people what a click will do *before* they click.
-2. **In a demo** (product video, walkthrough, scripted showcase), it must move like a real hand, or the product looks fake even when it is real.
+2. **In a demo** (product video, walkthrough, scripted walkthrough of a product), it must move like a real hand, or the product looks fake even when it is real.
 
 Apply the part that matches the task. Full handbook with live examples: https://cohort.paulelite.com/cursors
 

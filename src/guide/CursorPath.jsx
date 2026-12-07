@@ -125,6 +125,53 @@ function FieldBlock({ x, y, w, h }) {
     <rect x={x + 16} y={y + h / 2 - 3} width={Math.round(w * 0.42)} height="6" rx="3" fill="currentColor" fillOpacity=".12" />
   </>);
 }
+// a zigzag (2026-12-07, the user: "let this set of examples be a zigzag to sell the effect"): a Catmull-Rom curve
+// through the turning points, sampled, and travelled by eased distance along it, so the three orientations show
+// their difference at every turn
+const ZIG_PTS = [[60, 100], [180, 30], [300, 100], [420, 30], [540, 100]];   // turning points of the zigzag
+const zigSamples = (() => {
+  const R = 12, out = [ZIG_PTS[0]];
+  const lerp = (a, b, f) => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
+  for (let i = 1; i < ZIG_PTS.length - 1; i++) {
+    const [a, c, b] = [ZIG_PTS[i - 1], ZIG_PTS[i], ZIG_PTS[i + 1]];
+    const la = Math.hypot(c[0] - a[0], c[1] - a[1]), lb = Math.hypot(b[0] - c[0], b[1] - c[1]);
+    const p0 = lerp(c, a, R / la), p1 = lerp(c, b, R / lb);   // the corner, cut back R on each side and bent with a quadratic
+    for (let j = 0; j <= 12; j++) { const u = j / 12; out.push([0, 1].map((k) => (1 - u) * (1 - u) * p0[k] + 2 * (1 - u) * u * c[k] + u * u * p1[k])); }
+  }
+  out.push(ZIG_PTS[ZIG_PTS.length - 1]);
+  const pts = [out[0]];   // straight runs sampled too, so speed is even along them
+  for (let i = 1; i < out.length; i++) { const n = Math.max(1, Math.ceil(Math.hypot(out[i][0] - out[i - 1][0], out[i][1] - out[i - 1][1]) / 6)); for (let j = 1; j <= n; j++) pts.push(lerp(out[i - 1], out[i], j / n)); }
+  const acc = [0];
+  for (let i = 1; i < pts.length; i++) acc.push(acc[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  return { pts, acc, len: acc[acc.length - 1] };
+})();
+const zigAtDist = (d) => {
+  const { pts, acc } = zigSamples; let i = 1;
+  while (i < acc.length - 1 && acc[i] < d) i++;
+  const f = (d - acc[i - 1]) / ((acc[i] - acc[i - 1]) || 1);
+  return { p: [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * f, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * f], d: [pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]] };
+};
+const zig = (start, dur) => {
+  const k = (t) => ease(Math.min(1, Math.max(0, (t - start) / dur)));
+  return { at: (t) => zigAtDist(k(t) * zigSamples.len).p, dir: (t) => zigAtDist(Math.max(0.01, k(t) * zigSamples.len)).d, len: zigSamples.len, dur, start };
+};
+const ZIG_D = 'M' + zigSamples.pts.map((q) => q.map((v) => v.toFixed(1)).join(' ')).join(' L');
+const ZIG_F = [0.08, 0.2, 0.32, 0.44, 0.56, 0.68, 0.8, 0.92];   // fractions of the distance, so the poses are evenly spaced
+// the moment (in a 2000ms move starting at 0) when the eased cursor has covered fraction f of the way
+const whenDist = (f) => { let lo = 0, hi = 1; for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; if (ease(m) < f) lo = m; else hi = m; } return lo * 2000; };
+const zigScene = (turn, label) => {
+  const live = { ...zig(300, 2000), turn }, still = { ...zig(0, 2000), turn };
+  return {
+    loop: 3400,
+    cursors: [live],
+    under: () => (<>
+      <path d={ZIG_D} stroke="currentColor" strokeOpacity=".2" strokeWidth="1.5" strokeDasharray="4 6" fill="none" />
+      {ZIG_F.map((f) => { const t = whenDist(f); const [x, y] = still.at(t); return <Ghost key={f} x={x} y={y} a={turnAt(still, t)} />; })}
+      <text x="300" y="124" textAnchor="middle" className="cp-lab cp-blue">{label}</text>
+    </>),
+  };
+};
+
 // a scene: the cursors it moves, and what to draw under them
 const SCENES = {
   before: seqScene('bad'),
@@ -194,44 +241,14 @@ const SCENES = {
   },
   // orientation: the cursor leans into the move, a few degrees at most, and only while it is fast; the faint poses
   // are where it was at equal moments, each with the lean it had then
-  orient: {
-    loop: 2600,
-    cursors: [{ from: [60, 96], ctrl: [300, -24], to: [540, 96], dur: 1200, start: 300, fn: ease }],
-    under: () => {
-      const c = { from: [60, 96], ctrl: [300, -24], to: [540, 96], dur: 1200, start: 0, fn: ease };
-      return (<>
-        <path d="M60 96 Q300 -24 540 96" stroke="currentColor" strokeOpacity=".2" strokeWidth="1.5" strokeDasharray="4 6" fill="none" />
-        {[0.15, 0.3, 0.5, 0.7, 0.85].map((f) => { const [x, y] = posAt(c, f * 1200), a = lean(c, f * 1200); return <Ghost key={f} x={x} y={y} a={a} />; })}
-        <text x="300" y="122" textAnchor="middle" className="cp-lab cp-blue">optional: faces forward, upright when it lands</text>
-      </>);
-    },
-  },
+  orient: zigScene(undefined, 'optional: faces forward, upright when it lands'),
+
   // (2026-12-07, the user: a section on orientation, one cursor upright all through and one literally turning to the
   // direction of travel, with the movement) the same arc as orient, so the three read side by side
-  upright: {
-    loop: 2600,
-    cursors: [{ from: [60, 96], ctrl: [300, -24], to: [540, 96], dur: 1200, start: 300, fn: ease, turn: 'none' }],
-    under: () => {
-      const c = { from: [60, 96], ctrl: [300, -24], to: [540, 96], dur: 1200, start: 0, fn: ease };
-      return (<>
-        <path d="M60 96 Q300 -24 540 96" stroke="currentColor" strokeOpacity=".2" strokeWidth="1.5" strokeDasharray="4 6" fill="none" />
-        {[0.15, 0.3, 0.5, 0.7, 0.85].map((f) => { const [x, y] = posAt(c, f * 1200); return <Ghost key={f} x={x} y={y} a={0} />; })}
-        <text x="300" y="122" textAnchor="middle" className="cp-lab cp-blue">upright the whole way</text>
-      </>);
-    },
-  },
-  spin: {
-    loop: 2600,
-    cursors: [{ from: [60, 96], ctrl: [300, -24], to: [540, 96], dur: 1200, start: 300, fn: ease, turn: 'path' }],
-    under: () => {
-      const c = { from: [60, 96], ctrl: [300, -24], to: [540, 96], dur: 1200, start: 0, fn: ease, turn: 'path' };
-      return (<>
-        <path d="M60 96 Q300 -24 540 96" stroke="currentColor" strokeOpacity=".2" strokeWidth="1.5" strokeDasharray="4 6" fill="none" />
-        {[0.15, 0.3, 0.5, 0.7, 0.85].map((f) => { const [x, y] = posAt(c, f * 1200), a = turnAt(c, f * 1200); return <Ghost key={f} x={x} y={y} a={a} />; })}
-        <text x="300" y="122" textAnchor="middle" className="cp-lab cp-blue">turned to the path, tip first all the way</text>
-      </>);
-    },
-  },
+  upright: zigScene('none', 'upright the whole way'),
+
+  spin: zigScene('path', 'turned to the path, tip first all the way'),
+
   // a link: the arrow becomes the hand as it crosses onto the words, the link answers, then the press
   link: {
     loop: 2800,
@@ -376,7 +393,7 @@ const SCENES = {
 const LEAN = 8;
 const lean = (c, t) => {
   const [x0, y0] = posAt(c, t - 8), [x1, y1] = posAt(c, t + 8);
-  const v = Math.hypot(x1 - x0, y1 - y0) / 16, L = Math.hypot(c.to[0] - c.from[0], c.to[1] - c.from[1]);
+  const v = Math.hypot(x1 - x0, y1 - y0) / 16, L = c.len || Math.hypot(c.to[0] - c.from[0], c.to[1] - c.from[1]);
   const top = (1.5 * L) / c.dur * 1.6 || 1;          // easeInOutCubic peaks near 1.5x the average speed; a little headroom
   const dir = Math.abs(x1 - x0) < 1e-6 ? 0 : Math.sign(x1 - x0);
   return dir * LEAN * Math.min(1, v / top);
@@ -388,6 +405,7 @@ const TIP = -115.5;   // the drawn arrow points up and to the left, 115.5 degree
 const turnAt = (c, t) => {
   if (c.turn === 'none') return 0;
   if (c.turn === 'path') {
+    if (c.dir) { const d = c.dir(t); return (Math.atan2(d[1], d[0]) * 180) / Math.PI - TIP; }
     const k = c.fn(Math.min(1, Math.max(0, (t - c.start) / c.dur)));
     const d = c.ctrl ? [0, 1].map((i) => 2 * (1 - k) * (c.ctrl[i] - c.from[i]) + 2 * k * (c.to[i] - c.ctrl[i])) : [c.to[0] - c.from[0], c.to[1] - c.from[1]];
     return (Math.atan2(d[1], d[0]) * 180) / Math.PI - TIP;
