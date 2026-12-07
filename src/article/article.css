@@ -1049,3 +1049,7 @@ html[data-tone="neutral"] .cp .cp-green { fill: #5FD068; }
 html[data-tone="neutral"] .cp .cp-red { fill: #FF7B70; }
 html[data-tone="neutral"] .cp [stroke="#17891B"] { stroke: #5FD068; }
 html[data-tone="neutral"] .cp [stroke="#D92D20"] { stroke: #FF7B70; }
+/* the skill: a plain line of text above a box that holds only the command (2026-12-07) */
+.bk-skill-wrap { margin: 2em 0 0; }
+.ar-article .bk-skill-wrap p.bk-skill-lead { margin: 0 0 .6em; }
+.bk-skill-wrap .bk-skill { margin: 0; }

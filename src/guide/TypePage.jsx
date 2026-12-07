@@ -21,10 +21,13 @@ function SkillCard({ skill }) {
   const line = `npx skills add paul-elite/${skill.md.split('/').slice(-2)[0]}`;
   const copy = () => navigator.clipboard?.writeText(line).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1600); });
   return (
-    <section className="bk-skill" aria-labelledby="bk-skill-h">
-      <h2 id="bk-skill-h" className="bk-skill-h">Use it as a skill</h2>
-      <div className="bk-skill-cmd"><code>{line}</code><button type="button" onClick={copy} aria-label="Copy the command" aria-live="polite">{copied ? 'Copied' : 'Copy'}</button></div>
-      <p className="bk-skill-foot">Run it in your project’s terminal. It adds the skill to Claude Code, Cursor, Codex and other coding agents. <a href={skill.md} target="_blank" rel="noopener noreferrer">Read the skill</a> · <a href={skill.zip} download>Download it</a></p>
+    // the user, 2026-12-07: "remove the extra context bundled with the skill prompt, everything else in its div, move
+    // the title above to become a normal text": a plain line of text, then the box with only the command and Copy
+    <section className="bk-skill-wrap" aria-label="Use it as a skill">
+      <p className="bk-skill-lead">Use it as a skill</p>
+      <div className="bk-skill">
+        <div className="bk-skill-cmd"><code>{line}</code><button type="button" onClick={copy} aria-label="Copy the command" aria-live="polite">{copied ? 'Copied' : 'Copy'}</button></div>
+      </div>
     </section>
   );
 }

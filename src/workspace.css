@@ -1101,3 +1101,6 @@ li[data-open] .rec-icon { background: var(--ws-accent); color: #fff; }
 /* Resources on phones (the user, 2026-12-07: "let there little padding on the resources page on mobile so it stays
    out of the blur"): the list starts clear of the frosted top bar */
 @media (max-width: 800px) { .ws-col[data-view="resources"] { padding-top: 60px; } }
+/* the page titles on phones sit a further 100px down (the user, 2026-12-07: "the padding at the top of the page
+   titles is still not enough on mobile, increase it by 100px") */
+@media (max-width: 800px) { .ws-col { padding-top: 132px; } .ws-col[data-view="resources"] { padding-top: 160px; } }
