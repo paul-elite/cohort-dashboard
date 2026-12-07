@@ -67,7 +67,8 @@ const typedWidth = (text) => {
 };
 const linkAt = track([100, 112], [{ wait: 300 }, { to: [430, 68], ctrl: [240, 122], dur: 900 }]);
 const fieldAt = track([70, 120], [{ wait: 300 }, { to: [265, 78], ctrl: [150, 126], dur: 850 }]);
-const sliderAt = track([60, 122], [{ wait: 300 }, { to: [170, 76], ctrl: [100, 124], dur: 800 }, { wait: 250 }, { to: [430, 76], dur: 900 }]);
+// (2026-12-07, the user: "the slider should be slid front and slide back") one grab: forward, a beat, back again
+const sliderAt = track([60, 122], [{ wait: 300 }, { to: [170, 76], ctrl: [100, 124], dur: 800 }, { wait: 250 }, { to: [430, 76], dur: 900 }, { wait: 300 }, { to: [170, 76], dur: 900 }]);
 const splitAt = track([150, 112], [{ wait: 300 }, { to: [300, 66], ctrl: [220, 118], dur: 800 }, { wait: 250 }, { to: [400, 66], dur: 700 }]);
 // the publish sequence's beats, in ms: arrive on the disabled button, the tooltip after a 300ms hover, a refused try,
 // back to the field, click, type, success, back to the button, a press that works
@@ -76,7 +77,7 @@ const OFF_TITLE = 'My first post';
 const offAt = track([70, 122], [{ wait: 300 }, { to: [425, 80], ctrl: [230, 126], dur: 850 }, { wait: 1300 }, { to: [235, 80], ctrl: [330, 118], dur: 750 }, { wait: 1950 }, { to: [425, 80], ctrl: [330, 116], dur: 700 }]);
 // (2026-12-07, the user: a better slider, much wider, with a vertical rounded-rectangle handle) a thick 20px track and a
 // tall pill handle
-const SL = { x0: 80, x1: 520, y: 76, h: 20, from: 170, to: 430, down: 1350, drag: [1350, 2250], up: 2500 };
+const SL = { x0: 80, x1: 520, y: 76, h: 20, from: 170, to: 430, down: 1350, drag: [1350, 3450], up: 3650 };
 const SP = { x: 300, down: 1350, drag: [1350, 2050], up: 2300 };
 const OFF_FIELD = { x: 128, y: 58, w: 220, h: 44 }, OFF = { x: 360, y: 58, w: 130, h: 44 };   // the field right beside its button
 
@@ -349,17 +350,23 @@ const SCENES = {
   },
   // a slider: an open hand over the thumb, closed while it drags, open again when it lets go; the fill follows
   slider: {
-    loop: 3400,
+    loop: 4600,
     cursors: [{ at: sliderAt, turn: 'none' }],
-    kindAt: (t, p) => (t >= SL.down && t < SL.up ? 'grabbing' : Math.abs(p[0] - (t < SL.down ? SL.from : SL.to)) < 16 && Math.abs(p[1] - SL.y) < 16 ? 'grab' : 'arrow'),
+    kindAt: (t, p) => (t >= SL.down && t < SL.up ? 'grabbing' : Math.abs(p[0] - SL.from) < 16 && Math.abs(p[1] - SL.y) < 16 ? 'grab' : 'arrow'),
     under: (t) => {
-      const x = t < SL.drag[0] ? SL.from : t >= SL.drag[1] ? SL.to : sliderAt(t)[0];
+      const x = t < SL.drag[0] || t >= SL.drag[1] ? SL.from : sliderAt(t)[0];
       const held = t >= SL.down && t < SL.up;
       const v = Math.round(((x - SL.x0) / (SL.x1 - SL.x0)) * 100);
       return (<>
         <text x={SL.x0} y={SL.y - 26} className="cp-ui cp-field-label" fillOpacity=".6">Volume</text>
         <text x={SL.x1} y={SL.y - 26} textAnchor="end" className="cp-ui cp-field-label">{v}%</text>
-        <rect x={SL.x0} y={SL.y - SL.h / 2} width={SL.x1 - SL.x0} height={SL.h} rx={SL.h / 2} fill="currentColor" fillOpacity=".1" />
+        {/* the empty track is dotted (the user, 2026-12-07) */}
+        <defs>
+          <pattern id="cp-sl-dots" x={SL.x0} y={SL.y - SL.h / 2} width="6" height="5" patternUnits="userSpaceOnUse"><circle cx="3" cy="2.5" r="1.05" fill="currentColor" fillOpacity=".32" /></pattern>
+          <clipPath id="cp-sl-track"><rect x={SL.x0} y={SL.y - SL.h / 2} width={SL.x1 - SL.x0} height={SL.h} rx={SL.h / 2} /></clipPath>
+        </defs>
+        <rect x={SL.x0} y={SL.y - SL.h / 2} width={SL.x1 - SL.x0} height={SL.h} rx={SL.h / 2} fill="currentColor" fillOpacity=".05" />
+        <rect x={SL.x0} y={SL.y - SL.h / 2} width={SL.x1 - SL.x0} height={SL.h} clipPath="url(#cp-sl-track)" fill="url(#cp-sl-dots)" />
         <rect x={SL.x0} y={SL.y - SL.h / 2} width={Math.max(SL.h, x - SL.x0 + 6)} height={SL.h} rx={SL.h / 2} fill={PINK} />
         <rect className="cp-knob" x={x - 7} y={SL.y - (held ? 18 : 17)} width="14" height={held ? 36 : 34} rx="7" fill="#fff" stroke={held ? PINK : 'currentColor'} strokeOpacity={held ? 1 : 0.18} strokeWidth="1.5" filter="drop-shadow(0 1px 2px rgba(0,0,0,.18))" />
       </>);
@@ -374,10 +381,11 @@ const SCENES = {
       const x = t < SP.drag[0] ? SP.x : t >= SP.drag[1] ? 400 : splitAt(t)[0];
       const p = splitAt(t), hot = (t >= SP.down && t < SP.up) || (Math.abs(p[0] - x) < 8);
       return (<>
-        <rect className="cp-panel" x="40" y="18" width={x - 44} height="96" rx="10" fill="#fff" />
-        <rect className="cp-panel" x={x + 4} y="18" width={560 - x - 4} height="96" rx="10" fill="#fff" />
-        {[0, 1, 2].map((i) => <rect key={i} x="56" y={34 + i * 18} width={Math.max(20, (x - 80) * (i === 2 ? 0.55 : 0.85))} height="8" rx="4" fill="currentColor" fillOpacity=".14" />)}
-        {[0, 1, 2].map((i) => <rect key={'r' + i} x={x + 20} y={34 + i * 18} width={Math.max(20, (540 - x - 20) * (i === 1 ? 0.6 : 0.85))} height="8" rx="4" fill="currentColor" fillOpacity=".14" />)}
+        {/* more room either side of the divider (the user, 2026-12-07) */}
+        <rect className="cp-panel" x="40" y="18" width={x - 52} height="96" rx="10" fill="#fff" />
+        <rect className="cp-panel" x={x + 12} y="18" width={560 - x - 12} height="96" rx="10" fill="#fff" />
+        {[0, 1, 2].map((i) => <rect key={i} x="56" y={34 + i * 18} width={Math.max(20, (x - 88) * (i === 2 ? 0.55 : 0.85))} height="8" rx="4" fill="currentColor" fillOpacity=".14" />)}
+        {[0, 1, 2].map((i) => <rect key={'r' + i} x={x + 28} y={34 + i * 18} width={Math.max(20, (540 - x - 28) * (i === 1 ? 0.6 : 0.85))} height="8" rx="4" fill="currentColor" fillOpacity=".14" />)}
         <line x1={x} x2={x} y1="24" y2="108" stroke={hot ? PINK : 'currentColor'} strokeOpacity={hot ? 1 : 0.2} strokeWidth={hot ? 3 : 1.5} strokeLinecap="round" />
       </>);
     },
