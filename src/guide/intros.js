@@ -183,6 +183,20 @@ export const INTROS = {
         ],
       },
       {
+        // (2026-12-07, the user: "examples with the cursors interacting with actual components")
+        chapter: 'Cursors meeting real components',
+        lead: [
+          'A cursor change only makes sense next to the thing that caused it. Here are the everyday ones, each with the component answering back, which is the half people forget.',
+        ],
+        kinds: [
+          { name: 'A link', path: 'link', note: 'The arrow turns into the hand the moment it crosses onto the words, not before and not after. The link answers at the same instant: its colour changes and its underline firms up, so the cursor and the page agree.', label: 'Watch for:', use: 'The hand appearing over the gap between words, or over empty space beside the link. The clickable area and the hand should match exactly.' },
+          { name: 'A text field', path: 'field', note: 'Over the box the arrow becomes the text beam, which says “you can type here”. One click and the field takes focus: the ring appears, the placeholder goes, the caret starts to blink and the words arrive.', label: 'Watch for:', use: 'The beam should cover the whole box, padding included, not just the line of text inside it.' },
+          { name: 'A slider', path: 'slider', note: 'An open hand over the thumb says it can be picked up. On press the hand closes, and the thumb, the fill and the number all follow it one to one. On release the hand opens again.', label: 'Watch for:', use: 'The hand closing on the press, not on the first move, and the thumb never lagging behind the cursor.' },
+          { name: 'A split view', path: 'split', note: 'On the divider between two panels the cursor becomes the column-resize arrows, and the divider lights up so it is clear what is about to move. Dragging reflows both panels live.', label: 'Watch for:', use: 'A hit area a few pixels wider than the visible line, so people do not have to hunt for it.' },
+          { name: 'A disabled button', path: 'disabled', note: 'Hovering a button that cannot be pressed yet shows the not-allowed cursor, and the reason appears right beside it. The cursor says no; the words say why.', label: 'Watch for:', use: 'Never show not-allowed without a reason nearby. A no without a why is a dead end.' },
+        ],
+      },
+      {
         chapter: 'How a cursor should move in demos',
         lead: [
           'Watch someone use a mouse or a trackpad. Their hand never travels in a ruler-straight line at one speed. The wrist pivots, so the path dips into a soft curve. The hand starts slowly, speeds up in the middle, and slows right down as it reaches the target, then it settles, then it clicks.',
@@ -190,7 +204,6 @@ export const INTROS = {
         ],
         kinds: [
           { name: 'Travel in a dip, not a ruler line', path: 'dip', note: 'Bend every move into a gentle arc, as if the hand pivots at the wrist. Going right, the path dips a little below the straight line; going up, it bows a little to the side. Keep the bend shallow: about a tenth of the distance travelled.', label: 'Do it:', use: 'Every move longer than a short hop. A curve is the single cheapest way to make a scripted cursor feel human.' },
-          { name: 'Optional: face forward as it moves', path: 'orient', note: 'An option, not a rule. A cursor can travel upright the whole way and look perfectly human. If you want it to feel like it is heading somewhere, let it face forward: tip it a few degrees towards where it is going while it moves fast, then let it settle back upright as it slows to land. Motion tools can turn an arrow to point fully along its path; a real cursor never does that, so keep only a hint of it. The tilt follows speed: no speed, no tilt.', label: 'If you use it:', use: 'Cap it at about 8 degrees, pivot it on the tip, and keep it upright whenever it is still or pressing. If anyone notices the rotation, it is too much.' },
           { name: 'Slow out, fast through, slow in', path: 'ease', note: 'Ease in and ease out. The cursor leaves gently, does most of the distance in the middle, and brakes before it arrives. Linear motion at one speed reads as a machine.', label: 'Do it:', use: 'An ease-in-out curve on every move, with the slow end on the arrival: people aim when they are close.' },
           { name: 'Shape the speed, not just the path', path: 'speed', note: 'The path is where the cursor goes; the speed is how it gets there. Draw the path first, then shape its timing on its own: speed starts at zero, rises to a peak in the middle and falls back to zero on arrival. In After Effects that is the speed graph or time remapping on the move; in code, it is easing the progress along the path, not easing x and y separately.', label: 'Do it:', use: 'Ease the distance travelled along the curve. Then a curved move keeps its shape, and the acceleration feels like one push of the hand, not two separate slides.' },
           { name: 'Arrive, settle, then press', path: 'settle', note: 'Stop on the target for a beat before clicking: about 150 to 300 milliseconds. That pause is the viewer’s moment to see what is about to be pressed. Click on arrival and the eye misses it.', label: 'Do it:', use: 'Every click in a demo. Then show the press itself: shrink the cursor a touch, or let the button go down, for about 100 milliseconds.' },
@@ -198,6 +211,20 @@ export const INTROS = {
           { name: 'Time it by distance', path: 'distance', note: 'A short hop takes about 300 milliseconds, a trip across the screen about 700 to 900. Longer trips take longer, but not in proportion: the hand speeds up over distance. Never let one move drag past a second.', label: 'Do it:', use: 'Scale duration with distance, with a floor and a ceiling. Same speed for every move looks robotic.' },
         ],
         close: 'Simply put: curve it, shape its speed, settle it, press the middle, and if you like, let it face forward as it goes. Do that and your demo stops looking like a screen recording of a robot.',
+      },
+      {
+        // (2026-12-07, the user) which way the cursor points while it travels: upright, turned fully to the path, and
+        // the small lean in between (moved here from the rules above)
+        chapter: 'Which way the cursor faces',
+        lead: [
+          'A cursor that travels has to point somewhere. There are two honest answers and one tempting wrong one, and the same arc shows all three.',
+        ],
+        kinds: [
+          { name: 'Upright the whole way', path: 'upright', note: 'The arrow keeps the angle it has on your own screen from start to finish. This is what a real cursor does: the operating system never turns it, however you move the mouse. It is never wrong.', label: 'Use it for:', use: 'Any demo that should look exactly like the product on a real computer. When in doubt, this.' },
+          { name: 'Turned to the path', path: 'spin', note: 'Motion tools offer to orient a layer along its path, so the arrow swings round to point tip first wherever it is heading: up the climb, down the fall, still pointing down when it lands. It reads as a paper plane or a game sprite, not a cursor, because no real cursor has ever turned.', label: 'Use it for:', use: 'Almost nothing in a product demo. Keep it for playful motion pieces where the arrow is a character, not a pointer.' },
+          { name: 'The middle ground: a slight lean', path: 'orient', note: 'An option, not a rule. A cursor can travel upright the whole way and look perfectly human. If you want it to feel like it is heading somewhere, let it face forward: tip it a few degrees towards where it is going while it moves fast, then let it settle back upright as it slows to land. Motion tools can turn an arrow to point fully along its path; a real cursor never does that, so keep only a hint of it. The tilt follows speed: no speed, no tilt.', label: 'If you use it:', use: 'Cap it at about 8 degrees, pivot it on the tip, and keep it upright whenever it is still or pressing. If anyone notices the rotation, it is too much.' },
+        ],
+        close: 'Simply put: upright is always right, a hint of lean is a choice, and a cursor that spins to face its path has stopped being a cursor.',
       },
       {
         chapter: 'What a hand does between the moves',

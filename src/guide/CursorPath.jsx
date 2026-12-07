@@ -9,6 +9,7 @@ import React, { useEffect, useRef } from 'react';
    while on screen. */
 
 const W = 600, H = 130;
+// colours (2026-12-07, the user): faint helpers are grey, what should stand out is pink #FF4D8C, buttons stay yellow
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);   // easeInOutCubic
 const lin = (t) => t;
 const sine = (t) => (1 - Math.cos(Math.PI * t)) / 2;                                // speed is a smooth bell: sin(πt)
@@ -19,14 +20,40 @@ const ARROW = 'M0 0 L14.5 6.2 L7.9 8.6 L5.4 15.2 Z';
 // (2026-12-07, the user: "let some of the examples be based on other cursors") the other cursors are the page's own
 // files (public/cursors, Bibata Modern, 256 box) drawn 20 units wide; the numbers are each one's hotspot at that size
 const ART = 20;
-const HOT = { pointer: [8.8, 1.2], grab: [10, 10], grabbing: [10, 10], text: [10, 10], crosshair: [10, 10] };
+const HOT = { pointer: [8.8, 1.2], grab: [10, 10], grabbing: [10, 10], text: [10, 10], crosshair: [10, 10], 'not-allowed': [10, 10], 'col-resize': [10, 10] };
 // which cursor a scripted cursor shows at time t: a name, 'hover' (the arrow, turning into the hand over the
 // scene's button, as a browser does), or 'drag' (an open hand at rest, closed while it carries something)
 const kindAt = (c, t, scene, [x, y]) => {
+  if (scene.kindAt) return scene.kindAt(t, [x, y]);
   if (c.kind === 'hover') { const g = scene.target; return x > g.x && x < g.x + g.w && y > g.y && y < g.y + g.h ? 'pointer' : 'arrow'; }
   if (c.kind === 'drag') return t >= c.start && t <= c.start + c.dur ? 'grabbing' : 'grab';
   return c.kind || 'arrow';
 };
+
+// a scripted track for the component scenes: waits and eased moves, one after another; returns [x, y] at time t
+const track = (start, steps) => (t) => {
+  let p = start, tt = t;
+  for (const s of steps) {
+    if (s.wait != null) { if (tt < s.wait) return p; tt -= s.wait; continue; }
+    if (tt < s.dur) { const k = ease(tt / s.dur); return s.ctrl ? quad(p, s.ctrl, s.to, k) : [p[0] + (s.to[0] - p[0]) * k, p[1] + (s.to[1] - p[1]) * k]; }
+    tt -= s.dur; p = s.to;
+  }
+  return p;
+};
+const inBox = ([x, y], b) => x > b.x && x < b.x + b.w && y > b.y && y < b.y + b.h;
+const PINK = '#FF4D8C';
+// the component scenes (2026-12-07, the user: "examples with the cursors interacting with actual components")
+const LINK = { x: 318, y: 50, w: 178, h: 30 };
+const FIELD = { x: 190, y: 40, w: 290, h: 48 };
+const TYPED = 'paul@designtales.co';
+const linkAt = track([80, 112], [{ wait: 300 }, { to: [400, 68], ctrl: [220, 122], dur: 900 }]);
+const fieldAt = track([70, 114], [{ wait: 300 }, { to: [300, 66], ctrl: [170, 120], dur: 850 }]);
+const sliderAt = track([70, 114], [{ wait: 300 }, { to: [180, 64], ctrl: [110, 110], dur: 800 }, { wait: 250 }, { to: [420, 64], dur: 900 }]);
+const splitAt = track([150, 112], [{ wait: 300 }, { to: [300, 66], ctrl: [220, 118], dur: 800 }, { wait: 250 }, { to: [400, 66], dur: 700 }]);
+const offAt = track([80, 104], [{ wait: 300 }, { to: [445, 64], ctrl: [250, 118], dur: 950 }]);
+const SL = { x0: 120, x1: 480, y: 64, from: 180, to: 420, down: 1350, drag: [1350, 2250], up: 2500 };
+const SP = { x: 300, down: 1350, drag: [1350, 2050], up: 2300 };
+const OFF = { x: 380, y: 42, w: 130, h: 44 };
 
 // a scene: the cursors it moves, and what to draw under them
 const SCENES = {
@@ -39,7 +66,7 @@ const SCENES = {
     cursors: [{ from: [50, 34], c1: [130, 112], c2: [330, 104], to: [550, 34], dur: 1100, start: 300, fn: ease }],
     under: () => (<>
       <path d="M50 34 L550 34" stroke="currentColor" strokeOpacity=".25" strokeWidth="1.5" strokeDasharray="4 6" fill="none" />
-      <path d="M50 34 C130 112 330 104 550 34" stroke="#FBA523" strokeOpacity=".45" strokeWidth="2" fill="none" />
+      <path d="M50 34 C130 112 330 104 550 34" stroke="#FF4D8C" strokeWidth="2" fill="none" />
       <text x="300" y="24" textAnchor="middle" className="cp-lab">the ruler line</text>
       <text x="232" y="112" textAnchor="middle" className="cp-lab cp-blue">the dip a wrist makes</text>
     </>),
@@ -53,7 +80,7 @@ const SCENES = {
     ],
     under: () => (<>
       {Array.from({ length: 11 }, (_, i) => <circle key={'l' + i} cx={60 + 480 * (i / 10)} cy={30} r="3" fill="currentColor" fillOpacity=".25" />)}
-      {Array.from({ length: 11 }, (_, i) => <circle key={'e' + i} cx={60 + 480 * ease(i / 10)} cy={88} r="3" fill="#FBA523" fillOpacity=".6" />)}
+      {Array.from({ length: 11 }, (_, i) => <circle key={'e' + i} cx={60 + 480 * ease(i / 10)} cy={88} r="3" fill="#FF4D8C" />)}
       <text x="560" y="34" className="cp-lab">linear</text>
       <text x="560" y="92" className="cp-lab cp-blue">eased</text>
     </>),
@@ -62,7 +89,7 @@ const SCENES = {
   settle: {
     loop: 2800,
     cursors: [{ from: [60, 100], ctrl: [250, 120], to: [470, 66], dur: 900, start: 250, fn: ease, press: 1350, kind: 'hover' }],
-    target: { x: 410, y: 44, w: 120, h: 44, label: 'Continue' },
+    target: { x: 410, y: 44, w: 120, h: 44, label: 'Continue', look: 'pay' },
     under: (t) => (<>
       <text x="290" y="24" textAnchor="middle" className="cp-lab">{t > 1150 && t < 1350 ? 'settle…' : t >= 1350 && t < 1700 ? 'press' : ''}</text>
     </>),
@@ -71,7 +98,7 @@ const SCENES = {
   middle: {
     loop: 2600,
     cursors: [{ from: [80, 108], ctrl: [220, 120], to: [300, 64], dur: 850, start: 250, fn: ease, press: 1300, kind: 'hover' }],
-    target: { x: 230, y: 42, w: 140, h: 46, label: 'Save' },
+    target: { x: 230, y: 42, w: 140, h: 46, label: 'Save', look: 'ink' },
     under: () => (<>
       <circle cx="300" cy="64" r="14" fill="none" stroke="#17891B" strokeWidth="1.5" strokeDasharray="3 3" />
       <circle cx="236" cy="45" r="9" fill="none" stroke="#D92D20" strokeWidth="1.5" strokeDasharray="3 3" />
@@ -88,8 +115,115 @@ const SCENES = {
       const c = { from: [60, 96], ctrl: [300, -24], to: [540, 96], dur: 1200, start: 0, fn: ease };
       return (<>
         <path d="M60 96 Q300 -24 540 96" stroke="currentColor" strokeOpacity=".2" strokeWidth="1.5" strokeDasharray="4 6" fill="none" />
-        {[0.15, 0.3, 0.5, 0.7, 0.85].map((f) => { const [x, y] = posAt(c, f * 1200), a = lean(c, f * 1200); return <path key={f} d={ARROW} transform={`translate(${x} ${y}) rotate(${a})`} fill="#FBA523" fillOpacity=".28" />; })}
+        {[0.15, 0.3, 0.5, 0.7, 0.85].map((f) => { const [x, y] = posAt(c, f * 1200), a = lean(c, f * 1200); return <path key={f} d={ARROW} transform={`translate(${x} ${y}) rotate(${a})`} fill="currentColor" fillOpacity=".22" />; })}
         <text x="300" y="122" textAnchor="middle" className="cp-lab cp-blue">optional: faces forward, upright when it lands</text>
+      </>);
+    },
+  },
+  // (2026-12-07, the user: a section on orientation, one cursor upright all through and one literally turning to the
+  // direction of travel, with the movement) the same arc as orient, so the three read side by side
+  upright: {
+    loop: 2600,
+    cursors: [{ from: [60, 96], ctrl: [300, -24], to: [540, 96], dur: 1200, start: 300, fn: ease, turn: 'none' }],
+    under: () => {
+      const c = { from: [60, 96], ctrl: [300, -24], to: [540, 96], dur: 1200, start: 0, fn: ease };
+      return (<>
+        <path d="M60 96 Q300 -24 540 96" stroke="currentColor" strokeOpacity=".2" strokeWidth="1.5" strokeDasharray="4 6" fill="none" />
+        {[0.15, 0.3, 0.5, 0.7, 0.85].map((f) => { const [x, y] = posAt(c, f * 1200); return <path key={f} d={ARROW} transform={`translate(${x} ${y})`} fill="currentColor" fillOpacity=".22" />; })}
+        <text x="300" y="122" textAnchor="middle" className="cp-lab cp-blue">upright the whole way</text>
+      </>);
+    },
+  },
+  spin: {
+    loop: 2600,
+    cursors: [{ from: [60, 96], ctrl: [300, -24], to: [540, 96], dur: 1200, start: 300, fn: ease, turn: 'path' }],
+    under: () => {
+      const c = { from: [60, 96], ctrl: [300, -24], to: [540, 96], dur: 1200, start: 0, fn: ease, turn: 'path' };
+      return (<>
+        <path d="M60 96 Q300 -24 540 96" stroke="currentColor" strokeOpacity=".2" strokeWidth="1.5" strokeDasharray="4 6" fill="none" />
+        {[0.15, 0.3, 0.5, 0.7, 0.85].map((f) => { const [x, y] = posAt(c, f * 1200), a = turnAt(c, f * 1200); return <path key={f} d={ARROW} transform={`translate(${x} ${y}) rotate(${a})`} fill="currentColor" fillOpacity=".22" />; })}
+        <text x="300" y="122" textAnchor="middle" className="cp-lab cp-blue">turned to the path, tip first all the way</text>
+      </>);
+    },
+  },
+  // a link: the arrow becomes the hand as it crosses onto the words, the link answers, then the press
+  link: {
+    loop: 2800,
+    cursors: [{ at: linkAt, turn: 'none', press: 1500 }],
+    kindAt: (t, p) => (inBox(p, LINK) ? 'pointer' : 'arrow'),
+    under: (t) => {
+      const on = inBox(linkAt(t), LINK);
+      return (<>
+        <text x="60" y="70" className="cp-ui" fillOpacity=".55">Need the details?</text>
+        <text x={LINK.x} y="70" className="cp-ui" fill={on ? PINK : 'currentColor'}>Read the full guide →</text>
+        <line x1={LINK.x} x2={LINK.x + 162} y1="75" y2="75" stroke={on ? PINK : 'currentColor'} strokeOpacity={on ? 1 : 0.3} strokeWidth="1.5" />
+      </>);
+    },
+  },
+  // a text field: the I-beam over the box, a click, the focus ring, then the words arrive
+  field: {
+    loop: 4200,
+    cursors: [{ at: fieldAt, turn: 'none', press: 1400, hideFrom: 1650 }],   // hidden while typing, as computers do
+    kindAt: (t, p) => (inBox(p, FIELD) ? 'text' : 'arrow'),
+    under: (t) => {
+      const focus = t >= 1450, n = Math.max(0, Math.min(TYPED.length, Math.floor((t - 1650) / 70)));
+      const caret = focus && (n < TYPED.length || Math.floor(t / 450) % 2 === 0);
+      return (<>
+        <rect x={FIELD.x} y={FIELD.y} width={FIELD.w} height={FIELD.h} rx="10" fill="currentColor" fillOpacity=".04" stroke={focus ? PINK : 'currentColor'} strokeOpacity={focus ? 1 : 0.25} strokeWidth={focus ? 2 : 1.5} />
+        <text x={FIELD.x} y={FIELD.y - 10} className="cp-ui cp-small" fillOpacity=".6">Email</text>
+        {n === 0 && <text x={FIELD.x + 16} y={FIELD.y + 30} className="cp-mono" fillOpacity=".35">you@example.com</text>}
+        {n > 0 && <text x={FIELD.x + 16} y={FIELD.y + 30} className="cp-mono">{TYPED.slice(0, n)}</text>}
+        {caret && <line x1={FIELD.x + 16 + n * 8.4 + 1} x2={FIELD.x + 16 + n * 8.4 + 1} y1={FIELD.y + 14} y2={FIELD.y + 35} stroke={PINK} strokeWidth="1.6" />}
+      </>);
+    },
+  },
+  // a slider: an open hand over the thumb, closed while it drags, open again when it lets go; the fill follows
+  slider: {
+    loop: 3400,
+    cursors: [{ at: sliderAt, turn: 'none' }],
+    kindAt: (t, p) => (t >= SL.down && t < SL.up ? 'grabbing' : Math.abs(p[0] - (t < SL.down ? SL.from : SL.to)) < 16 && Math.abs(p[1] - SL.y) < 16 ? 'grab' : 'arrow'),
+    under: (t) => {
+      const x = t < SL.drag[0] ? SL.from : t >= SL.drag[1] ? SL.to : sliderAt(t)[0];
+      const held = t >= SL.down && t < SL.up;
+      const v = Math.round(((x - SL.x0) / (SL.x1 - SL.x0)) * 100);
+      return (<>
+        <text x={SL.x0} y={SL.y - 26} className="cp-ui cp-small" fillOpacity=".6">Volume</text>
+        <text x={SL.x1} y={SL.y - 26} textAnchor="end" className="cp-mono cp-small">{v}%</text>
+        <line x1={SL.x0} x2={SL.x1} y1={SL.y} y2={SL.y} stroke="currentColor" strokeOpacity=".15" strokeWidth="6" strokeLinecap="round" />
+        <line x1={SL.x0} x2={x} y1={SL.y} y2={SL.y} stroke={PINK} strokeWidth="6" strokeLinecap="round" />
+        <circle cx={x} cy={SL.y} r={held ? 12 : 11} fill="#fff" stroke={held ? PINK : 'currentColor'} strokeOpacity={held ? 1 : 0.25} strokeWidth="1.5" />
+      </>);
+    },
+  },
+  // a split view: the column-resize cursor on the divider, which takes the colour while it is dragged
+  split: {
+    loop: 3200,
+    cursors: [{ at: splitAt, turn: 'none' }],
+    kindAt: (t, p) => (t >= SP.down && t < SP.up) || Math.abs(p[0] - (t < SP.down ? SP.x : 400)) < 8 ? 'col-resize' : 'arrow',
+    under: (t) => {
+      const x = t < SP.drag[0] ? SP.x : t >= SP.drag[1] ? 400 : splitAt(t)[0];
+      const p = splitAt(t), hot = (t >= SP.down && t < SP.up) || (Math.abs(p[0] - x) < 8);
+      return (<>
+        <rect x="40" y="18" width={x - 44} height="96" rx="10" fill="currentColor" fillOpacity=".05" />
+        <rect x={x + 4} y="18" width={560 - x - 4} height="96" rx="10" fill="currentColor" fillOpacity=".05" />
+        {[0, 1, 2].map((i) => <rect key={i} x="56" y={34 + i * 18} width={Math.max(20, (x - 80) * (i === 2 ? 0.55 : 0.85))} height="8" rx="4" fill="currentColor" fillOpacity=".14" />)}
+        {[0, 1, 2].map((i) => <rect key={'r' + i} x={x + 20} y={34 + i * 18} width={Math.max(20, (540 - x - 20) * (i === 1 ? 0.6 : 0.85))} height="8" rx="4" fill="currentColor" fillOpacity=".14" />)}
+        <line x1={x} x2={x} y1="24" y2="108" stroke={hot ? PINK : 'currentColor'} strokeOpacity={hot ? 1 : 0.2} strokeWidth={hot ? 3 : 1.5} strokeLinecap="round" />
+      </>);
+    },
+  },
+  // a disabled button: the not-allowed cursor, and the reason appears beside it
+  disabled: {
+    loop: 2800,
+    cursors: [{ at: offAt, turn: 'none' }],
+    kindAt: (t, p) => (inBox(p, OFF) ? 'not-allowed' : 'arrow'),
+    under: (t) => {
+      const on = inBox(offAt(t), OFF);
+      return (<>
+        <rect x="60" y="42" width="290" height="44" rx="10" fill="currentColor" fillOpacity=".04" stroke="currentColor" strokeOpacity=".2" strokeWidth="1.5" />
+        <text x="76" y="70" className="cp-ui" fillOpacity=".35">Untitled post</text>
+        <g opacity=".35"><SiteButton {...OFF} look="ink" label="Publish" /></g>
+        {on && <text x={OFF.x + OFF.w / 2} y={OFF.y + 70} textAnchor="middle" className="cp-ui cp-small" fill={PINK}>Add a title first</text>}
       </>);
     },
   },
@@ -105,8 +239,8 @@ const SCENES = {
       return (<>
         <path d="M60 26 L540 26" stroke="currentColor" strokeOpacity=".2" strokeWidth="1.5" strokeDasharray="4 6" />
         <path d="M60 116 L540 116" stroke="currentColor" strokeOpacity=".2" strokeWidth="1" />
-        <path d={`M${pts}`} stroke="#FBA523" strokeWidth="2" fill="none" />
-        <circle cx={60 + 480 * u} cy={116 - 52 * sp(u)} r="4.5" fill="#FBA523" />
+        <path d={`M${pts}`} stroke="#FF4D8C" strokeWidth="2" fill="none" />
+        <circle cx={60 + 480 * u} cy={116 - 52 * sp(u)} r="4.5" fill="#FF4D8C" />
         <text x="56" y="112" textAnchor="end" className="cp-lab">slow</text>
         <text x="300" y="58" textAnchor="middle" className="cp-lab cp-blue">fast</text>
         <text x="544" y="112" className="cp-lab">slow</text>
@@ -139,10 +273,40 @@ const lean = (c, t) => {
   const dir = Math.abs(x1 - x0) < 1e-6 ? 0 : Math.sign(x1 - x0);
   return dir * LEAN * Math.min(1, v / top);
 };
+// how far the cursor is turned at time t: 'none' keeps it upright, 'path' points its tip along the direction of travel
+// (the arrow's own tip points up and to the left, along the line from its notch at 7.9,8.6 to the tip at 0,0, which
+// is -132.6 degrees), anything else is the small speed lean
+const TIP = (Math.atan2(-8.6, -7.9) * 180) / Math.PI;
+const turnAt = (c, t) => {
+  if (c.turn === 'none') return 0;
+  if (c.turn === 'path') {
+    const k = c.fn(Math.min(1, Math.max(0, (t - c.start) / c.dur)));
+    const d = c.ctrl ? [0, 1].map((i) => 2 * (1 - k) * (c.ctrl[i] - c.from[i]) + 2 * k * (c.to[i] - c.ctrl[i])) : [c.to[0] - c.from[0], c.to[1] - c.from[1]];
+    return (Math.atan2(d[1], d[0]) * 180) / Math.PI - TIP;
+  }
+  return lean(c, t);
+};
 const posAt = (c, t) => {
+  if (c.at) return c.at(t);
   const k = c.fn(Math.min(1, Math.max(0, (t - c.start) / c.dur)));
   return c.c1 ? cubic(c.from, c.c1, c.c2, c.to, k) : c.ctrl ? quad(c.from, c.ctrl, c.to, k) : [c.from[0] + (c.to[0] - c.from[0]) * k, c.from[1] + (c.to[1] - c.from[1]) * k];
 };
+
+// the site's own buttons (2026-12-07, the user: "let the buttons in the example still have the button examples from
+// our website"): 'pay' is the yellow Continue to payment button (src/join/join.css .jn-pay), 'ink' the black Join the
+// cohort button (sitetop.css .dt-join), both with 10px corners
+function SiteButton({ x, y, w, h, label, look, gid }) {
+  if (look === 'pay') return (<>
+    <defs><linearGradient id={gid} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#FFDD73" /><stop offset="1" stopColor="#FFBE25" /></linearGradient></defs>
+    <rect x={x} y={y} width={w} height={h} rx="10" fill={`url(#${gid})`} stroke="#FAC83E" strokeWidth="1" />
+    <rect x={x + 1} y={y + 1} width={w - 2} height={h - 2} rx="9" fill="none" stroke="#fff" strokeOpacity=".3" strokeWidth="1" />
+    <text x={x + w / 2} y={y + h / 2 + 5.5} textAnchor="middle" className="cp-btn cp-btn-pay">{label}</text>
+  </>);
+  return (<>
+    <rect className="cp-ink" x={x} y={y} width={w} height={h} rx="10" fill="#111" />
+    <text x={x + w / 2} y={y + h / 2 + 5.5} textAnchor="middle" className="cp-btn cp-btn-ink">{label}</text>
+  </>);
+}
 
 export default function CursorPath({ kind }) {
   const scene = SCENES[kind];
@@ -163,13 +327,13 @@ export default function CursorPath({ kind }) {
   }, [scene]);
   if (!scene) return null;
   const tg = scene.target;
+  const gid = 'cp-pay-' + kind;
   const pressed = scene.cursors.some((c) => c.press && t >= c.press && t < c.press + 110);
   return (
     <svg ref={svg} className="cp" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`A scripted cursor showing: ${kind}`}>
       {tg && (
         <g transform={pressed ? `translate(${tg.x + tg.w / 2} ${tg.y + tg.h / 2}) scale(.96) translate(${-tg.x - tg.w / 2} ${-tg.y - tg.h / 2})` : undefined}>
-          <rect x={tg.x} y={tg.y} width={tg.w} height={tg.h} rx="10" fill="#FBA523" />
-          <text x={tg.x + tg.w / 2} y={tg.y + tg.h / 2 + 5} textAnchor="middle" className="cp-btn">{tg.label}</text>
+          <SiteButton {...tg} gid={gid} />
         </g>
       )}
       {scene.under(t)}
@@ -179,8 +343,8 @@ export default function CursorPath({ kind }) {
         const k = kindAt(c, t, scene, [x, y]), hot = HOT[k];
         return (
           <g key={i}>
-            {c.carry && <rect className="cp-card" x={x - 26} y={y - 13} width="52" height="26" rx="7" fill="#FBA523" fillOpacity=".14" stroke="#FBA523" strokeOpacity=".5" strokeWidth="1.5" />}
-            <g transform={`translate(${x} ${y}) rotate(${lean(c, t).toFixed(2)}) scale(${down ? 0.86 : 1})`} opacity={c.ghost ? 0.4 : 1}>
+            {c.carry && <rect className="cp-card" x={x - 26} y={y - 13} width="52" height="26" rx="7" fill="currentColor" fillOpacity=".07" stroke="currentColor" strokeOpacity=".3" strokeWidth="1.5" />}
+            <g transform={`translate(${x} ${y}) rotate(${turnAt(c, t).toFixed(2)}) scale(${down ? 0.86 : 1})`} opacity={c.hideFrom && t >= c.hideFrom ? 0 : c.ghost ? 0.4 : 1}>
               {hot
                 ? <g className="cur-img" transform={`translate(${-hot[0]} ${-hot[1]})`}>
                     <image className="cur-l" href={`/cursors/${k}.svg?v=6`} width={ART} height={ART} />
