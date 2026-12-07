@@ -1397,3 +1397,5 @@ html[data-tone="neutral"] .ar-article a.sf-view { background: #2A2927; box-shado
 .ar-article .fold pre.bk-pre, .ar-article .fold .bk-code { background: transparent !important; }
 @media (min-width: 641px) and (max-width: 899px) { .ar-article .sf-card { margin: 0 -16px; } .ar-article .sf-bar { padding: 12px 16px; } .ar-article .sf-text { padding: 18px 16px 70px !important; } }
 @media (max-width: 640px) { .ar-article .sf-card { margin: 0 -12px; } .ar-article .sf-bar { padding: 12px 12px; } .ar-article .sf-text { padding: 16px 12px 70px !important; } }
+/* Copied in a dark green (the user, 2026-12-07) */
+.bk-skill-cmd button.is-copied, .bk-skill-cmd button.is-copied:hover, html[data-tone="neutral"] .bk-skill-cmd button.is-copied { background: #14532D; color: #fff; }
