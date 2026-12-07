@@ -39,7 +39,7 @@ const SCENES = {
     cursors: [{ from: [50, 34], c1: [130, 112], c2: [330, 104], to: [550, 34], dur: 1100, start: 300, fn: ease }],
     under: () => (<>
       <path d="M50 34 L550 34" stroke="currentColor" strokeOpacity=".25" strokeWidth="1.5" strokeDasharray="4 6" fill="none" />
-      <path d="M50 34 C130 112 330 104 550 34" stroke="#255AF6" strokeOpacity=".45" strokeWidth="2" fill="none" />
+      <path d="M50 34 C130 112 330 104 550 34" stroke="#FBA523" strokeOpacity=".45" strokeWidth="2" fill="none" />
       <text x="300" y="24" textAnchor="middle" className="cp-lab">the ruler line</text>
       <text x="232" y="112" textAnchor="middle" className="cp-lab cp-blue">the dip a wrist makes</text>
     </>),
@@ -53,7 +53,7 @@ const SCENES = {
     ],
     under: () => (<>
       {Array.from({ length: 11 }, (_, i) => <circle key={'l' + i} cx={60 + 480 * (i / 10)} cy={30} r="3" fill="currentColor" fillOpacity=".25" />)}
-      {Array.from({ length: 11 }, (_, i) => <circle key={'e' + i} cx={60 + 480 * ease(i / 10)} cy={88} r="3" fill="#255AF6" fillOpacity=".6" />)}
+      {Array.from({ length: 11 }, (_, i) => <circle key={'e' + i} cx={60 + 480 * ease(i / 10)} cy={88} r="3" fill="#FBA523" fillOpacity=".6" />)}
       <text x="560" y="34" className="cp-lab">linear</text>
       <text x="560" y="92" className="cp-lab cp-blue">eased</text>
     </>),
@@ -88,7 +88,7 @@ const SCENES = {
       const c = { from: [60, 96], ctrl: [300, -24], to: [540, 96], dur: 1200, start: 0, fn: ease };
       return (<>
         <path d="M60 96 Q300 -24 540 96" stroke="currentColor" strokeOpacity=".2" strokeWidth="1.5" strokeDasharray="4 6" fill="none" />
-        {[0.15, 0.3, 0.5, 0.7, 0.85].map((f) => { const [x, y] = posAt(c, f * 1200), a = lean(c, f * 1200); return <path key={f} d={ARROW} transform={`translate(${x} ${y}) rotate(${a})`} fill="#255AF6" fillOpacity=".28" />; })}
+        {[0.15, 0.3, 0.5, 0.7, 0.85].map((f) => { const [x, y] = posAt(c, f * 1200), a = lean(c, f * 1200); return <path key={f} d={ARROW} transform={`translate(${x} ${y}) rotate(${a})`} fill="#FBA523" fillOpacity=".28" />; })}
         <text x="300" y="122" textAnchor="middle" className="cp-lab cp-blue">optional: faces forward, upright when it lands</text>
       </>);
     },
@@ -105,8 +105,8 @@ const SCENES = {
       return (<>
         <path d="M60 26 L540 26" stroke="currentColor" strokeOpacity=".2" strokeWidth="1.5" strokeDasharray="4 6" />
         <path d="M60 116 L540 116" stroke="currentColor" strokeOpacity=".2" strokeWidth="1" />
-        <path d={`M${pts}`} stroke="#255AF6" strokeWidth="2" fill="none" />
-        <circle cx={60 + 480 * u} cy={116 - 52 * sp(u)} r="4.5" fill="#255AF6" />
+        <path d={`M${pts}`} stroke="#FBA523" strokeWidth="2" fill="none" />
+        <circle cx={60 + 480 * u} cy={116 - 52 * sp(u)} r="4.5" fill="#FBA523" />
         <text x="56" y="112" textAnchor="end" className="cp-lab">slow</text>
         <text x="300" y="58" textAnchor="middle" className="cp-lab cp-blue">fast</text>
         <text x="544" y="112" className="cp-lab">slow</text>
@@ -168,7 +168,7 @@ export default function CursorPath({ kind }) {
     <svg ref={svg} className="cp" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`A scripted cursor showing: ${kind}`}>
       {tg && (
         <g transform={pressed ? `translate(${tg.x + tg.w / 2} ${tg.y + tg.h / 2}) scale(.96) translate(${-tg.x - tg.w / 2} ${-tg.y - tg.h / 2})` : undefined}>
-          <rect x={tg.x} y={tg.y} width={tg.w} height={tg.h} rx="10" fill="#255AF6" />
+          <rect x={tg.x} y={tg.y} width={tg.w} height={tg.h} rx="10" fill="#FBA523" />
           <text x={tg.x + tg.w / 2} y={tg.y + tg.h / 2 + 5} textAnchor="middle" className="cp-btn">{tg.label}</text>
         </g>
       )}
@@ -179,7 +179,7 @@ export default function CursorPath({ kind }) {
         const k = kindAt(c, t, scene, [x, y]), hot = HOT[k];
         return (
           <g key={i}>
-            {c.carry && <rect className="cp-card" x={x - 26} y={y - 13} width="52" height="26" rx="7" fill="#255AF6" fillOpacity=".14" stroke="#255AF6" strokeOpacity=".5" strokeWidth="1.5" />}
+            {c.carry && <rect className="cp-card" x={x - 26} y={y - 13} width="52" height="26" rx="7" fill="#FBA523" fillOpacity=".14" stroke="#FBA523" strokeOpacity=".5" strokeWidth="1.5" />}
             <g transform={`translate(${x} ${y}) rotate(${lean(c, t).toFixed(2)}) scale(${down ? 0.86 : 1})`} opacity={c.ghost ? 0.4 : 1}>
               {hot
                 ? <g className="cur-img" transform={`translate(${-hot[0]} ${-hot[1]})`}>

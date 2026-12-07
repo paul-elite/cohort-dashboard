@@ -887,8 +887,8 @@ html[data-tone="neutral"] .sh-tile { background: var(--grain-d) 0 0 / 128px 128p
    cards with words only */
 .bk-art .cp { display: block; width: 100%; height: auto; border-radius: 10px; background: var(--a); color: var(--dark); }
 .cp .cp-lab { font: 13px 'Spline Sans Mono', ui-monospace, monospace; fill: currentColor; fill-opacity: .6; }
-.cp .cp-blue { fill: #255AF6; fill-opacity: 1; } .cp .cp-green { fill: #17891B; fill-opacity: 1; } .cp .cp-red { fill: #D92D20; fill-opacity: 1; }
-.cp .cp-btn { font: 600 16px 'Hedvig Letters Sans', Inter, sans-serif; fill: #fff; }
+.cp .cp-blue { fill: #C27500; fill-opacity: 1; } .cp .cp-green { fill: #17891B; fill-opacity: 1; } .cp .cp-red { fill: #D92D20; fill-opacity: 1; }
+.cp .cp-btn { font: 600 16px 'Hedvig Letters Sans', Inter, sans-serif; fill: #2A2927; }
 .bk-cur { display: grid; justify-items: center; gap: 4px; font: 500 13px 'Hedvig Letters Sans', Inter, sans-serif; color: var(--dark); opacity: .7; }
 .bk-cur small { font: 10px 'Spline Sans Mono', ui-monospace, monospace; opacity: .8; }
 .ar-article ul.bk-kinds > li.bk-kind.bk-bare { grid-template-columns: 1fr; }
@@ -948,7 +948,7 @@ html[data-tone="neutral"] .bk-cur small { color: #2A2927; }
 .cg-tile:hover { background: color-mix(in srgb, var(--card), var(--dark) 5%); }
 .cg-tile:active { transform: scale(.97); }
 .cg-tile[aria-pressed="true"] { background: #FEFCF5; box-shadow: inset 0 0 0 1.5px var(--dark); }
-.cg-tile:focus-visible { outline: 2px solid #255AF6; outline-offset: 2px; }
+.cg-tile:focus-visible { outline: 2px solid var(--dark); outline-offset: 2px; }
 .cg-art { display: grid; place-items: center; height: 30px; transform: scale(1.3); }
 .cg-art > *, .cg-big-art > * { display: block; }
 .cg-pane { position: sticky; top: 84px; padding: 14px; border-radius: 14px; background: var(--card); }
@@ -961,7 +961,7 @@ html[data-tone="neutral"] .bk-cur small { color: #2A2927; }
 /* the tiles are a light screen in dark mode too, as the cursors are drawn for one */
 html[data-tone="neutral"] .cg-tile { background: #D9D5CB; color: #2A2927; }
 html[data-tone="neutral"] .cg-tile:hover { background: #E4E0D6; }
-html[data-tone="neutral"] .cg-tile[aria-pressed="true"] { background: #FEFCF5; box-shadow: inset 0 0 0 2px #255AF6; }
+html[data-tone="neutral"] .cg-tile[aria-pressed="true"] { background: #FEFCF5; box-shadow: inset 0 0 0 2px #FBA523; }
 @media (max-width: 640px) { .cg { grid-template-columns: 1fr; } .cg-pane { position: static; } .cg-big { height: 104px; } }
 @media (prefers-reduced-motion: reduce) { .cg-big-art { animation: none; } .cg-tile { transition: none; } }
 /* the pane sits squarely beside the tiles: same top, same height, no drifting on scroll (the user, 2026-12-07: "the
@@ -1041,9 +1041,9 @@ html[data-tone="neutral"] .ar-article .bk-art:has(.bk-cur) { background: rgba(25
 html[data-tone="neutral"] .bk-cur small { color: #EDEAE2; }
 /* the moving demos: a light cursor with a dark edge, and blues lifted so they read on the dark ground */
 html[data-tone="neutral"] .cp .cp-arrow { fill: #000; stroke: #fff; }
-html[data-tone="neutral"] .cp [stroke="#255AF6"] { stroke: #8FA9FF; }
-html[data-tone="neutral"] .cp circle[fill="#255AF6"], html[data-tone="neutral"] .cp path[fill="#255AF6"] { fill: #8FA9FF; }
-html[data-tone="neutral"] .cp .cp-blue { fill: #8FA9FF; }
+
+
+html[data-tone="neutral"] .cp .cp-blue { fill: #FBA523; }
 html[data-tone="neutral"] .cp .cp-green { fill: #5FD068; }
 html[data-tone="neutral"] .cp .cp-red { fill: #FF7B70; }
 html[data-tone="neutral"] .cp [stroke="#17891B"] { stroke: #5FD068; }
@@ -1056,6 +1056,8 @@ html[data-tone="neutral"] .cp [stroke="#D92D20"] { stroke: #FF7B70; }
    'better cursors' is not yet fixed") */
 @media (max-width: 800px) { .dt .ar-wrap { padding-top: 172px !important; } }
 
+/* accents on this page follow the brand order (the user, 2026-12-07): yellow #FBA523 first, then pink #FF4D8C,
+   orange #FE5722, green #00AC3A, blue #008FFF; small yellow text is a deeper #C27500 so it can be read */
 /* examples as prose (2026-12-07): a big example, then plain text */
 .bk-flow { margin: 2.2em 0 0; }
 .bk-step + .bk-step { margin-top: 3.2em; }
