@@ -164,6 +164,23 @@ export const INTROS = {
         ],
       },
       {
+        // lessons for product videos (the user, 2026-12-06, after House of Mation's "The Right Way to Animate Cursor for
+        // SaaS Animations": its steps are choose the cursor, fix the movement, the click, extra polish, 2D to 3D, and
+        // interactivity; the 3D step left out at the user's request). Written as our own rules for those steps.
+        chapter: 'Making it feel finished in a product video',
+        lead: [
+          'A product video is where all of this gets judged hardest. Motion designers will tell you the cursor is the most skipped detail in a SaaS animation, and the most visible one when it is wrong. Here is the order to get it right.',
+        ],
+        kinds: [
+          { name: '1. Choose the cursor first', cursor: 'default', note: 'Use the arrow and the hand people already know from their own computer, drawn as vectors so they stay sharp when the video is scaled. Make it a little bigger than life, around one and a half to two times, because most people will watch on a phone. A soft shadow lifts it off the interface.', label: 'Do it:', use: 'Pick one cursor style for the whole video and never mix a Mac arrow with a Windows hand.' },
+          { name: '2. Fix the movement', path: 'dip', note: 'Everything from the start of this page: curved paths, ease in and out, timing by distance. This is where most cursor animations fall down, and where yours stops looking like a robot.', label: 'Do it:', use: 'Block every move first, then go back and bend and ease each one.' },
+          { name: '3. Make the click a moment', path: 'settle', note: 'A click has three beats. The cursor slows and lands. It presses: it shrinks a little, around 85% of its size, in about 80 milliseconds. Then it lets go and comes back to full size, a touch past it, and settles. The button goes down on the very same frame the cursor does.', label: 'Do it:', use: 'Add a small ring that spreads from the tip on every important click, so the eye catches it even in a busy scene.' },
+          { name: '4. The finishing layer', note: 'Small things that sell the move without anyone noticing them: a little motion blur on fast travel only, never while the cursor is slowing or still; the shadow that stays put while the cursor presses, so the press reads as depth; a cursor that is never the brightest thing on screen.', label: 'Do it:', use: 'Add these last, after the movement and the clicks already feel right. Polish cannot rescue bad timing.' },
+          { name: '5. Let the scene answer', cursor: 'pointer', note: 'The best cursor animations are not a cursor moving over a picture. The interface reacts: buttons light up as the cursor passes, the arrow becomes a hand over links and a text beam over fields, a dragged card moves with the hand one to one, a menu opens from the button that was pressed.', label: 'Do it:', use: 'Animate every hover and state change the cursor would trigger in the real product. That is what makes a video feel like the product, not a slideshow of it.' },
+        ],
+        close: 'Simply put: choose it, move it, click it, polish it, and make the screen answer it. Skip the polish if you must; never skip the answering.',
+      },
+      {
         chapter: 'Why a cursor changes its state',
         lead: [
           'Now the first job: when a person is driving.',
@@ -220,7 +237,7 @@ export const INTROS = {
         ],
         kinds: [
           { name: 'For an interface', code: 'Set cursors by what each element does:\npointer on links and clickable cards,\ntext on inputs, grab/grabbing on draggables,\nresize arrows on splitters, not-allowed on\ndisabled controls with a visible reason.\nChange exactly at the hit area. No custom cursors.', note: 'Name each state by job, and the edge rule.', label: 'Why it works:', use: 'The AI stops guessing and stops sprinkling pointer on everything.' },
-          { name: 'For a demo', code: 'Script the cursor like a human hand:\ncurved paths (arc about 10% of the distance),\nease-in-out, 300ms short hops to 900ms long,\npause 200ms on the target, press its middle\nwith a 100ms press, rest off to the side\nwhile text animates. No idle jitter.', note: 'Every number from this page, in one brief.', label: 'Why it works:', use: 'Specific numbers beat “make it feel natural”, every single time.' },
+          { name: 'For a demo', code: 'Script the cursor like a human hand:\ncurved paths (arc about 10% of the distance),\nease-in-out, 300ms short hops to 900ms long,\npause 200ms on the target, press its middle\nwith a 100ms press, rest off to the side\nwhile text animates. No idle jitter.\nThe UI must react: hovers, state changes\nand presses on the same frame as the cursor.', note: 'Every number from this page, in one brief.', label: 'Why it works:', use: 'Specific numbers beat “make it feel natural”, every single time.' },
         ],
         close: 'Simply put: in a demo, move like a hand. In an interface, change only to tell the truth, exactly where the truth starts.',
       },
