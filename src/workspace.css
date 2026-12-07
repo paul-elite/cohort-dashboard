@@ -1098,3 +1098,6 @@ li[data-open] .rec-icon { background: var(--ws-accent); color: #fff; }
 @font-face { font-family: 'Hedvig Letters Sans'; src: url('/fonts/HedvigLettersSans.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
 .ws-app, .ws-app :where(*:not(kbd):not(code):not(pre):not(.mono):not([class*="dtx-"])) { font-family: 'Hedvig Letters Sans', ui-sans-serif, system-ui, sans-serif !important; }
 .ws-app .dtx-num, .ws-app .dtx-meta, .ws-app .dtx-fig, .ws-app .dtx-ends, .ws-app .dtx-mark-n, .ws-app .dtx-links a { font-family: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, monospace !important; }
+/* Resources on phones (the user, 2026-12-07: "let there little padding on the resources page on mobile so it stays
+   out of the blur"): the list starts clear of the frosted top bar */
+@media (max-width: 800px) { .ws-col[data-view="resources"] { padding-top: 60px; } }

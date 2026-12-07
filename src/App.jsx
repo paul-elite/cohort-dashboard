@@ -639,7 +639,7 @@ export default function App({ me }) {
 
       <main className="ws-center main">
         <TopBar canBack={route.depth > 0 && view !== 'overview'} onBack={back} crumbs={crumbs} onSearch={() => setSearchOpen(true)} onMenu={() => setRailOpen(true)} />
-        <div className="ws-col">
+        <div className="ws-col" data-view={view}>
           {isSession && SESSION_PAGES[sessionKey] && (
             <SessionPage dayKey={sessionKey} onOpenDay={showDay} onOpenSession={openSession} onBack={() => go('overview')} />
           )}
