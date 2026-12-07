@@ -414,9 +414,22 @@ async function bachs(env, path, init = {}) {
   return { ok: res.ok, status: res.status, body };
 }
 const iso = () => new Date().toISOString();
-async function markPaid(env, reference) {
-  const pay = await env.cohort.prepare("UPDATE cohort_payments SET status = 'paid', paid_at = coalesce(paid_at, ?) WHERE reference = ? RETURNING email, cohort_number, paid_at").bind(iso(), reference).first();
-  if (pay) await env.cohort.prepare('UPDATE cohort_registrations SET paid_at = coalesce(paid_at, ?), payment_ref = ? WHERE lower(email) = ?').bind(pay.paid_at, reference, pay.email).run();
+// A payment has landed. Since 2026-12-07 the Join button goes straight to Bachs, so the buyer's email is first learnt
+// here, from the checkout (customer_details); a registration is made for it if that email has none yet.
+async function markPaid(env, reference, buyer = {}) {
+  const row = await env.cohort.prepare('SELECT email, checkout_id, cohort_number FROM cohort_payments WHERE reference = ?').bind(reference).first();
+  if (!row) return null;
+  let email = String(row.email || buyer.email || '').trim().toLowerCase(), name = String(buyer.name || '').trim();
+  if (!email && row.checkout_id) {
+    const r = await bachs(env, `/v1/checkout-sessions/${encodeURIComponent(row.checkout_id)}`);
+    const d = (r.ok && (r.body.customer_details || r.body.customer)) || {};
+    email = String(d.email || '').trim().toLowerCase(); name = name || String(d.name || '').trim();
+  }
+  const pay = await env.cohort.prepare("UPDATE cohort_payments SET status = 'paid', paid_at = coalesce(paid_at, ?), email = ? WHERE reference = ? RETURNING email, cohort_number, paid_at").bind(iso(), email, reference).first();
+  if (!email) { console.error('paid checkout without an email', reference); return pay; }
+  const has = await env.cohort.prepare('SELECT id FROM cohort_registrations WHERE lower(email) = ? LIMIT 1').bind(email).first();
+  if (has) await env.cohort.prepare('UPDATE cohort_registrations SET paid_at = coalesce(paid_at, ?), payment_ref = ? WHERE lower(email) = ?').bind(pay.paid_at, reference, email).run();
+  else await env.cohort.prepare('INSERT INTO cohort_registrations (id, created_at, cohort_number, full_name, email, whatsapp, paid_at, payment_ref) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').bind(crypto.randomUUID(), iso(), Number(pay.cohort_number) || null, name, email, '', pay.paid_at, reference).run();
   return pay;
 }
 // One price per visitor (the user, 2026-12-07: "just charge people from outside Nigeria $80"): naira in Nigeria,
@@ -435,14 +448,18 @@ async function payInfo(req, env) {
   const mine = priceCache.prices.find((x) => x.currency === want) || priceCache.prices[0];
   return json({ data: { ready: true, name: priceCache.name, amount: mine.amount, currency: mine.currency, other: [] }, error: null });
 }
-async function pay(req, env, url) {
-  const q = await req.json().catch(() => ({}));
-  const email = String(q.email || '').trim().toLowerCase();
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || email.length > 200) return fail('Enter an email address we can reach you on.', 'bad_email');
-  if (!env.BACHS_API_KEY || !env.BACHS_PRODUCT_ID) return fail('Payment isn’t switched on yet.', 'pay_off', 503);
-  const reg = await env.cohort.prepare('SELECT paid_at, cohort_number FROM cohort_registrations WHERE lower(email) = ? ORDER BY created_at DESC').bind(email).first();
-  if (!reg) return fail('Register first.', 'not_registered', 409); // the page registers the email before it asks to pay
-  if (reg.paid_at) return fail('This email has already paid.', 'paid', 409);
+/* GET /join (the user, 2026-12-07: "scrap the middle page, let the join cohort go straight to the bachs portal").
+   Every Join button links here; the Worker makes a Bachs checkout in the visitor's currency and redirects to it.
+   Bachs asks for the buyer's email and name itself. Back from Bachs, /join?paid=<ref> is the site's confirmation
+   page; a cancelled checkout goes back to the front page. Crawlers are sent home so they don't open checkouts. */
+async function join(req, env, url) {
+  if (url.searchParams.get('paid') || url.searchParams.get('pay') === 'failed') return env.ASSETS.fetch(req);
+  const home = (q = '') => Response.redirect(`${url.origin}/${q}`, 302);
+  if (url.searchParams.get('pay') === 'cancelled') return home();
+  if (/bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|telegram|slack|discord|headless|lighthouse|curl|wget|python|monitor/i.test(req.headers.get('user-agent') || '')) return home();
+  if (!env.BACHS_API_KEY || !env.BACHS_PRODUCT_ID) return Response.redirect(`${url.origin}/join?pay=failed`, 302);
+  const set = await env.cohort.prepare('SELECT cohort_number FROM settings WHERE id = 1').first().catch(() => null);
+  const cohort = String(set?.cohort_number ?? '');
   const reference = 'cohort-' + crypto.randomUUID();
   // the checkout opens in the visitor's currency (billing_currency). If Bachs can't charge that currency just now
   // (say, no card route for dollars), the checkout is made without it and Bachs offers what it can.
@@ -450,7 +467,7 @@ async function pay(req, env, url) {
     method: 'POST', headers: { 'idempotency-key': key },
     body: JSON.stringify({
       product_cart: [{ product_id: env.BACHS_PRODUCT_ID, quantity: 1 }],
-      reference, metadata: { email, cohort: String(reg.cohort_number ?? ''), currency: currencyFor(req) },
+      reference, metadata: { cohort, currency: currencyFor(req) },
       success_url: `${url.origin}/join?paid=${reference}`, cancel_url: `${url.origin}/join?pay=cancelled`, ...extra,
     }),
   });
@@ -461,11 +478,10 @@ async function pay(req, env, url) {
   }
   if (!r.ok || !r.body.checkout_url) {
     console.error('bachs checkout refused', r.status, r.body.error_code);
-    // the person's place is already saved; the page tells them payment will follow by email
-    return fail(r.body.error_code === 'ACCOUNT_NOT_ACTIVATED' ? 'Payments aren’t open yet.' : 'The payment page couldn’t be opened.', r.body.error_code === 'ACCOUNT_NOT_ACTIVATED' ? 'pay_not_live' : 'pay_failed', 502);
+    return Response.redirect(`${url.origin}/join?pay=failed`, 302);
   }
-  await env.cohort.prepare('INSERT INTO cohort_payments (reference, email, cohort_number, checkout_id, status, created_at) VALUES (?, ?, ?, ?, ?, ?)').bind(reference, email, String(reg.cohort_number ?? ''), r.body.checkout_id || null, 'open', iso()).run();
-  return json({ data: { url: r.body.checkout_url }, error: null });
+  await env.cohort.prepare('INSERT INTO cohort_payments (reference, email, cohort_number, checkout_id, status, created_at) VALUES (?, ?, ?, ?, ?, ?)').bind(reference, '', cohort, r.body.checkout_id || null, 'open', iso()).run();
+  return new Response(null, { status: 302, headers: { location: r.body.checkout_url, 'cache-control': 'no-store' } });
 }
 async function confirmPay(env, url) {
   const reference = url.searchParams.get('ref') || '';
@@ -473,7 +489,7 @@ async function confirmPay(env, url) {
   if (!row) return fail('No such payment.', 'not_found', 404);
   if (row.status !== 'paid' && row.checkout_id && env.BACHS_API_KEY) {
     const r = await bachs(env, `/v1/checkout-sessions/${encodeURIComponent(row.checkout_id)}`);
-    if (r.ok && r.body.status === 'completed') { await markPaid(env, reference); row.status = 'paid'; }
+    if (r.ok && r.body.status === 'completed') { const p = await markPaid(env, reference, r.body.customer_details || r.body.customer || {}); row.status = 'paid'; row.email = p?.email || row.email; }
     else if (r.ok && r.body.status === 'expired') { await env.cohort.prepare("UPDATE cohort_payments SET status = 'expired' WHERE reference = ?").bind(reference).run(); row.status = 'expired'; }
   }
   return json({ data: { status: row.status, email: row.email }, error: null });
@@ -512,13 +528,14 @@ async function bachsHook(req, env) {
   const o = e.data?.object || e.data || {};
   const reference = o.reference || o.metadata?.reference;
   console.log('bachs hook accepted:', e.type || e.event || 'unknown event', '| reference:', reference ? 'present' : 'none');
-  if (/^(checkout\.completed|collection\.succeeded)$/.test(e.type || e.event || '') && /^cohort-/.test(reference || '')) await markPaid(env, reference);
+  if (/^(checkout\.completed|collection\.succeeded)$/.test(e.type || e.event || '') && /^cohort-/.test(reference || '')) await markPaid(env, reference, o.customer_details || o.customer || {});
   return json({ received: true });
 }
 
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
+    if (url.pathname === '/join' && req.method === 'GET') { try { return await join(req, env, url); } catch (e) { console.error(e); return Response.redirect(`${url.origin}/join?pay=failed`, 302); } }
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(req);
     // writes only as JSON from this site: a form on another site can't send that without asking first
     if (req.method === 'POST' && !(req.headers.get('content-type') || '').includes('application/json')) return fail('Bad request', 'error', 415);
@@ -538,7 +555,6 @@ export default {
         return json({ data: { session: email ? { user: { email } } : null }, error: null });
       }
       if (url.pathname === '/api/auth/logout' && req.method === 'POST') return await logout(req, env);
-      if (url.pathname === '/api/pay' && req.method === 'POST') return await pay(req, env, url);
       if (url.pathname === '/api/pay/info' && req.method === 'GET') return await payInfo(req, env);
       if (url.pathname === '/api/pay/confirm' && req.method === 'GET') return await confirmPay(env, url);
       if (url.pathname === '/api/webhooks/bachs' && req.method === 'POST') return await bachsHook(req, env);

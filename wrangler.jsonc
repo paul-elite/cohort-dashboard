@@ -9,7 +9,7 @@
     "directory": "./dist",
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api/*"]
+    "run_worker_first": ["/api/*", "/join"]
   },
   "d1_databases": [
     { "binding": "cohort", "database_name": "cohort", "database_id": "b9106222-5678-4489-8a4b-29903f87d4e9", "migrations_dir": "d1" }
