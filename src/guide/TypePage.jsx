@@ -198,17 +198,21 @@ function SkillFile({ skill }) {
 // towards the edge, with Show more; open, it runs to full height and the button reads Show less
 const MAX_LINES = 8;
 function Fold({ lines, lineHeight, pad, children }) {
+  // one layout in both states (2026-12-07, the user: "why does it jerk"): the button always floats in the same spot over
+  // the bottom, its room is always reserved, the fade is an overlay that fades, and only the height animates, from the
+  // folded height to the full height measured at the moment of the click
   const long = lines > MAX_LINES;
   const [open, setOpen] = React.useState(false);
   const inner = React.useRef(null);
   const [full, setFull] = React.useState(null);
-  React.useLayoutEffect(() => { if (inner.current) setFull(inner.current.scrollHeight); }, [children]);
+  const shut = MAX_LINES * lineHeight + pad + 28;
   if (!long) return children;
-  const shut = MAX_LINES * lineHeight + pad;
+  const toggle = () => { if (inner.current) setFull(inner.current.scrollHeight); setOpen((v) => !v); };
   return (
     <div className={'fold' + (open ? ' open' : '')}>
       <div className="fold-body" ref={inner} style={{ maxHeight: open ? (full || 2000) : shut }}>{children}</div>
-      <button type="button" className="fold-btn" aria-expanded={open} onClick={() => setOpen((v) => !v)}><Roll>{open ? 'Show less' : 'Show more'}</Roll></button>
+      <div className="fold-fade" aria-hidden="true" />
+      <button type="button" className="fold-btn" aria-expanded={open} onClick={toggle}><Roll>{open ? 'Show less' : 'Show more'}</Roll></button>
     </div>
   );
 }

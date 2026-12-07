@@ -1416,3 +1416,14 @@ html[data-scrolling] .pn a[aria-current] { transition-duration: 30ms; } .pn a { 
 .ar-article .fold.open .fold-btn { display: flex; margin: 2px auto 16px; }
 .ar-article .fold.open { padding-bottom: 16px; }
 .ar-article .fold.open .fold-btn { margin: 2px auto 0; }
+
+/* the fold, steady (2026-12-07): no layout changes between the states; only max-height moves */
+.ar-article .fold, .ar-article .fold.open { position: relative; overflow: hidden; padding-bottom: 0; }
+.ar-article .fold .fold-body, .ar-article .fold:not(.open) .fold-body { -webkit-mask-image: none; mask-image: none; transition: max-height 320ms cubic-bezier(.65, 0, .35, 1); }
+.ar-article .fold .fold-body > *, .ar-article .fold:not(.open) .fold-body > * { padding-bottom: 64px !important; }
+.ar-article .fold-fade { position: absolute; left: 0; right: 0; bottom: 0; height: 120px; pointer-events: none; background: linear-gradient(to bottom, color-mix(in srgb, var(--card) 0%, transparent), var(--card) 78%); transition: opacity 260ms ease; }
+.ar-article .fold:has(.bk-code) .fold-fade { background: linear-gradient(to bottom, color-mix(in srgb, var(--a, #fefcf5) 0%, transparent), var(--a, #fefcf5) 78%); }
+.ar-article .fold.open .fold-fade { opacity: 0; }
+.ar-article .fold-btn, .ar-article .fold.open .fold-btn { position: absolute; z-index: 1; left: 50%; bottom: 16px; top: auto; margin: 0; display: inline-flex; transform: translateX(-50%); }
+.ar-article .fold-btn:active, .ar-article .fold.open .fold-btn:active { transform: translateX(-50%) scale(.97); }
+@media (prefers-reduced-motion: reduce) { .ar-article .fold .fold-body, .ar-article .fold-fade { transition: none; } }
