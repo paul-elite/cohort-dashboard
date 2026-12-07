@@ -2,13 +2,16 @@ import React, { useEffect, useRef } from 'react';
 
 /* Better Cursors (2026-12-06): the little scenes on the "How a cursor should move in demos" cards. Each one is a
    scripted cursor that follows the rules the card describes: curved paths, ease-in-out, a settle before the press,
-   a press on the target's middle, durations scaled by distance. Drawn in an SVG, moved on requestAnimationFrame,
+   a press on the target's middle, durations scaled by distance, and (2026-12-06, after The Ghost Paper's "Cursor Path
+   Animation with Smooth Acceleration") a small lean into the direction of travel that grows with speed, and progress
+   eased along the path rather than x and y on their own. Drawn in an SVG, moved on requestAnimationFrame,
    looping with a rest between runs; still (the end pose) for people who ask for reduced motion, and only running
    while on screen. */
 
 const W = 600, H = 130;
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);   // easeInOutCubic
 const lin = (t) => t;
+const sine = (t) => (1 - Math.cos(Math.PI * t)) / 2;                                // speed is a smooth bell: sin(πt)
 const quad = (a, c, b, t) => [(1 - t) * (1 - t) * a[0] + 2 * (1 - t) * t * c[0] + t * t * b[0], (1 - t) * (1 - t) * a[1] + 2 * (1 - t) * t * c[1] + t * t * b[1]];
 const ARROW = 'M0 0 L0 18 L4.6 13.6 L7.6 20.4 L10.4 19.2 L7.4 12.6 L13.2 12.6 Z';
 
@@ -60,6 +63,39 @@ const SCENES = {
       <text x="392" y="70" className="cp-lab cp-green">the middle</text>
     </>),
   },
+  // orientation: the cursor leans into the move, a few degrees at most, and only while it is fast; the faint poses
+  // are where it was at equal moments, each with the lean it had then
+  orient: {
+    loop: 2600,
+    cursors: [{ from: [60, 96], ctrl: [300, -24], to: [540, 96], dur: 1200, start: 300, fn: ease }],
+    under: () => {
+      const c = { from: [60, 96], ctrl: [300, -24], to: [540, 96], dur: 1200, start: 0, fn: ease };
+      return (<>
+        <path d="M60 96 Q300 -24 540 96" stroke="currentColor" strokeOpacity=".2" strokeWidth="1.5" strokeDasharray="4 6" fill="none" />
+        {[0.15, 0.3, 0.5, 0.7, 0.85].map((f) => { const [x, y] = posAt(c, f * 1200), a = lean(c, f * 1200); return <path key={f} d={ARROW} transform={`translate(${x} ${y}) rotate(${a})`} fill="#255AF6" fillOpacity=".28" />; })}
+        <text x="300" y="122" textAnchor="middle" className="cp-lab cp-blue">leans into the move, upright when it lands</text>
+      </>);
+    },
+  },
+  // acceleration: the path says where, the speed curve says how fast; the dot on the graph rides with the cursor
+  speed: {
+    loop: 2600,
+    cursors: [{ from: [60, 26], to: [540, 26], dur: 1200, start: 300, fn: sine }],
+    under: (t) => {
+      const u = Math.min(1, Math.max(0, (t - 300) / 1200));
+      const sp = (v) => Math.sin(Math.PI * v);   // the sine ease's speed: 0, up to a peak, back to 0
+      const pts = Array.from({ length: 49 }, (_, i) => { const v = i / 48; return `${(60 + 480 * v).toFixed(1)} ${(116 - 52 * sp(v)).toFixed(1)}`; }).join(' L');
+      return (<>
+        <path d="M60 26 L540 26" stroke="currentColor" strokeOpacity=".2" strokeWidth="1.5" strokeDasharray="4 6" />
+        <path d="M60 116 L540 116" stroke="currentColor" strokeOpacity=".2" strokeWidth="1" />
+        <path d={`M${pts}`} stroke="#255AF6" strokeWidth="2" fill="none" />
+        <circle cx={60 + 480 * u} cy={116 - 52 * sp(u)} r="4.5" fill="#255AF6" />
+        <text x="56" y="112" textAnchor="end" className="cp-lab">slow</text>
+        <text x="300" y="58" textAnchor="middle" className="cp-lab cp-blue">fast</text>
+        <text x="544" y="112" className="cp-lab">slow</text>
+      </>);
+    },
+  },
   // a short hop and a long trip, timed by distance
   distance: {
     loop: 2400,
@@ -76,6 +112,16 @@ const SCENES = {
   },
 };
 
+// the lean: up to 8 degrees, into the direction of travel, scaled by how fast the cursor is going against its own top
+// speed, so it is upright at rest and when it lands
+const LEAN = 8;
+const lean = (c, t) => {
+  const [x0, y0] = posAt(c, t - 8), [x1, y1] = posAt(c, t + 8);
+  const v = Math.hypot(x1 - x0, y1 - y0) / 16, L = Math.hypot(c.to[0] - c.from[0], c.to[1] - c.from[1]);
+  const top = (1.5 * L) / c.dur * 1.6 || 1;          // easeInOutCubic peaks near 1.5x the average speed; a little headroom
+  const dir = Math.abs(x1 - x0) < 1e-6 ? 0 : Math.sign(x1 - x0);
+  return dir * LEAN * Math.min(1, v / top);
+};
 const posAt = (c, t) => {
   const k = c.fn(Math.min(1, Math.max(0, (t - c.start) / c.dur)));
   return c.ctrl ? quad(c.from, c.ctrl, c.to, k) : [c.from[0] + (c.to[0] - c.from[0]) * k, c.from[1] + (c.to[1] - c.from[1]) * k];
@@ -114,7 +160,7 @@ export default function CursorPath({ kind }) {
         const [x, y] = posAt(c, t);
         const down = c.press && t >= c.press && t < c.press + 110;
         return (
-          <g key={i} transform={`translate(${x} ${y}) scale(${down ? 0.86 : 1})`} opacity={c.ghost ? 0.4 : 1}>
+          <g key={i} transform={`translate(${x} ${y}) rotate(${lean(c, t).toFixed(2)}) scale(${down ? 0.86 : 1})`} opacity={c.ghost ? 0.4 : 1}>
             <path d={ARROW} fill="#111" stroke="#fff" strokeWidth="1.4" strokeLinejoin="round" />
           </g>
         );
