@@ -78,7 +78,7 @@ const SCENES = {
       return (<>
         <path d="M60 96 Q300 -24 540 96" stroke="currentColor" strokeOpacity=".2" strokeWidth="1.5" strokeDasharray="4 6" fill="none" />
         {[0.15, 0.3, 0.5, 0.7, 0.85].map((f) => { const [x, y] = posAt(c, f * 1200), a = lean(c, f * 1200); return <path key={f} d={ARROW} transform={`translate(${x} ${y}) rotate(${a})`} fill="#255AF6" fillOpacity=".28" />; })}
-        <text x="300" y="122" textAnchor="middle" className="cp-lab cp-blue">leans into the move, upright when it lands</text>
+        <text x="300" y="122" textAnchor="middle" className="cp-lab cp-blue">optional: faces forward, upright when it lands</text>
       </>);
     },
   },
