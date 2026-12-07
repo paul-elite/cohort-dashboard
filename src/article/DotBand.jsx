@@ -16,12 +16,10 @@ const RAMP = ' .:-=+*#';                 // light to heavy
 // mostly warm greys with the logo's colours as accents (2026-12-04: "lets there be greys too … mid yellowish greys and a
 // lighter one", then "more greys than color in the ascii"): ten greys to six colours, interleaved so colour lands
 // scattered through the grey. #8C8571 is about 3.6:1 on the cream, #A39C86 about 2.7:1, #B8B09A about 2.1:1.
-// yellow band (the user, 2026-12-06: "yellow background then varying dark yellow desaturated texts"): every letter,
-// ripple and swell is drawn in one of these muted dark yellows, from olive-brown to dusty mustard, on a yellow fill
-// (article.css canvas.dt-dots). The earlier warm greys with logo colours are retired.
-const LOGO = ['#6B5C22', '#8A7633', '#5A4E26', '#9C8740', '#776A3A', '#4F4420', '#8F7E46', '#665A30'];
-const REST = 'rgba(92, 78, 30, 0.32)';   // the dots at rest: dark yellow, faint
-const GREY = '#7A6A2E';                  // the idle swell
+const G1 = '#8C8571', G2 = '#A39C86', G3 = '#B8B09A';
+const LOGO = [G1, G3, '#008FFF', G2, G1, '#FBA523', G3, G2, '#00AC3A', G1, G3, '#FF4D8C', G2, G1, '#9976F2', G3, '#FE5722'];
+const REST = 'rgba(42, 41, 39, 0.22)';   // the dots at rest
+const GREY = '#6f6b62';                  // the idle swell
 // design, development and AI terms spelled into the grid, one small mono capital per dot, each letter in a logo
 // colour (2026-12-04). Three spawners run on their own random clocks, so at any moment there may be none, one, two or
 // three words showing, each typing at its own speed and holding for its own time.

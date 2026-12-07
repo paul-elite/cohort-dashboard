@@ -14,7 +14,10 @@ import CursorArt from './CursorArt.jsx';
 // edge"). The file itself and the zip stay one click away underneath.
 function SkillCard({ skill }) {
   const [copied, setCopied] = React.useState(false);
-  const line = 'npx skills add cohort.paulelite.com';   // the user, 2026-12-07: "i want them to use the skill by running an npx command"; the site publishes /.well-known/agent-skills/index.json (scripts/skills-index.mjs)
+  // the user, 2026-12-07: "i want them to use the skill by running an npx command", then "this particular skill is just
+  // for cursors": the command names this book's own skill, so it installs that one only, however many the site's index
+  // (/.well-known/agent-skills/index.json, scripts/skills-index.mjs) lists later.
+  const line = `npx skills add 'https://cohort.paulelite.com#@${skill.md.split('/').slice(-2)[0]}'`;
   const copy = () => navigator.clipboard?.writeText(line).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1600); });
   return (
     <section className="bk-skill" aria-labelledby="bk-skill-h">
