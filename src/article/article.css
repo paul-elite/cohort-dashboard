@@ -993,3 +993,8 @@ html[data-tone="neutral"] .cg-tile[aria-pressed="true"] { background: #FEFCF5; b
 .cg-pane { position: absolute; left: calc(100% + 28px); top: 0; width: 250px; align-self: auto; }
 @media (max-width: 1279px) { .cg-pane { position: static; width: auto; margin-top: 14px; } .ar-article ul.cg-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .ar-article ul.cg-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* the cursor grid sits on the page colour with no tile outlines or fills (user, 2026-12-07); only the hovered and the
+   chosen tile take a soft fill, so there is still something to show which one the description is about */
+.cg-tile, html[data-tone="neutral"] .cg-tile { background: transparent; box-shadow: none; }
+.cg-tile:hover, html[data-tone="neutral"] .cg-tile:hover { background: color-mix(in srgb, var(--card) 60%, transparent); }
+.cg-tile[aria-pressed="true"], html[data-tone="neutral"] .cg-tile[aria-pressed="true"] { background: var(--card); box-shadow: none; }
