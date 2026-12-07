@@ -59,8 +59,8 @@ function CursorGrid({ kinds }) {
         <p className="bk-desc">{cur.k.note}</p>
         <p className="bk-use"><strong>{cur.k.label || 'When:'}</strong> {cur.k.use}</p>
         {/* (2026-12-07, the user: "cursor: grabbing should be specified as css under") */}
-        <p className="cg-css-label">CSS</p>
-        <pre className="cg-css"><code>{`cursor: ${cur.c};`}</code></pre>
+        {/* inline, the way interfaces.dev's cheat sheet sets CSS in a sentence (the user, 2026-12-07) */}
+        <p className="cg-css-line">In CSS: <code className="ic">{`cursor: ${cur.c};`}</code></p>
       </aside>
       </div>
     </div>
