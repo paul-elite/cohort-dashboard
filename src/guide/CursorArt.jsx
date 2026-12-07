@@ -9,7 +9,7 @@ import React from 'react';
    community file. Progress and wait carry a wheel that turns while its tile is hovered (article.css .cur-spin). */
 
 const NAMES = ['progress', 'wait', 'default', 'pointer', 'text', 'vertical-text', 'grab', 'grabbing', 'move', 'col-resize', 'ew-resize', 'ns-resize',
-  'nwse-resize', 'crosshair', 'cell', 'not-allowed', 'zoom-in', 'zoom-out', 'copy', 'alias', 'help', 'context-menu'];
+  'nwse-resize', 'nesw-resize', 'row-resize', 'crosshair', 'cell', 'not-allowed', 'zoom-in', 'zoom-out', 'copy', 'alias', 'help', 'context-menu'];
 const SOFT = { filter: 'drop-shadow(0 .5px 1px rgba(0,0,0,.12))' };   // lighter (the user, 2026-12-07: "reduce the shadow of the rendered cursors")
 // both colourings are in the page; the stylesheet shows the dark one in dark mode (article.css, "cursors in dark mode")
 const File = ({ name, size = 28 }) => (

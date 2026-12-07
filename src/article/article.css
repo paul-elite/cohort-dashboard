@@ -1220,3 +1220,7 @@ html[data-tone="neutral"] .ba-pill { background: rgba(255, 255, 255, .1); }
 .ar-article .ba-foot { background: color-mix(in srgb, var(--dark) 3%, var(--card)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dark) 6%, transparent); }
 html[data-tone="neutral"] .ar-article .ba { background: var(--card); border-color: transparent; }
 html[data-tone="neutral"] .ar-article .ba-foot { background: rgba(255, 255, 255, .03); }
+/* 24 cursors: six to a row wherever the grid had five, so every row is full (2026-12-07) */
+@media (max-width: 1279px) and (min-width: 641px) { .ar-article ul.cg-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+/* a little more room after the cursor grid, before "When to change" (the user, 2026-12-07) */
+.ar-article section.bk:has(.cg) + section.bk { margin-top: 56px; }
