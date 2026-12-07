@@ -187,9 +187,10 @@ const zigScene = (turn, label, land) => {
 };
 
 const restAt = track([300, 40], [{ wait: 400 }, { to: [530, 108], ctrl: [460, 40], dur: 750 }]);
-const SMALL = { x: 468, y: 49, w: 32, h: 32 };
-const correctAt = track([70, 112], [{ wait: 300 }, { to: [491, 61], ctrl: [250, 124], dur: 950 }, { to: [484, 66], dur: 180 }]);
-const eyeAt = track([60, 116], [{ wait: 300 }, { to: [146, 66], ctrl: [80, 110], dur: 750 }, { wait: 1100 }, { to: [330, 98], ctrl: [240, 112], dur: 700 }]);
+const SMALL = { x: 284, y: 49, w: 32, h: 32 };   // centred (the user, 2026-12-07)
+const correctAt = track([60, 116], [{ wait: 300 }, { to: [307, 61], ctrl: [160, 126], dur: 900 }, { to: [300, 66], dur: 180 }]);
+// Save and its notice centred as a pair (the user, 2026-12-07)
+const eyeAt = track([70, 116], [{ wait: 300 }, { to: [195, 66], ctrl: [110, 112], dur: 750 }, { wait: 1100 }, { to: [372, 100], ctrl: [280, 114], dur: 700 }]);
 
 // a scene: the cursors it moves, and what to draw under them
 const SCENES = {
@@ -277,19 +278,19 @@ const SCENES = {
   eye: {
     loop: 4400,
     cursors: [{ at: eyeAt, turn: 'none', press: 1300 }],
-    target: { x: 80, y: 43, w: 130, h: 44, label: 'Save', look: 'ink' },
-    kindAt: (t, p) => (inBox(p, { x: 80, y: 43, w: 130, h: 44 }) ? 'pointer' : 'arrow'),
+    target: { x: 130, y: 43, w: 130, h: 44, label: 'Save', look: 'ink' },
+    kindAt: (t, p) => (inBox(p, { x: 130, y: 43, w: 130, h: 44 }) ? 'pointer' : 'arrow'),
     under: (t) => {
       const on = t >= 1450, o = Math.min(1, Math.max(0, (t - 1450) / 200));
       return (<>
         {on && (
           <g opacity={o} transform={`translate(0 ${(1 - o) * 6})`}>
-            <rect className="cp-panel" x="360" y="40" width="170" height="50" rx="12" fill="#fff" stroke="currentColor" strokeOpacity=".12" />
-            <circle cx="386" cy="65" r="10" fill="#00AC3A" /><path d="M381.5 65.3l3 3 5.5-6" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-            <text x="406" y="70" className="cp-ui cp-field-label">Changes saved</text>
+            <rect className="cp-panel" x="300" y="40" width="170" height="50" rx="12" fill="#fff" stroke="currentColor" strokeOpacity=".12" />
+            <circle cx="326" cy="65" r="10" fill="#00AC3A" /><path d="M321.5 65.3l3 3 5.5-6" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            <text x="346" y="70" className="cp-ui cp-field-label">Changes saved</text>
           </g>
         )}
-        <text x="290" y="26" textAnchor="middle" className="cp-lab">{t > 1500 && t < 2150 ? 'pause: the eye goes first' : ''}</text>
+        <text x="300" y="24" textAnchor="middle" className="cp-lab">{t > 1500 && t < 2150 ? 'pause: the eye goes first' : ''}</text>
       </>);
     },
   },
