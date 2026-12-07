@@ -9,38 +9,50 @@ import { INTROS } from './intros.js';
 import CursorPath from './CursorPath.jsx';
 import CursorArt from './CursorArt.jsx';
 
-// a book that is also an agent skill offers it under the byline (2026-12-06). First, use it right now (the user: "more
-// like use, not necessarily download"): open Claude or ChatGPT with a message that points the model at the skill, or
-// copy the whole skill as a prompt for any chat. Then, for agents, install it or download it.
+// A book that is also an agent skill offers it under the byline. One line to paste into any AI chat or agent, with
+// a copy button at its edge (the user, 2026-12-07: "let the skill prompt be one simple line with a copy button at the
+// edge"). The file itself and the zip stay one click away underneath.
 function SkillCard({ skill }) {
-  const [copied, setCopied] = React.useState('');
-  const url = `https://cohort.paulelite.com${skill.md}`;
-  const ask = `Use the Better Cursors skill for this chat. Read its rules first: ${url} — then follow them whenever cursors come up (CSS cursor states, custom cursors, or animating a cursor in a demo or product video). Here is what I'm working on: `;
-  const cmd = `mkdir -p ~/.claude/skills/${skill.name} && curl -fsSL ${url} -o ~/.claude/skills/${skill.name}/SKILL.md`;
-  const flash = (k) => { setCopied(k); setTimeout(() => setCopied(''), 1600); };
-  const copyPrompt = async () => {
-    const md = await fetch(skill.md).then((r) => r.text()).catch(() => '');
-    const body = md.replace(/^---[\s\S]*?---\s*/, '');
-    await navigator.clipboard?.writeText(`Follow these rules for this chat whenever cursors come up.\n\n${body}\n\nHere is what I'm working on: `);
-    flash('prompt');
-  };
-  const copyCmd = () => navigator.clipboard?.writeText(cmd).then(() => flash('cmd'));
+  const [copied, setCopied] = React.useState(false);
+  const line = `Follow the Better Cursors skill at https://cohort.paulelite.com${skill.md} for every cursor in this project.`;
+  const copy = () => navigator.clipboard?.writeText(line).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1600); });
   return (
     <section className="bk-skill" aria-labelledby="bk-skill-h">
       <h2 id="bk-skill-h" className="bk-skill-h">Use it as a skill</h2>
-      <p>Everything on this page, written as rules an AI follows. Open it in your AI chat and ask for what you are building: a demo cursor, a custom cursor, the right cursors for an interface.</p>
-      <div className="bk-skill-links">
-        <a href={`https://claude.ai/new?q=${encodeURIComponent(ask)}`} target="_blank" rel="noopener noreferrer" className="bk-skill-btn">Use in Claude</a>
-        <a href={`https://chatgpt.com/?q=${encodeURIComponent(ask)}`} target="_blank" rel="noopener noreferrer" className="bk-skill-btn bk-skill-quiet">Use in ChatGPT</a>
-        <button type="button" onClick={copyPrompt} className="bk-skill-btn bk-skill-quiet" aria-live="polite">{copied === 'prompt' ? 'Copied' : 'Copy as prompt'}</button>
-      </div>
-      <details className="bk-skill-more">
-        <summary>Install it for an agent</summary>
-        <p>For Claude Code and other tools that read SKILL.md files, so it is there in every project.</p>
-        <div className="bk-skill-cmd"><code>{cmd}</code><button type="button" onClick={copyCmd} aria-label="Copy the install command">{copied === 'cmd' ? 'Copied' : 'Copy'}</button></div>
-        <div className="bk-skill-links"><a href={skill.zip} download className="bk-skill-link">Download the skill</a><a href={skill.md} className="bk-skill-link" target="_blank" rel="noopener noreferrer">Read SKILL.md</a></div>
-      </details>
+      <div className="bk-skill-cmd"><code>{line}</code><button type="button" onClick={copy} aria-label="Copy the skill prompt" aria-live="polite">{copied ? 'Copied' : 'Copy'}</button></div>
+      <p className="bk-skill-foot">Paste it into Claude, ChatGPT or your coding agent. <a href={skill.md} target="_blank" rel="noopener noreferrer">Read the skill</a> · <a href={skill.zip} download>Download it</a></p>
     </section>
+  );
+}
+
+// The cursor states as a grid (the user, 2026-12-07: "let the cursors be in a grid, and then you can click on one to
+// get its context on the pane by the side"). Every cursor is a tile; the one picked shows its picture large, its CSS
+// value, what it says and when to use it in a pane beside the grid (below it on phones). Hovering a tile wears the
+// real cursor; arrow keys are not needed, each tile is a button.
+function CursorGrid({ kinds }) {
+  const tiles = kinds.flatMap((k) => (k.cursors || [k.cursor]).map((c) => ({ c, k })));
+  const [pick, setPick] = React.useState(tiles[0].c);
+  const cur = tiles.find((t) => t.c === pick) || tiles[0];
+  return (
+    <div className="cg">
+      <ul className="cg-grid">
+        {tiles.map(({ c }) => (
+          <li key={c}>
+            <button type="button" className="cg-tile" aria-pressed={c === pick} onClick={() => setPick(c)} style={{ cursor: c }} title={`cursor: ${c}`}>
+              <span className="cg-art"><CursorArt name={c} /></span>
+              <span className="cg-name">{c}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <aside className="cg-pane" aria-live="polite">
+        <div className="cg-big" style={{ cursor: cur.c }}><span key={cur.c} className="cg-big-art"><CursorArt name={cur.c} /></span></div>
+        <code className="cg-css">cursor: {cur.c};</code>
+        <h3 className="bk-name">{cur.k.name}</h3>
+        <p className="bk-desc">{cur.k.note}</p>
+        <p className="bk-use"><strong>{cur.k.label || 'When:'}</strong> {cur.k.use}</p>
+      </aside>
+    </div>
   );
 }
 
@@ -75,7 +87,8 @@ export default function TypePage({ slug = 'typography' }) {
             <section key={sec.chapter} className="bk" aria-labelledby={`bk-${n}`}>
               <h2 id={`bk-${n}`} className="bk-h">{sec.chapter}</h2>
               {(sec.lead || []).map((p) => <p key={p.slice(0, 32)}>{p}</p>)}
-              {sec.kinds && (
+              {sec.kinds && sec.grid && <CursorGrid kinds={sec.kinds} />}
+              {sec.kinds && !sec.grid && (
                 <ul className="bk-kinds">
                   {sec.kinds.map((k) => {
                     const wide = k.swatches || k.code || k.sample || k.path || (k.cursors && k.cursors.length > 2);

@@ -195,8 +195,9 @@ export const INTROS = {
       },
       {
         chapter: 'The states, and when each one appears',
+        grid: true,   // drawn as a grid of tiles with a pane beside it (TypePage CursorGrid)
         lead: [
-          'Each box shows the cursor as macOS draws it; hover the box and your own pointer changes to the real one. You only name the state in CSS: the system draws it, so Windows and Linux people see their own versions of the same idea.',
+          'Pick a cursor to see what it says and when to use it. Each tile shows the cursor as macOS draws it, and hovering a tile changes your own pointer to the real one. You only name the state in CSS: the system draws it, so Windows and Linux people see their own versions of the same idea.',
         ],
         kinds: [
           { name: 'Default arrow', cursor: 'default', note: 'The resting state. Nothing special happens here.', label: 'When:', use: 'Everywhere that is not interactive. In app-like tools (editors, dashboards, desktop-style apps) many teams keep the arrow on buttons too, the way desktop apps do.' },

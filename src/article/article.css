@@ -939,3 +939,32 @@ html[data-tone="neutral"] .bk-cur small { color: #2A2927; }
 .bk-cur-row { display: flex; flex-wrap: wrap; gap: 10px; }
 .bk-cur-row .bk-cur { width: 96px; height: 76px; align-content: center; border-radius: 10px; background: #FEFCF5; }
 .bk-cur-row .bk-cur-art { transform: scale(1.5) !important; }
+/* the skill card as one line with a copy button at its edge (2026-12-07) */
+.ar-article .bk-skill .bk-skill-h { margin-bottom: .7em !important; }
+.ar-article .bk-skill p.bk-skill-foot { margin: 10px 0 0; font-size: 13.5px; }
+/* the cursor grid and its pane (TypePage CursorGrid, 2026-12-07) */
+.cg { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 14px; margin: 2em 0; align-items: start; }
+.ar-article ul.cg-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.ar-article ul.cg-grid > li { margin: 0; padding: 0; }
+.ar-article ul.cg-grid > li::before { content: none; display: none; }
+.cg-tile { position: relative; display: grid; justify-items: center; align-content: center; gap: 8px; width: 100%; aspect-ratio: 1; padding: 6px 2px; border: 0; border-radius: 12px; background: var(--card); color: var(--dark); box-shadow: inset 0 0 0 1px transparent; transition: box-shadow 150ms ease, background-color 150ms ease, transform 150ms ease-out; }
+.cg-tile:hover { background: color-mix(in srgb, var(--card), var(--dark) 5%); }
+.cg-tile:active { transform: scale(.97); }
+.cg-tile[aria-pressed="true"] { background: #FEFCF5; box-shadow: inset 0 0 0 1.5px var(--dark); }
+.cg-tile:focus-visible { outline: 2px solid #255AF6; outline-offset: 2px; }
+.cg-art { display: grid; place-items: center; height: 30px; transform: scale(1.3); }
+.cg-art > *, .cg-big-art > * { display: block; }
+.cg-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 9.5px 'Spline Sans Mono', ui-monospace, monospace; opacity: .65; }
+.cg-pane { position: sticky; top: 84px; padding: 14px; border-radius: 14px; background: var(--card); }
+.cg-big { display: grid; place-items: center; height: 124px; border-radius: 10px; background: #FEFCF5; }
+.cg-big-art { display: grid; place-items: center; transform: scale(3); animation: cg-in 180ms ease-out; }
+@keyframes cg-in { from { opacity: 0; transform: scale(2.85); } }
+.cg-css { display: block; margin: 12px 0 8px; font: 12.5px 'Spline Sans Mono', ui-monospace, monospace; color: var(--dark); opacity: .7; }
+.ar-article .cg-pane p { margin: 0 0 .45em; font-size: .96em; line-height: 1.5; }
+.ar-article .cg-pane p:last-child { margin-bottom: 0; }
+/* the tiles are a light screen in dark mode too, as the cursors are drawn for one */
+html[data-tone="neutral"] .cg-tile { background: #D9D5CB; color: #2A2927; }
+html[data-tone="neutral"] .cg-tile:hover { background: #E4E0D6; }
+html[data-tone="neutral"] .cg-tile[aria-pressed="true"] { background: #FEFCF5; box-shadow: inset 0 0 0 2px #255AF6; }
+@media (max-width: 640px) { .cg { grid-template-columns: 1fr; } .cg-pane { position: static; } .cg-big { height: 104px; } }
+@media (prefers-reduced-motion: reduce) { .cg-big-art { animation: none; } .cg-tile { transition: none; } }
