@@ -1011,3 +1011,6 @@ html[data-tone="neutral"] .cg-tile[aria-pressed="true"] { background: #FEFCF5; b
    the one on the offset") */
 .cg-tile[aria-pressed="true"], html[data-tone="neutral"] .cg-tile[aria-pressed="true"] { background: #fff; }
 .cg-css { margin-top: 6px; }
+/* the chosen tile goes back to grey, a step darker than the old card tint (user, 2026-12-07: "revert the selection of
+   the cursor … to a darker grey") */
+.cg-tile[aria-pressed="true"], html[data-tone="neutral"] .cg-tile[aria-pressed="true"] { background: #E4E0D6; }
