@@ -7,13 +7,13 @@ import React from 'react';
    progress and the column resize are drawn here in the same manner: black with a white edge. */
 
 
+// The default arrow, without a tail (the user, 2026-12-07: "the default arrow should be the one without the tail"):
+// the plain pointed head, black with a white edge, its tip at the top left.
 export function MacPointer() {
   return (
-    <svg height="24" width="24" viewBox="0 0 32 32" fill="none">
-      <g transform="translate(10 7)">
-        <path d="m6.148 18.473 1.863-1.003 1.615-.839-2.568-4.816h4.332l-11.379-11.408v16.015l3.316-3.221z" fill="#fff" />
-        <path d="m6.431 17 1.765-.941-2.775-5.202h3.604l-8.025-8.043v11.188l2.53-2.442z" fill="#000" />
-      </g>
+    <svg height="24" width="24" viewBox="0 0 24 24" fill="none">
+      <path d="M5 3 19.5 9.2 12.9 11.6 10.4 18.2Z" fill="#fff" stroke="#fff" strokeWidth="3" strokeLinejoin="round" />
+      <path d="M5 3 19.5 9.2 12.9 11.6 10.4 18.2Z" fill="#000" stroke="#000" strokeWidth="1" strokeLinejoin="round" />
     </svg>
   )
 }
@@ -166,7 +166,7 @@ function WithBadge({ children }) {
   return (
     <span style={{ position: 'relative', display: 'inline-block', width: 24, height: 24 }}>
       <MacPointer />
-      <span style={{ position: 'absolute', left: 13, top: 13, lineHeight: 0 }}>{children}</span>
+      <span style={{ position: 'absolute', left: 12, top: 12, lineHeight: 0 }}>{children}</span>
     </span>
   );
 }

@@ -13,7 +13,8 @@ const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const lin = (t) => t;
 const sine = (t) => (1 - Math.cos(Math.PI * t)) / 2;                                // speed is a smooth bell: sin(πt)
 const quad = (a, c, b, t) => [(1 - t) * (1 - t) * a[0] + 2 * (1 - t) * t * c[0] + t * t * b[0], (1 - t) * (1 - t) * a[1] + 2 * (1 - t) * t * c[1] + t * t * b[1]];
-const ARROW = 'M0 0 L0 18 L4.6 13.6 L7.6 20.4 L10.4 19.2 L7.4 12.6 L13.2 12.6 Z';
+// the arrow without a tail (2026-12-07), tip at 0,0
+const ARROW = 'M0 0 L14.5 6.2 L7.9 8.6 L5.4 15.2 Z';
 
 // a scene: the cursors it moves, and what to draw under them
 const SCENES = {

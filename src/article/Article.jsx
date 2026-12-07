@@ -60,7 +60,7 @@ const TOPICS = [
    Add or remove a file in Admin and it changes in both places. */
 const COVERS = new Set(['directing-type', 'ai-literacy', 'color', 'motion', 'prompt-engineering', 'design-systems', 'cursors']);
 const ART = { recording: '/icons/recording.svg', font: '/icons/font.svg', audio: '/icons/audio.svg', zip: '/icons/zip.svg', book: '/icons/book.svg' };
-const artOf = (f) => (COVERS.has(f.id) ? `/icons/cover-${f.id}.svg?v=12` : ART[f.icon] || ART.zip);
+const artOf = (f) => (COVERS.has(f.id) ? `/icons/cover-${f.id}.svg?v=13` : ART[f.icon] || ART.zip);
 function Resources() {
   const [files, setFiles] = useState(null);
   useEffect(() => {
