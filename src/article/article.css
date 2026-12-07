@@ -923,3 +923,13 @@ html[data-tone="neutral"] .ar-article a.bk-skill-btn { background: #EDEAE2; colo
 .bk-skill-more[open] summary::before { content: '−'; }
 .ar-article .bk-skill-more p { margin: 10px 0 12px; font-size: 14px; }
 .bk-skill-more .bk-skill-links { margin-top: 12px; }
+/* the cursor pictures in the state cards (CursorArt.jsx, 2026-12-07): drawn at twice their size, the CSS name under */
+.bk-cur { gap: 10px !important; opacity: 1 !important; }
+.bk-cur-art { display: flex; align-items: center; justify-content: center; gap: 14px; height: 34px; transform: scale(1.5); }
+.bk-cur-art > * { flex: none; display: block; }
+.bk-cur small { opacity: .6 !important; color: var(--dark); }
+html[data-tone="neutral"] .bk-cur-art { --ss-cursor-edge: #fff; --ss-cursor-line: #000; }
+.bk-cur-art:has(> :nth-child(2)) { transform: scale(1.05); gap: 8px; }
+/* the cursor boxes stay light in dark mode: the cursors are drawn for a light screen */
+html[data-tone="neutral"] .ar-article .bk-art:has(.bk-cur) { background: #FEFCF5 !important; }
+html[data-tone="neutral"] .bk-cur small { color: #2A2927; }

@@ -7,6 +7,7 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { Message01Icon, Image01Icon, Video01Icon, Mic01Icon, SourceCodeIcon } from '@hugeicons/core-free-icons';
 import { INTROS } from './intros.js';
 import CursorPath from './CursorPath.jsx';
+import CursorArt from './CursorArt.jsx';
 
 // a book that is also an agent skill offers it under the byline (2026-12-06). First, use it right now (the user: "more
 // like use, not necessarily download"): open Claude or ChatGPT with a message that points the model at the skill, or
@@ -83,7 +84,7 @@ export default function TypePage({ slug = 'typography' }) {
                       <li key={k.name} className={'bk-kind' + (wide ? ' bk-wide' : '') + (bare ? ' bk-bare' : '')}>
                         {!bare && <span className="bk-art" aria-hidden={k.cursor ? undefined : 'true'} style={k.cursor ? { cursor: k.cursor } : undefined} title={k.cursor ? `cursor: ${k.cursor}` : undefined}>
                           {k.path && <CursorPath kind={k.path} />}
-                          {k.cursor && <span className="bk-cur">hover<small>{k.cursor}</small></span>}
+                          {k.cursor && <span className="bk-cur"><span className="bk-cur-art">{(k.cursors || [k.cursor]).map((c) => <CursorArt key={c} name={c} />)}</span><small>{k.cursor}</small></span>}
                           {k.font && <span style={{ fontFamily: k.font, fontWeight: k.weight || 400, letterSpacing: k.spacing || 0 }}>{k.sample}</span>}
                           {k.icon && <HugeiconsIcon icon={ICONS[k.icon][0]} size={30} color={ICONS[k.icon][1]} strokeWidth={1.6} />}
                           {k.swatches && <span className="bk-swatches">{k.swatches.map((c, i) => <i key={i} style={{ background: c }} title={c} />)}</span>}
