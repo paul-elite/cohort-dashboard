@@ -45,16 +45,16 @@ function CursorGrid({ kinds }) {
       <ul className="cg-grid">
         {tiles.map(({ c }) => (
           <li key={c}>
-            <button type="button" className="cg-tile" aria-pressed={c === pick} onClick={() => setPick(c)} style={{ cursor: c }} title={`cursor: ${c}`}>
+            <button type="button" className="cg-tile" aria-pressed={c === pick} aria-label={c} onClick={() => setPick(c)} style={{ cursor: c }} title={`cursor: ${c}`}>
               <span className="cg-art"><CursorArt name={c} /></span>
-              <span className="cg-name">{c}</span>
             </button>
           </li>
         ))}
       </ul>
       <aside className="cg-pane" aria-live="polite">
+        {/* (2026-12-07, the user: no names on the grid; the cursor's name is the pane's title) */}
+        <h3 className="bk-name">{cur.c}</h3>
         <code className="cg-css">cursor: {cur.c};</code>
-        <h3 className="bk-name">{cur.k.name}</h3>
         <p className="bk-desc">{cur.k.note}</p>
         <p className="bk-use"><strong>{cur.k.label || 'When:'}</strong> {cur.k.use}</p>
       </aside>

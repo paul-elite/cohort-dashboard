@@ -16,6 +16,17 @@ const cubic = (a, c1, c2, b, t) => { const u = 1 - t; return [0, 1].map((i) => u
 const quad = (a, c, b, t) => [(1 - t) * (1 - t) * a[0] + 2 * (1 - t) * t * c[0] + t * t * b[0], (1 - t) * (1 - t) * a[1] + 2 * (1 - t) * t * c[1] + t * t * b[1]];
 // the arrow without a tail (2026-12-07), tip at 0,0
 const ARROW = 'M0 0 L14.5 6.2 L7.9 8.6 L5.4 15.2 Z';
+// (2026-12-07, the user: "let some of the examples be based on other cursors") the other cursors are the page's own
+// files (public/cursors, Bibata Modern, 256 box) drawn 20 units wide; the numbers are each one's hotspot at that size
+const ART = 20;
+const HOT = { pointer: [8.8, 1.2], grab: [10, 10], grabbing: [10, 10], text: [10, 10], crosshair: [10, 10] };
+// which cursor a scripted cursor shows at time t: a name, 'hover' (the arrow, turning into the hand over the
+// scene's button, as a browser does), or 'drag' (an open hand at rest, closed while it carries something)
+const kindAt = (c, t, scene, [x, y]) => {
+  if (c.kind === 'hover') { const g = scene.target; return x > g.x && x < g.x + g.w && y > g.y && y < g.y + g.h ? 'pointer' : 'arrow'; }
+  if (c.kind === 'drag') return t >= c.start && t <= c.start + c.dur ? 'grabbing' : 'grab';
+  return c.kind || 'arrow';
+};
 
 // a scene: the cursors it moves, and what to draw under them
 const SCENES = {
@@ -50,7 +61,7 @@ const SCENES = {
   // arrive, hold, press
   settle: {
     loop: 2800,
-    cursors: [{ from: [60, 100], ctrl: [250, 120], to: [470, 66], dur: 900, start: 250, fn: ease, press: 1350 }],
+    cursors: [{ from: [60, 100], ctrl: [250, 120], to: [470, 66], dur: 900, start: 250, fn: ease, press: 1350, kind: 'hover' }],
     target: { x: 410, y: 44, w: 120, h: 44, label: 'Continue' },
     under: (t) => (<>
       <text x="290" y="24" textAnchor="middle" className="cp-lab">{t > 1150 && t < 1350 ? 'settle…' : t >= 1350 && t < 1700 ? 'press' : ''}</text>
@@ -59,7 +70,7 @@ const SCENES = {
   // where the press lands: the rim (wrong) and the middle (right)
   middle: {
     loop: 2600,
-    cursors: [{ from: [80, 108], ctrl: [220, 120], to: [300, 64], dur: 850, start: 250, fn: ease, press: 1300 }],
+    cursors: [{ from: [80, 108], ctrl: [220, 120], to: [300, 64], dur: 850, start: 250, fn: ease, press: 1300, kind: 'hover' }],
     target: { x: 230, y: 42, w: 140, h: 46, label: 'Save' },
     under: () => (<>
       <circle cx="300" cy="64" r="14" fill="none" stroke="#17891B" strokeWidth="1.5" strokeDasharray="3 3" />
@@ -82,10 +93,11 @@ const SCENES = {
       </>);
     },
   },
-  // acceleration: the path says where, the speed curve says how fast; the dot on the graph rides with the cursor
+  // acceleration: the path says where, the speed curve says how fast; the dot on the graph rides with the cursor,
+  // here a hand dragging a card: open at rest, closed while it carries
   speed: {
     loop: 2600,
-    cursors: [{ from: [60, 26], to: [540, 26], dur: 1200, start: 300, fn: sine }],
+    cursors: [{ from: [60, 26], to: [540, 26], dur: 1200, start: 300, fn: sine, kind: 'drag', carry: true }],
     under: (t) => {
       const u = Math.min(1, Math.max(0, (t - 300) / 1200));
       const sp = (v) => Math.sin(Math.PI * v);   // the sine ease's speed: 0, up to a peak, back to 0
@@ -105,7 +117,7 @@ const SCENES = {
   distance: {
     loop: 2400,
     cursors: [
-      { from: [60, 34], to: [170, 34], dur: 320, start: 300, fn: ease },
+      { from: [60, 34], to: [170, 34], dur: 320, start: 300, fn: ease, kind: 'text' },
       { from: [60, 92], ctrl: [300, 112], to: [540, 92], dur: 800, start: 300, fn: ease },
     ],
     under: () => (<>
@@ -164,9 +176,18 @@ export default function CursorPath({ kind }) {
       {scene.cursors.map((c, i) => {
         const [x, y] = posAt(c, t);
         const down = c.press && t >= c.press && t < c.press + 110;
+        const k = kindAt(c, t, scene, [x, y]), hot = HOT[k];
         return (
-          <g key={i} transform={`translate(${x} ${y}) rotate(${lean(c, t).toFixed(2)}) scale(${down ? 0.86 : 1})`} opacity={c.ghost ? 0.4 : 1}>
-            <path className="cp-arrow" d={ARROW} fill="#111" stroke="#fff" strokeWidth="1.4" strokeLinejoin="round" />
+          <g key={i}>
+            {c.carry && <rect className="cp-card" x={x - 26} y={y - 13} width="52" height="26" rx="7" fill="#255AF6" fillOpacity=".14" stroke="#255AF6" strokeOpacity=".5" strokeWidth="1.5" />}
+            <g transform={`translate(${x} ${y}) rotate(${lean(c, t).toFixed(2)}) scale(${down ? 0.86 : 1})`} opacity={c.ghost ? 0.4 : 1}>
+              {hot
+                ? <g className="cur-img" transform={`translate(${-hot[0]} ${-hot[1]})`}>
+                    <image className="cur-l" href={`/cursors/${k}.svg?v=5`} width={ART} height={ART} />
+                    <image className="cur-d" href={`/cursors/dark/${k}.svg?v=5`} width={ART} height={ART} />
+                  </g>
+                : <path className="cp-arrow" d={ARROW} fill="#111" stroke="#fff" strokeWidth="1.4" strokeLinejoin="round" />}
+            </g>
           </g>
         );
       })}
