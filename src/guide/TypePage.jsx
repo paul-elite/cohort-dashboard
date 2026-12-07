@@ -55,7 +55,7 @@ function PageNav({ sections }) {
     let idle = 0;
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(pick);
-      if (gliding.current) { clearTimeout(idle); idle = setTimeout(() => { gliding.current = false; document.documentElement.removeAttribute('data-scrolling'); }, 160); }
+      if (gliding.current) { clearTimeout(idle); idle = setTimeout(() => { gliding.current = false; document.documentElement.removeAttribute('data-scrolling'); }, 90); }
     };
     pick();
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -65,8 +65,16 @@ function PageNav({ sections }) {
     e.preventDefault();
     const el = document.getElementById(id); if (!el) return;
     const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (smooth) { gliding.current = true; document.documentElement.setAttribute('data-scrolling', ''); }
-    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 110, behavior: smooth ? 'smooth' : 'auto' });
+    const to = el.getBoundingClientRect().top + window.scrollY - 110;
+    if (!smooth) { window.scrollTo({ top: to, behavior: 'instant' }); return; }
+    // our own quick glide (the user, 2026-12-07: "faster still"): about 0.4s whatever the distance, eased in and out
+    gliding.current = true; document.documentElement.setAttribute('data-scrolling', '');
+    const html = document.documentElement, prevSB = html.style.scrollBehavior; html.style.scrollBehavior = 'auto';   // the page's smooth scrolling off while we glide
+    const from = window.scrollY, d = to - from, dur = Math.min(460, 260 + Math.abs(d) * 0.02), t0 = performance.now();
+    const io = (u) => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2);
+    // instant steps, so the page's own smooth scrolling does not fight the glide
+    const step = (now) => { const u = Math.max(0, Math.min(1, (now - t0) / dur)); window.scrollTo({ top: from + d * io(u), behavior: 'instant' }); if (u < 1) requestAnimationFrame(step); else html.style.scrollBehavior = prevSB; };
+    requestAnimationFrame(step);
     history.replaceState(null, '', `#${id}`);
   };
   return (
