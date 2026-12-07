@@ -291,7 +291,13 @@ async function db(req, env) {
 /* ---- email: Resend first (secret RESEND_API_KEY, 2026-11-30), then Cloudflare Email Sending (binding EMAIL) ----
    Resend only sends from a domain verified on its account; until mail.paulelite.com is, its attempt fails and the
    Cloudflare binding is tried instead. */
+// every email opens with the Design Tales logo on a white tile (the user, 2026-12-06: "make the email photo our logo on
+// a white background"); a PNG, since mail apps block SVG. The round sender photo in Gmail itself needs BIMI or a Google
+// account for the sender address, which this code can't set.
+const LOGO_TILE = `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 24px"><tr><td style="background:#ffffff;border:1px solid #ece9e1;border-radius:14px;padding:0;line-height:0"><img src="${SITE}/brand/email-logo.png" width="64" height="64" alt="Design Tales" style="display:block;width:64px;height:64px;border-radius:14px"></td></tr></table>`;
+const wrapMail = (html) => `<div style="background:#ffffff;padding:24px 8px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:15px;line-height:1.55;color:#2a2927">${LOGO_TILE}${html}</div>`;
 async function sendMail(env, to, { subject, text, html }) {
+  html = wrapMail(html);
   let first;
   if (env.RESEND_API_KEY) {
     const r = await fetch('https://api.resend.com/emails', {
