@@ -998,3 +998,9 @@ html[data-tone="neutral"] .cg-tile[aria-pressed="true"] { background: #FEFCF5; b
 /* the skill line is now a terminal command (2026-12-07): monospace, on one line, inside the same quote panel */
 .bk-skill-cmd { align-items: center; }
 .bk-skill-cmd code { font: 14px/1.6 'Spline Sans Mono', ui-monospace, Menlo, monospace; font-size-adjust: none; white-space: nowrap; overflow-x: auto; overflow-wrap: normal; scrollbar-width: none; }
+/* the description beside the grid has no panel (user, 2026-12-07): only the chosen cursor sits on the card colour the
+   tiles used to have; its name and notes follow as plain paragraphs on the page */
+.cg-pane { padding: 0; border-radius: 0; background: none; }
+.cg-big, html[data-tone="neutral"] .cg-big { background: var(--card); border-radius: 14px; height: 150px; }
+.cg-css { margin: 14px 0 10px; }
+.ar-article .cg-pane p { margin: 0 0 .8em; }
