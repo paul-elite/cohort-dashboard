@@ -20,7 +20,12 @@ const ARROW = 'M0 0 L14.5 6.2 L7.9 8.6 L5.4 15.2 Z';
 // (2026-12-07, the user: "let some of the examples be based on other cursors") the other cursors are the page's own
 // files (public/cursors, Bibata Modern, 256 box) drawn 20 units wide; the numbers are each one's hotspot at that size
 const ART = 20;
-const HOT = { pointer: [8.8, 1.2], grab: [10, 10], grabbing: [10, 10], text: [10, 10], crosshair: [10, 10], 'not-allowed': [10, 10], 'col-resize': [10, 10] };
+// (2026-12-07, the user: "master the art of scaling cursors", after Benji Taylor's Stageshow) every cursor, the arrow
+// too, is the same drawn set; it is part of the stage and scales with it; showcase size is 1.5x life, the text beam
+// 1.15x because it marks a line of text; every scale pivots on the hotspot
+const SIZE = (k) => (k === 'text' ? 1.15 : 1.5);
+const FILE = (k) => (k === 'arrow' ? 'default' : k);
+const HOT = { arrow: [4.4, 2.0], pointer: [8.8, 1.2], grab: [10, 10], grabbing: [10, 10], text: [10, 10], crosshair: [10, 10], 'not-allowed': [10, 10], 'col-resize': [10, 10] };
 // which cursor a scripted cursor shows at time t: a name, 'hover' (the arrow, turning into the hand over the
 // scene's button, as a browser does), or 'drag' (an open hand at rest, closed while it carries something)
 const kindAt = (c, t, scene, [x, y]) => {
@@ -91,14 +96,16 @@ const seqScene = (mode) => {
     cursors: [{ at: q.at, turn: 'none', press: good ? q.press1 : undefined, press2: good ? q.press2 : undefined, hideWhen: good ? q.hide : null }],
     kindAt: (t, p) => (!good ? 'arrow' : inBox(p, SQ_FIELD) ? 'text' : inBox(p, SQ_BTN) ? 'pointer' : 'arrow'),
     under: (t) => {
-      const focus = t >= q.press1 + (good ? 50 : 0) && t < q.press2;
+      // the form looks and answers the same in both (the user, 2026-12-07: "both of them should have exactly the same
+      // styling since we are talking about cursors here"); only the cursor differs
+      const focus = t >= q.press1 + 50 && t < q.press2;
       const n = Math.max(0, Math.min(SQ_TYPED.length, Math.floor((t - q.typeFrom) / 45)));
-      const p = q.at(t), hover = good && inBox(p, SQ_BTN), down = good && t >= q.press2 && t < q.press2 + 120;
-      const done = good && t >= q.press2 + 120;
-      const caret = focus && good && (n < SQ_TYPED.length || Math.floor(t / 450) % 2 === 0);
+      const p = q.at(t), hover = inBox(p, SQ_BTN), down = t >= q.press2 && t < q.press2 + 120;
+      const done = t >= q.press2 + 120;
+      const caret = focus && (n < SQ_TYPED.length || Math.floor(t / 450) % 2 === 0);
       const cx = SQ_BTN.x + SQ_BTN.w / 2, cy = SQ_BTN.y + SQ_BTN.h / 2;
       return (<>
-        <rect className={focus && good ? 'cp-field-on' : undefined} x={SQ_FIELD.x} y={SQ_FIELD.y} width={SQ_FIELD.w} height={SQ_FIELD.h} rx="10" fill={focus && good ? '#fff' : 'currentColor'} fillOpacity={focus && good ? 1 : 0.04} stroke={focus && good ? PINK : 'currentColor'} strokeOpacity={focus && good ? 1 : 0.25} strokeWidth={focus && good ? 2 : 1.5} />
+        <rect className={focus ? 'cp-field-on' : undefined} x={SQ_FIELD.x} y={SQ_FIELD.y} width={SQ_FIELD.w} height={SQ_FIELD.h} rx="10" fill={focus ? '#fff' : 'currentColor'} fillOpacity={focus ? 1 : 0.04} stroke={focus ? PINK : 'currentColor'} strokeOpacity={focus ? 1 : 0.25} strokeWidth={focus ? 2 : 1.5} />
         {n === 0 ? <text x={SQ_FIELD.x + 14} y={SQ_FIELD.y + 28} className="cp-field-text" fillOpacity=".35">you@example.com</text>
           : <text x={SQ_FIELD.x + 14} y={SQ_FIELD.y + 28} className="cp-field-text">{SQ_TYPED.slice(0, n)}</text>}
         {caret && <line x1={SQ_FIELD.x + 14 + typedWidth(SQ_TYPED.slice(0, n)) + 1.5} x2={SQ_FIELD.x + 14 + typedWidth(SQ_TYPED.slice(0, n)) + 1.5} y1={SQ_FIELD.y + 12} y2={SQ_FIELD.y + 33} stroke={PINK} strokeWidth="1.6" />}
@@ -110,6 +117,13 @@ const seqScene = (mode) => {
   };
 };
 
+// a stand-in input field beside a button: a light grey box with a faint bar for its placeholder
+function FieldBlock({ x, y, w, h }) {
+  return (<>
+    <rect x={x} y={y} width={w} height={h} rx="10" fill="currentColor" fillOpacity=".06" />
+    <rect x={x + 16} y={y + h / 2 - 3} width={Math.round(w * 0.42)} height="6" rx="3" fill="currentColor" fillOpacity=".12" />
+  </>);
+}
 // a scene: the cursors it moves, and what to draw under them
 const SCENES = {
   before: seqScene('bad'),
@@ -145,22 +159,26 @@ const SCENES = {
   // arrive, hold, press
   settle: {
     loop: 2800,
-    cursors: [{ from: [60, 100], ctrl: [250, 120], to: [470, 66], dur: 900, start: 250, fn: ease, press: 1350, kind: 'hover' }],
-    target: { x: 410, y: 44, w: 120, h: 44, label: 'Continue', look: 'pay' },
+    // (2026-12-07, the user) a grey field-like block on the button's left, the pair centred in the frame
+    cursors: [{ from: [80, 112], ctrl: [250, 124], to: [421, 66], dur: 900, start: 250, fn: ease, press: 1350, kind: 'hover' }],
+    target: { x: 361, y: 44, w: 120, h: 44, label: 'Continue', look: 'pay' },
     under: (t) => (<>
-      <text x="290" y="24" textAnchor="middle" className="cp-lab">{t > 1150 && t < 1350 ? 'settle…' : t >= 1350 && t < 1700 ? 'press' : ''}</text>
+      <FieldBlock x={119} y={44} w={230} h={44} />
+      <text x="300" y="24" textAnchor="middle" className="cp-lab">{t > 1150 && t < 1350 ? 'settle…' : t >= 1350 && t < 1700 ? 'press' : ''}</text>
     </>),
   },
   // where the press lands: the rim (wrong) and the middle (right)
   middle: {
     loop: 2600,
-    cursors: [{ from: [80, 108], ctrl: [220, 120], to: [300, 64], dur: 850, start: 250, fn: ease, press: 1300, kind: 'hover' }],
-    target: { x: 230, y: 42, w: 140, h: 46, label: 'Save', look: 'ink' },
+    cursors: [{ from: [100, 116], ctrl: [260, 124], to: [406, 65], dur: 850, start: 250, fn: ease, press: 1300, kind: 'hover' }],
+    target: { x: 336, y: 42, w: 140, h: 46, label: 'Save', look: 'ink' },
     under: () => (<>
-      <circle cx="300" cy="64" r="14" fill="none" stroke="#17891B" strokeWidth="1.5" strokeDasharray="3 3" />
-      <circle cx="236" cy="45" r="9" fill="none" stroke="#D92D20" strokeWidth="1.5" strokeDasharray="3 3" />
-      <text x="214" y="30" textAnchor="end" className="cp-lab cp-red">not the rim</text>
-      <text x="392" y="70" className="cp-lab cp-green">the middle</text>
+      <FieldBlock x={124} y={42} w={200} h={46} />
+      {/* (2026-12-07, the user) rounded overlays instead of circles: green on the middle, red on the rim */}
+      <rect className="cp-zone-ok" x={371} y={52} width={70} height={26} rx="8" fill="#00AC3A" fillOpacity=".32" stroke="#00AC3A" strokeWidth="1.5" />
+      <rect className="cp-zone-no" x={338} y={44} width={34} height={13} rx="5" fill="#D92D20" fillOpacity=".32" stroke="#D92D20" strokeWidth="1.5" />
+      <text x="330" y="28" textAnchor="end" className="cp-lab cp-red">not the rim</text>
+      <text x="488" y="70" className="cp-lab cp-green">the middle</text>
     </>),
   },
   // orientation: the cursor leans into the move, a few degrees at most, and only while it is fast; the faint poses
@@ -172,7 +190,7 @@ const SCENES = {
       const c = { from: [60, 96], ctrl: [300, -24], to: [540, 96], dur: 1200, start: 0, fn: ease };
       return (<>
         <path d="M60 96 Q300 -24 540 96" stroke="currentColor" strokeOpacity=".2" strokeWidth="1.5" strokeDasharray="4 6" fill="none" />
-        {[0.15, 0.3, 0.5, 0.7, 0.85].map((f) => { const [x, y] = posAt(c, f * 1200), a = lean(c, f * 1200); return <path key={f} d={ARROW} transform={`translate(${x} ${y}) rotate(${a})`} fill="currentColor" fillOpacity=".22" />; })}
+        {[0.15, 0.3, 0.5, 0.7, 0.85].map((f) => { const [x, y] = posAt(c, f * 1200), a = lean(c, f * 1200); return <Ghost key={f} x={x} y={y} a={a} />; })}
         <text x="300" y="122" textAnchor="middle" className="cp-lab cp-blue">optional: faces forward, upright when it lands</text>
       </>);
     },
@@ -186,7 +204,7 @@ const SCENES = {
       const c = { from: [60, 96], ctrl: [300, -24], to: [540, 96], dur: 1200, start: 0, fn: ease };
       return (<>
         <path d="M60 96 Q300 -24 540 96" stroke="currentColor" strokeOpacity=".2" strokeWidth="1.5" strokeDasharray="4 6" fill="none" />
-        {[0.15, 0.3, 0.5, 0.7, 0.85].map((f) => { const [x, y] = posAt(c, f * 1200); return <path key={f} d={ARROW} transform={`translate(${x} ${y})`} fill="currentColor" fillOpacity=".22" />; })}
+        {[0.15, 0.3, 0.5, 0.7, 0.85].map((f) => { const [x, y] = posAt(c, f * 1200); return <Ghost key={f} x={x} y={y} a={0} />; })}
         <text x="300" y="122" textAnchor="middle" className="cp-lab cp-blue">upright the whole way</text>
       </>);
     },
@@ -198,7 +216,7 @@ const SCENES = {
       const c = { from: [60, 96], ctrl: [300, -24], to: [540, 96], dur: 1200, start: 0, fn: ease, turn: 'path' };
       return (<>
         <path d="M60 96 Q300 -24 540 96" stroke="currentColor" strokeOpacity=".2" strokeWidth="1.5" strokeDasharray="4 6" fill="none" />
-        {[0.15, 0.3, 0.5, 0.7, 0.85].map((f) => { const [x, y] = posAt(c, f * 1200), a = turnAt(c, f * 1200); return <path key={f} d={ARROW} transform={`translate(${x} ${y}) rotate(${a})`} fill="currentColor" fillOpacity=".22" />; })}
+        {[0.15, 0.3, 0.5, 0.7, 0.85].map((f) => { const [x, y] = posAt(c, f * 1200), a = turnAt(c, f * 1200); return <Ghost key={f} x={x} y={y} a={a} />; })}
         <text x="300" y="122" textAnchor="middle" className="cp-lab cp-blue">turned to the path, tip first all the way</text>
       </>);
     },
@@ -227,10 +245,10 @@ const SCENES = {
       const caret = focus && (n < TYPED.length || Math.floor(t / 450) % 2 === 0);
       return (<>
         <rect className={focus ? 'cp-field-on' : undefined} x={FIELD.x} y={FIELD.y} width={FIELD.w} height={FIELD.h} rx="10" fill={focus ? '#fff' : 'currentColor'} fillOpacity={focus ? 1 : 0.04} stroke={focus ? PINK : 'currentColor'} strokeOpacity={focus ? 1 : 0.25} strokeWidth={focus ? 2 : 1.5} />
-        <text x={FIELD.x} y={FIELD.y - 12} className="cp-ui cp-field-label" fillOpacity=".6">Email</text>
-        {n === 0 && <text x={FIELD.x + 16} y={FIELD.y + 30} className="cp-field-text" fillOpacity=".35">you@example.com</text>}
-        {n > 0 && <text x={FIELD.x + 16} y={FIELD.y + 30} className="cp-field-text">{TYPED.slice(0, n)}</text>}
-        {caret && <line x1={FIELD.x + 16 + typedWidth(TYPED.slice(0, n)) + 1.5} x2={FIELD.x + 16 + typedWidth(TYPED.slice(0, n)) + 1.5} y1={FIELD.y + 14} y2={FIELD.y + 35} stroke={PINK} strokeWidth="1.6" />}
+        <text x={FIELD.x + 14} y={FIELD.y - 12} className="cp-ui cp-field-label" fillOpacity=".6">Email</text>
+        {n === 0 && <text x={FIELD.x + 14} y={FIELD.y + 30} className="cp-field-text" fillOpacity=".35">you@example.com</text>}
+        {n > 0 && <text x={FIELD.x + 14} y={FIELD.y + 30} className="cp-field-text">{TYPED.slice(0, n)}</text>}
+        {caret && <line x1={FIELD.x + 14 + typedWidth(TYPED.slice(0, n)) + 1.5} x2={FIELD.x + 14 + typedWidth(TYPED.slice(0, n)) + 1.5} y1={FIELD.y + 14} y2={FIELD.y + 35} stroke={PINK} strokeWidth="1.6" />}
       </>);
     },
   },
@@ -355,7 +373,7 @@ const lean = (c, t) => {
 // how far the cursor is turned at time t: 'none' keeps it upright, 'path' points its tip along the direction of travel
 // (the arrow's own tip points up and to the left, along the line from its notch at 7.9,8.6 to the tip at 0,0, which
 // is -132.6 degrees), anything else is the small speed lean
-const TIP = (Math.atan2(-8.6, -7.9) * 180) / Math.PI;
+const TIP = -115.5;   // the drawn arrow points up and to the left, 115.5 degrees from the x axis (measured from its picture)
 const turnAt = (c, t) => {
   if (c.turn === 'none') return 0;
   if (c.turn === 'path') {
@@ -376,15 +394,50 @@ const posAt = (c, t) => {
 // cohort button (sitetop.css .dt-join), both with 10px corners
 function SiteButton({ x, y, w, h, label, look, gid }) {
   if (look === 'pay') return (<>
-    <defs><linearGradient id={gid} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#FFDD73" /><stop offset="1" stopColor="#FFBE25" /></linearGradient></defs>
-    <rect x={x} y={y} width={w} height={h} rx="10" fill={`url(#${gid})`} stroke="#FAC83E" strokeWidth="1" />
-    <rect x={x + 1} y={y + 1} width={w - 2} height={h - 2} rx="9" fill="none" stroke="#fff" strokeOpacity=".3" strokeWidth="1" />
+    {/* plain: one flat yellow, no gradient, edge or highlight (the user, 2026-12-07: "let the yellow buttons be plain") */}
+    <rect x={x} y={y} width={w} height={h} rx="10" fill="#FBA523" />
     <text x={x + w / 2} y={y + h / 2 + 5.5} textAnchor="middle" className="cp-btn cp-btn-pay">{label}</text>
   </>);
   return (<>
     <rect className="cp-ink" x={x} y={y} width={w} height={h} rx="10" fill="#111" />
     <text x={x + w / 2} y={y + h / 2 + 5.5} textAnchor="middle" className="cp-btn cp-btn-ink">{label}</text>
   </>);
+}
+
+// a faint pose of the arrow, for the orientation scenes
+const Ghost = ({ x, y, a }) => (
+  <g transform={`translate(${x} ${y}) rotate(${a}) scale(${SIZE('arrow')})`} opacity=".22">
+    <image href="/cursors/default.svg?v=6" width={ART} height={ART} transform={`translate(${-HOT.arrow[0]} ${-HOT.arrow[1]})`} />
+  </g>
+);
+// the press, as Stageshow does it: down to 90% in 80ms, a beat, then let go softly over about a quarter second
+const outQuint = (u) => 1 - Math.pow(1 - u, 5);
+const pressAt = (t, p) => {
+  if (p == null || t < p) return 1;
+  const d = t - p;
+  if (d < 80) return 1 - 0.1 * (1 - Math.pow(1 - d / 80, 2));
+  if (d < 110) return 0.9;
+  if (d < 370) return 0.9 + 0.1 * outQuint((d - 110) / 260);
+  return 1;
+};
+// when the cursor changes shape: the new one grows in from the hotspot over 200ms, the old one leaves in 100ms
+const changeAt = (c, t, scene, k) => {
+  for (let d = 16; d <= 208; d += 16) {
+    const before = kindAt(c, t - d, scene, posAt(c, t - d));
+    if (before !== k) return { d, prev: before };
+  }
+  return null;
+};
+function Glyph({ k, scale, opacity }) {
+  const hot = HOT[k] || [10, 10];
+  return (
+    <g transform={`scale(${scale})`} opacity={opacity}>
+      <g className="cur-img" transform={`translate(${-hot[0]} ${-hot[1]})`}>
+        <image className="cur-l" href={`/cursors/${FILE(k)}.svg?v=6`} width={ART} height={ART} />
+        <image className="cur-d" href={`/cursors/dark/${FILE(k)}.svg?v=6`} width={ART} height={ART} />
+      </g>
+    </g>
+  );
 }
 
 export default function CursorPath({ kind }) {
@@ -418,18 +471,16 @@ export default function CursorPath({ kind }) {
       {scene.under(t)}
       {scene.cursors.map((c, i) => {
         const [x, y] = posAt(c, t);
-        const down = (c.press && t >= c.press && t < c.press + 110) || (c.press2 && t >= c.press2 && t < c.press2 + 110);
-        const k = kindAt(c, t, scene, [x, y]), hot = HOT[k];
+        const press = Math.min(pressAt(t, c.press), pressAt(t, c.press2));
+        const k = kindAt(c, t, scene, [x, y]);
+        const ch = changeAt(c, t, scene, k), u = ch ? Math.min(1, ch.d / 200) : 1;
+        const grow = 0.5 + 0.5 * (1 - Math.pow(1 - u, 3));
         return (
           <g key={i}>
             {c.carry && <rect className="cp-card" x={x - 26} y={y - 13} width="52" height="26" rx="7" fill="currentColor" fillOpacity=".07" stroke="currentColor" strokeOpacity=".3" strokeWidth="1.5" />}
-            <g transform={`translate(${x} ${y}) rotate(${turnAt(c, t).toFixed(2)}) scale(${down ? 0.86 : 1})`} opacity={(c.hideFrom && t >= c.hideFrom) || (c.hideWhen && t >= c.hideWhen[0] && t < c.hideWhen[1]) ? 0 : c.ghost ? 0.4 : 1}>
-              {hot
-                ? <g className="cur-img" transform={`translate(${-hot[0]} ${-hot[1]})`}>
-                    <image className="cur-l" href={`/cursors/${k}.svg?v=6`} width={ART} height={ART} />
-                    <image className="cur-d" href={`/cursors/dark/${k}.svg?v=6`} width={ART} height={ART} />
-                  </g>
-                : <path className="cp-arrow" d={ARROW} fill="#000" stroke="#fff" strokeWidth="1.4" strokeLinejoin="round" />}
+            <g transform={`translate(${x} ${y}) rotate(${turnAt(c, t).toFixed(2)}) scale(${press.toFixed(3)})`} opacity={(c.hideFrom && t >= c.hideFrom) || (c.hideWhen && t >= c.hideWhen[0] && t < c.hideWhen[1]) ? 0 : c.ghost ? 0.4 : 1}>
+              {ch && ch.d < 100 && <Glyph k={ch.prev} scale={SIZE(ch.prev) * (1 - 0.4 * (ch.d / 100))} opacity={1 - ch.d / 100} />}
+              <Glyph k={k} scale={SIZE(k) * (ch ? grow : 1)} opacity={ch ? Math.min(1, u * 1.6) : 1} />
             </g>
           </g>
         );

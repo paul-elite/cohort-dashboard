@@ -1156,3 +1156,16 @@ html[data-tone="neutral"] .cp .cp-panel, html[data-tone="neutral"] .cp .cp-knob 
 html[data-tone="neutral"] .cp .cp-tip rect, html[data-tone="neutral"] .cp .cp-tip path { fill: #EDEAE2; }
 html[data-tone="neutral"] .cp .cp-tip-t { fill: #191815; }
 .ar-article .ba-cap { text-align: left; }
+
+/* before and after as tabs (2026-12-07): a segmented control over one example */
+.ar-article .ba { display: grid; gap: 12px; margin: 1.6em 0 2.4em; }
+.ba-tabs { display: inline-flex; justify-self: start; gap: 2px; padding: 3px; border-radius: 12px; background: var(--card); }
+.ar-article .ba-tab { height: 34px; padding: 0 14px; border: 0; border-radius: 9px; background: transparent; color: color-mix(in srgb, var(--dark) 62%, transparent); font: 500 14px 'Hedvig Letters Sans', Inter, sans-serif; cursor: pointer; transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease, transform 120ms ease-out; }
+.ar-article .ba-tab:hover { color: var(--dark); }
+.ar-article .ba-tab:active { transform: scale(.97); }
+.ar-article .ba-tab[aria-selected="true"] { background: #fff; color: var(--dark); box-shadow: 0 1px 2px 0.5px rgba(0, 0, 0, .07); }
+.ar-article .ba-tab:focus-visible { outline: 2px solid var(--dark); outline-offset: 2px; }
+html[data-tone="neutral"] .ar-article .ba-tab[aria-selected="true"] { background: #2A2927; box-shadow: none; }
+.ar-article .ba-fig { margin: 0; padding-top: clamp(24px, 5vw, 44px); }
+.ar-article .ba-cap { margin: 10px 0 0; text-align: left; font-size: 14px; line-height: 1.5; color: color-mix(in srgb, var(--dark) 72%, transparent); }
+@media (prefers-reduced-motion: reduce) { .ar-article .ba-tab { transition: none; } }

@@ -32,6 +32,32 @@ function SkillCard({ skill }) {
   );
 }
 
+// before and after as tabs (the user, 2026-12-07: "the before and after should be tab based"): one example, two tabs;
+// switching restarts the sequence from the top
+function BeforeAfter({ items }) {
+  const [on, setOn] = React.useState(0);
+  const cur = items[on];
+  const move = (e) => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    const n = (on + (e.key === 'ArrowRight' ? 1 : items.length - 1)) % items.length;
+    setOn(n); e.currentTarget.parentElement.children[n].focus();
+  };
+  return (
+    <section className="ba" aria-label="The same sequence without and with the skill">
+      <div className="ba-tabs" role="tablist" aria-label="Before and after">
+        {items.map((b, i) => (
+          <button key={b.kind} type="button" role="tab" id={`ba-tab-${i}`} aria-selected={i === on} aria-controls="ba-panel" tabIndex={i === on ? 0 : -1} onClick={() => setOn(i)} onKeyDown={move} className="ba-tab">{b.tab}</button>
+        ))}
+      </div>
+      <figure className="bk-fig ba-fig" role="tabpanel" id="ba-panel" aria-labelledby={`ba-tab-${on}`}>
+        <CursorPath key={cur.kind} kind={cur.kind} />
+        <figcaption className="ba-cap">{cur.note}</figcaption>
+      </figure>
+    </section>
+  );
+}
+
 // small cursors inside sentences (2026-12-07, the user: "small versions of the cursor being spoken about infused in
 // between the text"): {cur:name} in the copy becomes the cursor's own picture, sized to the text
 function rich(text) {
@@ -127,16 +153,7 @@ export default function TypePage({ slug = 'typography' }) {
             <Roll alt="@elitethedev">Paul Elite</Roll>
           </a><span className="dt-date">{date}</span></span>
           {intro?.skill && <SkillCard skill={intro.skill} />}
-          {intro?.beforeAfter && (
-            <section className="ba" aria-label="The same sequence without and with the skill">
-              {intro.beforeAfter.map((b) => (
-                <figure key={b.kind} className="bk-fig ba-fig">
-                  <figcaption className="ba-cap"><strong>{b.title}</strong> {b.note}</figcaption>
-                  <CursorPath kind={b.kind} />
-                </figure>
-              ))}
-            </section>
-          )}
+          {intro?.beforeAfter && <BeforeAfter items={intro.beforeAfter} />}
           {intro && (intro.sections || [intro]).map((sec, n) => (
             <section key={sec.chapter} className="bk" aria-labelledby={`bk-${n}`}>
               <h2 id={`bk-${n}`} className="bk-h">{sec.chapter}</h2>

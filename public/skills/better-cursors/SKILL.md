@@ -24,7 +24,7 @@ Apply the part that matches the task. Full handbook with live examples: https://
 ### Clicks
 - **Arrive, settle, press.** Stop on the target for 150–300 ms before clicking, so the viewer sees what is about to be pressed.
 - **Press the middle** of the button, icon or card (a little above centre is fine). Never the top edge or a corner, even if the cursor covers part of the label.
-- **Make the press visible.** Shrink the cursor to ~85% over ~80 ms, release back to full size with a touch of overshoot, and press the button down on the very same frame. For important clicks, a small ring spreading from the tip.
+- **Make the press visible.** Shrink the cursor to 90% over ~80 ms (ease-out), pivoting on the hotspot, then let go softly over ~260 ms (cubic-bezier(.22, 1, .36, 1)). Press the button down on the very same frame. For important clicks, a small ring spreading from the tip.
 
 ### Between moves
 - **Rest out of the way.** Park the cursor off to the side while the viewer reads or text animates. Never on top of the text or the thing to look at.
@@ -33,15 +33,15 @@ Apply the part that matches the task. Full handbook with live examples: https://
 - **Follow the eye.** Move in the order the viewer should look. If the UI updates elsewhere, pause so the eye can travel there.
 
 ### Product videos
-1. Choose the cursor first: the familiar OS arrow and hand as vectors, scaled 1.5–2× so it reads on phones, with a soft shadow. One style for the whole video.
+1. Choose the cursor first: the familiar OS arrow and hand as vectors, one style for the whole video, with a soft shadow. Size: about 1.5× life so it reads on phones; the text beam about 1.15× (it marks a line of text). The cursor is part of the stage: it scales with the UI when the demo resizes or the camera zooms, never a fixed pixel size. Every scale (press, shape change) pivots on the hotspot.
 2. Fix the movement (above).
 3. Make the click a moment (above).
 4. Finishing layer, last: motion blur on fast travel only, never while slowing or still; the shadow stays put while pressing; the cursor is never the brightest thing on screen.
 5. Let the scene answer: hovers light up as the cursor passes, the arrow becomes a hand over links and a text beam over fields, dragged items move 1:1, menus open from the button pressed. Same frame as the cursor.
 
 ### Swapping the drawn cursor
-- Swap arrow → hand (or any state) on the exact frame the tip crosses the target's edge, the same frame the target starts to react. No slow fades: they read as lag.
-- If the cut feels harsh, at most a ~60 ms crossfade with the incoming cursor scaling from 90% to 100% around its hotspot. If you can notice it, it is too much.
+- Start the change arrow → hand (or any state) on the exact frame the tip crosses the target's edge, the same frame the target starts to react.
+- The new shape grows in from the hotspot (scale 0.5 → 1, ~200 ms ease, fading in); the old one leaves in ~100 ms. No slow fades: they read as lag.
 - Hide the cursor while text is being typed, as operating systems do.
 
 ## Part 2: Cursor states in interfaces
