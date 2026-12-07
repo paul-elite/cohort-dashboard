@@ -140,7 +140,7 @@ export const INTROS = {
     // the sentence; { fig } items in a lead are live component demos; label '' means no label; prose sections drop the cards
     sections: [
       {
-        chapter: "The smallest thing on the screen does the most work",
+        chapter: "Small cursor, big job",
         lead: [
           "During UI animations, the cursor is the viewer’s tour guide, although UI changes could happen without it, whenever present, it directs the viewer’s gaze and set the general pace of the animation.",
           "It is the cheapest feedback in the whole interface.",
@@ -148,7 +148,7 @@ export const INTROS = {
         ],
       },
       {
-        chapter: "Why a cursor changes its state",
+        chapter: "Why a cursor changes",
         lead: [
           "First, a quick word on words, because people use them loosely. The cursor is the general on-screen indicator you move with a mouse or trackpad. A pointer is more specific: the arrow {cur:default}, or the hand {cur:pointer} that shows up over things you can click. Mind you, CSS takes the narrowest meaning of all: cursor: pointer means the hand.",
           "Every time your cursor changes, it is making you a promise before you click. The hand {cur:pointer} says “this does something”. The text beam {cur:text} says “you can type or select here”. The arrows {cur:col-resize} say “you can drag this edge”. The circle with a line through it {cur:not-allowed} says “not right now”.",
@@ -179,7 +179,7 @@ export const INTROS = {
         ],
       },
       {
-        chapter: "When to change, and when to leave it alone",
+        chapter: "When to change",
         lead: [
           "Change exactly at the edge of what responds. The moment the pointer enters the area that will react, the cursor should change, and the moment it leaves, it should change back. If the hand {cur:pointer} shows up over padding that does nothing, or the arrow {cur:default} sits over half of a card you can click, the promise is broken.",
           { fig: "link" },
@@ -195,7 +195,7 @@ export const INTROS = {
         ],
       },
       {
-        chapter: "How the change itself should look",
+        chapter: "How the change looks",
         prose: true,
         lead: [
           "So the cursor is changing. Should it fade? Morph? Slide in? None of the above. A cursor change is instant, and that is the whole point: it is a promise, and a promise that takes its time is not much of one.",
@@ -207,7 +207,7 @@ export const INTROS = {
         close: "Simply put: the cursor snaps, the component eases.",
       },
       {
-        chapter: "How a cursor should move in demos",
+        chapter: "Moving in demos",
         lead: [
           "Watch someone use a mouse or a trackpad. Their hand never travels in a ruler-straight line at one speed. The wrist pivots, so the path dips into a soft curve. The hand starts slow, speeds up in the middle, slows right down as it gets close, settles, and then it clicks.",
           "Now picture a scripted cursor sliding in a perfectly straight line at one constant speed. That is the uncanny valley of interfaces: nobody can say what is wrong, but everybody can feel it. Here is how you fix it.",
@@ -223,7 +223,7 @@ export const INTROS = {
         close: "Simply put: curve it, shape its speed, settle it, press the middle, and if you like, let it lean forward as it goes. Do that, and your demo stops looking like a screen recording of a robot.",
       },
       {
-        chapter: "Which way the cursor faces",
+        chapter: "Which way it faces",
         lead: [
           "A moving cursor has to point somewhere. You have two honest options and one tempting wrong one, and the same zigzag shows all three.",
         ],
@@ -264,7 +264,7 @@ export const INTROS = {
         ],
       },
       {
-        chapter: "What a hand does between the moves",
+        chapter: "Between the moves",
         prose: true,
         lead: [
           "Movement is only half of it. The other half is what the cursor does when nothing is happening.",
@@ -277,7 +277,7 @@ export const INTROS = {
         ],
       },
       {
-        chapter: "Making it feel finished in a product video",
+        chapter: "Finishing a product video",
         lead: [
           "A product video is where all of this gets judged the hardest. Motion designers will tell you the cursor is the most skipped detail in a SaaS animation, and the most obvious one when it is wrong. Here is the order to get it right.",
         ],
@@ -292,7 +292,7 @@ export const INTROS = {
         close: "Simply put: choose it, move it, click it, polish it, and make the screen answer it. Skip the polish if you must; never skip the answering.",
       },
       {
-        chapter: "Custom cursors without the pain",
+        chapter: "Custom cursors",
         prose: true,
         lead: [
           "Sometimes a custom cursor really does earn its place: a brush in a drawing tool, a branded moment on a campaign page, a magnifier over product photos. Here are a few sets people have drawn and shared freely. If you make your own, protect the basics.",
@@ -362,7 +362,7 @@ export const INTROS = {
         ],
       },
       {
-        chapter: "Directing an AI on cursors",
+        chapter: "Directing an AI",
         lead: [
           "Left alone, AI will happily put cursor: pointer on everything, or forget cursors entirely, and animate your demo cursor in straight lines at one constant speed. So tell it the rules.",
         ],
