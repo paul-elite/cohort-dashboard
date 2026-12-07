@@ -166,7 +166,7 @@ export default function CursorPath({ kind }) {
         const down = c.press && t >= c.press && t < c.press + 110;
         return (
           <g key={i} transform={`translate(${x} ${y}) rotate(${lean(c, t).toFixed(2)}) scale(${down ? 0.86 : 1})`} opacity={c.ghost ? 0.4 : 1}>
-            <path d={ARROW} fill="#111" stroke="#fff" strokeWidth="1.4" strokeLinejoin="round" />
+            <path className="cp-arrow" d={ARROW} fill="#111" stroke="#fff" strokeWidth="1.4" strokeLinejoin="round" />
           </g>
         );
       })}

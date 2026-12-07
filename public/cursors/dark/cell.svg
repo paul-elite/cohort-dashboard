@@ -1,0 +1,8 @@
+<svg width="256" height="256" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<filter id="r" x="0" y="0" width="256" height="256" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="4.5"/><feColorMatrix type="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 30 -15"/></filter>
+<mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="256" height="256"><path d="M142.08 223.54H150.58V215.04V150.58H215.04H223.54V142.08V113.92V105.42H215.04H150.58V40.96V32.46H142.08H113.92H105.42V40.96V105.42H40.96H32.46V113.92V142.08V150.58H40.96H105.42V215.04V223.54H113.92H142.08Z" fill="#fff" stroke="#000" stroke-width="17"/></mask>
+</defs>
+<g filter="url(#r)"><path d="M142.08 223.54H150.58V215.04V150.58H215.04H223.54V142.08V113.92V105.42H215.04H150.58V40.96V32.46H142.08H113.92H105.42V40.96V105.42H40.96H32.46V113.92V142.08V150.58H40.96H105.42V215.04V223.54H113.92H142.08Z" fill="#1C1B19" stroke="#1C1B19" stroke-width="17"/></g>
+<g filter="url(#r)"><rect width="256" height="256" fill="#EEEBE4" mask="url(#m)"/></g>
+</svg>

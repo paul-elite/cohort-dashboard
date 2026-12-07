@@ -1020,3 +1020,32 @@ html[data-tone="neutral"] .cg-tile[aria-pressed="true"] { background: #FEFCF5; b
 .bk-refs ul { list-style: none; margin: 0; padding: 0; }
 .bk-refs li { margin: 0 0 .4em; color: var(--muted, #6f6b62); }
 .bk-refs a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+
+/* ---- cursors in dark mode (the user, 2026-12-07: "curate the cursor page and its icons for dark mode") ----
+   Each cursor picture comes in two colourings: charcoal with a white edge on light pages, and a light body with a
+   near-black edge on dark pages (public/cursors/dark); the coloured badges keep their colours in both. */
+.cur-img { display: inline-grid; flex: none; line-height: 0; vertical-align: middle; }
+.cur-img > img { grid-area: 1 / 1; display: block; }
+.cur-img > .cur-d { display: none; }
+html[data-tone="neutral"] .cur-img > .cur-l { display: none; }
+html[data-tone="neutral"] .cur-img > .cur-d { display: block; filter: drop-shadow(0 .5px 1px rgba(0,0,0,.5)) !important; }
+html[data-tone="neutral"] .cur-wheel-ring { fill: #1C1B19; }
+/* the grid: names readable, a quiet lift on hover and for the chosen one, no light blocks */
+html[data-tone="neutral"] .cg-name { color: #EDEAE2; opacity: .55; }
+html[data-tone="neutral"] .cg-tile[aria-pressed="true"] { color: #EDEAE2; }
+html[data-tone="neutral"] .cg-tile[aria-pressed="true"] .cg-name { opacity: .9; }
+html[data-tone="neutral"] .cg-tile, html[data-tone="neutral"] .cg-tile:hover, html[data-tone="neutral"] .cg-tile[aria-pressed="true"] { box-shadow: none; }
+html[data-tone="neutral"] .cg-tile:hover { background: rgba(255, 255, 255, .05); }
+html[data-tone="neutral"] .cg-tile[aria-pressed="true"] { background: rgba(255, 255, 255, .09); }
+/* the cards that show a cursor: a dark panel now that the cursors are drawn for a dark screen */
+html[data-tone="neutral"] .ar-article .bk-art:has(.bk-cur) { background: rgba(255, 255, 255, .06) !important; }
+html[data-tone="neutral"] .bk-cur small { color: #EDEAE2; }
+/* the moving demos: a light cursor with a dark edge, and blues lifted so they read on the dark ground */
+html[data-tone="neutral"] .cp .cp-arrow { fill: #F2EFE8; stroke: #141311; }
+html[data-tone="neutral"] .cp [stroke="#255AF6"] { stroke: #8FA9FF; }
+html[data-tone="neutral"] .cp circle[fill="#255AF6"], html[data-tone="neutral"] .cp path[fill="#255AF6"] { fill: #8FA9FF; }
+html[data-tone="neutral"] .cp .cp-blue { fill: #8FA9FF; }
+html[data-tone="neutral"] .cp .cp-green { fill: #5FD068; }
+html[data-tone="neutral"] .cp .cp-red { fill: #FF7B70; }
+html[data-tone="neutral"] .cp [stroke="#17891B"] { stroke: #5FD068; }
+html[data-tone="neutral"] .cp [stroke="#D92D20"] { stroke: #FF7B70; }
