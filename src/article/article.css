@@ -978,3 +978,18 @@ html[data-tone="neutral"] .cg-tile[aria-pressed="true"] { background: #FEFCF5; b
 .cg-tile:hover .cur-spin, .cg-big:hover .cur-spin, .bk-art:hover .cur-spin, .cg-tile:focus-visible .cur-spin { animation: cur-spin 900ms linear infinite; }
 @keyframes cur-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .cur-spin { animation: none !important; } }
+/* the skill prompt reads like the opening quote (user, 2026-12-07): the same panel, pink stroke and serif at body size;
+   the line wraps like a quote, with the copy button at its edge */
+.bk-skill { padding: 18px 22px; border-left: 3px solid #FF4D8C; border-radius: 0 10px 10px 0; background: var(--card); }
+.bk-skill-cmd { align-items: flex-start; gap: 14px; padding: 0; border-radius: 0; background: none; }
+.bk-skill-cmd code { overflow: visible; white-space: normal; overflow-wrap: anywhere; font: inherit; font-family: 'Hedvig Letters Serif', Georgia, 'Times New Roman', serif; font-size-adjust: ex-height 0.52; color: var(--dark); }
+.bk-skill-cmd button { background: var(--a, #fefcf5); }
+.bk-skill-cmd button:hover { background: color-mix(in srgb, var(--a, #fefcf5), var(--dark) 8%); }
+.ar-article .bk-skill p.bk-skill-foot { margin: 12px 0 0; }
+/* the cursor's description sits outside the text column, offset to its right (user, 2026-12-07); the grid takes the
+   column's full width. Without room beside the column, it stacks under the grid. */
+.cg { position: relative; display: block; }
+.ar-article ul.cg-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.cg-pane { position: absolute; left: calc(100% + 28px); top: 0; width: 250px; align-self: auto; }
+@media (max-width: 1279px) { .cg-pane { position: static; width: auto; margin-top: 14px; } .ar-article ul.cg-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .ar-article ul.cg-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
