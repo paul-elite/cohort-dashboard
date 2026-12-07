@@ -128,6 +128,8 @@ export const INTROS = {
   cursors: {
     // the book as an agent skill (the user, 2026-12-06: "let this cursor also be a skill that can be accessed from the
     // page"): public/skills/better-cursors/SKILL.md, and the same folder zipped
+    // a call to the cohort at the end, styled like the homepage's letter-for-your-boss card (the user, 2026-12-07)
+    cta: { title: 'Want more of this?', text: 'Design Tales 3.0 is a two-week cohort, 9 to 20 December, on building better software with AI: prompting, design systems, shipping, AI literacy, motion, and designing better with AI. Details like cursors are exactly the kind of thing we sweat.', button: 'Join the cohort', href: '/join' },
     // the same sequence without and with the skill, under the install line (the user, 2026-12-07)
     beforeAfter: [
       { kind: 'before', title: 'Without the skill.', note: 'Straight lines at one speed, the arrow never changes, every click lands on an edge the moment it arrives, and nothing answers.' },

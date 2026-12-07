@@ -204,6 +204,14 @@ export default function TypePage({ slug = 'typography' }) {
               )}
             </section>
           ))}
+          {/* the cohort, in the letter-for-your-boss card's styling (the user, 2026-12-07) */}
+          {intro?.cta && (
+            <section className="dt-boss" aria-labelledby="tp-cta">
+              <h2 id="tp-cta">{intro.cta.title}</h2>
+              <p>{intro.cta.text}</p>
+              <a href={intro.cta.href} className="dt-btn white"><Roll>{intro.cta.button}</Roll></a>
+            </section>
+          )}
         </article>
       </div>
     </main>
