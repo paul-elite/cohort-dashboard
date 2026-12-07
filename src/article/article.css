@@ -1288,3 +1288,7 @@ html[data-tone="neutral"] .tk-prop { color: #6CB8FF; }
 html[data-tone="neutral"] .tk-num { color: #FF8A5C; }
 html[data-tone="neutral"] .tk-fn, html[data-tone="neutral"] .tk-kw { color: #5FD08A; }
 html[data-tone="neutral"] .tk-col { color: #FF7AA8; }
+/* the page nav lighter, both states (the user, 2026-12-07) */
+.pn a { color: color-mix(in srgb, var(--dark) 38%, transparent); }
+.pn a[aria-current] { color: color-mix(in srgb, var(--dark) 72%, transparent); }
+.pn a:hover { color: color-mix(in srgb, var(--dark) 80%, transparent); }
