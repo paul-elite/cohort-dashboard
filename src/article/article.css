@@ -1169,3 +1169,11 @@ html[data-tone="neutral"] .ar-article .ba-tab[aria-selected="true"] { background
 .ar-article .ba-fig { margin: 0; padding-top: clamp(24px, 5vw, 44px); }
 .ar-article .ba-cap { margin: 10px 0 0; text-align: left; font-size: 14px; line-height: 1.5; color: color-mix(in srgb, var(--dark) 72%, transparent); }
 @media (prefers-reduced-motion: reduce) { .ar-article .ba-tab { transition: none; } }
+
+/* Phinger's pointing hand for the Human cursor (2026-12-07): 58px, its fingertip (12.5, 4.5 of 32) where the old hand's was */
+.sf-human img.hand { display: block; width: 58px; height: 58px; margin: -8.6px 0 0 -14.2px; transform-origin: 22.7px 8.2px; transition: transform 130ms ease-out; }
+.sf-cur.down img.hand { transform: scale(.9); }
+.sf-human img.hand + span { margin: 44px 0 0 -12px; }
+/* Phinger's hand fills less of its square than the old drawing: drawn larger so it matches (fingertip at 32.8, 11.8 of 84) */
+.sf-human img.hand { width: 84px; height: 84px; margin: -12.2px 0 0 -24.3px; transform-origin: 32.8px 11.8px; }
+.sf-human img.hand + span { margin: 58px 0 0 -30px; }

@@ -25,7 +25,8 @@ const ART = 20;
 // 1.15x because it marks a line of text; every scale pivots on the hotspot
 const SIZE = (k) => (k === 'text' ? 1.15 : 1.5);
 const FILE = (k) => (k === 'arrow' ? 'default' : k);
-const HOT = { arrow: [4.4, 2.0], pointer: [8.8, 1.2], grab: [10, 10], grabbing: [10, 10], text: [10, 10], crosshair: [10, 10], 'not-allowed': [10, 10], 'col-resize': [10, 10] };
+// the hands are Phinger's (light, 32px box; the user, 2026-12-07); hotspots from its own markers, scaled to ART
+const HOT = { arrow: [4.4, 2.0], pointer: [7.8, 2.8], grab: [10.3, 12.2], grabbing: [10.3, 12.2], text: [10, 10], crosshair: [10, 10], 'not-allowed': [10, 10], 'col-resize': [10, 10] };
 // which cursor a scripted cursor shows at time t: a name, 'hover' (the arrow, turning into the hand over the
 // scene's button, as a browser does), or 'drag' (an open hand at rest, closed while it carries something)
 const kindAt = (c, t, scene, [x, y]) => {
@@ -407,7 +408,7 @@ function SiteButton({ x, y, w, h, label, look, gid }) {
 // a faint pose of the arrow, for the orientation scenes
 const Ghost = ({ x, y, a }) => (
   <g transform={`translate(${x} ${y}) rotate(${a}) scale(${SIZE('arrow')})`} opacity=".22">
-    <image href="/cursors/default.svg?v=6" width={ART} height={ART} transform={`translate(${-HOT.arrow[0]} ${-HOT.arrow[1]})`} />
+    <image href="/cursors/default.svg?v=7" width={ART} height={ART} transform={`translate(${-HOT.arrow[0]} ${-HOT.arrow[1]})`} />
   </g>
 );
 // the press, as Stageshow does it: down to 90% in 80ms, a beat, then let go softly over about a quarter second
@@ -433,8 +434,8 @@ function Glyph({ k, scale, opacity }) {
   return (
     <g transform={`scale(${scale})`} opacity={opacity}>
       <g className="cur-img" transform={`translate(${-hot[0]} ${-hot[1]})`}>
-        <image className="cur-l" href={`/cursors/${FILE(k)}.svg?v=6`} width={ART} height={ART} />
-        <image className="cur-d" href={`/cursors/dark/${FILE(k)}.svg?v=6`} width={ART} height={ART} />
+        <image className="cur-l" href={`/cursors/${FILE(k)}.svg?v=7`} width={ART} height={ART} />
+        <image className="cur-d" href={`/cursors/dark/${FILE(k)}.svg?v=7`} width={ART} height={ART} />
       </g>
     </g>
   );

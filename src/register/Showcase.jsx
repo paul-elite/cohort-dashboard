@@ -249,7 +249,7 @@ export default function Showcase() {
       </div>
 
       <span className="sw-hand" ref={hand} data-shown={shown || undefined} data-pressed={pressed || undefined} data-kind={kind}>
-        <svg viewBox="0 0 24 24" className="sw-hand-hand"><path d="M8.6 13.2V4.4a1.8 1.8 0 0 1 3.6 0v6.1h.3V9.8a1.75 1.75 0 0 1 3.5 0v1.1h.3v-.5a1.75 1.75 0 0 1 3.5 0v1.3a1.65 1.65 0 0 1 2.4 1.5v3.1c0 3.7-3 6.7-6.7 6.7h-1.4a6.6 6.6 0 0 1-5.6-3.1l-2.8-4.3a1.8 1.8 0 0 1 2.9-2.1z" fill="#fff" stroke="#111" strokeWidth="1.3" strokeLinejoin="round" /></svg>
+        <img className="sw-hand-hand" src="/cursors/pointer.svg?v=7" alt="" draggable={false} />
         <svg viewBox="0 0 24 24" className="sw-hand-cross"><path d="M12 3v18M3 12h18" stroke="#fff" strokeWidth="3.4" strokeLinecap="round" /><path d="M12 3v18M3 12h18" stroke="#111" strokeWidth="1.4" strokeLinecap="round" /></svg>
       </span>
     </div>

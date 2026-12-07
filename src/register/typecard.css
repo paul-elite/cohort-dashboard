@@ -297,3 +297,7 @@
   height: 268px;
   margin-top: auto;
 }
+
+/* Phinger's open and closed hands (the user, 2026-12-07): the palm's hotspot (16.5, 19.5 of 32) sits on the element's origin */
+.tc-hand img { position: absolute; display: none; width: 28px; height: 28px; left: -14.4px; top: -17.1px; }
+.tc-hand[data-kind="palm"] img.tc-palm, .tc-hand[data-kind="grab"] img.tc-grab { display: block; }

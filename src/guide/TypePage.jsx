@@ -52,7 +52,7 @@ function BeforeAfter({ items }) {
       </div>
       <figure className="bk-fig ba-fig" role="tabpanel" id="ba-panel" aria-labelledby={`ba-tab-${on}`}>
         <CursorPath key={cur.kind} kind={cur.kind} />
-        <figcaption className="ba-cap">{cur.note}</figcaption>
+        {cur.note && <figcaption className="ba-cap">{cur.note}</figcaption>}
       </figure>
     </section>
   );
@@ -64,7 +64,7 @@ function rich(text) {
   if (typeof text !== 'string' || !text.includes('{cur:')) return text;
   return text.split(/(\{cur:[a-z-]+\})/).map((part, i) => {
     const m = part.match(/^\{cur:([a-z-]+)\}$/);
-    return m ? <img key={i} className="ic-cur" src={`/cursors/${m[1]}.svg?v=6`} alt="" aria-hidden="true" draggable={false} /> : part;
+    return m ? <img key={i} className="ic-cur" src={`/cursors/${m[1]}.svg?v=7`} alt="" aria-hidden="true" draggable={false} /> : part;
   });
 }
 

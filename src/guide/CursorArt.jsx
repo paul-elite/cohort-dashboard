@@ -14,8 +14,8 @@ const SOFT = { filter: 'drop-shadow(0 .5px 1px rgba(0,0,0,.12))' };   // lighter
 // both colourings are in the page; the stylesheet shows the dark one in dark mode (article.css, "cursors in dark mode")
 const File = ({ name, size = 28 }) => (
   <span className="cur-img" style={{ width: size, height: size }}>
-    <img className="cur-l" src={`/cursors/${name}.svg?v=6`} width={size} height={size} alt="" draggable={false} style={SOFT} />
-    <img className="cur-d" src={`/cursors/dark/${name}.svg?v=6`} width={size} height={size} alt="" draggable={false} style={SOFT} />
+    <img className="cur-l" src={`/cursors/${name}.svg?v=7`} width={size} height={size} alt="" draggable={false} style={SOFT} />
+    <img className="cur-d" src={`/cursors/dark/${name}.svg?v=7`} width={size} height={size} alt="" draggable={false} style={SOFT} />
   </span>
 );
 

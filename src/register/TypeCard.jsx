@@ -463,8 +463,8 @@ export default function TypeCard() {
       <b className="tc-read" ref={readEl} />
       <span className="tc-hand" ref={handEl} data-kind="arrow">
         <svg className="tc-arrow" viewBox="-2 -2 20 20" width="22" height="22"><path d={ARROW} /></svg>
-        <svg className="tc-palm" viewBox="-12 -10 24 24" width="26" height="26"><path d={PALM} /></svg>
-        <svg className="tc-grab" viewBox="-12 -10 24 24" width="26" height="26"><path d={GRAB} /><path className="tc-k" d="M-2.1 0v2.4M1.4-.1v2.4M4.9.7v2.2" /></svg>
+        <img className="tc-palm" src="/cursors/grab.svg?v=7" width="28" height="28" alt="" draggable={false} />
+        <img className="tc-grab" src="/cursors/grabbing.svg?v=7" width="28" height="28" alt="" draggable={false} />
       </span>
     </div>
   );

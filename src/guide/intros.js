@@ -132,7 +132,7 @@ export const INTROS = {
     cta: { title: 'Want more of this?', text: 'Design Tales 3.0 is a two-week cohort, 9 to 20 December, on building better software with AI: prompting, design systems, shipping, AI literacy, motion, and designing better with AI. Details like cursors are exactly the kind of thing we sweat.', button: 'Join the cohort', href: '/join' },
     // the same sequence without and with the skill, under the install line (the user, 2026-12-07)
     beforeAfter: [
-      { kind: 'before', tab: 'Without the skill', note: 'Straight lines at one speed, the arrow never changes, and every click lands on an edge the moment it arrives.' },
+      { kind: 'before', tab: 'Without the skill', note: '' },
       { kind: 'after', tab: 'With the skill', note: 'Curved, eased moves, the text beam over the field and the hand over the button, a settle before each click, and a press in the middle.' },
     ],
     skill: { name: 'better-cursors', md: '/skills/better-cursors/SKILL.md', zip: '/skills/better-cursors.zip' },

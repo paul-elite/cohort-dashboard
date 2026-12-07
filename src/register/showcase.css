@@ -650,3 +650,9 @@ html.lp-doc[data-tone="neutral"] .sw {
 
 /* on the dark sheet the chosen tab wears the brighter orange, as links do: the deep one was 3.5:1 there */
 html.lp-doc[data-tone="neutral"] .sw-tabs > span[data-on] { color: #7ea6ff; }
+
+/* Phinger's pointing hand (the user, 2026-12-07): its fingertip (12.5, 4.5 of 32) is the point that is placed */
+img.sw-hand-hand { position: absolute; width: 30px; height: 30px; left: -11.7px; top: -4.2px; transform-origin: 39% 14%; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.3)); transition: transform 140ms ease-out, opacity 140ms ease; }
+.sw-hand[data-kind="cross"] img.sw-hand-hand { opacity: 0; }
+.sw-hand[data-pressed] img.sw-hand-hand { transform: scale(0.9); }
+@media (max-width: 860px) { img.sw-hand-hand { width: 26px; height: 26px; left: -10.2px; top: -3.7px; } }
