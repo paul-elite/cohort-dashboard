@@ -32,6 +32,39 @@ function SkillCard({ skill }) {
   );
 }
 
+// small cursors inside sentences (2026-12-07, the user: "small versions of the cursor being spoken about infused in
+// between the text"): {cur:name} in the copy becomes the cursor's own picture, sized to the text
+function rich(text) {
+  if (typeof text !== 'string' || !text.includes('{cur:')) return text;
+  return text.split(/(\{cur:[a-z-]+\})/).map((part, i) => {
+    const m = part.match(/^\{cur:([a-z-]+)\}$/);
+    return m ? <img key={i} className="ic-cur" src={`/cursors/${m[1]}.svg?v=6`} alt="" aria-hidden="true" draggable={false} /> : part;
+  });
+}
+
+// Custom cursors made by other people (2026-12-07, the user: "try to get some custom cursors from the internet as
+// examples"): openly licensed sets, credited, in public/cursors/custom. A set with known hotspots shows them as pink
+// dots. They are pictures, not buttons, so the page keeps the arrow over them.
+function CursorGallery({ sets }) {
+  return (
+    <figure className="bk-fig cgal">
+      {sets.map((s) => (
+        <div key={s.name} className="cgal-row">
+          <div className="cgal-cur">
+            {s.files.map((f) => (
+              <span key={f.file} className="cgal-tile">
+                <img src={`/cursors/custom/${f.file}`} width="48" height="48" alt={`${s.name}: ${f.label}`} draggable={false} />
+                {f.hot && <i className="cgal-hot" style={{ left: `${(f.hot[0] / 32) * 100}%`, top: `${(f.hot[1] / 32) * 100}%` }} />}
+              </span>
+            ))}
+          </div>
+          <figcaption className="cgal-cap"><a href={s.url} target="_blank" rel="noopener noreferrer">{s.name}</a> by {s.by} · {s.licence}{s.hotNote && <span className="cgal-note"> · {s.hotNote}</span>}</figcaption>
+        </div>
+      ))}
+    </figure>
+  );
+}
+
 // The cursor states as a grid (the user, 2026-12-07: "let the cursors be in a grid, and then you can click on one to
 // get its context on the pane by the side"). Every cursor is a tile; the one picked shows its picture large, its CSS
 // value, what it says and when to use it in a pane beside the grid (below it on phones). Hovering a tile wears the
@@ -45,7 +78,7 @@ function CursorGrid({ kinds }) {
       <ul className="cg-grid">
         {tiles.map(({ c }) => (
           <li key={c}>
-            <button type="button" className="cg-tile" aria-pressed={c === pick} aria-label={c} onClick={() => setPick(c)} style={{ cursor: c }} title={`cursor: ${c}`}>
+            <button type="button" className="cg-tile" aria-pressed={c === pick} aria-label={c} onClick={() => setPick(c)} title={`cursor: ${c}`}>
               <span className="cg-art"><CursorArt name={c} /></span>
             </button>
           </li>
@@ -56,8 +89,8 @@ function CursorGrid({ kinds }) {
       <aside className="cg-pane" aria-live="polite">
         {/* (2026-12-07, the user: no names on the grid; the cursor's name is the pane's title) */}
         <h3 className="bk-name">{cur.c}</h3>
-        <p className="bk-desc">{cur.k.note}</p>
-        <p className="bk-use"><strong>{cur.k.label || 'When:'}</strong> {cur.k.use}</p>
+        <p className="bk-desc">{rich(cur.k.note)}</p>
+        <p className="bk-use"><strong>{cur.k.label || 'When:'}</strong> {rich(cur.k.use)}</p>
         {/* (2026-12-07, the user: "cursor: grabbing should be specified as css under") */}
         {/* inline, the way interfaces.dev's cheat sheet sets CSS in a sentence (the user, 2026-12-07) */}
         <p className="cg-css-line">In CSS: <code className="ic">{`cursor: ${cur.c};`}</code></p>
@@ -97,38 +130,40 @@ export default function TypePage({ slug = 'typography' }) {
           {intro && (intro.sections || [intro]).map((sec, n) => (
             <section key={sec.chapter} className="bk" aria-labelledby={`bk-${n}`}>
               <h2 id={`bk-${n}`} className="bk-h">{sec.chapter}</h2>
-              {(sec.lead || []).map((p) => (typeof p === 'string' ? <p key={p.slice(0, 32)}>{p}</p> : <figure key={p.fig} className="bk-fig bk-fig-lead"><CursorPath kind={p.fig} /></figure>))}
+              {(sec.lead || []).map((p) => (typeof p === 'string' ? <p key={p.slice(0, 32)}>{rich(p)}</p> : <figure key={p.fig} className="bk-fig bk-fig-lead"><CursorPath kind={p.fig} /></figure>))}
               {sec.kinds && sec.grid && <CursorGrid kinds={sec.kinds} />}
+              {sec.gallery && <CursorGallery sets={sec.gallery} />}
               {/* (2026-12-07, the user: "make the examples have more surface area, extract those text and make them
                   regular text") a section with moving examples reads as prose: each step is a large example on its
                   own, then its title, note and takeaway as ordinary article text */}
-              {sec.kinds && !sec.grid && sec.kinds.some((k) => k.path) && (
+              {sec.kinds && !sec.grid && (sec.prose || sec.kinds.some((k) => k.path)) && (
                 <div className="bk-flow">
                   {sec.kinds.map((k) => (
                     <div key={k.name} className="bk-step">
                       {(k.path || k.cursor) && (
-                        <figure className={'bk-fig' + (k.path ? '' : ' bk-fig-art')} style={k.cursor ? { cursor: k.cursor } : undefined}>
+                        <figure className={'bk-fig' + (k.path ? '' : ' bk-fig-art')}>
                           {k.path ? <CursorPath kind={k.path} /> : <span className="bk-fig-cur">{(k.cursors || [k.cursor]).map((c) => <CursorArt key={c} name={c} />)}</span>}
                         </figure>
                       )}
                       <h3 className="bk-step-h">{k.name}</h3>
-                      <p>{k.note}</p>
-                      <p>{k.label !== '' && <><strong className="bk-step-l">{k.label || 'Use it for:'}</strong> </>}{k.use}</p>
+                      <p>{rich(k.note)}{k.code && <> <code className="ic">{k.code}</code></>}</p>
+                      {k.css && <pre className="bk-pre"><code>{k.css}</code></pre>}
+                      <p>{k.label !== '' && <><strong className="bk-step-l">{k.label || 'Use it for:'}</strong> </>}{rich(k.use)}</p>
                     </div>
                   ))}
                 </div>
               )}
-              {sec.kinds && !sec.grid && !sec.kinds.some((k) => k.path) && (
+              {sec.kinds && !sec.grid && !sec.prose && !sec.kinds.some((k) => k.path) && (
                 <ul className="bk-kinds">
                   {sec.kinds.map((k) => {
                     const wide = k.swatches || k.code || k.sample || k.path || (k.cursors && k.cursors.length > 2);
                     const bare = !wide && !k.font && !k.icon && !k.cursor;   // a card with words only
                     return (
                       <li key={k.name} className={'bk-kind' + (wide ? ' bk-wide' : '') + (bare ? ' bk-bare' : '')}>
-                        {!bare && <span className="bk-art" aria-hidden={k.cursor ? undefined : 'true'} style={k.cursor ? { cursor: k.cursor } : undefined} title={k.cursor ? `cursor: ${k.cursor}` : undefined}>
+                        {!bare && <span className="bk-art" aria-hidden={k.cursor ? undefined : 'true'} title={k.cursor ? `cursor: ${k.cursor}` : undefined}>
                           {k.path && <CursorPath kind={k.path} />}
                           {k.cursor && (k.cursors && k.cursors.length > 2
-                            ? <span className="bk-cur-row">{k.cursors.map((c) => <span key={c} className="bk-cur" style={{ cursor: c }} title={`cursor: ${c}`}><span className="bk-cur-art"><CursorArt name={c} /></span><small>{c}</small></span>)}</span>
+                            ? <span className="bk-cur-row">{k.cursors.map((c) => <span key={c} className="bk-cur" title={`cursor: ${c}`}><span className="bk-cur-art"><CursorArt name={c} /></span><small>{c}</small></span>)}</span>
                             : <span className="bk-cur"><span className="bk-cur-art">{(k.cursors || [k.cursor]).map((c) => <CursorArt key={c} name={c} />)}</span><small>{k.cursor}</small></span>)}
                           {k.font && <span style={{ fontFamily: k.font, fontWeight: k.weight || 400, letterSpacing: k.spacing || 0 }}>{k.sample}</span>}
                           {k.icon && <HugeiconsIcon icon={ICONS[k.icon][0]} size={30} color={ICONS[k.icon][1]} strokeWidth={1.6} />}
@@ -138,15 +173,15 @@ export default function TypePage({ slug = 'typography' }) {
                         </span>}
                         <div>
                           <h3 className="bk-name">{k.name}</h3>
-                          <p className="bk-desc">{k.note}</p>
-                          <p className="bk-use">{k.label !== '' && <><strong>{k.label || 'Use it for:'}</strong> </>}{k.use}</p>
+                          <p className="bk-desc">{rich(k.note)}</p>
+                          <p className="bk-use">{k.label !== '' && <><strong>{k.label || 'Use it for:'}</strong> </>}{rich(k.use)}</p>
                         </div>
                       </li>
                     );
                   })}
                 </ul>
               )}
-              {sec.close && <p className="bk-end">{sec.close}</p>}
+              {sec.close && <p className="bk-end">{rich(sec.close)}</p>}
               {sec.refs && (
                 <div className="bk-refs">
                   <p className="bk-refs-label">Reference</p>

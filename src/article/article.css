@@ -1078,8 +1078,8 @@ html[data-tone="neutral"] .cp [stroke="#D92D20"] { stroke: #FF7B70; }
 
 /* Copied: green with a check (2026-12-07) */
 .bk-skill-cmd button { display: inline-flex; align-items: center; gap: 5px; }
-.bk-skill-cmd button.is-copied, .bk-skill-cmd button.is-copied:hover { background: #17891B; color: #fff; }
-html[data-tone="neutral"] .bk-skill-cmd button.is-copied { background: #2E9B3A; color: #fff; }
+.bk-skill-cmd button.is-copied, .bk-skill-cmd button.is-copied:hover { background: #27C840; color: #fff; }   /* the macOS green dot from the OG image (the user, 2026-12-07) */
+html[data-tone="neutral"] .bk-skill-cmd button.is-copied { background: #27C840; color: #fff; }
 
 /* the pane's CSS, under the text (2026-12-07) */
 .ar-article .cg-pane .cg-css-label { margin: 1.1em 0 .4em; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; opacity: .55; }
@@ -1115,3 +1115,28 @@ html[data-tone="neutral"] .cg-tile[aria-pressed="true"] { background: rgba(255, 
 html[data-tone="neutral"] .cg-tile[aria-pressed="true"] { background: rgba(255, 255, 255, .045); }
 .ar-article .bk-fig-lead { margin-top: 1.6em; margin-bottom: 1.8em; }
 .ar-article .bk-fig-lead + .bk-fig-lead { margin-top: -0.8em; }
+
+/* clickable tiles show the hand, the gaps between them the arrow (the user, 2026-12-07) */
+.cg-tile { cursor: pointer; }
+.ar-article ul.cg-grid, .ar-article ul.cg-grid > li { cursor: default; }
+.ar-article ul.cg-grid .cg-tile { cursor: pointer; }
+
+/* custom cursors from other people (2026-12-07) */
+.ar-article .cgal { display: grid; gap: 22px; padding: 28px clamp(16px, 4vw, 36px); }
+.cgal-row { display: grid; gap: 8px; }
+.cgal-cur { display: flex; flex-wrap: wrap; gap: clamp(14px, 4vw, 36px); align-items: center; }
+.cgal-tile { position: relative; width: 48px; height: 48px; }
+.cgal-tile img { display: block; width: 48px; height: 48px; }
+.cgal-hot { position: absolute; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; background: #FF4D8C; box-shadow: 0 0 0 1.5px #fff; }
+.ar-article .cgal-cap { margin: 0; font-size: 13px; color: color-mix(in srgb, var(--dark) 70%, transparent); }
+.ar-article .cgal-cap a { color: var(--dark); }
+
+/* the skill's Copy button: a very soft shadow, 0.5px spread (the user, 2026-12-07) */
+.bk-skill-cmd button { box-shadow: 0 1px 2px 0.5px rgba(0, 0, 0, .06); }
+
+/* small cursors inside sentences (2026-12-07) */
+.ar-article img.ic-cur { display: inline-block; width: 1.25em; height: 1.25em; margin: 0 .08em; vertical-align: -.28em; filter: drop-shadow(0 .5px 1px rgba(0,0,0,.12)); }
+.ar-article .cgal-cap { text-align: left; }
+/* a CSS example as a block (2026-12-07) */
+.ar-article pre.bk-pre { margin: 0 0 1.1em; padding: 16px 18px; border: 1px solid color-mix(in srgb, var(--dark) 10%, transparent); border-radius: 12px; background: color-mix(in srgb, var(--dark) 3%, transparent); overflow-x: auto; }
+.ar-article pre.bk-pre code { font: 13px/1.65 'Spline Sans Mono', ui-monospace, monospace; color: var(--dark); background: none; padding: 0; white-space: pre; }
