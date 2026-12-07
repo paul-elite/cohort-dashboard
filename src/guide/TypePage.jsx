@@ -164,6 +164,25 @@ function highlightCss(code) {
   });
 }
 
+// the whole skill, as interfaces.dev shows a skill's file (the user, 2026-12-07): a header with the path, the start of
+// the file fading out, and View file
+function SkillFile({ skill }) {
+  const [text, setText] = React.useState('');
+  useEffect(() => { fetch(skill.md).then((r) => (r.ok ? r.text() : '')).then(setText).catch(() => {}); }, [skill.md]);
+  if (!text) return null;
+  const head = text.split('\n').slice(0, 16).join('\n');
+  return (
+    <section className="sf-file" aria-label="The skill's file">
+      <p>If you would like to see the whole skill, here is the full file.</p>
+      <div className="sf-card">
+        <div className="sf-bar"><svg viewBox="0 0 20 16" width="18" height="15" aria-hidden="true"><rect x=".75" y=".75" width="18.5" height="14.5" rx="3" fill="none" stroke="currentColor" strokeWidth="1.3" /><path d="M4 11V5l2.5 3L9 5v6M13.5 5v6m-2-2 2 2 2-2" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" /></svg><code>skills/{skill.name}/SKILL.md</code></div>
+        <pre className="sf-text"><code>{head}</code></pre>
+        <a className="sf-view" href={skill.md} target="_blank" rel="noopener noreferrer">View file <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+  );
+}
+
 // long code folds (the user, 2026-12-07: "the code should not be more than a given number of lines else control it with a
 // progressive blur and a show more button"): past MAX_LINES the block is cut at that height under a blur that thickens
 // towards the edge, with Show more; open, it runs to full height and the button reads Show less
@@ -179,7 +198,6 @@ function Fold({ lines, lineHeight, pad, children }) {
   return (
     <div className={'fold' + (open ? ' open' : '')}>
       <div className="fold-body" ref={inner} style={{ maxHeight: open ? (full || 2000) : shut }}>{children}</div>
-      <div className="fold-veil" aria-hidden="true"><i /><i /><i /></div>
       <button type="button" className="fold-btn" aria-expanded={open} onClick={() => setOpen((v) => !v)}>{open ? 'Show less' : 'Show more'}</button>
     </div>
   );
@@ -382,6 +400,7 @@ export default function TypePage({ slug = 'typography' }) {
               )}
             </section>
           ))}
+          {intro?.skill && <SkillFile skill={intro.skill} />}
           {/* the cohort, in the letter-for-your-boss card's styling (the user, 2026-12-07) */}
           {intro?.cta && (
             <section className="dt-boss" aria-labelledby="tp-cta">

@@ -384,19 +384,21 @@ const SCENES = {
         {/* after the reference the user sent (2026-12-07): a tall rounded track, a light handle sitting inside it, the
             filled part a soft tint, the value in a small mono chip beside the label */}
         <text x={SL.x0} y={SL.y - 34} className="cp-ui cp-field-label">Volume</text>
-        <rect className="cp-chip" x={SL.x1 - 46} y={SL.y - 54} width="46" height="26" rx="7" fill="currentColor" fillOpacity=".07" />
-        <text x={SL.x1 - 23} y={SL.y - 36} textAnchor="middle" className="cp-mono cp-small">{v}%</text>
+        <rect className="cp-chip" x={SL.x1 - 46} y={SL.y - 54} width="46" height="26" rx="7" fill={held ? ACC : 'currentColor'} fillOpacity={held ? 1 : 0.07} />
+        <text x={SL.x1 - 23} y={SL.y - 36} textAnchor="middle" className="cp-mono cp-small" fill={held ? '#fff' : undefined}>{v}%</text>
         <defs>
           <pattern id="cp-sl-dots" x={SL.x0} y={SL.y - SL.h / 2} width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3.5" cy="3.5" r="1" fill="currentColor" fillOpacity=".18" /></pattern>
           <clipPath id="cp-sl-track"><rect x={SL.x0} y={SL.y - SL.h / 2} width={SL.x1 - SL.x0} height={SL.h} rx="12" /></clipPath>
         </defs>
         <g clipPath="url(#cp-sl-track)">
           <rect x={SL.x0} y={SL.y - SL.h / 2} width={SL.x1 - SL.x0} height={SL.h} fill="currentColor" fillOpacity=".08" />
-          <rect x={x} y={SL.y - SL.h / 2} width={Math.max(0, SL.x1 - x)} height={SL.h} fill="url(#cp-sl-dots)" />   {/* dots only on the empty part */}
-          <rect x={SL.x0} y={SL.y - SL.h / 2} width={Math.max(0, x - SL.x0)} height={SL.h} fill={ACC} fillOpacity=".28" />
+          <rect x={x + 19} y={SL.y - SL.h / 2} width={Math.max(0, SL.x1 - x - 19)} height={SL.h} fill="url(#cp-sl-dots)" />   {/* dots only on the empty part */}
+          {/* the filled part is the example's saturated colour and runs past the handle, so the handle sits inside it (the user) */}
+          <rect x={SL.x0} y={SL.y - SL.h / 2} width={Math.max(0, x - SL.x0 + 19)} height={SL.h} rx="12" fill={ACC} />
         </g>
-        <rect x={SL.x0 + 0.5} y={SL.y - SL.h / 2 + 0.5} width={SL.x1 - SL.x0 - 1} height={SL.h - 1} rx="11.5" fill="none" stroke="currentColor" strokeOpacity=".08" />
-        <rect className="cp-knob" x={x - 13} y={SL.y - (held ? 16.5 : 16)} width="26" height={held ? 33 : 32} rx="8" fill="#fff" filter="drop-shadow(0 1px 2px rgba(0,0,0,.2))" />
+        {/* held: the track takes an outline in the colour (the selected state) */}
+        <rect x={SL.x0 - (held ? 2 : 0) + 0.5} y={SL.y - SL.h / 2 - (held ? 2 : 0) + 0.5} width={SL.x1 - SL.x0 + (held ? 4 : 0) - 1} height={SL.h + (held ? 4 : 0) - 1} rx={held ? 13.5 : 11.5} fill="none" stroke={held ? ACC : 'currentColor'} strokeOpacity={held ? 0.55 : 0.08} strokeWidth={held ? 1.5 : 1} />
+        <rect className="cp-knob" x={x - (held ? 15 : 13)} y={SL.y - (held ? 17 : 15)} width={held ? 30 : 26} height={held ? 34 : 30} rx="8" fill="#fff" filter={held ? 'drop-shadow(0 2px 5px rgba(0,0,0,.28))' : 'drop-shadow(0 1px 2px rgba(0,0,0,.2))'} />
       </>);
     },
   },
