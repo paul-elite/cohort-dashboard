@@ -3,6 +3,7 @@ import { SUBJECT, letterParts, linkFor } from './letterText.js';
 import '../guide/guide.css';
 import './letter.css';
 import SiteTop from '../article/SiteTop.jsx';
+import { usePrice } from '../price.js';
 
 /* A letter for your boss (first made 2026-11-30, after animations.dev and aiforui). At cohort.paulelite.com/letter,
    in the handbooks' article template. Since 2026-12-04 it asks only for the reader's name and the letter comes from
@@ -15,7 +16,8 @@ export default function Letter() {
   useEffect(() => { document.title = 'A letter for your boss · Design Tales 3.0'; }, []);
 
   // the words live in letterText.js, shared with the page the employer reads (/letter/for/<name>)
-  const letter = useMemo(() => letterParts(you, { boss }).join('\n\n'), [you, boss]);
+  const fee = usePrice();
+  const letter = useMemo(() => letterParts(you, { boss, fee }).join('\n\n'), [you, boss, fee]);
   const subject = SUBJECT;
 
   // copying, with a moment of "Copied"; where the clipboard isn't available the letter is selected instead

@@ -12,6 +12,7 @@ import SystemsFigure from './SystemsFigure.jsx';
 import ShipFigure from './ShipFigure.jsx';
 import TypeFigure from './TypeFigure.jsx';
 import ThemeSwitch from './ThemeSwitch.jsx';
+import { usePrice } from '../price.js';
 
 /* The front page (the user, 2026-12-03): the "Design Tales — Building Better Software with AI" article from
    elitethedev.substack.com, in the handbooks' article template, with its six illustrations: the user's own
@@ -102,6 +103,7 @@ const FOR = [
 ];
 
 export default function Article() {
+  const price = usePrice();   // the visitor's own price: naira in Nigeria, dollars elsewhere
   // the dashboard is locked to students: its menu link shows a lock until you're signed in (2026-12-04)
   const [signedIn, setSignedIn] = useState(false);
   useEffect(() => { fetch('/api/me', { credentials: 'same-origin' }).then((r) => r.json()).then((j) => setSignedIn(!!j.data)).catch(() => {}); }, []);
@@ -189,7 +191,7 @@ export default function Article() {
               <div><dt>Dates</dt><dd>Wednesday 9 to Sunday 20 December 2026</dd></div>
               <div><dt>Sessions</dt><dd>6 in total, over two weeks</dd></div>
               <div><dt>When</dt><dd>Wednesdays are theory classes. Saturdays and Sundays we build products live in session.</dd></div>
-              <div><dt>Investment</dt><dd>$80, or ₦100,000</dd></div>
+              <div><dt>Investment</dt><dd>{price}</dd></div>
             </dl>
           </section>
           <div className="dt-cta">

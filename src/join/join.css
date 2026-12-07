@@ -19,3 +19,13 @@
 .ar-article p.jn-note { margin: 1.2em 0 0; padding: 12px 14px; border-radius: 10px; background: var(--card); font-size: 14.5px; }
 html[data-tone="neutral"] .ar-article p.jn-err { color: #FF8A80; }
 @media (prefers-reduced-motion: reduce) { .jn-row .dt-btn, .jn-row input { transition: none; } }
+/* Continue to payment (the user, 2026-12-07: "styled similarly to the primary button on animations.dev"): that
+   site's buy button is a top-lit yellow gradient with a hairline of the same yellow around it, a faint inner light,
+   a 2px soft drop, dark text with a half-pixel light shadow, and it only brightens on hover. Same recipe here. */
+.jn-row .dt-btn.jn-pay { padding: 6px 18px; border-radius: 10px; background: linear-gradient(#FFDD73 0%, #FFBE25 100%); color: #000; font-weight: 575; font-size: 16px; text-shadow: 0 .5px rgba(255,255,255,.48);
+  box-shadow: inset 0 0 1px 1px rgba(255,255,255,.14), 0 0 0 1px rgba(0,0,0,.08), 0 2px 2px rgba(0,0,0,.04), 0 0 0 1px #FAC83E;
+  transition: filter 200ms ease, transform 150ms ease-out, opacity 150ms ease; }
+.jn-row .dt-btn.jn-pay * { color: #000; }
+.jn-row .dt-btn.jn-pay:hover:not(:disabled) { filter: brightness(105%); }
+.jn-row .dt-btn.jn-pay:focus-visible { outline: 2px solid #255AF6; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .jn-row .dt-btn.jn-pay { transition: none; } }

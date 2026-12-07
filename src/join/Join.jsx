@@ -73,14 +73,14 @@ export default function Join() {
           </>)}
           {(state === 'idle' || state === 'sending' || state === 'cancelled') && (<>
             <p>Six live sessions over two weeks, from Wednesday 9 to Sunday 20 December 2026. Enter the email you want your place under, then pay on the next page. That email is also how you sign in to the cohort dashboard.</p>
-            {price && <p className="jn-price"><strong>{money(price.amount, price.currency)}</strong>{price.other.map((o) => <span key={o.currency}> · or {money(o.amount, o.currency)}</span>)}</p>}
+            {price && <p className="jn-price"><strong>{money(price.amount, price.currency)}</strong></p>}
             {state === 'cancelled' && <p className="jn-note" role="status">The payment was cancelled, so nothing was charged. You can start again below.</p>}
             {closed ? <p className="jn-note" role="status">Registration is closed for this cohort.</p> : (
               <form className="jn-form" onSubmit={submit} noValidate>
                 <label htmlFor="jn-email">Email address</label>
                 <div className="jn-row">
                   <input id="jn-email" type="email" inputMode="email" autoComplete="email" required placeholder="you@example.com" value={email} onChange={(e) => { setEmail(e.target.value); if (error) setError(''); }} aria-invalid={error ? 'true' : undefined} aria-describedby={error ? 'jn-err' : undefined} />
-                  <button type="submit" className="dt-btn" disabled={state === 'sending'}><Roll>{state === 'sending' ? 'Opening…' : 'Continue to payment'}</Roll></button>
+                  <button type="submit" className="dt-btn jn-pay" disabled={state === 'sending'}><Roll>{state === 'sending' ? 'Opening…' : 'Continue to payment'}</Roll></button>
                 </div>
                 <input type="text" name="company" tabIndex={-1} autoComplete="off" value={company} onChange={(e) => setCompany(e.target.value)} className="jn-hp" aria-hidden="true" />
                 {error && <p id="jn-err" className="jn-err" role="alert">{error}</p>}

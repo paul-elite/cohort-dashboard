@@ -419,16 +419,21 @@ async function markPaid(env, reference) {
   if (pay) await env.cohort.prepare('UPDATE cohort_registrations SET paid_at = coalesce(paid_at, ?), payment_ref = ? WHERE lower(email) = ?').bind(pay.paid_at, reference, pay.email).run();
   return pay;
 }
+// One price per visitor (the user, 2026-12-07: "just charge people from outside Nigeria $80"): naira in Nigeria,
+// dollars everywhere else, by the country Cloudflare sees the request come from.
+const currencyFor = (req) => ((req.cf && req.cf.country) === 'NG' ? 'NGN' : 'USD');
 let priceCache = null;
-async function payInfo(env) {
+async function payInfo(req, env) {
   if (!env.BACHS_API_KEY || !env.BACHS_PRODUCT_ID) return json({ data: { ready: false }, error: null });
   if (!priceCache || Date.now() - priceCache.at > 600000) {
     const r = await bachs(env, `/v1/products/${encodeURIComponent(env.BACHS_PRODUCT_ID)}`);
     if (!r.ok) return json({ data: { ready: false }, error: null });
     const p = r.body.price || {};
-    priceCache = { at: Date.now(), data: { ready: true, name: r.body.name, amount: p.amount, currency: p.currency, other: (p.currency_options || []).map((o) => ({ amount: o.amount, currency: o.currency })) } };
+    priceCache = { at: Date.now(), name: r.body.name, prices: [{ amount: p.amount, currency: p.currency }, ...(p.currency_options || []).map((o) => ({ amount: o.amount, currency: o.currency }))] };
   }
-  return json({ data: priceCache.data, error: null });
+  const want = currencyFor(req);
+  const mine = priceCache.prices.find((x) => x.currency === want) || priceCache.prices[0];
+  return json({ data: { ready: true, name: priceCache.name, amount: mine.amount, currency: mine.currency, other: [] }, error: null });
 }
 async function pay(req, env, url) {
   const q = await req.json().catch(() => ({}));
@@ -439,14 +444,21 @@ async function pay(req, env, url) {
   if (!reg) return fail('Register first.', 'not_registered', 409); // the page registers the email before it asks to pay
   if (reg.paid_at) return fail('This email has already paid.', 'paid', 409);
   const reference = 'cohort-' + crypto.randomUUID();
-  const r = await bachs(env, '/v1/checkout-sessions', {
-    method: 'POST', headers: { 'idempotency-key': reference },
+  // the checkout opens in the visitor's currency (billing_currency). If Bachs can't charge that currency just now
+  // (say, no card route for dollars), the checkout is made without it and Bachs offers what it can.
+  const session = (extra, key) => bachs(env, '/v1/checkout-sessions', {
+    method: 'POST', headers: { 'idempotency-key': key },
     body: JSON.stringify({
       product_cart: [{ product_id: env.BACHS_PRODUCT_ID, quantity: 1 }],
-      reference, metadata: { email, cohort: String(reg.cohort_number ?? '') },
-      success_url: `${url.origin}/join?paid=${reference}`, cancel_url: `${url.origin}/join?pay=cancelled`,
+      reference, metadata: { email, cohort: String(reg.cohort_number ?? ''), currency: currencyFor(req) },
+      success_url: `${url.origin}/join?paid=${reference}`, cancel_url: `${url.origin}/join?pay=cancelled`, ...extra,
     }),
   });
+  let r = await session({ billing_currency: currencyFor(req) }, reference);
+  if (!r.ok && /^BILLING_CURRENCY/.test(String(r.body.error_code || ''))) {
+    console.warn('bachs: billing currency refused', currencyFor(req), r.body.error_code);
+    r = await session({}, reference + '-any');
+  }
   if (!r.ok || !r.body.checkout_url) {
     console.error('bachs checkout refused', r.status, r.body.error_code);
     // the person's place is already saved; the page tells them payment will follow by email
@@ -527,7 +539,7 @@ export default {
       }
       if (url.pathname === '/api/auth/logout' && req.method === 'POST') return await logout(req, env);
       if (url.pathname === '/api/pay' && req.method === 'POST') return await pay(req, env, url);
-      if (url.pathname === '/api/pay/info' && req.method === 'GET') return await payInfo(env);
+      if (url.pathname === '/api/pay/info' && req.method === 'GET') return await payInfo(req, env);
       if (url.pathname === '/api/pay/confirm' && req.method === 'GET') return await confirmPay(env, url);
       if (url.pathname === '/api/webhooks/bachs' && req.method === 'POST') return await bachsHook(req, env);
       return fail('Not found', 'not_found', 404);

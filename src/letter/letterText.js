@@ -15,7 +15,7 @@ export const SCOPE = [
 ];
 
 // the letter as paragraphs; `forReader` drops the registration link and sign-off line the reader's page shows as a button
-export function letterParts(name, { boss = '', forReader = false } = {}) {
+export function letterParts(name, { boss = '', forReader = false, fee = '₦100,000' } = {}) {
   const who = (name || '').trim() || '[your name]';
   const first = who.split(/\s+/)[0];
   const to = (boss || '').trim();
@@ -26,8 +26,8 @@ export function letterParts(name, { boss = '', forReader = false } = {}) {
     `Whether ${first} designs, codes or does a bit of both, they will come back able to bring AI into their everyday work, from research and prototyping through to building and shipping, with workflows the rest of the team can pick up too.`,
     'The time: six live online sessions from Wednesday 9 to Sunday 20 December 2026. Wednesdays are theory classes; on Saturdays and Sundays we build products live in session.',
     forReader
-      ? 'The fee is $80, or ₦100,000.'
-      : 'The fee is $80, or ₦100,000. Registration is here: https://cohort.paulelite.com/join.',
+      ? `The fee is ${fee}.`
+      : `The fee is ${fee}. Registration is here: https://cohort.paulelite.com/join.`,
     'The full programme is at https://cohort.paulelite.com. If you have any questions, I’m happy to answer them.',
     'Kind regards,\nPaul Elite\nDesign Tales · cohort.paulelite.com',
   ];

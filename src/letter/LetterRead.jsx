@@ -6,6 +6,7 @@ import '../guide/guide.css';
 import '../article/article.css';
 import './letter.css';
 import SiteTop from '../article/SiteTop.jsx';
+import { usePrice } from '../price.js';
 
 /* The employer's copy of "A letter for your boss" (the user, 2026-12-04): the link someone copies on /letter is made
    for their name and their boss's, /letter/for/Ada+Balogun/Tolu+Adeyemi. Their employer opens it, reads the letter from Paul about them, and at the
@@ -18,7 +19,8 @@ export default function LetterRead() {
     const m = document.createElement('meta'); m.name = 'robots'; m.content = 'noindex'; document.head.appendChild(m);
     return () => m.remove();
   }, [name]);
-  const parts = letterParts(name, { boss, forReader: true });
+  const fee = usePrice();
+  const parts = letterParts(name, { boss, forReader: true, fee });
   const body = parts.slice(0, -1), signOff = parts[parts.length - 1];
   return (
     <main className="ar dt">
@@ -30,7 +32,7 @@ export default function LetterRead() {
           <div className="lt-letter lr-letter">
             <div className="lt-body">{body.join('\n\n')}{'\n\n'}{signOff}</div>
             <div className="lr-cta">
-              <p>Cover {name ? `${first}’s` : 'their'} place for $80, or ₦100,000.</p>
+              <p>Cover {name ? `${first}’s` : 'their'} place for {fee}.</p>
               <div className="lr-actions">
                 <a href={SELAR} className="dt-btn"><Roll>{name ? `Pay for ${first}’s place` : 'Pay for the place'}</Roll></a>
                 <a href="/" className="lr-more">See the full programme</a>
