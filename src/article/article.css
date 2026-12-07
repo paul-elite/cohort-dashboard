@@ -1274,3 +1274,17 @@ html[data-tone="neutral"] .cp .cp-blue { fill: var(--acc, #FF4D8C); }
 @media (max-width: 640px) { .ar-article .ba { margin-left: -12px; margin-right: -12px; } }
 @media (max-width: 640px) { .ar-article .ba-stage { padding: 32px 22px 8px; } }
 html[data-tone="neutral"] .cp .cp-knob { fill: #E4E1DA; }
+
+/* CSS colour coding (2026-12-07): the brand colours, a shade deeper on the light page, lighter in dark mode */
+.tk-sel { color: #7A55D9; }
+.tk-prop { color: #0070D0; }
+.tk-num { color: #D9480F; }
+.tk-fn, .tk-kw { color: #14853A; }
+.tk-col { color: #E0306F; }
+.tk-com { color: color-mix(in srgb, var(--dark) 45%, transparent); font-style: normal; }
+.tk-pun { color: color-mix(in srgb, var(--dark) 72%, transparent); }
+html[data-tone="neutral"] .tk-sel { color: #B9A2FF; }
+html[data-tone="neutral"] .tk-prop { color: #6CB8FF; }
+html[data-tone="neutral"] .tk-num { color: #FF8A5C; }
+html[data-tone="neutral"] .tk-fn, html[data-tone="neutral"] .tk-kw { color: #5FD08A; }
+html[data-tone="neutral"] .tk-col { color: #FF7AA8; }

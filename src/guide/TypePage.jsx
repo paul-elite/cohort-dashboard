@@ -117,6 +117,45 @@ function BeforeAfter({ items }) {
   );
 }
 
+// CSS, colour coded (the user, 2026-12-07: "let the code blocks be color coded"): selectors, properties, numbers,
+// functions and keywords, colours and comments each get a brand colour (article.css .tk-*)
+const VALUE_RE = /(#[0-9a-fA-F]{3,8}\b)|(-?(?:\d*\.)?\d+(?:px|ms|deg|%|s|em|rem)?)|([a-z-]+)(?=\()|\b(ease-out|ease-in-out|ease-in|ease|linear|none|auto|pointer|default|text|grab|grabbing|crosshair|absolute|relative|inherit|initial)\b/g;
+function tokValue(v, key) {
+  const out = []; let last = 0, m; VALUE_RE.lastIndex = 0;
+  while ((m = VALUE_RE.exec(v))) {
+    if (m.index > last) out.push(v.slice(last, m.index));
+    const cls = m[1] ? 'tk-col' : m[2] ? 'tk-num' : m[3] ? 'tk-fn' : 'tk-kw';
+    out.push(<span key={key + '-' + m.index} className={cls}>{m[0]}</span>);
+    last = m.index + m[0].length;
+  }
+  if (last < v.length) out.push(v.slice(last));
+  return out;
+}
+function tokDecls(text, key) {
+  const out = []; const re = /([a-z-]+)(\s*:\s*)([^;{}]*)/g; let last = 0, m;
+  while ((m = re.exec(text))) {
+    if (m.index > last) out.push(<span key={key + 'p' + last} className="tk-pun">{text.slice(last, m.index)}</span>);
+    out.push(<span key={key + 'k' + m.index} className="tk-prop">{m[1]}</span>, <span key={key + 'c' + m.index} className="tk-pun">{m[2]}</span>, ...tokValue(m[3], key + 'v' + m.index));
+    last = m.index + m[0].length;
+  }
+  if (last < text.length) out.push(<span key={key + 'e'} className="tk-pun">{text.slice(last)}</span>);
+  return out;
+}
+function highlightCss(code) {
+  return code.split('\n').map((line, li) => {
+    const parts = line.split(/(\/\*.*?\*\/)/);
+    const body = parts.map((part, pi) => {
+      const key = li + '-' + pi;
+      if (/^\/\*.*\*\/$/.test(part)) return <span key={key} className="tk-com">{part}</span>;
+      const brace = part.indexOf('{');
+      if (brace >= 0) return [<span key={key + 's'} className="tk-sel">{part.slice(0, brace)}</span>, <span key={key + 'b'} className="tk-pun">{'{'}</span>, ...tokDecls(part.slice(brace + 1), key)];
+      if (/^\s*[a-z-]+\s*:/.test(part)) { const ind = part.match(/^\s*/)[0]; return [ind, ...tokDecls(part.slice(ind.length), key)]; }
+      return <span key={key} className="tk-pun">{part}</span>;
+    });
+    return <React.Fragment key={li}>{body}{li < code.split('\n').length - 1 ? '\n' : null}</React.Fragment>;
+  });
+}
+
 // small cursors inside sentences (2026-12-07, the user: "small versions of the cursor being spoken about infused in
 // between the text"): {cur:name} in the copy becomes the cursor's own picture, sized to the text
 function rich(text) {
@@ -197,7 +236,7 @@ function CursorGrid({ kinds }) {
         <p className="bk-use"><strong>{cur.k.label || 'When:'}</strong> {rich(cur.k.use)}</p>
         {/* (2026-12-07, the user: "cursor: grabbing should be specified as css under") */}
         {/* inline, the way interfaces.dev's cheat sheet sets CSS in a sentence (the user, 2026-12-07) */}
-        <p className="cg-css-line"><code className="ic">{`cursor: ${cur.c};`}</code></p>
+        <p className="cg-css-line"><code className="ic">{highlightCss(`cursor: ${cur.c};`)}</code></p>
       </aside>
       </div>
     </div>
@@ -267,7 +306,7 @@ export default function TypePage({ slug = 'typography' }) {
                         </figure>
                       )}
                       <p>{rich(k.note)}{k.code && <> <code className="ic">{k.code}</code></>}</p>
-                      {k.css && <pre className="bk-pre"><code>{k.css}</code></pre>}
+                      {k.css && <pre className="bk-pre"><code>{highlightCss(k.css)}</code></pre>}
                       <p>{k.label !== '' && <><strong className="bk-step-l">{k.label || 'Use it for:'}</strong> </>}{rich(k.use)}</p>
                     </div>
                   ))}
