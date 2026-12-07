@@ -120,6 +120,16 @@ export default function TypePage({ slug = 'typography' }) {
                 </ul>
               )}
               {sec.close && <p className="bk-end">{sec.close}</p>}
+              {sec.refs && (
+                <div className="bk-refs">
+                  <p className="bk-refs-label">Reference</p>
+                  <ul>
+                    {sec.refs.map((r) => (
+                      <li key={r.url}><a href={r.url} target="_blank" rel="noopener noreferrer">{r.title}</a>{r.by && <> by {r.by}</>}{r.note && <span>. {r.note}</span>}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </section>
           ))}
         </article>

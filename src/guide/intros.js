@@ -238,6 +238,9 @@ export const INTROS = {
           { name: 'Do not follow with a lag', note: 'Cursors that trail behind the pointer with a smooth delay look fancy in a shot and feel like dragging through honey in use. Precision dies.', label: 'Rule:', use: 'If something follows the pointer, keep the real cursor visible and on time, and let the follower be decoration.' },
           { name: 'Size, touch, motion', note: 'Keep it 16 to 32 pixels. Turn it off on touch devices, where it never shows anyway, and keep it calm for people who ask for reduced motion.', label: 'Rule:', use: 'Every custom cursor, every time.' },
         ],
+        refs: [
+          { title: 'How to make cursors (and other practical information about cursors)', by: 'Kiunlo', url: 'https://kiunlo.neocities.org/cursor-tutorial', note: 'Drawing your own cursor files, static and animated, hotspots included.' },
+        ],
       },
       {
         chapter: 'Directing an AI on cursors',

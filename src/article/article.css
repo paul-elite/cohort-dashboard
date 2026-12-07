@@ -1014,3 +1014,9 @@ html[data-tone="neutral"] .cg-tile[aria-pressed="true"] { background: #FEFCF5; b
 /* the chosen tile goes back to grey, a step darker than the old card tint (user, 2026-12-07: "revert the selection of
    the cursor … to a darker grey") */
 .cg-tile[aria-pressed="true"], html[data-tone="neutral"] .cg-tile[aria-pressed="true"] { background: #E4E0D6; }
+/* further reading under a section (cursors page, 2026-12-07) */
+.bk-refs { margin-top: 1.6em; }
+.ar-article .bk-refs-label { margin: 0 0 .3em; font: 12px/1.4 'Spline Sans Mono', ui-monospace, monospace; text-transform: uppercase; letter-spacing: .06em; color: var(--muted, #8a857a); }
+.bk-refs ul { list-style: none; margin: 0; padding: 0; }
+.bk-refs li { margin: 0 0 .4em; color: var(--muted, #6f6b62); }
+.bk-refs a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
