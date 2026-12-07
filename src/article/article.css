@@ -1206,3 +1206,17 @@ html[data-tone="neutral"] .ar-article .ba-tab[aria-selected="true"] { background
 /* between-the-moves examples (2026-12-07) */
 .cp .cp-head { font-size: 22px; }
 html[data-tone="neutral"] .cp .cp-ink-t-stroke { stroke: #191815; }
+
+/* the Before / After highlight is one sliding piece; its edges move at different speeds, so it stretches and settles (2026-12-07) */
+.ar-article .ba-tabs { position: relative; isolation: isolate; }
+.ar-article .ba-tab, .ar-article .ba-tab[aria-selected="true"] { position: relative; z-index: 1; background: transparent !important; }
+.ba-pill { position: absolute; top: 3px; bottom: 3px; z-index: 0; border-radius: 999px; background: color-mix(in srgb, var(--dark) 7%, #fff); will-change: left, right; }
+.ba-pill.fwd { transition: right 260ms cubic-bezier(.3, .9, .3, 1), left 380ms cubic-bezier(.5, 0, .2, 1) 50ms; }
+.ba-pill.back { transition: left 260ms cubic-bezier(.3, .9, .3, 1), right 380ms cubic-bezier(.5, 0, .2, 1) 50ms; }
+html[data-tone="neutral"] .ba-pill { background: rgba(255, 255, 255, .1); }
+@media (prefers-reduced-motion: reduce) { .ba-pill.fwd, .ba-pill.back { transition: none; } }
+/* the before/after card keeps the examples' own background; only its layout differs (the user, 2026-12-07) */
+.ar-article .ba { background: var(--card); border-color: transparent; box-shadow: none; }
+.ar-article .ba-foot { background: color-mix(in srgb, var(--dark) 3%, var(--card)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dark) 6%, transparent); }
+html[data-tone="neutral"] .ar-article .ba { background: var(--card); border-color: transparent; }
+html[data-tone="neutral"] .ar-article .ba-foot { background: rgba(255, 255, 255, .03); }

@@ -36,6 +36,23 @@ function SkillCard({ skill }) {
 // switching restarts the sequence from the top
 function BeforeAfter({ items }) {
   const [on, setOn] = React.useState(0);
+  // one highlight slides between the tabs (the user, 2026-12-07: "fluid, one element translating and a little gooey"):
+  // its leading edge leaves first and the trailing edge catches up, so it stretches on the way and settles as a pill
+  const tabsRef = React.useRef(null);
+  const [pill, setPill] = React.useState(null);
+  const prev = React.useRef(0);
+  React.useLayoutEffect(() => {
+    const place = () => {
+      const box = tabsRef.current; if (!box) return;
+      const b = box.querySelectorAll('.ba-tab')[on]; if (!b) return;
+      const fwd = on >= prev.current;
+      setPill({ l: b.offsetLeft, r: box.clientWidth - b.offsetLeft - b.offsetWidth, fwd });
+      prev.current = on;
+    };
+    place();
+    window.addEventListener('resize', place);
+    return () => window.removeEventListener('resize', place);
+  }, [on]);
   const cur = items[on];
   const move = (e) => {
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
@@ -51,7 +68,8 @@ function BeforeAfter({ items }) {
         <CursorPath key={cur.kind} kind={cur.kind} />
       </div>
       <div className="ba-foot">
-        <div className="ba-tabs" role="tablist" aria-label="Without and with the skill">
+        <div className="ba-tabs" role="tablist" aria-label="Without and with the skill" ref={tabsRef}>
+          {pill && <span className={'ba-pill' + (pill.fwd ? ' fwd' : ' back')} aria-hidden="true" style={{ left: pill.l, right: pill.r }} />}
           {items.map((b, i) => (
             <button key={b.kind} type="button" role="tab" id={`ba-tab-${i}`} aria-selected={i === on} aria-controls="ba-panel" tabIndex={i === on ? 0 : -1} onClick={() => setOn(i)} onKeyDown={move} className="ba-tab" aria-label={b.tab}>{b.short}</button>
           ))}

@@ -23,7 +23,10 @@ const ART = 20;
 // (2026-12-07, the user: "master the art of scaling cursors", after Benji Taylor's Stageshow) every cursor, the arrow
 // too, is the same drawn set; it is part of the stage and scales with it; showcase size is 1.5x life, the text beam
 // 1.15x because it marks a line of text; every scale pivots on the hotspot
-const SIZE = (k) => (k === 'text' ? 1.15 : 1.5);
+// (2026-12-07, the user: "reduce the size … of the pointers by 0.9 on desktop and 0.75 on mobile") every drawn cursor
+// in the examples is scaled by CUR_F, which the component sets from the screen width
+let CUR_F = 0.9;
+const SIZE = (k) => (k === 'text' ? 1.15 : 1.5) * CUR_F;
 const FILE = (k) => (k === 'arrow' ? 'default' : k);
 // the hands are Phinger's (light, 32px box; the user, 2026-12-07); hotspots from its own markers, scaled to ART
 const HOT = { arrow: [4.4, 2.0], pointer: [7.8, 2.8], grab: [10.3, 12.2], grabbing: [10.3, 12.2], text: [10, 10], crosshair: [10, 10], 'not-allowed': [10, 10], 'col-resize': [10, 10] };
@@ -538,8 +541,12 @@ function Glyph({ k, scale, opacity }) {
   );
 }
 
+const PHONE = '(max-width: 640px)';
 export default function CursorPath({ kind }) {
   const scene = SCENES[kind];
+  const [phone, setPhone] = React.useState(() => typeof window !== 'undefined' && window.matchMedia(PHONE).matches);
+  useEffect(() => { const m = window.matchMedia(PHONE); const on = () => setPhone(m.matches); m.addEventListener('change', on); return () => m.removeEventListener('change', on); }, []);
+  CUR_F = phone ? 0.75 : 0.9;
   const svg = useRef(null);
   const [t, setT] = React.useState(scene ? scene.loop - 1 : 0);
   useEffect(() => {
