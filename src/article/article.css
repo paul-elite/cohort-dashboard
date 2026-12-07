@@ -1254,3 +1254,6 @@ html[data-tone="neutral"] .ar-article .ba-foot { background: rgba(255, 255, 255,
 @media (max-width: 640px) { .cg-tie::before { content: ""; position: absolute; left: 50%; top: -3px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: color-mix(in srgb, var(--dark) 30%, transparent); } }
 /* the before/after card is one background: no extra tint or outline on the pill's strip (the user, 2026-12-07) */
 .ar-article .ba-foot, html[data-tone="neutral"] .ar-article .ba-foot { background: transparent; box-shadow: none; }
+/* each example's labels in its own accent (2026-12-07) */
+.cp .cp-blue { fill: var(--acc-t, #E0306F); }
+html[data-tone="neutral"] .cp .cp-blue { fill: var(--acc, #FF4D8C); }

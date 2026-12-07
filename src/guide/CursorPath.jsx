@@ -51,6 +51,11 @@ const track = (start, steps) => (t) => {
 };
 const inBox = ([x, y], b) => x > b.x && x < b.x + b.w && y > b.y && y < b.y + b.h;
 const PINK = '#FF4D8C';
+// each example has its own accent from the brand set (the user, 2026-12-07: "not all the examples should be in pink");
+// the render sets ACC before drawing a scene; small labels take a deeper shade of it (--acc-t)
+let ACC = PINK;
+const PALETTE = { pink: ['#FF4D8C', '#E0306F'], orange: ['#FE5722', '#D9480F'], green: ['#00AC3A', '#14853A'], blue: ['#008FFF', '#0070D0'], purple: ['#9976F2', '#7A55D9'] };
+const ACCENT = { dip: 'pink', ease: 'orange', speed: 'blue', link: 'blue', field: 'purple', slider: 'orange', split: 'green', orient: 'purple', upright: 'green', spin: 'orange', disabled: 'pink', before: 'pink', after: 'pink' };
 // the component scenes (2026-12-07, the user: "examples with the cursors interacting with actual components")
 const LINK = { x: 348, y: 50, w: 178, h: 30 };   // the components are centred in the 600 x 130 frame (the user, 2026-12-07)
 const FIELD = { x: 155, y: 52, w: 290, h: 48 };
@@ -110,10 +115,10 @@ const seqScene = (mode) => {
       const caret = focus && (n < SQ_TYPED.length || Math.floor(t / 450) % 2 === 0);
       const cx = SQ_BTN.x + SQ_BTN.w / 2, cy = SQ_BTN.y + SQ_BTN.h / 2;
       return (<>
-        <rect className={focus ? 'cp-field-on' : undefined} x={SQ_FIELD.x} y={SQ_FIELD.y} width={SQ_FIELD.w} height={SQ_FIELD.h} rx="10" fill={focus ? '#fff' : 'currentColor'} fillOpacity={focus ? 1 : 0.04} stroke={focus ? PINK : 'currentColor'} strokeOpacity={focus ? 1 : 0.25} strokeWidth={focus ? 2 : 1.5} />
+        <rect className={focus ? 'cp-field-on' : undefined} x={SQ_FIELD.x} y={SQ_FIELD.y} width={SQ_FIELD.w} height={SQ_FIELD.h} rx="10" fill={focus ? '#fff' : 'currentColor'} fillOpacity={focus ? 1 : 0.04} stroke={focus ? ACC : 'currentColor'} strokeOpacity={focus ? 1 : 0.25} strokeWidth={focus ? 2 : 1.5} />
         {n === 0 ? <text x={SQ_FIELD.x + 14} y={SQ_FIELD.y + 28} className="cp-field-text" fillOpacity=".35">you@example.com</text>
           : <text x={SQ_FIELD.x + 14} y={SQ_FIELD.y + 28} className="cp-field-text">{SQ_TYPED.slice(0, n)}</text>}
-        {caret && <line x1={SQ_FIELD.x + 14 + typedWidth(SQ_TYPED.slice(0, n)) + 1.5} x2={SQ_FIELD.x + 14 + typedWidth(SQ_TYPED.slice(0, n)) + 1.5} y1={SQ_FIELD.y + 12} y2={SQ_FIELD.y + 33} stroke={PINK} strokeWidth="1.6" />}
+        {caret && <line x1={SQ_FIELD.x + 14 + typedWidth(SQ_TYPED.slice(0, n)) + 1.5} x2={SQ_FIELD.x + 14 + typedWidth(SQ_TYPED.slice(0, n)) + 1.5} y1={SQ_FIELD.y + 12} y2={SQ_FIELD.y + 33} stroke={ACC} strokeWidth="1.6" />}
         <g transform={down ? `translate(${cx} ${cy}) scale(.96) translate(${-cx} ${-cy})` : undefined} style={{ filter: hover && !down ? 'brightness(1.05)' : undefined }}>
           <SiteButton {...SQ_BTN} label={done ? 'Sent ✓' : 'Continue'} look="pay" gid={'cp-pay-seq-' + mode} />
         </g>
@@ -177,8 +182,8 @@ const zigScene = (turn, label, land) => {
         const [lx, ly] = ZIG_PTS[ZIG_PTS.length - 1], arrive = 300 + 2000, d = t - arrive;
         const r = d >= 0 && d < 600 ? 10 + 22 * (1 - Math.pow(1 - d / 600, 3)) : 0;
         return (<>
-          <circle cx={lx} cy={ly} r="11" fill={PINK} fillOpacity={d >= 0 ? 0.16 : 0.08} stroke={PINK} strokeWidth="1.5" strokeDasharray={d >= 0 ? undefined : '3 3'} />
-          {r > 0 && <circle cx={lx} cy={ly} r={r} fill="none" stroke={PINK} strokeWidth="2" strokeOpacity={1 - d / 600} />}
+          <circle cx={lx} cy={ly} r="11" fill={ACC} fillOpacity={d >= 0 ? 0.16 : 0.08} stroke={ACC} strokeWidth="1.5" strokeDasharray={d >= 0 ? undefined : '3 3'} />
+          {r > 0 && <circle cx={lx} cy={ly} r={r} fill="none" stroke={ACC} strokeWidth="2" strokeOpacity={1 - d / 600} />}
         </>);
       })()}
       <text x="300" y="124" textAnchor="middle" className="cp-lab cp-blue">{label}</text>
@@ -205,7 +210,7 @@ const SCENES = {
     cursors: [{ from: [50, 34], c1: [130, 112], c2: [330, 104], to: [550, 34], dur: 1100, start: 300, fn: ease }],
     under: () => (<>
       <path d="M50 34 L550 34" stroke="currentColor" strokeOpacity=".25" strokeWidth="1.5" strokeDasharray="4 6" fill="none" />
-      <path d="M50 34 C130 112 330 104 550 34" stroke="#FF4D8C" strokeWidth="2" fill="none" />
+      <path d="M50 34 C130 112 330 104 550 34" stroke={ACC} strokeWidth="2" fill="none" />
       <text x="300" y="24" textAnchor="middle" className="cp-lab">the ruler line</text>
       <text x="232" y="112" textAnchor="middle" className="cp-lab cp-blue">the dip a wrist makes</text>
     </>),
@@ -219,7 +224,7 @@ const SCENES = {
     ],
     under: () => (<>
       {Array.from({ length: 11 }, (_, i) => <circle key={'l' + i} cx={60 + 480 * (i / 10)} cy={30} r="3" fill="currentColor" fillOpacity=".25" />)}
-      {Array.from({ length: 11 }, (_, i) => <circle key={'e' + i} cx={60 + 480 * ease(i / 10)} cy={88} r="3" fill="#FF4D8C" />)}
+      {Array.from({ length: 11 }, (_, i) => <circle key={'e' + i} cx={60 + 480 * ease(i / 10)} cy={88} r="3" fill={ACC} />)}
       <text x="560" y="34" className="cp-lab">linear</text>
       <text x="560" y="92" className="cp-lab cp-blue">eased</text>
     </>),
@@ -337,8 +342,8 @@ const SCENES = {
       const on = inBox(linkAt(t), LINK);
       return (<>
         <text x="90" y="70" className="cp-ui" fillOpacity=".55">Need the details?</text>
-        <text x={LINK.x} y="70" className="cp-ui" fill={on ? PINK : 'currentColor'}>Read the full guide →</text>
-        <line x1={LINK.x} x2={LINK.x + 162} y1="75" y2="75" stroke={on ? PINK : 'currentColor'} strokeOpacity={on ? 1 : 0.3} strokeWidth="1.5" />
+        <text x={LINK.x} y="70" className="cp-ui" fill={on ? ACC : 'currentColor'}>Read the full guide →</text>
+        <line x1={LINK.x} x2={LINK.x + 162} y1="75" y2="75" stroke={on ? ACC : 'currentColor'} strokeOpacity={on ? 1 : 0.3} strokeWidth="1.5" />
       </>);
     },
   },
@@ -351,11 +356,11 @@ const SCENES = {
       const focus = t >= 1450, n = Math.max(0, Math.min(TYPED.length, Math.floor((t - 1650) / 70)));
       const caret = focus && (n < TYPED.length || Math.floor(t / 450) % 2 === 0);
       return (<>
-        <rect className={focus ? 'cp-field-on' : undefined} x={FIELD.x} y={FIELD.y} width={FIELD.w} height={FIELD.h} rx="10" fill={focus ? '#fff' : 'currentColor'} fillOpacity={focus ? 1 : 0.04} stroke={focus ? PINK : 'currentColor'} strokeOpacity={focus ? 1 : 0.25} strokeWidth={focus ? 2 : 1.5} />
+        <rect className={focus ? 'cp-field-on' : undefined} x={FIELD.x} y={FIELD.y} width={FIELD.w} height={FIELD.h} rx="10" fill={focus ? '#fff' : 'currentColor'} fillOpacity={focus ? 1 : 0.04} stroke={focus ? ACC : 'currentColor'} strokeOpacity={focus ? 1 : 0.25} strokeWidth={focus ? 2 : 1.5} />
         <text x={FIELD.x + 14} y={FIELD.y - 12} className="cp-ui cp-field-label" fillOpacity=".6">Email</text>
         {n === 0 && <text x={FIELD.x + 14} y={FIELD.y + 30} className="cp-field-text" fillOpacity=".35">you@example.com</text>}
         {n > 0 && <text x={FIELD.x + 14} y={FIELD.y + 30} className="cp-field-text">{TYPED.slice(0, n)}</text>}
-        {caret && <line x1={FIELD.x + 14 + typedWidth(TYPED.slice(0, n)) + 1.5} x2={FIELD.x + 14 + typedWidth(TYPED.slice(0, n)) + 1.5} y1={FIELD.y + 14} y2={FIELD.y + 35} stroke={PINK} strokeWidth="1.6" />}
+        {caret && <line x1={FIELD.x + 14 + typedWidth(TYPED.slice(0, n)) + 1.5} x2={FIELD.x + 14 + typedWidth(TYPED.slice(0, n)) + 1.5} y1={FIELD.y + 14} y2={FIELD.y + 35} stroke={ACC} strokeWidth="1.6" />}
       </>);
     },
   },
@@ -378,8 +383,8 @@ const SCENES = {
         </defs>
         <rect x={SL.x0} y={SL.y - SL.h / 2} width={SL.x1 - SL.x0} height={SL.h} rx={SL.h / 2} fill="currentColor" fillOpacity=".1" />   {/* the track keeps its fill; the dots are extra (the user) */}
         <rect x={SL.x0} y={SL.y - SL.h / 2} width={SL.x1 - SL.x0} height={SL.h} clipPath="url(#cp-sl-track)" fill="url(#cp-sl-dots)" />
-        <rect x={SL.x0} y={SL.y - SL.h / 2} width={Math.max(SL.h, x - SL.x0 + 6)} height={SL.h} rx={SL.h / 2} fill={PINK} />
-        <rect className="cp-knob" x={x - 7} y={SL.y - (held ? 18 : 17)} width="14" height={held ? 36 : 34} rx="7" fill="#fff" stroke={held ? PINK : 'currentColor'} strokeOpacity={held ? 1 : 0.18} strokeWidth="1.5" filter="drop-shadow(0 1px 2px rgba(0,0,0,.18))" />
+        <rect x={SL.x0} y={SL.y - SL.h / 2} width={Math.max(SL.h, x - SL.x0 + 6)} height={SL.h} rx={SL.h / 2} fill={ACC} />
+        <rect className="cp-knob" x={x - 7} y={SL.y - (held ? 18 : 17)} width="14" height={held ? 36 : 34} rx="7" fill="#fff" stroke={held ? ACC : 'currentColor'} strokeOpacity={held ? 1 : 0.18} strokeWidth="1.5" filter="drop-shadow(0 1px 2px rgba(0,0,0,.18))" />
       </>);
     },
   },
@@ -397,7 +402,7 @@ const SCENES = {
         <rect className="cp-panel" x={x + 12} y="18" width={560 - x - 12} height="96" rx="10" fill="#fff" />
         {[0, 1, 2].map((i) => <rect key={i} x="56" y={34 + i * 18} width={Math.max(20, (x - 88) * (i === 2 ? 0.55 : 0.85))} height="8" rx="4" fill="currentColor" fillOpacity=".14" />)}
         {[0, 1, 2].map((i) => <rect key={'r' + i} x={x + 28} y={34 + i * 18} width={Math.max(20, (540 - x - 28) * (i === 1 ? 0.6 : 0.85))} height="8" rx="4" fill="currentColor" fillOpacity=".14" />)}
-        <line x1={x} x2={x} y1="24" y2="108" stroke={hot ? PINK : 'currentColor'} strokeOpacity={hot ? 1 : 0.2} strokeWidth={hot ? 3 : 1.5} strokeLinecap="round" />
+        <line x1={x} x2={x} y1="24" y2="108" stroke={hot ? ACC : 'currentColor'} strokeOpacity={hot ? 1 : 0.2} strokeWidth={hot ? 3 : 1.5} strokeLinecap="round" />
       </>);
     },
   },
@@ -417,12 +422,12 @@ const SCENES = {
       const down = t >= OFFT.try2 && t < OFFT.try2 + 120, done = t >= OFFT.try2 + 120;
       const caret = focus && !ok && (Math.floor(t / 450) % 2 === 0 || n < OFF_TITLE.length);
       const cx = OFF.x + OFF.w / 2, cy = OFF.y + OFF.h / 2, tw = 136;
-      const ring = ok ? '#00AC3A' : focus ? PINK : 'currentColor';
+      const ring = ok ? '#00AC3A' : focus ? ACC : 'currentColor';
       return (<>
         <rect className={focus ? 'cp-field-on' : undefined} x={OFF_FIELD.x} y={OFF_FIELD.y} width={OFF_FIELD.w} height={OFF_FIELD.h} rx="10" fill={focus ? '#fff' : 'currentColor'} fillOpacity={focus ? 1 : 0.04} stroke={ring} strokeOpacity={ok || focus ? 1 : 0.22} strokeWidth={ok || focus ? 2 : 1.5} />
         {n === 0 ? <text x={OFF_FIELD.x + 14} y={OFF_FIELD.y + 28} className="cp-field-text" fillOpacity=".35">Untitled post</text>
           : <text x={OFF_FIELD.x + 14} y={OFF_FIELD.y + 28} className="cp-field-text">{OFF_TITLE.slice(0, n)}</text>}
-        {caret && <line x1={OFF_FIELD.x + 14 + typedWidth(OFF_TITLE.slice(0, n)) + 1.5} x2={OFF_FIELD.x + 14 + typedWidth(OFF_TITLE.slice(0, n)) + 1.5} y1={OFF_FIELD.y + 12} y2={OFF_FIELD.y + 33} stroke={PINK} strokeWidth="1.6" />}
+        {caret && <line x1={OFF_FIELD.x + 14 + typedWidth(OFF_TITLE.slice(0, n)) + 1.5} x2={OFF_FIELD.x + 14 + typedWidth(OFF_TITLE.slice(0, n)) + 1.5} y1={OFF_FIELD.y + 12} y2={OFF_FIELD.y + 33} stroke={ACC} strokeWidth="1.6" />}
         {ok && <g transform={`translate(${OFF_FIELD.x + OFF_FIELD.w - 30} ${OFF_FIELD.y + 12})`}><circle cx="10" cy="10" r="10" fill="#00AC3A" /><path d="M5.5 10.3l3 3 6-6.6" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></g>}
         <g opacity={ready ? 1 : 0.35} transform={down ? `translate(${cx} ${cy}) scale(.96) translate(${-cx} ${-cy})` : undefined}>
           <SiteButton {...OFF} look="ink" label={done ? 'Published ✓' : 'Publish'} />
@@ -450,8 +455,8 @@ const SCENES = {
       return (<>
         <path d="M60 26 L540 26" stroke="currentColor" strokeOpacity=".2" strokeWidth="1.5" strokeDasharray="4 6" />
         <path d="M60 116 L540 116" stroke="currentColor" strokeOpacity=".2" strokeWidth="1" />
-        <path d={`M${pts}`} stroke="#FF4D8C" strokeWidth="2" fill="none" />
-        <circle cx={60 + 480 * u} cy={116 - 52 * sp(u)} r="4.5" fill="#FF4D8C" />
+        <path d={`M${pts}`} stroke={ACC} strokeWidth="2" fill="none" />
+        <circle cx={60 + 480 * u} cy={116 - 52 * sp(u)} r="4.5" fill={ACC} />
         <text x="56" y="112" textAnchor="end" className="cp-lab">slow</text>
         <text x="300" y="58" textAnchor="middle" className="cp-lab cp-blue">fast</text>
         <text x="544" y="112" className="cp-lab">slow</text>
@@ -566,6 +571,8 @@ export default function CursorPath({ kind }) {
   const [phone, setPhone] = React.useState(() => typeof window !== 'undefined' && window.matchMedia(PHONE).matches);
   useEffect(() => { const m = window.matchMedia(PHONE); const on = () => setPhone(m.matches); m.addEventListener('change', on); return () => m.removeEventListener('change', on); }, []);
   CUR_F = phone ? 0.75 : 0.9;
+  const [accFill, accText] = PALETTE[ACCENT[kind] || 'pink'];
+  ACC = accFill;
   const svg = useRef(null);
   const [t, setT] = React.useState(scene ? scene.loop - 1 : 0);
   useEffect(() => {
@@ -586,7 +593,7 @@ export default function CursorPath({ kind }) {
   const gid = 'cp-pay-' + kind;
   const pressed = scene.cursors.some((c) => c.press && t >= c.press && t < c.press + 110);
   return (
-    <svg ref={svg} className="cp" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`A scripted cursor showing: ${kind}`}>
+    <svg ref={svg} className="cp" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`A scripted cursor showing: ${kind}`} style={{ '--acc': accFill, '--acc-t': accText }}>
       {tg && (
         <g transform={pressed ? `translate(${tg.x + tg.w / 2} ${tg.y + tg.h / 2}) scale(.96) translate(${-tg.x - tg.w / 2} ${-tg.y - tg.h / 2})` : undefined}>
           <SiteButton {...tg} gid={gid} />
