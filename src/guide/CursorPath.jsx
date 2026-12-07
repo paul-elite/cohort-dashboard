@@ -185,7 +185,9 @@ const SCENES = {
       <FieldBlock x={124} y={42} w={200} h={46} />
       {/* (2026-12-07, the user) rounded overlays instead of circles: green on the middle, red on the rim */}
       <rect className="cp-zone-ok" x={371} y={52} width={70} height={26} rx="8" fill="#00AC3A" fillOpacity=".32" stroke="#00AC3A" strokeWidth="1.5" />
-      <rect className="cp-zone-no" x={338} y={44} width={34} height={13} rx="5" fill="#D92D20" fillOpacity=".32" stroke="#D92D20" strokeWidth="1.5" />
+      {/* the rim all the way round, every edge and corner (the user, 2026-12-07) */}
+      <rect className="cp-zone-no" x={340} y={46} width={132} height={38} rx="7" fill="none" stroke="#D92D20" strokeOpacity=".38" strokeWidth="8" />
+      <rect x={336.75} y={42.75} width={138.5} height={44.5} rx="9.5" fill="none" stroke="#D92D20" strokeWidth="1.5" />
       <text x="330" y="28" textAnchor="end" className="cp-lab cp-red">not the rim</text>
       <text x="488" y="70" className="cp-lab cp-green">the middle</text>
     </>),

@@ -8,7 +8,7 @@ import React from 'react';
    files live in public/cursors (made by a script from the set's svg/modern folder). Before it: the "GUI - Cursors"
    community file. Progress and wait carry a wheel that turns while its tile is hovered (article.css .cur-spin). */
 
-const NAMES = ['default', 'pointer', 'text', 'vertical-text', 'grab', 'grabbing', 'move', 'col-resize', 'ew-resize', 'ns-resize',
+const NAMES = ['progress', 'wait', 'default', 'pointer', 'text', 'vertical-text', 'grab', 'grabbing', 'move', 'col-resize', 'ew-resize', 'ns-resize',
   'nwse-resize', 'crosshair', 'cell', 'not-allowed', 'zoom-in', 'zoom-out', 'copy', 'alias', 'help', 'context-menu'];
 const SOFT = { filter: 'drop-shadow(0 .5px 1px rgba(0,0,0,.12))' };   // lighter (the user, 2026-12-07: "reduce the shadow of the rendered cursors")
 // both colourings are in the page; the stylesheet shows the dark one in dark mode (article.css, "cursors in dark mode")
@@ -44,7 +44,8 @@ function Wheel({ size = 18 }) {
 const Progress = () => (<WithBadge><Wheel size={14} /></WithBadge>);
 const Wait = () => (<Wheel size={22} />);
 
-const DRAWN = { progress: Progress, wait: Wait };
+// progress and wait are Phinger's now, like the zooms and the hands (the user, 2026-12-07); the drawn wheels are kept unused
+const DRAWN = {};
 
 export default function CursorArt({ name }) {
   const Drawn = DRAWN[name];

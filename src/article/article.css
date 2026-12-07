@@ -1192,3 +1192,8 @@ html[data-tone="neutral"] .ar-article .ba-foot { background: rgba(255, 255, 255,
 html[data-tone="neutral"] .ar-article .ba-tabs { background: #1E1D1B; box-shadow: 0 0 0 1px rgba(255, 255, 255, .1); }
 html[data-tone="neutral"] .ar-article .ba-tab[aria-selected="true"] { background: rgba(255, 255, 255, .1); }
 .ar-article .ba-foot .ba-tabs { justify-self: center; }
+
+/* Phinger's wait wheel turns while its tile is hovered or chosen (2026-12-07); its hotspot is its centre */
+@keyframes cur-wait-spin { to { transform: rotate(360deg); } }
+.cg-tile:hover img[src*="/wait.svg"], .cg-tile[aria-pressed="true"] img[src*="/wait.svg"] { animation: cur-wait-spin 900ms linear infinite; transform-origin: 50% 50%; }
+@media (prefers-reduced-motion: reduce) { .cg-tile img[src*="/wait.svg"] { animation: none !important; } }
