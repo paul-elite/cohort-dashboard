@@ -1410,3 +1410,9 @@ html[data-tone="neutral"] .ar-article a.sf-view { background: #2A2927; box-shado
 :is(.bk-skill-cmd button, .fold-btn, a.sf-view):focus-visible .dt-roll > span:last-child { transform: translateY(0); }
 html[data-scrolling] .pn a[aria-current] { transition-duration: 30ms; } .pn a { transition-duration: 140ms; }
 .pn { left: 48px; }   /* a little further in again (the user, 2026-12-07) */
+/* Show more / Show less: the label centred, a little more side room, and Show less kept inside the box (2026-12-07) */
+.ar-article .fold-btn { display: inline-flex; align-items: center; justify-content: center; height: 32px; padding: 0 16px; line-height: 1; }
+.ar-article .fold-btn .dt-roll { height: 1.2em; line-height: 1.2em; }
+.ar-article .fold.open .fold-btn { display: flex; margin: 2px auto 16px; }
+.ar-article .fold.open { padding-bottom: 16px; }
+.ar-article .fold.open .fold-btn { margin: 2px auto 0; }
