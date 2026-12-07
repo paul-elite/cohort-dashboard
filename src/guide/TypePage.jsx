@@ -113,7 +113,7 @@ export default function TypePage({ slug = 'typography' }) {
                       )}
                       <h3 className="bk-step-h">{k.name}</h3>
                       <p>{k.note}</p>
-                      <p><strong className="bk-step-l">{k.label || 'Use it for:'}</strong> {k.use}</p>
+                      <p>{k.label !== '' && <><strong className="bk-step-l">{k.label || 'Use it for:'}</strong> </>}{k.use}</p>
                     </div>
                   ))}
                 </div>
@@ -139,7 +139,7 @@ export default function TypePage({ slug = 'typography' }) {
                         <div>
                           <h3 className="bk-name">{k.name}</h3>
                           <p className="bk-desc">{k.note}</p>
-                          <p className="bk-use"><strong>{k.label || 'Use it for:'}</strong> {k.use}</p>
+                          <p className="bk-use">{k.label !== '' && <><strong>{k.label || 'Use it for:'}</strong> </>}{k.use}</p>
                         </div>
                       </li>
                     );
