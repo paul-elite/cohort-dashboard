@@ -127,6 +127,16 @@ export default function TypePage({ slug = 'typography' }) {
             <Roll alt="@elitethedev">Paul Elite</Roll>
           </a><span className="dt-date">{date}</span></span>
           {intro?.skill && <SkillCard skill={intro.skill} />}
+          {intro?.beforeAfter && (
+            <section className="ba" aria-label="The same sequence without and with the skill">
+              {intro.beforeAfter.map((b) => (
+                <figure key={b.kind} className="bk-fig ba-fig">
+                  <figcaption className="ba-cap"><strong>{b.title}</strong> {b.note}</figcaption>
+                  <CursorPath kind={b.kind} />
+                </figure>
+              ))}
+            </section>
+          )}
           {intro && (intro.sections || [intro]).map((sec, n) => (
             <section key={sec.chapter} className="bk" aria-labelledby={`bk-${n}`}>
               <h2 id={`bk-${n}`} className="bk-h">{sec.chapter}</h2>

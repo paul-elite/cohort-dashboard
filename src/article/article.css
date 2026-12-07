@@ -1140,3 +1140,19 @@ html[data-tone="neutral"] .cg-tile[aria-pressed="true"] { background: rgba(255, 
 /* a CSS example as a block (2026-12-07) */
 .ar-article pre.bk-pre { margin: 0 0 1.1em; padding: 16px 18px; border: 1px solid color-mix(in srgb, var(--dark) 10%, transparent); border-radius: 12px; background: color-mix(in srgb, var(--dark) 3%, transparent); overflow-x: auto; }
 .ar-article pre.bk-pre code { font: 13px/1.65 'Spline Sans Mono', ui-monospace, monospace; color: var(--dark); background: none; padding: 0; white-space: pre; }
+html[data-tone="neutral"] .cp .cp-field-on { fill: #2A2927; }   /* the selected field: white, its dark-mode twin */
+.cp .cp-field-label { font: 15px 'Hedvig Letters Sans', Inter, sans-serif; }
+.cp .cp-field-text { font: 15px 'Hedvig Letters Serif', Georgia, serif; }
+.cp .cp-field-text:not([fill]) { fill: currentColor; }
+/* white panels and knob on the grey example, with dark-mode twins (2026-12-07) */
+html[data-tone="neutral"] .cp .cp-panel, html[data-tone="neutral"] .cp .cp-knob { fill: #2A2927; }
+
+/* before and after, under the skill (2026-12-07) */
+.ar-article .ba { display: grid; gap: 14px; margin: 1.6em 0 2.4em; }
+.ar-article .ba-fig { margin: 0; padding-top: 18px; }
+.ar-article .ba-cap { margin: 0 0 6px; font-size: 14px; line-height: 1.5; color: color-mix(in srgb, var(--dark) 72%, transparent); }
+.ar-article .ba-cap strong { color: var(--dark); font-weight: 600; }
+.cp .cp-tip-t { font: 13px 'Hedvig Letters Sans', Inter, sans-serif; fill: #FEFCF5; }
+html[data-tone="neutral"] .cp .cp-tip rect, html[data-tone="neutral"] .cp .cp-tip path { fill: #EDEAE2; }
+html[data-tone="neutral"] .cp .cp-tip-t { fill: #191815; }
+.ar-article .ba-cap { text-align: left; }

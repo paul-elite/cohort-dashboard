@@ -35,7 +35,7 @@ const track = (start, steps) => (t) => {
   let p = start, tt = t;
   for (const s of steps) {
     if (s.wait != null) { if (tt < s.wait) return p; tt -= s.wait; continue; }
-    if (tt < s.dur) { const k = ease(tt / s.dur); return s.ctrl ? quad(p, s.ctrl, s.to, k) : [p[0] + (s.to[0] - p[0]) * k, p[1] + (s.to[1] - p[1]) * k]; }
+    if (tt < s.dur) { const k = (s.fn || ease)(tt / s.dur); return s.ctrl ? quad(p, s.ctrl, s.to, k) : [p[0] + (s.to[0] - p[0]) * k, p[1] + (s.to[1] - p[1]) * k]; }
     tt -= s.dur; p = s.to;
   }
   return p;
@@ -46,17 +46,74 @@ const PINK = '#FF4D8C';
 const LINK = { x: 348, y: 50, w: 178, h: 30 };   // the components are centred in the 600 x 130 frame (the user, 2026-12-07)
 const FIELD = { x: 155, y: 52, w: 290, h: 48 };
 const TYPED = 'paul@designtales.co';
+// the field's words are Hedvig Letters Serif, its label Hedvig Letters Sans, both 15px (the user, 2026-12-07); the caret
+// sits at the measured end of what has been typed
+const FIELD_FONT = "15px 'Hedvig Letters Serif', Georgia, serif";
+let measureCtx = null;
+const typedWidth = (text) => {
+  if (typeof document === 'undefined') return text.length * 7.6;
+  measureCtx = measureCtx || document.createElement('canvas').getContext('2d');
+  measureCtx.font = FIELD_FONT;
+  return measureCtx.measureText(text).width;
+};
 const linkAt = track([100, 112], [{ wait: 300 }, { to: [430, 68], ctrl: [240, 122], dur: 900 }]);
 const fieldAt = track([70, 120], [{ wait: 300 }, { to: [265, 78], ctrl: [150, 126], dur: 850 }]);
-const sliderAt = track([70, 122], [{ wait: 300 }, { to: [180, 78], ctrl: [110, 124], dur: 800 }, { wait: 250 }, { to: [420, 78], dur: 900 }]);
+const sliderAt = track([60, 122], [{ wait: 300 }, { to: [170, 76], ctrl: [100, 124], dur: 800 }, { wait: 250 }, { to: [430, 76], dur: 900 }]);
 const splitAt = track([150, 112], [{ wait: 300 }, { to: [300, 66], ctrl: [220, 118], dur: 800 }, { wait: 250 }, { to: [400, 66], dur: 700 }]);
-const offAt = track([95, 108], [{ wait: 300 }, { to: [460, 56], ctrl: [265, 118], dur: 950 }]);
-const SL = { x0: 120, x1: 480, y: 78, from: 180, to: 420, down: 1350, drag: [1350, 2250], up: 2500 };
+// the publish sequence's beats, in ms: arrive on the disabled button, the tooltip after a 300ms hover, a refused try,
+// back to the field, click, type, success, back to the button, a press that works
+const OFFT = { tipFrom: 1450, try1: 1750, click: 3200, type: 3350, typed: 4150, try2: 5300 };
+const OFF_TITLE = 'My first post';
+const offAt = track([70, 122], [{ wait: 300 }, { to: [425, 80], ctrl: [230, 126], dur: 850 }, { wait: 1300 }, { to: [235, 80], ctrl: [330, 118], dur: 750 }, { wait: 1950 }, { to: [425, 80], ctrl: [330, 116], dur: 700 }]);
+// (2026-12-07, the user: a better slider, much wider, with a vertical rounded-rectangle handle) a thick 20px track and a
+// tall pill handle
+const SL = { x0: 80, x1: 520, y: 76, h: 20, from: 170, to: 430, down: 1350, drag: [1350, 2250], up: 2500 };
 const SP = { x: 300, down: 1350, drag: [1350, 2050], up: 2300 };
-const OFF = { x: 395, y: 34, w: 130, h: 44 };
+const OFF_FIELD = { x: 128, y: 58, w: 220, h: 44 }, OFF = { x: 360, y: 58, w: 130, h: 44 };   // the field right beside its button
+
+// before and after (2026-12-07, the user: "a before and after at the top showing an example of a sequence with and
+// then without the skill"): the same little form, click the field, type, press Continue. Without the skill: straight
+// lines at one speed, the arrow never changes, clicks land on the edge the moment it arrives, nothing answers. With
+// it: curved eased moves, the beam over the field, the hand over the button, a settle, a press in the middle, and the
+// field and button answer.
+const SQ_FIELD = { x: 70, y: 43, w: 260, h: 44 }, SQ_BTN = { x: 360, y: 43, w: 150, h: 44 };
+const SQ_TYPED = 'paul@designtales.co';
+const SEQ = {
+  good: { at: track([40, 120], [{ wait: 300 }, { to: [200, 66], ctrl: [90, 118], dur: 850 }, { wait: 1350 }, { to: [435, 66], ctrl: [320, 108], dur: 800 }]),
+    press1: 1350, typeFrom: 1500, hide: [1500, 2450], press2: 3400 },
+  bad: { at: track([40, 120], [{ wait: 300 }, { to: [74, 46], dur: 600, fn: lin }, { wait: 1300 }, { to: [363, 46], dur: 600, fn: lin }]),
+    press1: 900, typeFrom: 1000, hide: null, press2: 2800 },
+};
+const seqScene = (mode) => {
+  const q = SEQ[mode], good = mode === 'good';
+  return {
+    loop: 4600,
+    cursors: [{ at: q.at, turn: 'none', press: good ? q.press1 : undefined, press2: good ? q.press2 : undefined, hideWhen: good ? q.hide : null }],
+    kindAt: (t, p) => (!good ? 'arrow' : inBox(p, SQ_FIELD) ? 'text' : inBox(p, SQ_BTN) ? 'pointer' : 'arrow'),
+    under: (t) => {
+      const focus = t >= q.press1 + (good ? 50 : 0) && t < q.press2;
+      const n = Math.max(0, Math.min(SQ_TYPED.length, Math.floor((t - q.typeFrom) / 45)));
+      const p = q.at(t), hover = good && inBox(p, SQ_BTN), down = good && t >= q.press2 && t < q.press2 + 120;
+      const done = good && t >= q.press2 + 120;
+      const caret = focus && good && (n < SQ_TYPED.length || Math.floor(t / 450) % 2 === 0);
+      const cx = SQ_BTN.x + SQ_BTN.w / 2, cy = SQ_BTN.y + SQ_BTN.h / 2;
+      return (<>
+        <rect className={focus && good ? 'cp-field-on' : undefined} x={SQ_FIELD.x} y={SQ_FIELD.y} width={SQ_FIELD.w} height={SQ_FIELD.h} rx="10" fill={focus && good ? '#fff' : 'currentColor'} fillOpacity={focus && good ? 1 : 0.04} stroke={focus && good ? PINK : 'currentColor'} strokeOpacity={focus && good ? 1 : 0.25} strokeWidth={focus && good ? 2 : 1.5} />
+        {n === 0 ? <text x={SQ_FIELD.x + 14} y={SQ_FIELD.y + 28} className="cp-field-text" fillOpacity=".35">you@example.com</text>
+          : <text x={SQ_FIELD.x + 14} y={SQ_FIELD.y + 28} className="cp-field-text">{SQ_TYPED.slice(0, n)}</text>}
+        {caret && <line x1={SQ_FIELD.x + 14 + typedWidth(SQ_TYPED.slice(0, n)) + 1.5} x2={SQ_FIELD.x + 14 + typedWidth(SQ_TYPED.slice(0, n)) + 1.5} y1={SQ_FIELD.y + 12} y2={SQ_FIELD.y + 33} stroke={PINK} strokeWidth="1.6" />}
+        <g transform={down ? `translate(${cx} ${cy}) scale(.96) translate(${-cx} ${-cy})` : undefined} style={{ filter: hover && !down ? 'brightness(1.05)' : undefined }}>
+          <SiteButton {...SQ_BTN} label={done ? 'Sent ✓' : 'Continue'} look="pay" gid={'cp-pay-seq-' + mode} />
+        </g>
+      </>);
+    },
+  };
+};
 
 // a scene: the cursors it moves, and what to draw under them
 const SCENES = {
+  before: seqScene('bad'),
+  after: seqScene('good'),
   // the curve against the ruler line it replaces
   // (2026-12-07, the user: the dip should tilt to one side, not sit dead centre) a wrist swings out early and
   // straightens towards the target, so the lowest point sits about a third of the way along; the cursor rides the
@@ -169,11 +226,11 @@ const SCENES = {
       const focus = t >= 1450, n = Math.max(0, Math.min(TYPED.length, Math.floor((t - 1650) / 70)));
       const caret = focus && (n < TYPED.length || Math.floor(t / 450) % 2 === 0);
       return (<>
-        <rect x={FIELD.x} y={FIELD.y} width={FIELD.w} height={FIELD.h} rx="10" fill="currentColor" fillOpacity=".04" stroke={focus ? PINK : 'currentColor'} strokeOpacity={focus ? 1 : 0.25} strokeWidth={focus ? 2 : 1.5} />
-        <text x={FIELD.x} y={FIELD.y - 10} className="cp-ui cp-small" fillOpacity=".6">Email</text>
-        {n === 0 && <text x={FIELD.x + 16} y={FIELD.y + 30} className="cp-mono" fillOpacity=".35">you@example.com</text>}
-        {n > 0 && <text x={FIELD.x + 16} y={FIELD.y + 30} className="cp-mono">{TYPED.slice(0, n)}</text>}
-        {caret && <line x1={FIELD.x + 16 + n * 8.4 + 1} x2={FIELD.x + 16 + n * 8.4 + 1} y1={FIELD.y + 14} y2={FIELD.y + 35} stroke={PINK} strokeWidth="1.6" />}
+        <rect className={focus ? 'cp-field-on' : undefined} x={FIELD.x} y={FIELD.y} width={FIELD.w} height={FIELD.h} rx="10" fill={focus ? '#fff' : 'currentColor'} fillOpacity={focus ? 1 : 0.04} stroke={focus ? PINK : 'currentColor'} strokeOpacity={focus ? 1 : 0.25} strokeWidth={focus ? 2 : 1.5} />
+        <text x={FIELD.x} y={FIELD.y - 12} className="cp-ui cp-field-label" fillOpacity=".6">Email</text>
+        {n === 0 && <text x={FIELD.x + 16} y={FIELD.y + 30} className="cp-field-text" fillOpacity=".35">you@example.com</text>}
+        {n > 0 && <text x={FIELD.x + 16} y={FIELD.y + 30} className="cp-field-text">{TYPED.slice(0, n)}</text>}
+        {caret && <line x1={FIELD.x + 16 + typedWidth(TYPED.slice(0, n)) + 1.5} x2={FIELD.x + 16 + typedWidth(TYPED.slice(0, n)) + 1.5} y1={FIELD.y + 14} y2={FIELD.y + 35} stroke={PINK} strokeWidth="1.6" />}
       </>);
     },
   },
@@ -187,11 +244,11 @@ const SCENES = {
       const held = t >= SL.down && t < SL.up;
       const v = Math.round(((x - SL.x0) / (SL.x1 - SL.x0)) * 100);
       return (<>
-        <text x={SL.x0} y={SL.y - 26} className="cp-ui cp-small" fillOpacity=".6">Volume</text>
-        <text x={SL.x1} y={SL.y - 26} textAnchor="end" className="cp-mono cp-small">{v}%</text>
-        <line x1={SL.x0} x2={SL.x1} y1={SL.y} y2={SL.y} stroke="currentColor" strokeOpacity=".15" strokeWidth="6" strokeLinecap="round" />
-        <line x1={SL.x0} x2={x} y1={SL.y} y2={SL.y} stroke={PINK} strokeWidth="6" strokeLinecap="round" />
-        <circle cx={x} cy={SL.y} r={held ? 12 : 11} fill="#fff" stroke={held ? PINK : 'currentColor'} strokeOpacity={held ? 1 : 0.25} strokeWidth="1.5" />
+        <text x={SL.x0} y={SL.y - 26} className="cp-ui cp-field-label" fillOpacity=".6">Volume</text>
+        <text x={SL.x1} y={SL.y - 26} textAnchor="end" className="cp-ui cp-field-label">{v}%</text>
+        <rect x={SL.x0} y={SL.y - SL.h / 2} width={SL.x1 - SL.x0} height={SL.h} rx={SL.h / 2} fill="currentColor" fillOpacity=".1" />
+        <rect x={SL.x0} y={SL.y - SL.h / 2} width={Math.max(SL.h, x - SL.x0 + 6)} height={SL.h} rx={SL.h / 2} fill={PINK} />
+        <rect className="cp-knob" x={x - 7} y={SL.y - (held ? 18 : 17)} width="14" height={held ? 36 : 34} rx="7" fill="#fff" stroke={held ? PINK : 'currentColor'} strokeOpacity={held ? 1 : 0.18} strokeWidth="1.5" filter="drop-shadow(0 1px 2px rgba(0,0,0,.18))" />
       </>);
     },
   },
@@ -204,8 +261,8 @@ const SCENES = {
       const x = t < SP.drag[0] ? SP.x : t >= SP.drag[1] ? 400 : splitAt(t)[0];
       const p = splitAt(t), hot = (t >= SP.down && t < SP.up) || (Math.abs(p[0] - x) < 8);
       return (<>
-        <rect x="40" y="18" width={x - 44} height="96" rx="10" fill="currentColor" fillOpacity=".05" />
-        <rect x={x + 4} y="18" width={560 - x - 4} height="96" rx="10" fill="currentColor" fillOpacity=".05" />
+        <rect className="cp-panel" x="40" y="18" width={x - 44} height="96" rx="10" fill="#fff" />
+        <rect className="cp-panel" x={x + 4} y="18" width={560 - x - 4} height="96" rx="10" fill="#fff" />
         {[0, 1, 2].map((i) => <rect key={i} x="56" y={34 + i * 18} width={Math.max(20, (x - 80) * (i === 2 ? 0.55 : 0.85))} height="8" rx="4" fill="currentColor" fillOpacity=".14" />)}
         {[0, 1, 2].map((i) => <rect key={'r' + i} x={x + 20} y={34 + i * 18} width={Math.max(20, (540 - x - 20) * (i === 1 ? 0.6 : 0.85))} height="8" rx="4" fill="currentColor" fillOpacity=".14" />)}
         <line x1={x} x2={x} y1="24" y2="108" stroke={hot ? PINK : 'currentColor'} strokeOpacity={hot ? 1 : 0.2} strokeWidth={hot ? 3 : 1.5} strokeLinecap="round" />
@@ -213,20 +270,42 @@ const SCENES = {
     },
   },
   // a disabled button: the not-allowed cursor, and the reason appears beside it
+  // (2026-12-07, the user) the title sits beside its button; the cursor tries Publish and is refused, with the reason
+  // in a tooltip pointing at the button; it goes back, types a title, the field turns to success, and the second try
+  // works
   disabled: {
-    loop: 2800,
-    cursors: [{ at: offAt, turn: 'none' }],
-    kindAt: (t, p) => (inBox(p, OFF) ? 'not-allowed' : 'arrow'),
+    loop: 7200,
+    cursors: [{ at: offAt, turn: 'none', press: OFFT.try1, press2: OFFT.try2, hideWhen: [OFFT.type, OFFT.typed + 150] }],
+    kindAt: (t, p) => (inBox(p, OFF) ? (t >= OFFT.typed ? 'pointer' : 'not-allowed') : inBox(p, OFF_FIELD) ? 'text' : 'arrow'),
     under: (t) => {
-      const on = inBox(offAt(t), OFF);
+      const p = offAt(t), onBtn = inBox(p, OFF);
+      const n = Math.max(0, Math.min(OFF_TITLE.length, Math.floor((t - OFFT.type) / 55)));
+      const ready = n > 0, ok = t >= OFFT.typed, focus = t >= OFFT.click && t < OFFT.try2;
+      const tip = onBtn && !ready && t >= OFFT.tipFrom;
+      const down = t >= OFFT.try2 && t < OFFT.try2 + 120, done = t >= OFFT.try2 + 120;
+      const caret = focus && !ok && (Math.floor(t / 450) % 2 === 0 || n < OFF_TITLE.length);
+      const cx = OFF.x + OFF.w / 2, cy = OFF.y + OFF.h / 2, tw = 136;
+      const ring = ok ? '#00AC3A' : focus ? PINK : 'currentColor';
       return (<>
-        <rect x="75" y="34" width="290" height="44" rx="10" fill="currentColor" fillOpacity=".04" stroke="currentColor" strokeOpacity=".2" strokeWidth="1.5" />
-        <text x="91" y="62" className="cp-ui" fillOpacity=".35">Untitled post</text>
-        <g opacity=".35"><SiteButton {...OFF} look="ink" label="Publish" /></g>
-        {on && <text x={OFF.x + OFF.w / 2} y={OFF.y + 70} textAnchor="middle" className="cp-ui cp-small" fill={PINK}>Add a title first</text>}
+        <rect className={focus ? 'cp-field-on' : undefined} x={OFF_FIELD.x} y={OFF_FIELD.y} width={OFF_FIELD.w} height={OFF_FIELD.h} rx="10" fill={focus ? '#fff' : 'currentColor'} fillOpacity={focus ? 1 : 0.04} stroke={ring} strokeOpacity={ok || focus ? 1 : 0.22} strokeWidth={ok || focus ? 2 : 1.5} />
+        {n === 0 ? <text x={OFF_FIELD.x + 14} y={OFF_FIELD.y + 28} className="cp-field-text" fillOpacity=".35">Untitled post</text>
+          : <text x={OFF_FIELD.x + 14} y={OFF_FIELD.y + 28} className="cp-field-text">{OFF_TITLE.slice(0, n)}</text>}
+        {caret && <line x1={OFF_FIELD.x + 14 + typedWidth(OFF_TITLE.slice(0, n)) + 1.5} x2={OFF_FIELD.x + 14 + typedWidth(OFF_TITLE.slice(0, n)) + 1.5} y1={OFF_FIELD.y + 12} y2={OFF_FIELD.y + 33} stroke={PINK} strokeWidth="1.6" />}
+        {ok && <g transform={`translate(${OFF_FIELD.x + OFF_FIELD.w - 30} ${OFF_FIELD.y + 12})`}><circle cx="10" cy="10" r="10" fill="#00AC3A" /><path d="M5.5 10.3l3 3 6-6.6" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></g>}
+        <g opacity={ready ? 1 : 0.35} transform={down ? `translate(${cx} ${cy}) scale(.96) translate(${-cx} ${-cy})` : undefined}>
+          <SiteButton {...OFF} look="ink" label={done ? 'Published ✓' : 'Publish'} />
+        </g>
+        {tip && (
+          <g className="cp-tip">
+            <rect x={cx - tw / 2} y={OFF.y - 44} width={tw} height="30" rx="8" fill="#2A2927" />
+            <path d={`M${cx - 6} ${OFF.y - 14.5} L${cx} ${OFF.y - 8} L${cx + 6} ${OFF.y - 14.5} Z`} fill="#2A2927" />
+            <text x={cx} y={OFF.y - 24} textAnchor="middle" className="cp-tip-t">Add a title first</text>
+          </g>
+        )}
       </>);
     },
   },
+
   // acceleration: the path says where, the speed curve says how fast; the dot on the graph rides with the cursor,
   // here a hand dragging a card: open at rest, closed while it carries
   speed: {
@@ -339,12 +418,12 @@ export default function CursorPath({ kind }) {
       {scene.under(t)}
       {scene.cursors.map((c, i) => {
         const [x, y] = posAt(c, t);
-        const down = c.press && t >= c.press && t < c.press + 110;
+        const down = (c.press && t >= c.press && t < c.press + 110) || (c.press2 && t >= c.press2 && t < c.press2 + 110);
         const k = kindAt(c, t, scene, [x, y]), hot = HOT[k];
         return (
           <g key={i}>
             {c.carry && <rect className="cp-card" x={x - 26} y={y - 13} width="52" height="26" rx="7" fill="currentColor" fillOpacity=".07" stroke="currentColor" strokeOpacity=".3" strokeWidth="1.5" />}
-            <g transform={`translate(${x} ${y}) rotate(${turnAt(c, t).toFixed(2)}) scale(${down ? 0.86 : 1})`} opacity={c.hideFrom && t >= c.hideFrom ? 0 : c.ghost ? 0.4 : 1}>
+            <g transform={`translate(${x} ${y}) rotate(${turnAt(c, t).toFixed(2)}) scale(${down ? 0.86 : 1})`} opacity={(c.hideFrom && t >= c.hideFrom) || (c.hideWhen && t >= c.hideWhen[0] && t < c.hideWhen[1]) ? 0 : c.ghost ? 0.4 : 1}>
               {hot
                 ? <g className="cur-img" transform={`translate(${-hot[0]} ${-hot[1]})`}>
                     <image className="cur-l" href={`/cursors/${k}.svg?v=6`} width={ART} height={ART} />

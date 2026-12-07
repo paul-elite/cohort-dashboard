@@ -128,6 +128,11 @@ export const INTROS = {
   cursors: {
     // the book as an agent skill (the user, 2026-12-06: "let this cursor also be a skill that can be accessed from the
     // page"): public/skills/better-cursors/SKILL.md, and the same folder zipped
+    // the same sequence without and with the skill, under the install line (the user, 2026-12-07)
+    beforeAfter: [
+      { kind: 'before', title: 'Without the skill.', note: 'Straight lines at one speed, the arrow never changes, every click lands on an edge the moment it arrives, and nothing answers.' },
+      { kind: 'after', title: 'With it.', note: 'Curved, eased moves, the text beam over the field and the hand over the button, a settle, a press in the middle, and the screen answers.' },
+    ],
     skill: { name: 'better-cursors', md: '/skills/better-cursors/SKILL.md', zip: '/skills/better-cursors.zip' },
     // (2026-12-07) the whole article in the user's voice, after their own opening; {cur:name} draws a small cursor in
     // the sentence; { fig } items in a lead are live component demos; label '' means no label; prose sections drop the cards

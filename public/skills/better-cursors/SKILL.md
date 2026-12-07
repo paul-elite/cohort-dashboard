@@ -1,6 +1,6 @@
 ---
 name: better-cursors
-description: Rules for cursors in interfaces and in scripted demos. Use when choosing CSS cursor values for elements, building custom cursors, or animating a cursor in a product demo, walkthrough, video or scripted showcase (paths, easing, lean, timing, clicks, rest). From the free Better Cursors handbook by Paul Elite (cohort.paulelite.com/cursors).
+description: Rules for cursors in interfaces and in scripted demos. Use when choosing CSS cursor values for elements, building custom cursors, or animating a cursor in a product demo, walkthrough, video or scripted showcase (paths, easing, orientation, timing, clicks, rest, state changes). From the free Better Cursors handbook by Paul Elite (cohort.paulelite.com/cursors).
 ---
 
 # Better Cursors
@@ -17,7 +17,8 @@ Apply the part that matches the task. Full handbook with live examples: https://
 ### Movement
 - **Curve every move.** Real hands pivot at the wrist, so paths dip into a shallow arc. Bend each move by about 10% of the distance travelled (a quadratic curve with its control point offset from the midpoint). Only very short hops may be straight.
 - **Ease along the path, not per axis.** Shape *progress along the curve* with an ease-in-out, so speed rises from zero to a peak mid-move and falls back to zero on arrival. Never ease x and y separately (it warps the curve). A sine ease gives a smooth bell-shaped speed; cubic is fine too.
-- **Lean into the move.** Tilt the cursor up to 8° into the direction of travel, pivoting on the tip, scaled by current speed: no speed, no lean. Upright when still, landing, or pressing. If anyone notices the rotation, it is too much. Never spin the cursor to face its path.
+- **Upright by default.** A real cursor never turns, so keep it at its usual angle the whole way. Never spin it to face its path (orient-along-path makes it read as a paper plane, not a cursor).
+- **Optional lean.** If asked for a sense of heading, tilt up to 8° into the direction of travel, pivoting on the tip, scaled by current speed: no speed, no lean. Upright when still, landing or pressing. If anyone notices the rotation, it is too much.
 - **Time by distance.** ~300 ms for a short hop, 700–900 ms across the screen. Longer moves take longer but not proportionally. Never longer than ~1 s for one move.
 
 ### Clicks
@@ -37,6 +38,11 @@ Apply the part that matches the task. Full handbook with live examples: https://
 3. Make the click a moment (above).
 4. Finishing layer, last: motion blur on fast travel only, never while slowing or still; the shadow stays put while pressing; the cursor is never the brightest thing on screen.
 5. Let the scene answer: hovers light up as the cursor passes, the arrow becomes a hand over links and a text beam over fields, dragged items move 1:1, menus open from the button pressed. Same frame as the cursor.
+
+### Swapping the drawn cursor
+- Swap arrow → hand (or any state) on the exact frame the tip crosses the target's edge, the same frame the target starts to react. No slow fades: they read as lag.
+- If the cut feels harsh, at most a ~60 ms crossfade with the incoming cursor scaling from 90% to 100% around its hotspot. If you can notice it, it is too much.
+- Hide the cursor while text is being typed, as operating systems do.
 
 ## Part 2: Cursor states in interfaces
 
@@ -67,6 +73,16 @@ A cursor change is a promise made before the click. Use standard CSS values so p
 - **Never for decoration**, and never fake a state (hand on disabled, text beam on a button).
 - **Not the only signal**: touch has no hover and keyboard users need visible focus, so a cursor change is a hint, never the only one.
 
+### How the change looks
+The cursor snaps; the component eases. `cursor` is a discrete CSS property: it cannot be animated, and `transition-behavior: allow-discrete` only delays the flip. Never put `cursor` in a transition. Animate the element's response instead:
+
+```css
+.link {
+  cursor: pointer;               /* swaps instantly */
+  transition: color 150ms ease;  /* the link answers, softly */
+}
+```
+
 ### Custom cursors
 - Always set the hotspot and a standard fallback: `cursor: url(brush.svg) 4 28, crosshair;`
 - No lagging followers that replace the real cursor; keep the real one visible and on time.
@@ -75,7 +91,8 @@ A cursor change is a promise made before the click. Use standard CSS values so p
 ## Checklist before you finish
 - [ ] Every interactive element has the right `cursor`, set on its exact hit area.
 - [ ] Disabled controls use `not-allowed` with a visible reason.
-- [ ] Demo moves are curved, eased along the path, lean ≤ 8° with speed, and timed by distance.
+- [ ] Demo moves are curved, eased along the path, timed by distance, and upright (an optional lean stays ≤ 8° and follows speed).
 - [ ] Every click settles, presses the middle, and the UI reacts on the same frame.
+- [ ] No `cursor` in any transition; the component's own response is what eases.
 - [ ] The cursor rests out of the way and never jitters.
 - [ ] Reduced motion: no lean, blur or scaling; at most a short fade.
