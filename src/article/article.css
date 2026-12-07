@@ -1351,3 +1351,5 @@ html[data-tone="neutral"] .ar-article pre.bk-pre { background: var(--card); }
 html[data-scrolling] .pn a[aria-current], html[data-tone="neutral"][data-scrolling] .pn a[aria-current] { color: var(--c, #FBA523); }
 .pn a[aria-current] { color: color-mix(in srgb, var(--dark) 78%, transparent); }
 html[data-scrolling] .pn a[aria-current] { transition-duration: 80ms; }
+/* the grid's cursor icons at 0.8x, on every screen (the user, 2026-12-07); the tiles keep their size */
+.cg-art { transform: scale(1.04); transform-origin: 50% 50%; }   /* 0.8 of the 1.3 it was */
