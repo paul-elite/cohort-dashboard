@@ -67,12 +67,12 @@ function Resources() {
   const [files, setFiles] = useState(null);
   useEffect(() => {
     supabase.from('resources').select('id, name, kind, icon, href, added_at').eq('published', true).order('position').order('added_at', { ascending: false })
-      .then(({ data }) => setFiles(data || []));
+      .then(({ data }) => setFiles((data || []).filter((f) => f.id === 'cursors')));   // the homepage shows Better Cursors only (the user, 2026-12-07); the dashboard keeps the full list
   }, []);
   if (!files || !files.length) return null;
   return (
     <section className="dt-fm" aria-labelledby="resources">
-      <div className="dt-fm-bar"><h2 id="resources" className="dt-fm-title">Get started with these resources</h2></div>
+      <div className="dt-fm-bar"><h2 id="resources" className="dt-fm-title">Get started with this resource</h2></div>
       <ul className="dt-fm-grid">
         {files.map((f) => (
           <li key={f.id}>

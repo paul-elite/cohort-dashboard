@@ -613,7 +613,7 @@ html:has(.dt) { scroll-behavior: smooth; }
 .sf-cell > * { grid-area: 1 / 1; }
 .sf-name { left: 157px; }
 .sf-type { left: 670px; }
-.sf-cell i { display: block; height: 29px; border-radius: 14px; background: #EEDDE5; transition: opacity 200ms ease-out, transform 260ms ease-out; }
+.sf-cell i { display: block; height: 29px; border-radius: 14px; background: #E7E6E3; transition: opacity 200ms ease-out, transform 260ms ease-out; }
 .sf-name i { width: 342px; } .sf-type i { width: 200px; }
 .sf-cell b { font-size: 40px; font-weight: 500; white-space: nowrap; opacity: 0; transform: translateY(14px); transition: opacity 240ms ease-out 60ms, transform 320ms cubic-bezier(.2, .8, .3, 1) 60ms; }
 .sf-type b { color: #8a8780; }

@@ -202,7 +202,7 @@ export default function SystemsFigure() {
               <span className="sf-title" data-ink="title">Admin Staff</span>
               {ROWS.map((ry, i) => (
                 <div key={ry} className={'sf-row' + (i === 1 ? ' on' : '')} style={{ top: ry - 423 - 49 }}>
-                  <span className="sf-av" style={{ background: i === 1 ? '#FBC90A' : '#F6D9E4' }}><b>OF</b></span>
+                  <span className="sf-av" style={{ background: i === 1 ? '#FBC90A' : '#E7E6E3' }}><b>OF</b></span>
                   <span className="sf-cell sf-name"><i /><b>Osa Fuego</b></span>
                   <span className="sf-cell sf-type"><i /><b>Refund</b></span>
                 </div>
