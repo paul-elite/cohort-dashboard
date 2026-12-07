@@ -40,6 +40,7 @@ const NAV_COLOURS = ['#FBA523', '#FF4D8C', '#FE5722', '#00AC3A', '#008FFF', '#99
 function PageNav({ sections }) {
   const items = sections.map((sec, n) => ({ id: `bk-${n}`, label: sec.chapter })).filter((x) => x.label);
   const [on, setOn] = React.useState(items[0]?.id);
+  const gliding = React.useRef(false);
   useEffect(() => {
     let raf = 0;
     const pick = () => {
@@ -49,12 +50,12 @@ function PageNav({ sections }) {
       if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) cur = items[items.length - 1]?.id;
       setOn(cur);
     };
-    // yellow while the page scrolls, a very light grey once it is still (the user, 2026-12-07)
+    // the colours only while the page glides after a click in the nav, not on ordinary scrolling (the user, 2026-12-07):
+    // each section flashes its colour as the page passes it, then the highlight settles on the chosen one
     let idle = 0;
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(pick);
-      document.documentElement.setAttribute('data-scrolling', '');
-      clearTimeout(idle); idle = setTimeout(() => document.documentElement.removeAttribute('data-scrolling'), 420);
+      if (gliding.current) { clearTimeout(idle); idle = setTimeout(() => { gliding.current = false; document.documentElement.removeAttribute('data-scrolling'); }, 160); }
     };
     pick();
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -64,6 +65,7 @@ function PageNav({ sections }) {
     e.preventDefault();
     const el = document.getElementById(id); if (!el) return;
     const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (smooth) { gliding.current = true; document.documentElement.setAttribute('data-scrolling', ''); }
     window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 110, behavior: smooth ? 'smooth' : 'auto' });
     history.replaceState(null, '', `#${id}`);
   };
