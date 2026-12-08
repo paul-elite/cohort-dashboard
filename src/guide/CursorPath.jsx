@@ -468,6 +468,8 @@ const SCENES = {
       const pts = Array.from({ length: 49 }, (_, i) => { const v = i / 48; return `${(60 + 480 * v).toFixed(1)} ${(116 - 52 * sp(v)).toFixed(1)}`; }).join(' L');
       return (<>
         <path d="M60 26 L540 26" stroke="currentColor" strokeOpacity=".2" strokeWidth="1.5" strokeDasharray="4 6" />
+        {/* the travelled part fills in behind the card while it is dragged */}
+        <line x1="60" x2={60 + 480 * u} y1="26" y2="26" stroke={ACC} strokeWidth="2.5" strokeLinecap="round" strokeOpacity={t >= 300 && t <= 1500 ? 0.9 : 0.35} />
         <path d="M60 116 L540 116" stroke="currentColor" strokeOpacity=".2" strokeWidth="1" />
         <path d={`M${pts}`} stroke={ACC} strokeWidth="2" fill="none" />
         <circle cx={60 + 480 * u} cy={116 - 52 * sp(u)} r="4.5" fill={ACC} />
@@ -622,7 +624,11 @@ export default function CursorPath({ kind }) {
         const grow = 0.5 + 0.5 * (1 - Math.pow(1 - u, 3));
         return (
           <g key={i}>
-            {c.carry && <rect className="cp-card" x={x - 26} y={y - 13} width="52" height="26" rx="7" fill="currentColor" fillOpacity=".07" stroke="currentColor" strokeOpacity=".3" strokeWidth="1.5" />}
+            {c.carry && (() => {
+              // dragging state (the user, 2026-12-07: "have a scroll state"): tinted, outlined in the accent, a touch bigger
+              const on = t >= c.start && t <= c.start + c.dur, g = on ? 3 : 0;
+              return <rect className="cp-card" x={x - 26 - g} y={y - 13 - g / 2} width={52 + g * 2} height={26 + g} rx="8" fill={on ? ACC : 'currentColor'} fillOpacity={on ? 0.16 : 0.07} stroke={on ? ACC : 'currentColor'} strokeOpacity={on ? 1 : 0.3} strokeWidth="1.5" />;
+            })()}
             <g transform={`translate(${x} ${y}) rotate(${turnAt(c, t).toFixed(2)}) scale(${press.toFixed(3)})${c.depth ? tilt(press) : ''}`} style={c.depth ? { filter: shade(press) } : undefined} opacity={(c.hideFrom && t >= c.hideFrom) || (c.hideWhen && t >= c.hideWhen[0] && t < c.hideWhen[1]) ? 0 : c.ghost ? 0.4 : 1}>
               {ch && ch.d < 100 && <Glyph k={ch.prev} scale={SIZE(ch.prev) * (1 - 0.4 * (ch.d / 100))} opacity={1 - ch.d / 100} />}
               <Glyph k={k} scale={SIZE(k) * (ch ? grow : 1)} opacity={ch ? Math.min(1, u * 1.6) : 1} />
