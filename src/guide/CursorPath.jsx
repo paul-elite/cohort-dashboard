@@ -120,7 +120,7 @@ const seqScene = (mode) => {
           : <text x={SQ_FIELD.x + 14} y={SQ_FIELD.y + 28} className="cp-field-text">{SQ_TYPED.slice(0, n)}</text>}
         {caret && <line x1={SQ_FIELD.x + 14 + typedWidth(SQ_TYPED.slice(0, n)) + 1.5} x2={SQ_FIELD.x + 14 + typedWidth(SQ_TYPED.slice(0, n)) + 1.5} y1={SQ_FIELD.y + 12} y2={SQ_FIELD.y + 33} stroke={ACC} strokeWidth="1.6" />}
         <g transform={down ? `translate(${cx} ${cy}) scale(.96) translate(${-cx} ${-cy})` : undefined} style={{ filter: hover && !down ? 'brightness(1.05)' : undefined }}>
-          <SiteButton {...SQ_BTN} label={done ? 'Sent ✓' : 'Continue'} look="pay" gid={'cp-pay-seq-' + mode} />
+          <SiteButton {...SQ_BTN} label={done ? 'Sent' : 'Continue'} look="pay" gid={'cp-pay-seq-' + mode} />
         </g>
       </>);
     },
