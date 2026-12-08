@@ -193,7 +193,7 @@ const zigScene = (turn, label, land, hidePath) => {
 
 // the eight-beat field (scene 'whole'): its box, the clear button's middle, the phrase and a person's typing gaps (ms)
 // the field is the Figma one (Better Cursors · OG image, the user, 2026-12-07: "let the article example use the same
-// field as figma"), scaled by 380/574: 49 tall, 9px corners, a 0.5px-style hairline at rest, Hedvig Letters Sans
+// field as figma"), scaled by 380/574: 49 tall, 13px corners (Figma's 20), a 0.5px-style hairline at rest, Hedvig Letters Sans
 // 18.5px in #34383F, placeholder #C6C0B9, an orange caret and a 1px orange border when focused, the clear button 22px
 // in from the right
 const W8 = { x: 110, y: 41, w: 380, h: 49 };
@@ -430,7 +430,7 @@ const SCENES = {
       return (
         <g style={{ transform: `scale(${zoom})`, transformBox: 'fill-box', transformOrigin: 'center', transition: `transform .45s ${spring}` }}>
           {/* the outline blends from grey to the accent instead of snapping */}
-          <rect className="cp-field-on" x={W8.x} y={W8.y} width={W8.w} height={W8.h} rx="9" fill="#fff"
+          <rect className="cp-field-on" x={W8.x} y={W8.y} width={W8.w} height={W8.h} rx="13.2" fill="#fff"
             style={{ stroke: focus ? ACC : '#000', strokeOpacity: ring, strokeWidth: 1, filter: shadow, transition: 'stroke .5s ease-in-out, stroke-opacity .5s ease-in-out, filter .4s ease' }} />
           <text x={W8.x + W8_IN} y={W8.y + W8.h / 2 + 6.5} style={{ font: W8_FONT }} fill={n === 0 ? '#C6C0B9' : '#34383F'}>{n === 0 ? 'Enter your unique phrase' : W8_TEXT.slice(0, n)}</text>
           {caret && <line x1={cx} x2={cx} y1={W8.y + 13} y2={W8.y + W8.h - 13} stroke={ACC} strokeWidth="1.5" />}
