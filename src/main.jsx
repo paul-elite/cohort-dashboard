@@ -38,6 +38,8 @@ const letterFor = path.startsWith('/letter/for/');
 const timeline = path === '/timeline';
 // Joining and paying (2026-12-07): one field, then Bachs' checkout
 const join = path === '/join';
+// Frames × Design Tales (2026-12-07): a short page on the free month of Frames Pro
+const frames = path === '/frames';
 // the old cohort page at /register is retired (the user, 2026-12-04: "forget about that other site totally"):
 // anyone who still has the link lands on the homepage
 // reloading lands you where you were (the user, 2026-12-04): the public pages build after load, too late for the
@@ -61,7 +63,7 @@ function keepScroll() {
 }
 
 if (path === '/register') location.replace('/' + location.search);
-else if (path === '' || guide || letter || letterFor || timeline || join) {
+else if (path === '' || guide || letter || letterFor || timeline || join || frames) {
   keepScroll();
   // a long page that scrolls, unlike the dashboard's window (workspace.css locks html and body to the screen)
   document.documentElement.classList.add('lp-doc');
@@ -74,7 +76,8 @@ else if (path === '' || guide || letter || letterFor || timeline || join) {
     const dark = saved === 'dark';
     document.documentElement.dataset.tone = dark ? 'neutral' : 'tint';
   }
-  if (join) import('./join/Join.jsx').then(({ default: Join }) => root.render(<React.StrictMode><Join /></React.StrictMode>));
+  if (frames) import('./frames/Frames.jsx').then(({ default: Frames }) => root.render(<React.StrictMode><Frames /></React.StrictMode>));
+  else if (join) import('./join/Join.jsx').then(({ default: Join }) => root.render(<React.StrictMode><Join /></React.StrictMode>));
   else if (timeline) import('./timeline/Timeline.jsx').then(({ default: Timeline }) => root.render(<React.StrictMode><Timeline /></React.StrictMode>));
   else if (letterFor) import('./letter/LetterRead.jsx').then(({ default: LetterRead }) => root.render(<React.StrictMode><LetterRead /></React.StrictMode>));
   else if (letter) import('./letter/Letter.jsx').then(({ default: Letter }) => root.render(<React.StrictMode><Letter /></React.StrictMode>));

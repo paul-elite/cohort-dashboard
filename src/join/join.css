@@ -29,3 +29,8 @@ html[data-tone="neutral"] .ar-article p.jn-err { color: #FF8A80; }
 .jn-row .dt-btn.jn-pay:hover:not(:disabled) { filter: brightness(105%); }
 .jn-row .dt-btn.jn-pay:focus-visible { outline: 2px solid #255AF6; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .jn-row .dt-btn.jn-pay { transition: none; } }
+
+/* Frames × Design Tales (frames/Frames.jsx): short sections in the same column */
+.ar-article.fr h2 { margin: 1.6em 0 .4em; font-size: 1.15em; }
+.ar-article.fr ul, .ar-article.fr ol { max-width: 34rem; }
+.ar-article.fr > p:last-child { margin-top: 1.8em; }
