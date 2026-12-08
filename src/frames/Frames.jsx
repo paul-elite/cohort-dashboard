@@ -9,12 +9,12 @@ import { Roll, Words } from '../article/Article.jsx';
    one month free … make a very short page on important details"). Everything about Frames here is from its own
    pages (goframes.app, /pricing, /legal, read 2026-12-07). How the free month is claimed isn't public yet: fill in
    CLAIM when Frames confirms it; until then the page says the steps are on their way. */
-// (the user, 2026-12-07: "they would … just give them direct access once they are connecting from our site") no code:
-// Frames recognises a visit that comes from this site. The Open Frames links keep the referrer (no noreferrer) for that.
+// (the user, 2026-12-08: "let the way to claim it to be to register for the course first and then accessing frames
+// directly from the dashboard") Frames gives Pro to the emails we hand them, so the dashboard tile opens Frames itself.
 const CLAIM = [
-  'Open Frames from this page, or from External tools on your dashboard. Coming from our site is what unlocks it.',
-  'Sign in to Frames with Google.',
-  'That’s it: Pro is on for your month. No code to enter.',
+  'Register for Design Tales, if you haven’t yet.',
+  'Open your dashboard and go to External tools.',
+  'Open Frames from there and sign in with Google, using the email you registered with. Pro is on for your month, no code to enter.',
 ];
 
 export default function Frames() {
@@ -28,7 +28,7 @@ export default function Frames() {
           {/* the header image is the share image (the user, 2026-12-07) */}
           <img className="fr-hero" src="/og-frames.png" alt="Frames and Design Tales" width="1200" height="630" />
           <h1 className="ar-title" aria-label={title}><span aria-hidden="true"><Words text={title} /></span></h1>
-          <p>Frames is teaming up with Design Tales: everyone in Design Tales gets one month of Frames Pro, free.</p>
+          <p>Frames is teaming up with Design Tales: everyone who registers for Design Tales gets one month of Frames Pro, free.</p>
 
           <h2>What Frames is</h2>
           <p>A mockup editor that runs in your browser. Drop in a screenshot or a screen recording and get it back inside an iPhone, as an image, a video, or an animated MP4 or GIF. Your files are processed in your browser, never uploaded.</p>
@@ -58,7 +58,8 @@ export default function Frames() {
           <h2>Questions</h2>
           <p>About your Frames account or billing: <a href="mailto:hello@goframes.app">hello@goframes.app</a>. About Design Tales: ask in the cohort.</p>
 
-          <p><a href="https://goframes.app" className="dt-btn" target="_blank" rel="noopener" referrerPolicy="strict-origin-when-cross-origin"><Roll>Open Frames</Roll></a></p>
+          <p><a href="/join" className="dt-btn"><Roll>Register for Design Tales</Roll></a></p>
+          <p>Already registered? <a href="/dashboard">Open Frames from your dashboard</a>.</p>
         </article>
       </div>
     </main>
