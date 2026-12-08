@@ -137,7 +137,9 @@ function FieldBlock({ x, y, w, h }) {
 // a zigzag (2026-12-07, the user: "let this set of examples be a zigzag to sell the effect"): a Catmull-Rom curve
 // through the turning points, sampled, and travelled by eased distance along it, so the three orientations show
 // their difference at every turn
-const ZIG_PTS = [[60, 100], [180, 30], [300, 100], [420, 30], [540, 100]];   // turning points of the zigzag
+// (the user, 2026-12-07: "give them more space from the illustrations") the zigzag sits higher and a little
+// flatter, so its low turns clear the caption underneath
+const ZIG_PTS = [[60, 84], [180, 22], [300, 84], [420, 22], [540, 84]];   // turning points of the zigzag
 const zigSamples = (() => {
   const R = 12, out = [ZIG_PTS[0]];
   const lerp = (a, b, f) => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
@@ -186,7 +188,8 @@ const zigScene = (turn, label, land, hidePath) => {
           {r > 0 && <circle cx={lx} cy={ly} r={r} fill="none" stroke={ACC} strokeWidth="2" strokeOpacity={1 - d / 600} />}
         </>);
       })()}
-      <text x="300" y="124" textAnchor="middle" className="cp-lab cp-blue">{label}</text>
+      {/* captions are grey, like the other labels on the page (the user, 2026-12-07) */}
+      <text x="300" y="125" textAnchor="middle" className="cp-lab">{label}</text>
     </>),
   };
 };
