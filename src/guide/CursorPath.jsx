@@ -64,10 +64,10 @@ const TYPED = 'paul@designtales.co';
 // sits at the measured end of what has been typed
 const FIELD_FONT = "15px 'Hedvig Letters Serif', Georgia, serif";
 let measureCtx = null;
-const typedWidth = (text) => {
+const typedWidth = (text, font = FIELD_FONT) => {
   if (typeof document === 'undefined') return text.length * 7.6;
   measureCtx = measureCtx || document.createElement('canvas').getContext('2d');
-  measureCtx.font = FIELD_FONT;
+  measureCtx.font = font;
   return measureCtx.measureText(text).width;
 };
 const linkAt = track([100, 112], [{ wait: 300 }, { to: [430, 68], ctrl: [240, 122], dur: 900 }]);
@@ -192,8 +192,14 @@ const zigScene = (turn, label, land, hidePath) => {
 };
 
 // the eight-beat field (scene 'whole'): its box, the clear button's middle, the phrase and a person's typing gaps (ms)
-const W8 = { x: 110, y: 43, w: 380, h: 44 };
-const W8_X = [W8.x + W8.w - 22, W8.y + 22];
+// the field is the Figma one (Better Cursors · OG image, the user, 2026-12-07: "let the article example use the same
+// field as figma"), scaled by 380/574: 49 tall, 9px corners, a 0.5px-style hairline at rest, Hedvig Letters Sans
+// 18.5px in #34383F, placeholder #C6C0B9, an orange caret and a 1px orange border when focused, the clear button 22px
+// in from the right
+const W8 = { x: 110, y: 41, w: 380, h: 49 };
+const W8_X = [W8.x + W8.w - 22, W8.y + W8.h / 2];
+const W8_FONT = "18.5px 'Hedvig Letters Sans', system-ui, sans-serif";
+const W8_IN = 14;   // text inset
 const W8_TEXT = 'How many is too many?';
 const W8_GAPS = [0, 110, 90, 140, 190, 80, 100, 70, 200, 100, 130, 360, 120, 90, 110, 170, 70, 60, 80, 90, 240];
 const W8T = (() => {
@@ -208,7 +214,7 @@ let w8track = null;
 // the pick-up point is measured, so it waits for the field font before caching
 const w8At = (t) => {
   if (!w8track || !w8track.ready) {
-    const ex = W8.x + 14 + typedWidth(W8_TEXT) + 12;
+    const ex = W8.x + W8_IN + typedWidth(W8_TEXT, W8_FONT) + 12;
     w8track = track(W8_START, [{ wait: 400 }, { to: [180, 66], ctrl: [400, 140], dur: 850 }, { wait: W8T.wake - 1250 }, { to: [ex, 66], dur: 1 },
       { to: W8_X, ctrl: [(ex + W8_X[0]) / 2, 74], dur: 550 }, { wait: W8T.leave - W8T.at2 }, { to: W8_START, ctrl: [W8_X[0] + 20, 128], dur: 850 }]);
     w8track.ready = typeof document !== 'undefined' && document.fonts && document.fonts.status === 'loaded';
@@ -418,19 +424,19 @@ const SCENES = {
       const shadow = focus ? `drop-shadow(0 1px 2px ${ACC}1a) drop-shadow(0 4px 12px ${ACC}24)`
         : lifted ? 'drop-shadow(0 1px 2px rgba(0,0,0,.06)) drop-shadow(0 4px 12px rgba(0,0,0,.05))' : 'drop-shadow(0 1px 2px rgba(0,0,0,.04))';
       const xOn = n > 0, xs = pressAt(t, T.press2), pressing = t >= T.press2 && t < T.press2 + 370;
-      const cx = W8.x + 14 + typedWidth(W8_TEXT.slice(0, n)) + 1.5;
+      const cx = W8.x + W8_IN + typedWidth(W8_TEXT.slice(0, n), W8_FONT) + 1;
+      const ring = focus ? 1 : down1 || (t >= T.press1 && t < T.focus + 300) ? 0.5 : 0.15;
       const spring = 'cubic-bezier(.34,1.45,.64,1)';
       return (
         <g style={{ transform: `scale(${zoom})`, transformBox: 'fill-box', transformOrigin: 'center', transition: `transform .45s ${spring}` }}>
           {/* the outline blends from grey to the accent instead of snapping */}
-          <rect className="cp-field-on" x={W8.x} y={W8.y} width={W8.w} height={W8.h} rx="10" fill="#fff"
-            style={{ stroke: focus ? ACC : 'currentColor', strokeOpacity: focus ? 1 : 0.2, strokeWidth: 1.5, filter: shadow, transition: 'stroke .5s ease-in-out, stroke-opacity .5s ease-in-out, filter .4s ease' }} />
-          {n === 0 ? <text x={W8.x + 14} y={W8.y + 28} className="cp-field-text" fillOpacity=".35">Enter your unique phrase</text>
-            : <text x={W8.x + 14} y={W8.y + 28} className="cp-field-text">{W8_TEXT.slice(0, n)}</text>}
-          {caret && <line x1={cx} x2={cx} y1={W8.y + 12} y2={W8.y + 33} stroke={ACC} strokeWidth="1.6" />}
+          <rect className="cp-field-on" x={W8.x} y={W8.y} width={W8.w} height={W8.h} rx="9" fill="#fff"
+            style={{ stroke: focus ? ACC : '#000', strokeOpacity: ring, strokeWidth: 1, filter: shadow, transition: 'stroke .5s ease-in-out, stroke-opacity .5s ease-in-out, filter .4s ease' }} />
+          <text x={W8.x + W8_IN} y={W8.y + W8.h / 2 + 6.5} style={{ font: W8_FONT }} fill={n === 0 ? '#C6C0B9' : '#34383F'}>{n === 0 ? 'Enter your unique phrase' : W8_TEXT.slice(0, n)}</text>
+          {caret && <line x1={cx} x2={cx} y1={W8.y + 13} y2={W8.y + W8.h - 13} stroke={ACC} strokeWidth="1.5" />}
           {/* the clear button: in with the first letter, down on the same frame as the hand, gone once the text is */}
           <g style={{ transform: `scale(${xOn ? xs : 0.6})`, transformBox: 'fill-box', transformOrigin: 'center', opacity: xOn ? 1 : 0, transition: pressing ? 'none' : `opacity .2s ease-out, transform .35s ${spring}` }}>
-            <circle cx={W8_X[0]} cy={W8_X[1]} r="9" fill={ACC} />
+            <circle cx={W8_X[0]} cy={W8_X[1]} r="10" fill={ACC} />
             <path d={`M${W8_X[0] - 3.2} ${W8_X[1] - 3.2} L${W8_X[0] + 3.2} ${W8_X[1] + 3.2} M${W8_X[0] + 3.2} ${W8_X[1] - 3.2} L${W8_X[0] - 3.2} ${W8_X[1] + 3.2}`} stroke="#fff" strokeWidth="1.8" strokeLinecap="round" />
           </g>
         </g>
