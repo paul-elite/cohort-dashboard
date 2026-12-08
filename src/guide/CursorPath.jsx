@@ -433,8 +433,7 @@ const SCENES = {
           <rect className="cp-field-on" x={W8.x} y={W8.y} width={W8.w} height={W8.h} rx="13.2" fill="#fff"
             style={{ stroke: focus ? ACC : '#000', strokeOpacity: ring, strokeWidth: 1, filter: shadow, transition: 'stroke .5s ease-in-out, stroke-opacity .5s ease-in-out, filter .4s ease' }} />
           <text x={W8.x + W8_IN} y={W8.y + W8.h / 2 + 6.5} style={{ font: W8_FONT }} fill={n === 0 ? '#C6C0B9' : '#34383F'}>{n === 0 ? 'Enter your unique phrase' : W8_TEXT.slice(0, n)}</text>
-          {/* the caret is a horizontal ticker on the baseline, as in the Figma field (12 x 3, scaled) */}
-          {caret && <rect x={cx} y={W8.y + W8.h / 2 + 7.5} width="8" height="2" fill={ACC} />}
+          {caret && <line x1={cx} x2={cx} y1={W8.y + 13} y2={W8.y + W8.h - 13} stroke={ACC} strokeWidth="1.5" />}
           {/* the clear button: in with the first letter, down on the same frame as the hand, gone once the text is */}
           <g style={{ transform: `scale(${xOn ? xs : 0.6})`, transformBox: 'fill-box', transformOrigin: 'center', opacity: xOn ? 1 : 0, transition: pressing ? 'none' : `opacity .2s ease-out, transform .35s ${spring}` }}>
             <circle cx={W8_X[0]} cy={W8_X[1]} r="10" fill={ACC} />
