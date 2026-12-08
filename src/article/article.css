@@ -29,6 +29,15 @@
 .dt-facts > div { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
 .dt-facts dt { color: var(--dim); }
 .dt-facts dd { margin: 0; color: var(--dark); }
+/* FAQs (2026-12-08): each question opens in place; the + turns to × */
+.dt-faq { margin: 2.4em 0; }
+.dt-faq details { border-bottom: 1px solid var(--line); }
+.dt-faq summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: minmax(0, 1fr) 20px; gap: 12px; align-items: center; padding: 14px 0; color: var(--dark); font-weight: 500; }
+.dt-faq summary::-webkit-details-marker { display: none; }
+.dt-faq summary::after { content: "+"; font-size: 20px; line-height: 1; color: var(--dim); text-align: center; transition: transform 150ms ease-out; will-change: transform; }
+.dt-faq details[open] summary::after { transform: rotate(45deg); }
+.dt-faq details p { margin: 0 0 16px; max-width: 65ch; }
+@media (prefers-reduced-motion: reduce) { .dt-faq summary::after { transition: none; } }
 .dt-cta { display: flex; flex-wrap: wrap; gap: 10px; margin: 1.6em 0 2em; }
 .dt-btn { display: inline-flex; align-items: center; height: 44px; padding: 0 20px; border-radius: 999px; background: #111; color: #fff !important; text-decoration: none !important; font: 500 15px/1 var(--sans); transition: transform 150ms ease-out, background-color 150ms ease; }
 .dt-btn:hover { background: #000; }

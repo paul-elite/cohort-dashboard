@@ -102,6 +102,20 @@ const FOR = [
   [Plant02Icon, 'Aspiring Designers', 'looking to build the right foundations and understand what it means to design in an AI-first world.'],
 ];
 
+/* FAQs on the front page (the user, 2026-12-08: "lets have FAQs on the cohort page"). Answers only say what the site
+   already says elsewhere: dates and price from Next steps and price.js, joining from /join, Frames from /frames. */
+const FAQS = [
+  ['Do I need to know how to code?', 'No. Building with AI is introduced step by step, and the concepts are explained as you need them.'],
+  ['I’m just starting out in design. Can I join?', 'Yes. A basic understanding of design is enough.'],
+  ['Is it live or self-paced?', 'Live. Six sessions over two weeks, from Wednesday 9 to Sunday 20 December 2026. Wednesdays are theory classes; on Saturdays and Sundays we build products live in session.'],
+  ['What if I miss a session?', 'Each session is recorded, and the recording goes on the Recordings page of your dashboard.'],
+  ['Do I need paid AI subscriptions?', 'Not necessarily. We use free alternatives where they exist. Some exercises are easier on a paid plan.'],
+  ['How much is it?', '₦100,000 if you’re in Nigeria, $80 everywhere else. The page shows the price for where you are.'],
+  ['How do I join?', 'Press Join the cohort and pay on the checkout page. Then sign in to the dashboard with the same email you paid with: sessions, recordings and handbooks are all there.'],
+  ['Can my company pay for it?', <>Often, yes: many companies have a training budget. There’s <a href="/letter">a ready-made letter for your boss</a>, with the dates and price filled in.</>],
+  ['Is anything included besides the sessions?', <>Yes: a month of Frames Pro, free, for everyone who registers. You open it from External tools on your dashboard. <a href="/frames">More about Frames</a>.</>],
+];
+
 export default function Article() {
   const price = usePrice();   // the visitor's own price: naira in Nigeria, dollars elsewhere
   // the dashboard is locked to students: its menu link shows a lock until you're signed in (2026-12-04)
@@ -197,6 +211,10 @@ export default function Article() {
           <div className="dt-cta">
             <a href={JOIN} className="dt-btn"><Roll>Join the cohort</Roll></a>
           </div>
+          <section className="dt-faq" aria-labelledby="faq">
+            <h2 id="faq">Questions</h2>
+            {FAQS.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
+          </section>
           <Resources />
 
           {/* "See you in class 👨‍🏫" taken out for now (the user, 2026-12-04) */}
