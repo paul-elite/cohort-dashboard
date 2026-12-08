@@ -19,6 +19,8 @@ export default function Frames() {
       <SiteTop />
       <div className="ar-wrap">
         <article className="ar-article dt-article tp-article jn fr">
+          {/* the header image is the share image (the user, 2026-12-07) */}
+          <img className="fr-hero" src="/og-frames.png" alt="Frames and Design Tales" width="1200" height="630" />
           <h1 className="ar-title" aria-label={title}><span aria-hidden="true"><Words text={title} /></span></h1>
           <p>Frames is teaming up with Design Tales: everyone in Design Tales gets one month of Frames Pro, free.</p>
 

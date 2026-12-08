@@ -542,6 +542,13 @@ const SHARE = {
   },
 };
 SHARE['/better-cursors'] = SHARE['/cursors'];
+// Frames × Design Tales (2026-12-07): the Frames icon beside the Design Tales logo, from the cohort Figma file (node 281:306)
+SHARE['/frames'] = {
+  title: 'Frames × Design Tales · a month of Pro, free',
+  desc: 'Everyone in Design Tales gets one month of Frames Pro, free. What it unlocks, how to claim it, and what happens after.',
+  image: '/og-frames.png',
+  alt: 'Frames and Design Tales',
+};
 
 async function sharePage(req, env, url, s) {
   const res = await env.ASSETS.fetch(req);

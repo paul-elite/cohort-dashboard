@@ -34,3 +34,4 @@ html[data-tone="neutral"] .ar-article p.jn-err { color: #FF8A80; }
 .ar-article.fr h2 { margin: 1.6em 0 .4em; font-size: 1.15em; }
 .ar-article.fr ul, .ar-article.fr ol { max-width: 34rem; }
 .ar-article.fr > p:last-child { margin-top: 1.8em; }
+.ar-article.fr .fr-hero { display: block; width: 100%; height: auto; margin: 0 0 1.6em; border-radius: 16px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--dark) 8%, transparent); }
