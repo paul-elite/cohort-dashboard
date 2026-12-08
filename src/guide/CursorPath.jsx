@@ -168,13 +168,13 @@ const ZIG_D = 'M' + zigSamples.pts.map((q) => q.map((v) => v.toFixed(1)).join(' 
 const ZIG_F = [0.08, 0.2, 0.32, 0.44, 0.56, 0.68, 0.8, 0.92];   // fractions of the distance, so the poses are evenly spaced
 // the moment (in a 2000ms move starting at 0) when the eased cursor has covered fraction f of the way
 const whenDist = (f) => { let lo = 0, hi = 1; for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; if (ease(m) < f) lo = m; else hi = m; } return lo * 2000; };
-const zigScene = (turn, label, land) => {
+const zigScene = (turn, label, land, hidePath) => {
   const live = { ...zig(300, 2000), turn }, still = { ...zig(0, 2000), turn };
   return {
     loop: 3400,
     cursors: [live],
     under: (t) => (<>
-      <path d={ZIG_D} stroke="currentColor" strokeOpacity=".2" strokeWidth="1.5" strokeDasharray="4 6" fill="none" />
+      {!hidePath && <path d={ZIG_D} stroke="currentColor" strokeOpacity=".2" strokeWidth="1.5" strokeDasharray="4 6" fill="none" />}
       {ZIG_F.map((f) => { const t = whenDist(f); const [x, y] = still.at(t); return <Ghost key={f} x={x} y={y} a={turnAt(still, t)} />; })}
       {/* where it lands (the user, 2026-12-07: "find a way to highlight where it lands"): a pink ring at the end of the
           path, and a ripple from the tip the moment it arrives, upright */}
@@ -338,7 +338,7 @@ const SCENES = {
   // direction of travel, with the movement) the same arc as orient, so the three read side by side
   upright: zigScene('none', 'upright the whole way'),
 
-  spin: zigScene('path', 'turned to the path, tip first all the way'),
+  spin: zigScene('path', 'turned to the path, tip first all the way', false, true),   // no line through the turned poses (the user, 2026-12-07)
 
   // a link: the arrow becomes the hand as it crosses onto the words, the link answers, then the press
   link: {
