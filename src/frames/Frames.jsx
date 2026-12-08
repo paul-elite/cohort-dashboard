@@ -32,6 +32,11 @@ export default function Frames() {
 
           <h2>What Frames is</h2>
           <p>A mockup editor that runs in your browser. Drop in a screenshot or a screen recording and get it back inside an iPhone, as an image, a video, or an animated MP4 or GIF. Your files are processed in your browser, never uploaded.</p>
+          <ul>
+            <li>Auto zoom</li>
+            <li>Manual zoom, with blocks you can move, resize and delete</li>
+            <li>Scrolling screenshots: a long screenshot scrolls inside the phone and downloads as a video</li>
+          </ul>
 
           <h2>What the free month unlocks</h2>
           <ul>
