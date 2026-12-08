@@ -9,7 +9,13 @@ import { Roll, Words } from '../article/Article.jsx';
    one month free … make a very short page on important details"). Everything about Frames here is from its own
    pages (goframes.app, /pricing, /legal, read 2026-12-07). How the free month is claimed isn't public yet: fill in
    CLAIM when Frames confirms it; until then the page says the steps are on their way. */
-const CLAIM = null;   // e.g. ['Sign in at goframes.app with Google.', 'Go to Subscriptions and enter the code DESIGNTALES.']
+// (the user, 2026-12-07: "they would … just give them direct access once they are connecting from our site") no code:
+// Frames recognises a visit that comes from this site. The Open Frames links keep the referrer (no noreferrer) for that.
+const CLAIM = [
+  'Open Frames from this page, or from External tools on your dashboard. Coming from our site is what unlocks it.',
+  'Sign in to Frames with Google.',
+  'That’s it: Pro is on for your month. No code to enter.',
+];
 
 export default function Frames() {
   useEffect(() => { document.title = 'Frames × Design Tales · a month of Pro, free'; }, []);
@@ -47,7 +53,7 @@ export default function Frames() {
           <h2>Questions</h2>
           <p>About your Frames account or billing: <a href="mailto:hello@goframes.app">hello@goframes.app</a>. About Design Tales: ask in the cohort.</p>
 
-          <p><a href="https://goframes.app" className="dt-btn" target="_blank" rel="noopener"><Roll>Open Frames</Roll></a></p>
+          <p><a href="https://goframes.app" className="dt-btn" target="_blank" rel="noopener" referrerPolicy="strict-origin-when-cross-origin"><Roll>Open Frames</Roll></a></p>
         </article>
       </div>
     </main>
