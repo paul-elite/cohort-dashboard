@@ -647,7 +647,9 @@ kbd { font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11px; line-
 .tool-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; padding: 0 var(--pad); }
 .tool { display: flex; align-items: center; gap: 12px; height: 52px; padding: 0 14px 0 10px; border-radius: 10px; text-decoration: none; color: var(--text-1); font-weight: 500; }
 .tool:hover { color: var(--text-1); }
-.tool span { width: 32px; height: 32px; border-radius: 8px; color: #fff; display: grid; place-items: center; font-weight: 500; }
+.tool .tool-name { display: grid; gap: 2px; font-weight: 500; min-width: 0; }
+.tool .tool-name small { font-size: 12px; font-weight: 400; color: var(--text-3, #8a8a8a); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tool span { flex: none; width: 32px; height: 32px; border-radius: 8px; color: #fff; display: grid; place-items: center; font-weight: 500; }
 
 /* Session panel -------------------------------------------------------------------- */
 .panel {

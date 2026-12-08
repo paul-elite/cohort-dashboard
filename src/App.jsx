@@ -342,14 +342,20 @@ function Todos({ todos, setTodos, query }) {
   );
 }
 
+// Frames × Design Tales (2026-12-08: "update the dashboard to account for frames"): students get a month of Frames Pro
+// free, given to the email they registered with. The tile says so, and a one-time note tells them which email to use.
+const isFrames = (t) => /goframes\.app/.test(t.href || '') || t.name === 'Frames';
+const FRAMES_PERK = 'A month of Pro, free';
+
 function Tools({ menu, title = 'Bookmarked tools' }) {
   return (
     <section className="card tools" aria-labelledby="tools-h">
       <div className="card-head"><h2 id="tools-h">{title}</h2>{menu}</div>
       <div className="tool-grid">
         {TOOLS.map((t) => (
-          <a key={t.name} className="glass tool" href={t.href} target="_blank" rel="noreferrer">
-            <span style={{ background: t.color }}>{t.mark}</span>{t.name}
+          <a key={t.name} className={'glass tool' + (isFrames(t) ? ' has-perk' : '')} href={t.href} target="_blank" rel="noreferrer">
+            <span style={{ background: t.color }}>{t.mark}</span>
+            {isFrames(t) ? <b className="tool-name">{t.name}<small>{FRAMES_PERK}</small></b> : t.name}
           </a>
         ))}
       </div>
@@ -564,6 +570,21 @@ export default function App({ me }) {
     return () => clearTimeout(t);
   }, []);
 
+  // the Frames perk, once per browser for a signed-in student: which email unlocks Pro, and where to open it
+  useEffect(() => {
+    const frames = TOOLS.find(isFrames);
+    if (!me || me.role === 'admin' || !frames) return;
+    try { if (localStorage.getItem('frames-perk-toast')) return; } catch (e) { return; }
+    // the flag is set when the note shows, not before: the dashboard remounts once fresh data arrives, which cancels the timer
+    const t = setTimeout(() => { try { localStorage.setItem('frames-perk-toast', '1'); } catch (e) { /* storage unavailable */ } toast({
+      tone: 'info', icon: SparklesIcon, duration: 12000,
+      title: 'Frames Pro is on us for a month',
+      desc: 'Open Frames from Tools and sign in with Google using ' + me.email + '.',
+      action: { label: 'Open Frames', href: frames.href }, secondary: { label: 'How it works', onClick: () => { location.href = '/frames'; } },
+    }); }, 1400);
+    return () => clearTimeout(t);
+  }, [me]);
+
   const shortD = (k) => fromKey(k).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 
   /* Left rail: a basic menu, then pinned items. */
@@ -610,7 +631,7 @@ export default function App({ me }) {
     ...RESOURCES.map((r) => ({ id: 'res:' + r.name, group: 'Resources', label: r.name, hint: r.kind,
       onPick: () => { go('resources'); showResource(r); } })),
     ...todos.map((t) => ({ id: 'todo:' + t.id, group: 'To-dos', label: t.text, hint: t.done ? 'Done' : 'Open', onPick: () => go('todos') })),
-    ...TOOLS.map((t) => ({ id: 'tool:' + t.name, group: 'Tools', label: t.name, hint: 'Opens in a new tab', onPick: () => window.open(t.href, '_blank', 'noreferrer') })),
+    ...TOOLS.map((t) => ({ id: 'tool:' + t.name, group: 'Tools', label: t.name, hint: isFrames(t) ? FRAMES_PERK + ' · opens in a new tab' : 'Opens in a new tab', onPick: () => window.open(t.href, '_blank', 'noreferrer') })),
   ], [todos]);
 
   // the pinned files, as their own shelf on the overview (above the shared files)
