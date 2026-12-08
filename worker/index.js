@@ -16,6 +16,9 @@
    Email goes out through Resend (secret RESEND_API_KEY), or else Cloudflare Email Sending (binding `EMAIL`),
    from mail.paulelite.com. */
 
+import WELCOME_HTML from '../emails/welcome.html';
+import WELCOME_TEXT from '../emails/welcome.txt';
+
 const SITE = 'https://cohort.paulelite.com';
 const FROM = { name: 'DesignTales', email: 'signin@mail.paulelite.com' };
 const LINK_MINUTES = 15;
@@ -250,6 +253,7 @@ async function db(req, env) {
         const keys = Object.keys(v);
         await env.cohort.prepare(`INSERT INTO ${q.table} (${keys.join(', ')}) VALUES (${keys.map(() => '?').join(', ')})`).bind(...keys.map((k) => v[k])).run();
         out.push({ [t.key]: v[t.key] });
+        if (admin && q.table === 'cohort_students') await welcomeSafe(env, v.email, v.cohort_number);
       }
       // visitors get nothing back from the tables they can only write to
       if (!admin) return json({ data: null, error: null });
@@ -265,6 +269,13 @@ async function db(req, env) {
       const w = where(t, q.filters);
       if (!w.args.length) return fail('An update needs a filter');
       const { results } = await env.cohort.prepare(`UPDATE ${q.table} SET ${keys.map((k) => `${k} = ?`).join(', ')}${w.sql} RETURNING ${t.key}`).bind(...keys.map((k) => v[k]), ...w.args).all();
+      // an admin marking a registration paid, or moving a student into this cohort, welcomes them
+      if ((q.table === 'cohort_registrations' && v.paid_at) || (q.table === 'cohort_students' && 'cohort_number' in v)) {
+        for (const r of results) {
+          const p = await env.cohort.prepare(`SELECT email, cohort_number${q.table === 'cohort_registrations' ? ', paid_at' : ''} FROM ${q.table} WHERE id = ?`).bind(r.id).first();
+          if (p && (q.table === 'cohort_students' || p.paid_at)) await welcomeSafe(env, p.email, p.cohort_number);
+        }
+      }
       return json({ data: q.single ? results[0] || null : results, error: null });
     }
 
@@ -308,6 +319,30 @@ async function sendMail(env, to, { subject, text, html }) {
 }
 
 /* ---- sign-in ---- */
+/* ---- the welcome email (emails/welcome.html + .txt), sent once to each new member of the CURRENT cohort ----
+   (the user, 2026-12-08: "let this be sent to any new person who joins"). A person joins when a Bachs payment lands
+   (markPaid), when an admin adds them as a student, or when an admin marks a registration paid. The row in
+   welcome_emails is claimed before sending, so two triggers at once still send one email; if the send fails the
+   claim is dropped and the next trigger tries again. Past cohorts get nothing: the email is about this one. */
+async function welcome(env, email, cohort) {
+  email = String(email || '').trim().toLowerCase();
+  if (!email.includes('@')) return;
+  const set = await env.cohort.prepare('SELECT cohort_number FROM settings WHERE id = 1').first().catch(() => null);
+  const current = set && set.cohort_number != null ? String(set.cohort_number) : '';
+  if (!current || String(cohort ?? current) !== current) return;
+  const claimed = await env.cohort.prepare('INSERT OR IGNORE INTO welcome_emails (email, cohort_number, sent_at) VALUES (?, ?, ?) RETURNING email').bind(email, current, new Date().toISOString()).first();
+  if (!claimed) return;
+  try {
+    await sendMail(env, email, { subject: "You're in. Welcome to Design Tales 3.0", text: WELCOME_TEXT, html: WELCOME_HTML });
+    console.log('welcome sent', email);
+  } catch (e) {
+    console.error('welcome failed', email, String(e && e.message));
+    await env.cohort.prepare('DELETE FROM welcome_emails WHERE email = ? AND cohort_number = ?').bind(email, current).run();
+  }
+}
+// never let the welcome email break the thing that triggered it
+const welcomeSafe = (env, email, cohort) => welcome(env, email, cohort).catch((e) => console.error('welcome', e));
+
 async function sendLink(req, env) {
   const { email: raw, as } = await req.json().catch(() => ({}));
   const email = String(raw || '').trim().toLowerCase();
@@ -430,6 +465,7 @@ async function markPaid(env, reference, buyer = {}) {
   const has = await env.cohort.prepare('SELECT id FROM cohort_registrations WHERE lower(email) = ? LIMIT 1').bind(email).first();
   if (has) await env.cohort.prepare('UPDATE cohort_registrations SET paid_at = coalesce(paid_at, ?), payment_ref = ? WHERE lower(email) = ?').bind(pay.paid_at, reference, email).run();
   else await env.cohort.prepare('INSERT INTO cohort_registrations (id, created_at, cohort_number, full_name, email, whatsapp, paid_at, payment_ref) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').bind(crypto.randomUUID(), iso(), Number(pay.cohort_number) || null, name, email, '', pay.paid_at, reference).run();
+  await welcomeSafe(env, email, pay.cohort_number);
   return pay;
 }
 // One price per visitor (the user, 2026-12-07: "just charge people from outside Nigeria $80"): naira in Nigeria,
