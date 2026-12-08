@@ -6,7 +6,7 @@
       "description": "Rules for cursors in interfaces and in scripted demos. Use when choosing CSS cursor values for elements, building custom cursors, or animating a cursor in a product demo, walkthrough, video or scripted demo (paths, easing, orientation, timing, clicks, rest, state changes). From the free Better Cursors handbook by Paul Elite (cohort.paulelite.com/cursors).",
       "type": "skill-md",
       "url": "https://cohort.paulelite.com/skills/better-cursors/SKILL.md",
-      "digest": "sha256:f239cbee8b509f22e9bc3c9384b9983cdbec76f6cd6526437e4902b1a0abb72e"
+      "digest": "sha256:3d299f478cb6ba1e3abd078b7398a2f2696e45717c9b83479b332cc3342bd2bc"
     }
   ]
 }

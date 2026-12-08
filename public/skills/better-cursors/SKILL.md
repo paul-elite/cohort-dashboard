@@ -95,6 +95,13 @@ The cursor snaps; the component eases. `cursor` is a discrete CSS property: it c
 }
 ```
 
+### Carets: bar, underscore or block
+- **Fields get the bar.** The vertical bar sits between letters, where typing goes in proportional text; every OS and browser draws it, so it reads as "type here".
+- **Underscore and block mean terminal or overwrite.** They come from character-cell text screens that could not draw between cells; a block traditionally marks overwrite mode (Insert key, Vim normal mode). Use them only for command lines, code or a deliberately retro look.
+- **Colour freely, shape carefully.** `caret-color` works everywhere. `caret-shape: auto | bar | block | underscore` (CSS UI 4 draft) is only in newer Chromium; elsewhere it falls back to the bar, so treat it as progressive enhancement.
+- **Never hide or fake the caret.** Low-vision users rely on the system's text cursor thickness and indicator settings, and magnifiers follow the real caret.
+- **In demos, draw the product's caret:** the bar in the field's accent colour, solid while typing, blinking only when typing stops.
+
 ### Custom cursors
 - Always set the hotspot and a standard fallback: `cursor: url(brush.svg) 4 28, crosshair;`
 - No lagging followers that replace the real cursor; keep the real one visible and on time.

@@ -207,6 +207,24 @@ export const INTROS = {
         close: "Simply put: the cursor snaps, the component eases.",
       },
       {
+        // (the user, 2026-12-07: "do a research and talk about horizontal and vertical carets") after trying an
+        // underscore caret on the eight-beat example and going back to the bar
+        chapter: "Bar, underscore or block",
+        prose: true,
+        lead: [
+          "The pointer has a little sibling: the caret, the mark that shows where your typing will land. It comes in three shapes, a vertical bar, a horizontal underscore and a solid block, and they do not mean the same thing.",
+        ],
+        kinds: [
+          { name: "The bar is the default", note: "A thin vertical bar sits between two letters, which is exactly where typing goes in an interface: text there is set in proportional fonts, and you insert between characters, not on top of them. Every modern operating system and browser draws a bar in a text field, so people read it at a glance as “type here”.", label: "", use: "In a product field, use the bar. It is what the system draws, and what everyone already expects." },
+          { name: "Underscore and block come from terminals", note: "Old text-mode screens drew everything in fixed character cells and could not put a line between two of them, so the caret underlined the cell or filled it in. That is why terminals and code editors still offer an underscore or a block. A block has also long meant overwrite mode: the next letter replaces the one under it, the way the Insert key and Vim's normal mode work.", label: "", use: "So an underscore or a block says “terminal” or “overwrite”. Save it for command lines, code, or a look that is deliberately retro." },
+          { name: "We tried it, and went back", note: "We gave the field in the eight-beat example above an underscore caret. It looked smart in a still frame. In motion it read like a terminal prompt, not a form, and the bar came straight back.", label: "", use: "Judge a caret while it moves and blinks, not in a screenshot." },
+          { name: "Colour it, and shape it with care", note: "caret-color works in every browser, so the caret can carry your accent. caret-shape, with the values auto, bar, block and underscore, is new: it comes from the CSS UI Level 4 draft, has only just arrived in Chromium browsers, and other browsers simply ignore it and draw the bar.", css: "input, textarea {\n  caret-color: #FE5722;   /* works everywhere */\n}\n\n/* a terminal on the page, not a form */\n.terminal {\n  caret-shape: block;      /* newer Chromium only, the bar elsewhere */\n}", label: "", use: "Colour the caret freely. Treat the shape as a progressive enhancement, never as something the design depends on." },
+          { name: "Never fake the caret", note: "The real caret is one or two pixels wide, so people with low vision turn up the text cursor thickness in their system settings, or switch on a text cursor indicator, and screen magnifiers follow the caret around the screen. A caret you draw yourself, with the real one hidden, ignores all of that.", label: "", use: "Keep the system caret visible and well contrasted. Change its colour, not its existence." },
+          { name: "In a demo, draw the caret the product draws", note: "When you animate typing, copy the real thing: a bar in the field's accent colour, solid while the letters arrive, blinking only once the typing stops, the way computers hold the caret still while you type.", label: "", use: "If the product has a bar, the video has a bar. The caret is part of the interface, not a style choice for the video." },
+        ],
+        close: "Simply put: a bar for typing into, a block or an underscore for typing over, and the system caret, always, for the people who need it bigger.",
+      },
+      {
         chapter: "Moving in demos",
         lead: [
           "Watch someone use a mouse or a trackpad. Their hand never travels in a ruler-straight line at one speed. The wrist pivots, so the path dips into a soft curve. The hand starts slow, speeds up in the middle, slows right down as it gets close, settles, and then it clicks.",
@@ -386,7 +404,7 @@ export const INTROS = {
           "Left alone, AI will happily put cursor: pointer on everything, or forget cursors entirely, and animate your demo cursor in straight lines at one constant speed. So tell it the rules.",
         ],
         kinds: [
-          { name: "For an interface", code: "Set cursors by what each element does:\npointer on links and clickable cards,\ntext on inputs, grab/grabbing on draggables,\nresize arrows on splitters, not-allowed on\ndisabled controls with a visible reason.\nChange exactly at the hit area. No custom cursors.", note: "Name each state by its job, plus the edge rule.", label: "", use: "Now the AI stops guessing, and stops sprinkling pointer on everything." },
+          { name: "For an interface", code: "Set cursors by what each element does:\npointer on links and clickable cards,\ntext on inputs, grab/grabbing on draggables,\nresize arrows on splitters, not-allowed on\ndisabled controls with a visible reason.\nChange exactly at the hit area. No custom cursors.\nCarets: the system bar in fields, coloured\nwith caret-color; block or underscore only\nfor terminals. Never hide or fake the caret.", note: "Name each state by its job, plus the edge rule.", label: "", use: "Now the AI stops guessing, and stops sprinkling pointer on everything." },
           { name: "For a demo", code: "Script the cursor like a human hand:\ndrawn at 1.5x, scaled with the UI,\ncurved paths (arc about 10% of the distance),\nease progress along the path (ease-in-out),\noptional: tip up to 8° forward while moving,\nupright at rest and when pressing,\n300ms short hops to 900ms long,\npause 200ms on the target, press its middle\nwith a press to 90% from the tip, rest off to the side\nwhile text animates. No idle jitter.\nThe UI must react: hovers, state changes\nand presses on the same frame as the cursor.\nStoryboard 8 beats: intent, contact, interest,\naction, input, reach, clear, return.\nText beam full size, shrinks on its click\nand stays small; hide it while typing.\nType with uneven 60-200ms gaps, a pause\nafter each word. Come back past the caret.\nBlend colours over 500ms, zoom 1-2% with\na small spring, shadows as light as the page.\nEnd the loop exactly where it began.", note: "Every number from this page, in one brief.", label: "", use: "Specific numbers beat “make it feel natural”, every single time." },
         ],
         close: "Simply put: in a demo, move like a hand. In an interface, change only to tell the truth, exactly where the truth starts.",
