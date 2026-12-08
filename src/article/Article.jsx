@@ -107,7 +107,7 @@ const FOR = [
 const FAQS = [
   ['Do I need to know how to code?', 'No. Building with AI is introduced step by step, and the concepts are explained as you need them.'],
   ['I’m just starting out in design. Can I join?', 'Yes. A basic understanding of design is enough.'],
-  ['Is it live or self-paced?', 'Live. Six sessions over two weeks, from Wednesday 9 to Sunday 20 December 2026. Wednesdays are theory classes; on Saturdays and Sundays we build products live in session.'],
+  ['Is it live or self-paced?', 'Live. Six sessions over two weeks, from Wednesday 9 to Sunday 20 December 2026. Wednesdays are theory classes; on Saturdays and Sundays we build products live in session. Every session starts at 6 PM WAT.'],
   ['What if I miss a session?', 'Each session is recorded, and the recording goes on the Recordings page of your dashboard.'],
   ['Do I need paid AI subscriptions?', 'Not necessarily. We use free alternatives where they exist. Some exercises are easier on a paid plan.'],
   ['How much is it?', '₦100,000 if you’re in Nigeria, $80 everywhere else. The page shows the price for where you are.'],
