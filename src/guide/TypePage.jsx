@@ -292,7 +292,7 @@ function CursorGrid({ kinds }) {
       <div className="cg-pane-wrap">
       <aside className="cg-pane" aria-live="polite">
         {/* (2026-12-07, the user: no names on the grid; the cursor's name is the pane's title) */}
-        <h3 className="bk-name">{cur.c}</h3>
+        <h3 className="bk-name">{curLabel(cur.c)}</h3>
         <p className="bk-desc">{rich(cur.k.note)}</p>
         <p className="bk-use"><strong>{cur.k.label || 'When:'}</strong> {rich(cur.k.use)}</p>
         {/* (2026-12-07, the user: "cursor: grabbing should be specified as css under") */}
@@ -303,6 +303,10 @@ function CursorGrid({ kinds }) {
     </div>
   );
 }
+
+// compass letters in cursor names read as capitals: EW-resize, NESW-resize (the user, 2026-12-07). Only where the name
+// is shown as a word; CSS stays lowercase, as it must be written.
+const curLabel = (c) => String(c).replace(/^(nesw|nwse|ns|ew|ne|nw|se|sw|n|s|e|w)-/, (m) => m.toUpperCase());
 
 export const EMPTIED = {
   typography: { title: 'Directing Type', date: '15 October 2026' },
@@ -383,8 +387,8 @@ export default function TypePage({ slug = 'typography' }) {
                         {!bare && <span className="bk-art" aria-hidden={k.cursor ? undefined : 'true'} title={k.cursor ? `cursor: ${k.cursor}` : undefined}>
                           {k.path && <CursorPath kind={k.path} />}
                           {k.cursor && (k.cursors && k.cursors.length > 2
-                            ? <span className="bk-cur-row">{k.cursors.map((c) => <span key={c} className="bk-cur" title={`cursor: ${c}`}><span className="bk-cur-art"><CursorArt name={c} /></span><small>{c}</small></span>)}</span>
-                            : <span className="bk-cur"><span className="bk-cur-art">{(k.cursors || [k.cursor]).map((c) => <CursorArt key={c} name={c} />)}</span><small>{k.cursor}</small></span>)}
+                            ? <span className="bk-cur-row">{k.cursors.map((c) => <span key={c} className="bk-cur" title={`cursor: ${c}`}><span className="bk-cur-art"><CursorArt name={c} /></span><small>{curLabel(c)}</small></span>)}</span>
+                            : <span className="bk-cur"><span className="bk-cur-art">{(k.cursors || [k.cursor]).map((c) => <CursorArt key={c} name={c} />)}</span><small>{curLabel(k.cursor)}</small></span>)}
                           {k.font && <span style={{ fontFamily: k.font, fontWeight: k.weight || 400, letterSpacing: k.spacing || 0 }}>{k.sample}</span>}
                           {k.icon && <HugeiconsIcon icon={ICONS[k.icon][0]} size={30} color={ICONS[k.icon][1]} strokeWidth={1.6} />}
                           {k.swatches && <span className="bk-swatches">{k.swatches.map((c, i) => <i key={i} style={{ background: c }} title={c} />)}</span>}
