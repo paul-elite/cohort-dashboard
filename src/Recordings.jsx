@@ -60,7 +60,10 @@ export default function Recordings({ me }) {
           </section>
         );
       })}
-      {me && !data.rows.some((r) => r.open) && data.rows.length > 0 && <p className="rec-none">You’re signed in as {me.email}, which isn’t on a past cohort’s list. If you were in one with another email, sign in with that.</p>}
+      {/* (2026-12-07, the user) the new cohort sees earlier cohorts' classes listed but cannot play them */}
+      {me && !data.rows.some((r) => r.open) && data.rows.length > 0 && ((data.mine || []).length
+        ? <p className="rec-none">You can see what earlier cohorts covered, but their recordings are kept for their own students. Your cohort’s classes will appear here, ready to watch, after each one.</p>
+        : <p className="rec-none">You’re signed in as {me.email}, which isn’t on a past cohort’s list. If you were in one with another email, sign in with that.</p>)}
     </Block>
   );
 }

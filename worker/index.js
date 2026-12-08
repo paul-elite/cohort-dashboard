@@ -113,7 +113,7 @@ async function cohortsOf(env, email) {
 async function recordingsList(req, env) {
   const who = await cohortsOf(env, await studentEmail(req, env));
   const rows = (await env.cohort.prepare('SELECT id, cohort_number, title, date, size, duration FROM recordings WHERE published = 1 ORDER BY cohort_number DESC, date, position').all()).results;
-  return json({ data: { signedIn: who.admin || who.cohorts.length > 0, rows: rows.map((r) => ({ ...r, open: who.admin || who.cohorts.includes(String(r.cohort_number)) })) }, error: null });
+  return json({ data: { signedIn: who.admin || who.cohorts.length > 0, mine: who.cohorts, rows: rows.map((r) => ({ ...r, open: who.admin || who.cohorts.includes(String(r.cohort_number)) })) }, error: null });
 }
 async function recordingVideo(req, env, id) {
   const rec = await env.cohort.prepare('SELECT cohort_number, file_key FROM recordings WHERE id = ? AND published = 1').bind(id).first();
