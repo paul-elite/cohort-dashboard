@@ -51,10 +51,21 @@ function Icon({ icon, size = 20, bold = false, ...rest }) {
 const NAV_ICONS = { overview: DashboardSquare01Icon, calendar: Calendar03Icon, resources: Folder01Icon, todos: CheckmarkCircle02Icon, tools: Wrench01Icon, elements: GridViewIcon };
 const KIND_ICONS = { recording: FileVideoIcon, font: TextFontIcon, audio: FileAudioIcon, zip: FileZipIcon, book: Book02Icon };
 
+const icsStamp = (t) => t.toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
+
 function downloadIcs(key, s) {
   const d = key.replace(/-/g, '');
+  // a time like "6 PM WAT" makes a timed event: sessions run two hours, then an interactive session
+  // (the user, 2026-12-08). WAT is UTC+1. Anything else stays an all-day event.
+  const m = /^(\d{1,2})(?::(\d{2}))?\s*(AM|PM)\s*WAT$/i.exec((s.time || '').trim());
+  let when = ['DTSTART;VALUE=DATE:' + d];
+  if (m) {
+    const h = (+m[1] % 12) + (/pm/i.test(m[3]) ? 12 : 0);
+    const start = new Date(Date.UTC(+key.slice(0, 4), +key.slice(5, 7) - 1, +key.slice(8, 10), h - 1, +(m[2] || 0)));
+    when = ['DTSTART:' + icsStamp(start), 'DTEND:' + icsStamp(new Date(start.getTime() + 2 * 3600e3))];
+  }
   const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Paulelite//DesignTales//EN', 'BEGIN:VEVENT',
-    'UID:' + d + '@paulelite.me', 'DTSTART;VALUE=DATE:' + d, 'SUMMARY:' + s.title,
+    'UID:' + d + '@paulelite.me', 'DTSTAMP:' + icsStamp(new Date()), ...when, 'SUMMARY:' + s.title,
     'DESCRIPTION:DesignTales cohort session \u00b7 ' + s.time + '\\n' + MEET_LINK, 'LOCATION:' + MEET_LINK,
     'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
   const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
