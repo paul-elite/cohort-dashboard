@@ -277,6 +277,25 @@ export const INTROS = {
         ],
       },
       {
+        chapter: "One interaction, eight beats",
+        prose: true,
+        lead: [
+          "Here is all of it in one small loop: a field, a question typed into it, and a button that clears it. Before you animate a single frame, storyboard it in eight beats. The first four bring the cursor in. The last four take it back out, because a loop is only finished when it ends where it began.",
+        ],
+        kinds: [
+          { name: "Watch it all the way round", path: "whole", note: "Intent, contact, interest, action. Then input, reach, clear and return. Nearly every rule on this page is somewhere in these few seconds, so watch it a few times, once for each beat.", label: "", use: "Draw the eight frames first. If you cannot draw a beat, the viewer will feel it missing." },
+          { name: "1. Intent", note: "The arrow heads for the field on a curve that dips, easing in and out. Nothing reacts yet, because nothing has been touched. The field has only been noticed.", label: "", use: "Start from rest and from outside the target, so the move has somewhere to come from." },
+          { name: "2. Contact", note: "It crosses the edge and becomes the text beam {cur:text}, right there on the line, at full size. The field lifts a touch, with the same light shadow as everything else on the page: a hairline and a short, soft drop.", label: "", use: "Change shape exactly at the edge. Never give one element a deeper shadow than the page around it, or it looks pasted on." },
+          { name: "3. Interest", note: "It presses. The text beam shrinks to engage and stays that small from then on. The outline blends from grey to the accent over about half a second instead of snapping, and the field dips about 1% and springs back.", label: "", use: "Blend colours, do not swap them. Keep zooms to a percent or two: a little bounce, not a jelly." },
+          { name: "4. Action", note: "The field takes focus, the caret appears, and the cursor gets out of the way, the way your computer hides it the moment you start typing.", label: "", use: "Hide the cursor while the words arrive. Nobody watches a cursor while they read." },
+          { name: "5. Input", note: "The words arrive the way a person types them: uneven gaps of about 60 to 200 milliseconds, a breath after each word, a hesitation before the hard one, and a rush on the word you already know. The clear button comes in with the first letter.", label: "", use: "Write the gaps out by hand once. Typing at a steady beat is a robot, every time." },
+          { name: "6. Reach", note: "When the hand moves again, the cursor comes back where the work is: at the end of the words, just past the caret. Not wherever it was parked before the typing started. Then it travels on to the button, still the small text beam.", label: "", use: "Bring it back a few pixels past the caret, so it never covers it." },
+          { name: "7. Clear", note: "Over the button it becomes the hand {cur:pointer}. It settles for 200 milliseconds, presses the middle down to 90% in 80 milliseconds, with the button going down on the very same frame, then lets go over about a quarter of a second. The text clears on the release, and the shadow under the hand tightens while it presses.", label: "", use: "Every click follows the same rules, even a tiny one on a tiny button." },
+          { name: "8. Return", note: "The field relaxes, the arrow comes back, and it dips back out to exactly where it started. The last frame and the first frame are the same picture, so the loop never cuts.", label: "", use: "Put the first and last frames side by side before you export. They should match." },
+        ],
+        close: "Simply put: four beats in, four beats out. Bring it in, let it do the work, undo the work, and take it home.",
+      },
+      {
         chapter: "Finishing a product video",
         lead: [
           "A product video is where all of this gets judged the hardest. Motion designers will tell you the cursor is the most skipped detail in a SaaS animation, and the most obvious one when it is wrong. Here is the order to get it right.",
@@ -368,7 +387,7 @@ export const INTROS = {
         ],
         kinds: [
           { name: "For an interface", code: "Set cursors by what each element does:\npointer on links and clickable cards,\ntext on inputs, grab/grabbing on draggables,\nresize arrows on splitters, not-allowed on\ndisabled controls with a visible reason.\nChange exactly at the hit area. No custom cursors.", note: "Name each state by its job, plus the edge rule.", label: "", use: "Now the AI stops guessing, and stops sprinkling pointer on everything." },
-          { name: "For a demo", code: "Script the cursor like a human hand:\ndrawn at 1.5x, scaled with the UI,\ncurved paths (arc about 10% of the distance),\nease progress along the path (ease-in-out),\noptional: tip up to 8° forward while moving,\nupright at rest and when pressing,\n300ms short hops to 900ms long,\npause 200ms on the target, press its middle\nwith a press to 90% from the tip, rest off to the side\nwhile text animates. No idle jitter.\nThe UI must react: hovers, state changes\nand presses on the same frame as the cursor.", note: "Every number from this page, in one brief.", label: "", use: "Specific numbers beat “make it feel natural”, every single time." },
+          { name: "For a demo", code: "Script the cursor like a human hand:\ndrawn at 1.5x, scaled with the UI,\ncurved paths (arc about 10% of the distance),\nease progress along the path (ease-in-out),\noptional: tip up to 8° forward while moving,\nupright at rest and when pressing,\n300ms short hops to 900ms long,\npause 200ms on the target, press its middle\nwith a press to 90% from the tip, rest off to the side\nwhile text animates. No idle jitter.\nThe UI must react: hovers, state changes\nand presses on the same frame as the cursor.\nStoryboard 8 beats: intent, contact, interest,\naction, input, reach, clear, return.\nText beam full size, shrinks on its click\nand stays small; hide it while typing.\nType with uneven 60-200ms gaps, a pause\nafter each word. Come back past the caret.\nBlend colours over 500ms, zoom 1-2% with\na small spring, shadows as light as the page.\nEnd the loop exactly where it began.", note: "Every number from this page, in one brief.", label: "", use: "Specific numbers beat “make it feel natural”, every single time." },
         ],
         close: "Simply put: in a demo, move like a hand. In an interface, change only to tell the truth, exactly where the truth starts.",
       },

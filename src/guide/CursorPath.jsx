@@ -55,7 +55,7 @@ const PINK = '#FF4D8C';
 // the render sets ACC before drawing a scene; small labels take a deeper shade of it (--acc-t)
 let ACC = PINK;
 const PALETTE = { pink: ['#FF4D8C', '#E0306F'], orange: ['#FE5722', '#D9480F'], green: ['#00AC3A', '#14853A'], blue: ['#008FFF', '#0070D0'], purple: ['#9976F2', '#7A55D9'] };
-const ACCENT = { dip: 'pink', ease: 'orange', speed: 'blue', link: 'blue', field: 'purple', slider: 'orange', split: 'green', orient: 'purple', upright: 'green', spin: 'orange', disabled: 'pink', before: 'pink', after: 'pink' };
+const ACCENT = { dip: 'pink', ease: 'orange', speed: 'blue', link: 'blue', field: 'purple', slider: 'orange', split: 'green', orient: 'purple', upright: 'green', spin: 'orange', disabled: 'pink', before: 'pink', after: 'pink', whole: 'orange' };
 // the component scenes (2026-12-07, the user: "examples with the cursors interacting with actual components")
 const LINK = { x: 348, y: 50, w: 178, h: 30 };   // the components are centred in the 600 x 130 frame (the user, 2026-12-07)
 const FIELD = { x: 155, y: 52, w: 290, h: 48 };
@@ -189,6 +189,31 @@ const zigScene = (turn, label, land, hidePath) => {
       <text x="300" y="124" textAnchor="middle" className="cp-lab cp-blue">{label}</text>
     </>),
   };
+};
+
+// the eight-beat field (scene 'whole'): its box, the clear button's middle, the phrase and a person's typing gaps (ms)
+const W8 = { x: 110, y: 43, w: 380, h: 44 };
+const W8_X = [W8.x + W8.w - 22, W8.y + 22];
+const W8_TEXT = 'How many is too many?';
+const W8_GAPS = [0, 110, 90, 140, 190, 80, 100, 70, 200, 100, 130, 360, 120, 90, 110, 170, 70, 60, 80, 90, 240];
+const W8T = (() => {
+  const typeT = []; let t = 1750; W8_GAPS.forEach((g) => { t += g; typeT.push(t); });
+  const end = typeT[typeT.length - 1], wake = end + 700, at2 = wake + 551, press2 = at2 + 200;   // settle 200ms on the ×
+  const leave = press2 + 450;
+  return { arrive: 1250, press1: 1450, focus: 1530, hide: 1600, typeT, end, wake, at2, press2, clear: press2 + 110, leave, loop: leave + 850 + 700 };
+})();
+const W8_START = [520, 100];
+let w8track = null;
+// in on a dip, wait out the typing hidden, come back just past the caret, over to the ×, then dip back out to the start;
+// the pick-up point is measured, so it waits for the field font before caching
+const w8At = (t) => {
+  if (!w8track || !w8track.ready) {
+    const ex = W8.x + 14 + typedWidth(W8_TEXT) + 12;
+    w8track = track(W8_START, [{ wait: 400 }, { to: [180, 66], ctrl: [400, 140], dur: 850 }, { wait: W8T.wake - 1250 }, { to: [ex, 66], dur: 1 },
+      { to: W8_X, ctrl: [(ex + W8_X[0]) / 2, 74], dur: 550 }, { wait: W8T.leave - W8T.at2 }, { to: W8_START, ctrl: [W8_X[0] + 20, 128], dur: 850 }]);
+    w8track.ready = typeof document !== 'undefined' && document.fonts && document.fonts.status === 'loaded';
+  }
+  return w8track(t);
 };
 
 const restAt = track([300, 40], [{ wait: 400 }, { to: [530, 108], ctrl: [460, 40], dur: 750 }]);
@@ -369,6 +394,47 @@ const SCENES = {
         {n > 0 && <text x={FIELD.x + 14} y={FIELD.y + 30} className="cp-field-text">{TYPED.slice(0, n)}</text>}
         {caret && <line x1={FIELD.x + 14 + typedWidth(TYPED.slice(0, n)) + 1.5} x2={FIELD.x + 14 + typedWidth(TYPED.slice(0, n)) + 1.5} y1={FIELD.y + 14} y2={FIELD.y + 35} stroke={ACC} strokeWidth="1.6" />}
       </>);
+    },
+  },
+  // one interaction, eight beats (the user, 2026-12-07, from the Better Cursors field animation in Figma): intent,
+  // contact, interest, action, then input, reach, clear, return. The text beam arrives full size, shrinks as it
+  // clicks and stays small; the typing has a person's rhythm; the cursor comes back past the caret, becomes the hand
+  // over the clear button, clicks by the rules, and dips back out to where it began, so the loop never cuts
+  whole: {
+    loop: W8T.loop,
+    cursors: [{ at: (t) => w8At(t), turn: 'none', press2: W8T.press2, shrink: { at: W8T.press1, to: 0.8 }, shadow: true, hideWhen: [W8T.hide, W8T.wake] }],
+    kindAt: (t, p) => (t >= W8T.wake && Math.hypot(p[0] - W8_X[0], p[1] - W8_X[1]) < 13 ? 'pointer' : inBox(p, W8) ? 'text' : 'arrow'),
+    under: (t) => {
+      const T = W8T;
+      const lifted = t >= T.arrive && t < T.leave + 150;
+      const focus = t >= T.focus && t < T.leave + 100;
+      const down1 = t >= T.press1 && t < T.focus;
+      const n = t >= T.clear ? 0 : T.typeT.filter((x) => x <= t).length;
+      const typing = n > 0 && n < W8_TEXT.length;
+      const caret = focus && (typing || (n === 0 && t < T.typeT[0]) || Math.floor(t / 450) % 2 === 0);
+      // a small zoom with a little spring: up 1.5% on contact, a dip on the press, 1% while focused
+      const zoom = down1 ? 0.995 : focus ? 1.01 : lifted ? 1.015 : 1;
+      // the page's own elevation: a hairline and a short soft drop, tinted with the accent when focused
+      const shadow = focus ? `drop-shadow(0 1px 2px ${ACC}1a) drop-shadow(0 4px 12px ${ACC}24)`
+        : lifted ? 'drop-shadow(0 1px 2px rgba(0,0,0,.06)) drop-shadow(0 4px 12px rgba(0,0,0,.05))' : 'drop-shadow(0 1px 2px rgba(0,0,0,.04))';
+      const xOn = n > 0, xs = pressAt(t, T.press2), pressing = t >= T.press2 && t < T.press2 + 370;
+      const cx = W8.x + 14 + typedWidth(W8_TEXT.slice(0, n)) + 1.5;
+      const spring = 'cubic-bezier(.34,1.45,.64,1)';
+      return (
+        <g style={{ transform: `scale(${zoom})`, transformBox: 'fill-box', transformOrigin: 'center', transition: `transform .45s ${spring}` }}>
+          {/* the outline blends from grey to the accent instead of snapping */}
+          <rect className="cp-field-on" x={W8.x} y={W8.y} width={W8.w} height={W8.h} rx="10" fill="#fff"
+            style={{ stroke: focus ? ACC : 'currentColor', strokeOpacity: focus ? 1 : 0.2, strokeWidth: 1.5, filter: shadow, transition: 'stroke .5s ease-in-out, stroke-opacity .5s ease-in-out, filter .4s ease' }} />
+          {n === 0 ? <text x={W8.x + 14} y={W8.y + 28} className="cp-field-text" fillOpacity=".35">Enter your unique phrase</text>
+            : <text x={W8.x + 14} y={W8.y + 28} className="cp-field-text">{W8_TEXT.slice(0, n)}</text>}
+          {caret && <line x1={cx} x2={cx} y1={W8.y + 12} y2={W8.y + 33} stroke={ACC} strokeWidth="1.6" />}
+          {/* the clear button: in with the first letter, down on the same frame as the hand, gone once the text is */}
+          <g style={{ transform: `scale(${xOn ? xs : 0.6})`, transformBox: 'fill-box', transformOrigin: 'center', opacity: xOn ? 1 : 0, transition: pressing ? 'none' : `opacity .2s ease-out, transform .35s ${spring}` }}>
+            <circle cx={W8_X[0]} cy={W8_X[1]} r="9" fill={ACC} />
+            <path d={`M${W8_X[0] - 3.2} ${W8_X[1] - 3.2} L${W8_X[0] + 3.2} ${W8_X[1] + 3.2} M${W8_X[0] + 3.2} ${W8_X[1] - 3.2} L${W8_X[0] - 3.2} ${W8_X[1] + 3.2}`} stroke="#fff" strokeWidth="1.8" strokeLinecap="round" />
+          </g>
+        </g>
+      );
     },
   },
   // a slider: an open hand over the thumb, closed while it drags, open again when it lets go; the fill follows
@@ -622,6 +688,9 @@ export default function CursorPath({ kind }) {
         const k = kindAt(c, t, scene, [x, y]);
         const ch = changeAt(c, t, scene, k), u = ch ? Math.min(1, ch.d / 200) : 1;
         const grow = 0.5 + 0.5 * (1 - Math.pow(1 - u, 3));
+        // c.shrink: a text beam that arrives full size, shrinks as it clicks and stays that size (the user, 2026-12-07)
+        const shr = c.shrink && k === 'text' && t >= c.shrink.at ? 1 - (1 - c.shrink.to) * (1 - Math.pow(1 - Math.min(1, (t - c.shrink.at) / 80), 2)) : 1;
+        const sc = press * shr;
         return (
           <g key={i}>
             {c.carry && (() => {
@@ -629,7 +698,7 @@ export default function CursorPath({ kind }) {
               const on = t >= c.start && t <= c.start + c.dur, g = on ? 3 : 0;
               return <rect className="cp-card" x={x - 26 - g} y={y - 13 - g / 2} width={52 + g * 2} height={26 + g} rx="8" fill={on ? ACC : 'currentColor'} fillOpacity={on ? 0.16 : 0.07} stroke={on ? ACC : 'currentColor'} strokeOpacity={on ? 1 : 0.3} strokeWidth="1.5" />;
             })()}
-            <g transform={`translate(${x} ${y}) rotate(${turnAt(c, t).toFixed(2)}) scale(${press.toFixed(3)})${c.depth ? tilt(press) : ''}`} style={c.depth ? { filter: shade(press) } : undefined} opacity={(c.hideFrom && t >= c.hideFrom) || (c.hideWhen && t >= c.hideWhen[0] && t < c.hideWhen[1]) ? 0 : c.ghost ? 0.4 : 1}>
+            <g transform={`translate(${x} ${y}) rotate(${turnAt(c, t).toFixed(2)}) scale(${sc.toFixed(3)})${c.depth ? tilt(press) : ''}`} style={c.depth || c.shadow ? { filter: shade(press) } : undefined} opacity={(c.hideFrom && t >= c.hideFrom) || (c.hideWhen && t >= c.hideWhen[0] && t < c.hideWhen[1]) ? 0 : c.ghost ? 0.4 : 1}>
               {ch && ch.d < 100 && <Glyph k={ch.prev} scale={SIZE(ch.prev) * (1 - 0.4 * (ch.d / 100))} opacity={1 - ch.d / 100} />}
               <Glyph k={k} scale={SIZE(k) * (ch ? grow : 1)} opacity={ch ? Math.min(1, u * 1.6) : 1} />
             </g>

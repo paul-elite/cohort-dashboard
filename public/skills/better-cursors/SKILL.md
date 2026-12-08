@@ -40,6 +40,17 @@ Apply the part that matches the task. Full handbook with live examples: https://
 5. Optional, depth on the click: as it presses, tip the cursor back in perspective around its hotspot (about `perspective(160px) rotateX(24deg) scale(.92)`), with its shadow tightening, for exactly as long as the press. Only on clicks that matter; if it reads as a flip, it is too much.
 6. Let the scene answer: hovers light up as the cursor passes, the arrow becomes a hand over links and a text beam over fields, dragged items move 1:1, menus open from the button pressed. Same frame as the cursor.
 
+### One interaction, eight beats
+Storyboard every scripted interaction before animating it. Four beats bring the cursor in, four take it back out:
+1. **Intent**: the arrow heads for the target on a dipping, ease-in-out curve. Nothing reacts yet.
+2. **Contact**: it becomes the text beam (or hand) exactly at the edge, at full size. The element lifts with the page's own elevation (a hairline plus a short soft drop, never deeper than the page around it).
+3. **Interest**: the press. A text beam shrinks to engage (about 80%) and stays that size from then on. Colour changes blend over ~500 ms (ease-in-out), never snap. Zooms stay at 1–2% with a small spring.
+4. **Action**: focus lands, the caret appears, the cursor hides while typing.
+5. **Input**: type like a person: uneven 60–200 ms gaps, a pause after each word, a hesitation before a hard word, a rush on a familiar one. Controls that depend on the text (a clear button) arrive with the first letter.
+6. **Reach**: when the cursor moves again, it reappears where the work is: just past the caret, never covering it, not where it was parked before typing.
+7. **Clear**: over a button it becomes the hand; settle 200 ms, press the middle to 90% in 80 ms with the button going down on the same frame, release over ~260 ms; act on the release. The cursor's shadow tightens while pressing.
+8. **Return**: undo the work and send the cursor back along a dip to exactly where it started, so the last frame matches the first and loops never cut.
+
 ### Swapping the drawn cursor
 - Start the change arrow → hand (or any state) on the exact frame the tip crosses the target's edge, the same frame the target starts to react.
 - The new shape grows in from the hotspot (scale 0.5 → 1, ~200 ms ease, fading in); the old one leaves in ~100 ms. No slow fades: they read as lag.
@@ -96,4 +107,5 @@ The cursor snaps; the component eases. `cursor` is a discrete CSS property: it c
 - [ ] Every click settles, presses the middle, and the UI reacts on the same frame.
 - [ ] No `cursor` in any transition; the component's own response is what eases.
 - [ ] The cursor rests out of the way and never jitters.
+- [ ] Scripted interactions are storyboarded in eight beats; typing has a human rhythm; the cursor returns past the caret; loops end exactly where they began.
 - [ ] Reduced motion: no lean, blur or scaling; at most a short fade.
