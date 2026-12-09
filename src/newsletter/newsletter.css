@@ -1,0 +1,63 @@
+/* The newsletter sign-up (2026-12-09). Uses the public pages' own colours (--dark, --ink, --dim, --line, --card from
+   guide.css), so it follows the light and dark themes. */
+.nl-block { margin: 2.4em 0 0; padding: 22px 24px 24px; border-radius: 14px; background: var(--card); display: grid; gap: 8px; }
+.nl-block h2, .nl-block h1 { margin: 0 !important; font-family: var(--sans); color: var(--dark); }
+.nl-block > p { margin: 0 !important; color: var(--ink); max-width: 60ch; }
+
+.nl-form { display: grid; gap: 6px; margin-top: 8px; }
+.nl-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.nl-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.nl-row { display: flex; gap: 8px; }
+.nl-input {
+  flex: 1; min-width: 0; height: 44px; padding: 0 14px; border: 0; border-radius: 999px;
+  background: #fff; color: #2A2927; font: 400 15px/1 var(--sans); box-shadow: inset 0 0 0 1px var(--line);
+  transition: box-shadow 150ms ease;
+}
+.nl-input::placeholder { color: rgba(0, 0, 0, 0.38); }
+.nl-input:hover { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.28); }
+.nl-input:focus { outline: none; box-shadow: inset 0 0 0 1.5px #FBA523, 0 0 0 4px rgba(251, 165, 35, 0.22); }
+.nl-input[aria-invalid] { box-shadow: inset 0 0 0 1.5px #E5484D; }
+.nl-btn {
+  flex: none; height: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: #111; color: #fff;
+  font: 500 15px/1 var(--sans); cursor: pointer; transition: transform 150ms ease-out, background-color 150ms ease;
+}
+.nl-btn:hover { background: #000; }
+.nl-btn:active:not(:disabled) { transform: scale(.97); }
+.nl-btn:disabled { opacity: .6; cursor: default; }
+.nl-err { margin: 2px 0 0 !important; font-size: 13px; color: #C2353A; }
+.nl-done { margin: 8px 0 0 !important; color: var(--dark); }
+.nl-done.inline { margin: 0 !important; font-size: 14px; }
+
+/* footer: the site name and a one-line form */
+.nl-foot {
+  margin-top: 3.5rem; padding-top: 22px; border-top: 1px solid var(--line);
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px;
+  font-family: var(--sans); font-size: 14px; color: var(--dim);
+}
+.nl-foot-text { display: grid; gap: 2px; }
+.nl-foot-text a { color: var(--dim); }
+.nl-foot-home { color: var(--dark) !important; text-decoration: none; }
+.nl-form.inline { margin: 0; flex: 1 1 300px; max-width: 380px; }
+.nl-form.inline .nl-input, .nl-form.inline .nl-btn { height: 38px; font-size: 14px; }
+.nl-form.inline .nl-btn { padding: 0 16px; }
+
+@media (max-width: 520px) {
+  .nl-block .nl-row { flex-direction: column; }
+  .nl-block .nl-btn { width: 100%; }
+}
+
+/* dark theme: the field stays a light well on the dark card, the button turns light */
+html[data-tone="neutral"] .nl-input { background: #2C2A25; color: #EDEAE2; }
+html[data-tone="neutral"] .nl-input::placeholder { color: rgba(255, 255, 255, 0.4); }
+html[data-tone="neutral"] .nl-input:hover { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3); }
+html[data-tone="neutral"] .nl-btn { background: #EDEAE2; color: #191815; }
+html[data-tone="neutral"] .nl-btn:hover { background: #fff; }
+html[data-tone="neutral"] .nl-err { color: #FF8589; }
+
+@media (prefers-reduced-motion: reduce) { .nl-btn, .nl-input { transition: none; } }
+
+/* the /newsletter page: the form in a card right under the title */
+.nl-block.nl-page { margin-top: 1.4em; padding-top: 18px; }
+.nl-page .nl-form { margin-top: 0; }
+.nl-small { font-size: 14px; color: var(--dim) !important; margin-top: 1.2em !important; }
+@media (max-width: 520px) { .nl-block .nl-input { flex: none; width: 100%; } }

@@ -118,7 +118,7 @@ const NAV = [
   { group: 'Site', items: [['settings', 'Settings']] },
   { group: 'Content', items: [['sessions', 'Sessions'], ['resources', 'Resources'], ['tools', 'Tools'], ['starter_todos', 'Starter to-dos']] },
   { group: 'Past cohorts', items: [['recordings', 'Recordings'], ['students', 'Past students']] },
-  { group: 'People', items: [['registrations', 'Registrations']] },
+  { group: 'People', items: [['registrations', 'Registrations'], ['newsletter', 'Newsletter']] },
   { group: 'Access', items: [['admins', 'Admins']] },
 ];
 
@@ -503,6 +503,131 @@ function Registrations({ toast }) {
   );
 }
 
+/* ---------- Newsletter (2026-12-09) ----------
+   The Design Tales newsletter: who's subscribed, and issues written, previewed, tested and sent from here.
+   The Worker does the work (worker/newsletter.js); sending goes in batches, so this calls it until none remain. */
+const nlApi = async (path, body) => {
+  const r = await fetch('/api/admin/newsletter' + path, body ? { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : { credentials: 'same-origin' });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || j.error) throw new Error(j.error?.message || 'Something went wrong. Try again.');
+  return j.data;
+};
+const FORMAT_HINT = 'Blank line between paragraphs. ## for a heading, - for a list, **bold**, [link text](https://…).';
+
+function Newsletter({ toast }) {
+  const [data, setData] = useState(null);
+  const [edit, setEdit] = useState(null); // { id?, subject, preheader, body, status }
+  const [preview, setPreview] = useState('');
+  const [busy, setBusy] = useState('');
+  const [showSubs, setShowSubs] = useState(false);
+  const load = useCallback(() => nlApi('').then(setData).catch((e) => toast({ tone: 'error', text: e.message })), [toast]);
+  useEffect(() => { load(); }, [load]);
+  const active = (data?.subscribers || []).filter((s) => s.status === 'active');
+  const gone = (data?.subscribers || []).length - active.length;
+  const draft = edit && (!edit.status || edit.status === 'draft');
+
+  const save = async (quiet) => {
+    const d = await nlApi('/issue', { id: edit.id, subject: edit.subject, preheader: edit.preheader, body: edit.body });
+    setEdit((e) => ({ ...e, id: d.id, status: e.status || 'draft' }));
+    if (!quiet) toast({ tone: 'ok', text: 'Draft saved' });
+    load();
+    return d.id;
+  };
+  const run = (label, fn) => async () => { setBusy(label); try { await fn(); } catch (e) { toast({ tone: 'error', text: e.message }); } finally { setBusy(''); } };
+  const showPreview = run('preview', async () => setPreview((await nlApi('/preview', edit)).html));
+  const test = run('test', async () => { const id = draft ? await save(true) : edit.id; const d = await nlApi('/send', { id, test: true }); toast({ tone: 'ok', text: `Test sent to ${d.to}` }); });
+  const sendAll = run('send', async () => {
+    if (!edit.subject.trim() || !edit.body.trim()) throw new Error('Add a subject and some text first.');
+    if (!window.confirm(`Send “${edit.subject}” to ${active.length} ${active.length === 1 ? 'subscriber' : 'subscribers'}? This can’t be undone.`)) return;
+    const id = await save(true);
+    let total = 0;
+    for (let i = 0; i < 500; i++) {
+      const d = await nlApi('/send', { id });
+      total = d.total ?? total;
+      if (d.done || !d.sent) break;
+    }
+    toast({ tone: 'ok', text: `Sent to ${total} ${total === 1 ? 'subscriber' : 'subscribers'}` });
+    setEdit(null); setPreview(''); load();
+  });
+  const remove = run('delete', async () => { if (!window.confirm('Delete this draft?')) return; await nlApi('/delete', { id: edit.id }); setEdit(null); setPreview(''); load(); });
+  const csv = () => {
+    const q = (x) => '"' + String(x ?? '').replace(/"/g, '""') + '"';
+    const text = ['email,status,source,subscribed,unsubscribed', ...data.subscribers.map((s) => [s.email, s.status, s.source, s.created_at, s.unsubscribed_at].map(q).join(','))].join('\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv' })); a.download = 'newsletter-subscribers.csv'; a.click(); URL.revokeObjectURL(a.href);
+  };
+  const day = (d) => (d ? new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '');
+
+  if (edit) {
+    return (
+      <section className="ws-block" aria-labelledby="nl-ed-h">
+        <div className="ws-block-head">
+          <h2 id="nl-ed-h">{draft ? (edit.id ? 'Edit issue' : 'New issue') : 'Sent issue'}</h2>
+          <p>{draft ? 'Write it, preview it, send yourself a test, then send it to everyone.' : `Sent ${day(edit.sent_at)} to ${edit.sent_count} subscribers.`}</p>
+        </div>
+        <div className="card adm-card adm-nl">
+          <div className="adm-field"><label htmlFor="nl-subject">Subject (also the headline)</label>
+            <input id="nl-subject" className="adm-input" value={edit.subject} disabled={!draft} onChange={(e) => setEdit({ ...edit, subject: e.target.value })} /></div>
+          <div className="adm-field"><label htmlFor="nl-pre">Preview text (shown after the subject in the inbox)</label>
+            <input id="nl-pre" className="adm-input" value={edit.preheader} disabled={!draft} onChange={(e) => setEdit({ ...edit, preheader: e.target.value })} /></div>
+          <div className="adm-field"><label htmlFor="nl-body">Text</label>
+            <textarea id="nl-body" className="adm-input adm-nl-body" rows={16} value={edit.body} disabled={!draft} onChange={(e) => setEdit({ ...edit, body: e.target.value })} />
+            <span className="adm-nl-hint">{FORMAT_HINT}</span></div>
+          <div className="adm-nl-actions">
+            <button type="button" className="ws-btn" onClick={() => { setEdit(null); setPreview(''); }}>Back</button>
+            {draft && <button type="button" className="ws-btn" disabled={!!busy} onClick={run('save', () => save())}>Save draft</button>}
+            <button type="button" className="ws-btn" disabled={!!busy} onClick={showPreview}>{busy === 'preview' ? 'Loading…' : 'Preview'}</button>
+            <button type="button" className="ws-btn" disabled={!!busy || !edit.subject.trim()} onClick={test}>{busy === 'test' ? 'Sending…' : 'Send me a test'}</button>
+            {draft && <button type="button" className="ws-btn primary" disabled={!!busy || !active.length} onClick={sendAll}>{busy === 'send' ? 'Sending…' : `Send to ${active.length} ${active.length === 1 ? 'subscriber' : 'subscribers'}`}</button>}
+            {draft && edit.id && <button type="button" className="adm-link danger" disabled={!!busy} onClick={remove}>Delete draft</button>}
+          </div>
+          {preview && <iframe className="adm-nl-preview" title="Email preview" srcDoc={preview} sandbox="" />}
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section className="ws-block" aria-labelledby="nl-h">
+      <div className="ws-block-head">
+        <h2 id="nl-h">Newsletter</h2>
+        <p>People sign up at the end of the article, on /newsletter and in the page footers.</p>
+      </div>
+      <div className="card adm-card">
+        <div className="card-head">
+          <h2>{data ? `${active.length} ${active.length === 1 ? 'subscriber' : 'subscribers'}${gone ? ` · ${gone} unsubscribed` : ''}` : 'Loading…'}</h2>
+          {data && data.subscribers.length > 0 && <span className="adm-nl-head-acts">
+            <button type="button" className="ws-btn" onClick={() => setShowSubs((v) => !v)}>{showSubs ? 'Hide list' : 'Show list'}</button>
+            <button type="button" className="ws-btn" onClick={csv}>Download CSV</button></span>}
+        </div>
+        {showSubs && <ul className="adm-rows">{data.subscribers.map((s) => (
+          <li key={s.email} className="adm-row"><span className="adm-row-main static"><span className="adm-row-text">
+            <span className="adm-row-title">{s.email}</span>
+            <span className="adm-row-meta">{[s.status === 'active' ? 'Subscribed ' + day(s.created_at) : 'Unsubscribed ' + day(s.unsubscribed_at), s.source].filter(Boolean).join(' · ')}</span>
+          </span></span></li>))}</ul>}
+      </div>
+      <div className="card adm-card">
+        <div className="card-head">
+          <h2>Issues</h2>
+          <span className="adm-nl-head-acts"><button type="button" className="ws-btn primary" onClick={() => setEdit({ subject: '', preheader: '', body: '' })}>New issue</button></span>
+        </div>
+        <ul className="adm-rows">
+          {(data?.issues || []).map((i) => (
+            <li key={i.id} className="adm-row">
+              <button type="button" className="adm-row-main" onClick={() => { setEdit({ ...i }); setPreview(''); }}>
+                <span className="adm-row-text">
+                  <span className="adm-row-title">{i.subject || 'Untitled draft'}</span>
+                  <span className="adm-row-meta">{i.status === 'sent' ? `Sent ${day(i.sent_at)} · ${i.sent_count} ${i.sent_count === 1 ? 'person' : 'people'}` : i.status === 'sending' ? `Sending stopped part-way · ${i.sent_count} sent so far` : `Draft · ${day(i.created_at)}`}</span>
+                </span>
+              </button>
+            </li>
+          ))}
+          {data && !data.issues.length && <li className="adm-row"><span className="adm-row-meta">No issues yet.</span></li>}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
 /* ---------- Admins ---------- */
 function Admins({ toast, me }) {
   const [rows, setRows] = useState(null);
@@ -624,7 +749,7 @@ export default function Admin() {
   const [isAdmin, setIsAdmin] = useState(null);
   const [view, setView] = useState(() => {
     const h = location.hash.slice(1);
-    return h === 'settings' || h === 'admins' || COLLECTIONS[h] ? h : 'sessions';
+    return h === 'settings' || h === 'admins' || h === 'registrations' || h === 'newsletter' || COLLECTIONS[h] ? h : 'sessions';
   });
   const [inspector, setInspector] = useState(null);
   const [railOpen, setRailOpen] = useState(false);
@@ -689,13 +814,14 @@ export default function Admin() {
         <header className="ws-top">
           <div className="ws-top-left">
             <button type="button" className="ws-menu" aria-label="Open navigation" onClick={() => setRailOpen(true)}><WsIcon name="square-equal" /></button>
-            <ol className="ws-crumbs" aria-label="Breadcrumb"><li><span>Admin</span></li><li><span className="ws-sep" aria-hidden="true">/</span><span aria-current="page">{cfg ? cfg.label : view === 'settings' ? 'Settings' : view === 'registrations' ? 'Registrations' : 'Admins'}</span></li></ol>
+            <ol className="ws-crumbs" aria-label="Breadcrumb"><li><span>Admin</span></li><li><span className="ws-sep" aria-hidden="true">/</span><span aria-current="page">{cfg ? cfg.label : view === 'settings' ? 'Settings' : view === 'registrations' ? 'Registrations' : view === 'newsletter' ? 'Newsletter' : 'Admins'}</span></li></ol>
           </div>
         </header>
         <div className="ws-col">
           {view === 'settings' && <Settings toast={toast} />}
           {view === 'admins' && <Admins toast={toast} me={email} />}
           {view === 'registrations' && <Registrations toast={toast} />}
+          {view === 'newsletter' && <Newsletter toast={toast} />}
           {cfg && <Collection key={view} cfg={cfg} toast={toast} setInspector={setInspector} />}
         </div>
       </main>

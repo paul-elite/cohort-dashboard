@@ -8,6 +8,7 @@ import { Message01Icon, Image01Icon, Video01Icon, Mic01Icon, SourceCodeIcon } fr
 import { INTROS } from './intros.js';
 import CursorPath from './CursorPath.jsx';
 import CursorArt from './CursorArt.jsx';
+import { SiteFooter } from '../newsletter/Signup.jsx';
 
 // A book that is also an agent skill offers it under the byline. One line to paste into any AI chat or agent, with
 // a copy button at its edge (the user, 2026-12-07: "let the skill prompt be one simple line with a copy button at the
@@ -427,6 +428,7 @@ export default function TypePage({ slug = 'typography' }) {
               <a href={intro.cta.href} className="dt-btn white"><Roll>{intro.cta.button}</Roll></a>
             </section>
           )}
+          <SiteFooter source={'page_' + slug} />
         </article>
       </div>
     </main>

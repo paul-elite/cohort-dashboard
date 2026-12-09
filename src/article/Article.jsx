@@ -13,6 +13,7 @@ import ShipFigure from './ShipFigure.jsx';
 import TypeFigure from './TypeFigure.jsx';
 import ThemeSwitch from './ThemeSwitch.jsx';
 import { usePrice } from '../price.js';
+import { NewsletterBlock, SiteFooter } from '../newsletter/Signup.jsx';
 
 /* The front page (the user, 2026-12-03): the "Design Tales — Building Better Software with AI" article from
    elitethedev.substack.com, in the handbooks' article template, with its six illustrations: the user's own
@@ -216,6 +217,8 @@ export default function Article() {
             {FAQS.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
           </section>
           <Resources />
+          <NewsletterBlock source="article" />
+          <SiteFooter form={false} />
 
           {/* "See you in class 👨‍🏫" taken out for now (the user, 2026-12-04) */}
         </article>

@@ -3,6 +3,7 @@ import './guide.css';
 import './scrollrail.css';
 import ScrollRail from './ScrollRail.jsx';
 import SiteTop from '../article/SiteTop.jsx';
+import { SiteFooter } from '../newsletter/Signup.jsx';
 
 /* The typography handbook's page (cohort.paulelite.com/typography), in the portfolio's article template (the
    user, 2026-11-28: "the individual blogs should use our article template"; components/home/reader.module.css
@@ -335,9 +336,7 @@ export default function Guide({ book, slug }) {
             <p>{SKILL.outro}</p>
           </section>}
 
-          {slug === 'ai-literacy'
-            ? <p className="ar-end"><a href="/">Design Tales 3.0</a></p>
-            : <p className="ar-end"><a href="/">Design Tales 3.0</a></p>}
+          <SiteFooter source={'handbook_' + slug} />
         </article>
       </div>
     </main>

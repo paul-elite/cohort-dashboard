@@ -18,6 +18,7 @@
 
 import WELCOME_HTML from '../emails/welcome.html';
 import WELCOME_TEXT from '../emails/welcome.txt';
+import { makeNewsletter } from './newsletter.js';
 
 const SITE = 'https://cohort.paulelite.com';
 const FROM = { name: 'DesignTales', email: 'signin@mail.paulelite.com' };
@@ -320,14 +321,14 @@ async function db(req, env) {
    links: those carry a one-time token for someone else's account, and a link scanner in a second inbox can spend it
    before the student clicks. Pass { copy: false } for mail like that. */
 const COPY_TO = 'elitethedev@gmail.com';
-async function sendMail(env, to, { subject, text, html }, { copy = true } = {}) {
+async function sendMail(env, to, { subject, text, html, headers }, { copy = true } = {}) {
   const cc = copy && String(to).toLowerCase() !== COPY_TO ? [COPY_TO] : [];
   let first;
   if (env.RESEND_API_KEY) {
     const r = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ from: `${FROM.name} <${FROM.email}>`, to: [to], ...(cc.length ? { bcc: cc } : {}), subject, text, html }),
+      body: JSON.stringify({ from: `${FROM.name} <${FROM.email}>`, to: [to], ...(cc.length ? { bcc: cc } : {}), ...(headers ? { headers } : {}), subject, text, html }),
     });
     if (r.ok) return;
     first = new Error(`resend ${r.status} ${(await r.text()).slice(0, 200)}`);
@@ -629,6 +630,9 @@ async function sharePage(req, env, url, s) {
     .transform(res);
 }
 
+// the newsletter (worker/newsletter.js); built here so it shares the site's mail, sessions and responses
+const newsletter = makeNewsletter({ json, fail, adminEmail, sendMail, randomToken });
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
@@ -636,11 +640,15 @@ export default {
     if (share && req.method === 'GET') return sharePage(req, env, url, share);
     if (url.pathname === '/join' && req.method === 'GET') { try { return await join(req, env, url); } catch (e) { console.error(e); return Response.redirect(`${url.origin}/join?pay=failed`, 302); } }
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(req);
+    // the unsubscribe page and its form, and mail apps' one-click unsubscribe, which posts a form rather than JSON
+    if (url.pathname === '/api/newsletter/unsubscribe' && (req.method === 'GET' || req.method === 'POST')) return await newsletter.unsubscribe(req, env, url).catch((e) => { console.error(e); return fail('Something went wrong on our side.', 'internal', 500); });
     // writes only as JSON from this site: a form on another site can't send that without asking first
     if (req.method === 'POST' && !(req.headers.get('content-type') || '').includes('application/json')) return fail('Bad request', 'error', 415);
     if (url.pathname.startsWith('/api/admin/upload/') && (req.method === 'PUT' || req.method === 'POST')) return await upload(req, env, url).catch((e) => { console.error(e); return fail('Upload failed', 'error', 500); });
     try {
       if (url.pathname === '/api/db' && req.method === 'POST') return await db(req, env);
+      if (url.pathname === '/api/newsletter/subscribe' && req.method === 'POST') return await newsletter.subscribe(req, env);
+      if (url.pathname === '/api/admin/newsletter' || url.pathname.startsWith('/api/admin/newsletter/')) return await newsletter.admin(req, env, url);
       if (url.pathname === '/api/auth/link' && req.method === 'POST') return await sendLink(req, env);
       if (url.pathname === '/api/auth/callback' && req.method === 'GET') return await callback(url, env);
       if (url.pathname === '/api/auth/google' && req.method === 'GET') return googleStart(env, url);
