@@ -1,0 +1,38 @@
+import React from 'react';
+import { Block } from './Workspace.jsx';
+
+/* Class notes inside the dashboard (2026-12-09: "classnotes, should open in the dashboard without loggin in").
+   Open to anyone with the link: the slides are shown as images, so they read on a phone too, with the PDF to keep.
+   Add a class by adding an entry here and its slides under public/guides/<dir>/01.jpg… */
+export const NOTES = {
+  'day-1': {
+    title: 'Day 1 · AI Literacy',
+    date: 'Wednesday 9 December 2026',
+    lead: 'Models, tokens, context, memory, harnesses, agents, tools, skills, APIs, servers, SDKs and MCP: what each one means, and how they fit together.',
+    pdf: '/guides/day-1-ai-literacy-class-notes.pdf',
+    dir: '/guides/day-1/',
+    slides: 21,
+  },
+};
+
+export default function Notes({ slug }) {
+  const n = NOTES[slug];
+  if (!n) return <Block id="blk-notes" title="Class notes" desc="There are no notes at this address. They may have moved." />;
+  const pages = Array.from({ length: n.slides }, (_, i) => `${n.dir}${String(i).padStart(2, '0')}.jpg`);
+  return (
+    <Block id="blk-notes" title={n.title} desc={`Class notes · ${n.date}. ${n.lead}`} wide>
+      <div className="notes-actions">
+        <a className="ws-btn primary" href={n.pdf} download>Download PDF</a>
+        <a className="ws-btn" href={n.pdf} target="_blank" rel="noreferrer">Open PDF</a>
+        <span className="notes-count">{n.slides} slides</span>
+      </div>
+      <ol className="notes-slides">
+        {pages.map((src, i) => (
+          <li key={src}>
+            <img src={src} alt={`${n.title}, slide ${i + 1} of ${n.slides}`} width="1920" height="1080" loading={i < 2 ? 'eager' : 'lazy'} decoding="async" />
+          </li>
+        ))}
+      </ol>
+    </Block>
+  );
+}

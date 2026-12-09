@@ -1106,3 +1106,9 @@ li[data-open] .rec-icon { background: var(--ws-accent); color: #fff; }
 /* the page titles on phones sit a further 100px down (the user, 2026-12-07: "the padding at the top of the page
    titles is still not enough on mobile, increase it by 100px") */
 @media (max-width: 800px) { .ws-col { padding-top: 132px; } .ws-col[data-view="resources"] { padding-top: 160px; } }
+
+/* Class notes page (src/Notes.jsx, 2026-12-09) */
+.notes-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 4px 0 20px; }
+.notes-count { margin-left: 4px; font-size: 13px; color: var(--ws-muted, #707070); font-variant-numeric: tabular-nums; }
+.notes-slides { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+.notes-slides img { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid #ebebeb; background: #fff; }

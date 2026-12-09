@@ -17,6 +17,7 @@ import InputPlayground from './InputPlayground.jsx';
 import { LeftRail, TopBar, SearchOverlay, Inspector, Facts, CardMenu, Block } from './Workspace.jsx';
 import DashTimeline from './timeline/DashTimeline.jsx';
 import FileManager from './FileManager.jsx';
+import Notes, { NOTES } from './Notes.jsx';
 
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const DOW = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
@@ -483,12 +484,14 @@ function NotFound({ path, go }) {
 /* ---------- Routes: every page has its own address, so a refresh stays put ---------- */
 // The cohort space lives under /dashboard since 2026-11-27 (the front page is the public landing page)
 const BASE = '/dashboard';
-const pathOf = (v) => BASE + (v === 'overview' ? '' : v.startsWith('session:') ? '/sessions/' + v.slice('session:'.length) : '/' + v);
+const pathOf = (v) => BASE + (v === 'overview' ? '' : v.startsWith('session:') ? '/sessions/' + v.slice('session:'.length) : v.startsWith('notes:') ? '/notes/' + v.slice('notes:'.length) : '/' + v);
 function viewOf(pathname) {
   const p = (pathname.startsWith(BASE) ? pathname.slice(BASE.length) : pathname).replace(/\/+$/, '') || '/';
   if (p === '/') return 'overview';
   const m = p.match(/^\/sessions\/(\d{4}-\d{2}-\d{2})$/);
   if (m) return SESSIONS[m[1]] && SESSION_PAGES[m[1]] ? 'session:' + m[1] : null;
+  const nm = p.match(/^\/notes\/([a-z0-9-]+)$/); // class notes, open to anyone with the link (2026-12-09)
+  if (nm) return NOTES[nm[1]] ? 'notes:' + nm[1] : null;
   const k = p.slice(1);
   return VIEWS[k] && k !== 'overview' ? k : null;
 }
@@ -532,6 +535,9 @@ export default function App({ me }) {
 
   const view = route.view;
   const isSession = view.startsWith('session:');
+  const notesSlug = view.startsWith('notes:') ? view.slice('notes:'.length) : null;
+  // signed out, only notes pages are open: moving anywhere else reloads into the sign-in page (src/main.jsx)
+  useEffect(() => { if (!me && !notesSlug) location.reload(); }, [me, notesSlug]);
   const sessionKey = isSession ? view.slice('session:'.length) : null;
   useEffect(() => {
     const name = isSession ? SESSIONS[sessionKey]?.title : view === 'notfound' ? 'Page not found' : VIEWS[view];
@@ -629,6 +635,7 @@ export default function App({ me }) {
   const crumbs = isSession
     ? [{ label: 'Sessions', onClick: () => go('overview') }, { label: SESSIONS[sessionKey]?.title }]
     : view === 'overview' ? []
+      : notesSlug ? [{ label: 'Resources', onClick: () => go('resources') }, { label: NOTES[notesSlug].title + ' · notes' }]
       : [{ label: COHORT.name, onClick: () => go('overview') }, { label: view === 'notfound' ? 'Page not found' : VIEWS[view] }];
 
   const menuFor = (k) => (view === k ? null : (
@@ -675,6 +682,7 @@ export default function App({ me }) {
           {isSession && SESSION_PAGES[sessionKey] && (
             <SessionPage dayKey={sessionKey} onOpenDay={showDay} onOpenSession={openSession} onBack={() => go('overview')} />
           )}
+          {notesSlug && <Notes slug={notesSlug} />}
           {view === 'recordings' && <Recordings me={me} />}
           {view === 'timeline' && <DashTimeline />}
           {view === 'notfound' && <NotFound path={location.pathname} go={go} />}
@@ -682,7 +690,7 @@ export default function App({ me }) {
           {view === 'anatomy' && <Block id="blk-anatomy" title="Type anatomy" desc="The named parts of a letter, measured from the live font. Pick a term to see it drawn." wide><TypeAnatomy query="" selected={anatomyTerm} onSelect={setAnatomyTerm} /></Block>}
           {view === 'inputs' && <Block id="blk-inputs" title="Input playground" desc="Every input in one place. Change the settings and the preview updates." wide><InputPlayground query="" /></Block>}
           {/* Tools and the lobby are apps, not articles: their panels sit straight in the column. */}
-          {!isSession && !['elements', 'anatomy', 'inputs', 'recordings', 'timeline', 'notfound'].includes(view) && blocks.filter(([k, node]) => node && visible(k)).map(([k, node]) => (
+          {!isSession && !notesSlug && !['elements', 'anatomy', 'inputs', 'recordings', 'timeline', 'notfound'].includes(view) && blocks.filter(([k, node]) => node && visible(k)).map(([k, node]) => (
             <div key={k} className="ws-app-panel" id={'blk-' + k}>{node}</div>
           ))}
         </div>

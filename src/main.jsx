@@ -104,7 +104,9 @@ async function boot() {
   // login for the dashboard"): anyone not signed in as a paid student or an admin gets the sign-in page
   let me = null;
   try { me = (await (await fetch('/api/me', { credentials: 'same-origin' })).json()).data; } catch { /* offline: the sign-in page */ }
-  if (!me) {
+  // class notes stay open to anyone with the link (the user, 2026-12-09: "should open in the dashboard without loggin in")
+  const openPage = /^\/dashboard\/notes\/[a-z0-9-]+\/?$/.test(location.pathname);
+  if (!me && !openPage) {
     const { default: StudentGate } = await import('./StudentGate.jsx');
     root.render(<React.StrictMode><StudentGate /></React.StrictMode>);
     return;

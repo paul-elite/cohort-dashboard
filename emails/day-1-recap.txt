@@ -1,0 +1,30 @@
+DAY 1 · AI LITERACY
+Day 1, in one page.
+
+Hi,
+
+Thank you for tonight. We covered the words you'll hear for the rest of the cohort, and how they fit together. Here's all of it on one page, plus the slides and the recording.
+
+Class notes (no sign-in needed): https://cohort.paulelite.com/dashboard/notes/day-1
+Your recordings (personal link, signs you in): __PASS__
+Today's recording goes up there shortly.
+
+WHAT WE COVERED
+Model: Predicts the next bit of text. Learned once in training; never learns from your chat.
+Tokens + context: Text is read in tokens. The context window is its desk: if it isn't there, it doesn't know it.
+Mistakes: Built to sound right, not to be right. Give it sources and check what matters.
+Memory: Models don't remember; apps save notes and paste them back in.
+Harness: Everything around the model: the app, its rules, its tools. Same model, different product.
+Agent: A model in a loop with tools: think, act, observe, decide.
+Skills + MCP: Know-how loaded only when needed, and one standard plug for tools like Figma and Gmail.
+APIs + SDKs: The menu software orders from, and the phrasebook that makes ordering easy.
+
+NEXT · SAT 12 DEC · 6 PM WAT
+Design Systems with AI. Our first build session, same Meet link. Bring a laptop and a Figma file you'd like to tidy up.
+
+See you on Saturday,
+Paul Elite
+
+--
+You're getting this because you're in Design Tales 3.0.
+Design Tales · cohort.paulelite.com

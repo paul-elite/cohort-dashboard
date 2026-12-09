@@ -90,11 +90,21 @@ async function studentLogout(req, env) {
   if (id) await env.cohort.prepare('DELETE FROM student_sessions WHERE id_hash = ?').bind(await sha256(id)).run();
   return json({ data: null, error: null }, 200, { 'set-cookie': `${STUDENT_COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0` });
 }
-async function startStudent(env, email, extra = []) {
+/* A personal link from a cohort email (table email_passes, d1/0009): signs that student in and opens `next`.
+   Reusable until it expires; a bad or old link falls back to the normal sign-in. `next` must be a dashboard path. */
+async function emailPass(url, env) {
+  const t = url.searchParams.get('t') || '';
+  const row = /^[0-9a-f]{64}$/.test(t) && (await env.cohort.prepare('SELECT email, next, expires_at FROM email_passes WHERE token_hash = ?').bind(await sha256(t)).first());
+  if (!row || row.expires_at < now()) return Response.redirect(`${SITE}/dashboard?signin=expired`, 302);
+  const next = /^\/dashboard(\/[a-z0-9\/-]*)?$/.test(row.next) ? row.next : '/dashboard';
+  return startStudent(env, row.email, [], next);
+}
+
+async function startStudent(env, email, extra = [], next = '/dashboard') {
   const id = randomToken();
   await env.cohort.prepare('DELETE FROM student_sessions WHERE expires_at < ?').bind(now()).run();
   await env.cohort.prepare('INSERT INTO student_sessions (id_hash, email, expires_at) VALUES (?, ?, ?)').bind(await sha256(id), email, now() + SESSION_DAYS * 86400).run();
-  const h = new Headers({ location: '/dashboard' });
+  const h = new Headers({ location: next });
   h.append('set-cookie', `${STUDENT_COOKIE}=${id}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${SESSION_DAYS * 86400}`);
   for (const c of extra) h.append('set-cookie', c);
   return new Response(null, { status: 302, headers: h });
@@ -651,6 +661,7 @@ export default {
       if (url.pathname === '/api/admin/newsletter' || url.pathname.startsWith('/api/admin/newsletter/')) return await newsletter.admin(req, env, url);
       if (url.pathname === '/api/auth/link' && req.method === 'POST') return await sendLink(req, env);
       if (url.pathname === '/api/auth/callback' && req.method === 'GET') return await callback(url, env);
+      if (url.pathname === '/api/auth/pass' && req.method === 'GET') return await emailPass(url, env);
       if (url.pathname === '/api/auth/google' && req.method === 'GET') return googleStart(env, url);
       if (url.pathname === '/api/me' && req.method === 'GET') return await me(req, env);
       if (url.pathname === '/api/recordings' && req.method === 'GET') return await recordingsList(req, env);
