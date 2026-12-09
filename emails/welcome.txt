@@ -11,10 +11,10 @@ Open your dashboard: https://cohort.paulelite.com/dashboard
 THE SIX SESSIONS
 6 PM WAT on Google Meet. Two hours, then an interactive session.
 
-Wed 9 Dec    Prompt Engineering (Class)
+Wed 9 Dec    AI Literacy (Class)
 Sat 12 Dec   Design Systems with AI (Practical)
 Sun 13 Dec   Product Life Cycle: Build What Ships (Practical)
-Wed 16 Dec   AI Literacy (Class)
+Wed 16 Dec   Prompt Engineering (Class)
 Sat 19 Dec   UI Motion and Presenting Your Work (Practical)
 Sun 20 Dec   Design Better with AI (Practical)
 
