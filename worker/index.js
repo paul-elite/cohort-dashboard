@@ -315,19 +315,29 @@ async function db(req, env) {
 /* ---- email: Resend first (secret RESEND_API_KEY, 2026-11-30), then Cloudflare Email Sending (binding EMAIL) ----
    Resend only sends from a domain verified on its account; until mail.paulelite.com is, its attempt fails and the
    Cloudflare binding is tried instead. */
-async function sendMail(env, to, { subject, text, html }) {
+/* every email the site sends copies the user (2026-12-09: "any email going out should copy me"), except sign-in
+   links: those carry a one-time token for someone else's account, and a link scanner in a second inbox can spend it
+   before the student clicks. Pass { copy: false } for mail like that. */
+const COPY_TO = 'elitethedev@gmail.com';
+async function sendMail(env, to, { subject, text, html }, { copy = true } = {}) {
+  const cc = copy && String(to).toLowerCase() !== COPY_TO ? [COPY_TO] : [];
   let first;
   if (env.RESEND_API_KEY) {
     const r = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ from: `${FROM.name} <${FROM.email}>`, to: [to], subject, text, html }),
+      body: JSON.stringify({ from: `${FROM.name} <${FROM.email}>`, to: [to], ...(cc.length ? { cc } : {}), subject, text, html }),
     });
     if (r.ok) return;
     first = new Error(`resend ${r.status} ${(await r.text()).slice(0, 200)}`);
     console.error('email', first.message);
   }
-  if (env.EMAIL) return env.EMAIL.send({ from: FROM, to, subject, text, html });
+  if (env.EMAIL) {
+    await env.EMAIL.send({ from: FROM, to, subject, text, html });
+    // the fallback sends the copy as its own message, so a problem with it never stops the real one
+    for (const c of cc) await env.EMAIL.send({ from: FROM, to: c, subject: `[Copy to ${to}] ${subject}`, text, html }).catch((e) => console.error('email copy', e));
+    return;
+  }
   throw first || new Error('no email transport');
 }
 
@@ -376,7 +386,7 @@ async function sendLink(req, env) {
     html: `<p>Open this link to sign in to the DesignTales ${role === 'student' ? 'cohort' : 'cohort admin'}:</p><p><a href="${link}">Sign in</a></p><p style="color:#666">It works once and expires in ${LINK_MINUTES} minutes. If you didn’t ask for it, ignore this email.</p>`,
   };
   try {
-    await sendMail(env, email, mail);
+    await sendMail(env, email, mail, { copy: false });
   } catch (e) {
     console.error('email', e);
     return fail('We couldn’t send the email just now. Try again in a minute.', 'email_failed', 502);
