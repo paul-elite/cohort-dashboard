@@ -41,9 +41,12 @@ export default function Recordings({ me }) {
                   {playing === r.id ? (
                     <video className="rec-video" src={`/api/recordings/${r.id}/video`} controls autoPlay playsInline controlsList="nodownload" onContextMenu={(e) => e.preventDefault()} />
                   ) : (
-                    <button type="button" className="rec-row" disabled={!r.open} onClick={() => setPlaying(r.id)} aria-label={r.open ? `Play ${r.title}` : `${r.title}, for cohort ${c} students`}>
+                    <button type="button" className="rec-row" disabled={!r.open} onClick={() => setPlaying(r.id)} aria-label={r.open ? `Play ${r.title}` : `A cohort ${c} class, for its students`}>
                       <span className="rec-icon" aria-hidden="true">{r.open ? '▶' : '🔒'}</span>
-                      <span className="rec-text"><b>{r.title}</b><i>{[day(r.date), mins(r.duration)].filter(Boolean).join(' · ')}</i></span>
+                      {r.open
+                        ? <span className="rec-text"><b>{r.title}</b><i>{[day(r.date), mins(r.duration)].filter(Boolean).join(' · ')}</i></span>
+                        /* locked: the Worker already sent noise in place of the title (see recordingsList) */
+                        : <span className="rec-text rec-scrambled" aria-hidden="true"><b>{r.title}</b><i>Cohort {c} students only</i></span>}
                     </button>
                   )}
                 </li>

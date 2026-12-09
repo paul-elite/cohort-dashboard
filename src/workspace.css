@@ -980,6 +980,8 @@ li[data-open] .rec-icon { background: var(--ws-accent); color: #fff; }
 .rec-text b { font-size: 14px; font-weight: 500; color: var(--ws-value); }
 .rec-text i { font-size: 12px; font-style: normal; color: var(--ws-muted); }
 .rec-video { display: block; width: 100%; margin: 8px 0 12px; border-radius: 12px; background: #000; aspect-ratio: 16 / 9; }
+/* a recording this person can't watch: scrambled title, slightly smeared (2026-12-09) */
+.rec-scrambled b { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; letter-spacing: 0.04em; color: var(--ws-muted); filter: blur(1.5px); user-select: none; }
 .rec-none { margin-top: 12px; font-size: 13px; color: var(--ws-muted); }
 /* Larger book covers and labels in the icon view (the user, 2026-12-03). */
 .fm-tile-art { height: 140px; }

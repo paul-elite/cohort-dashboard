@@ -116,7 +116,20 @@ async function cohortsOf(env, email) {
 async function recordingsList(req, env) {
   const who = await cohortsOf(env, await studentEmail(req, env));
   const rows = (await env.cohort.prepare('SELECT id, cohort_number, title, date, size, duration FROM recordings WHERE published = 1 ORDER BY cohort_number DESC, date, position').all()).results;
-  return json({ data: { signedIn: who.admin || who.cohorts.length > 0, mine: who.cohorts, rows: rows.map((r) => ({ ...r, open: who.admin || who.cohorts.includes(String(r.cohort_number)) })) }, error: null });
+  // (the user, 2026-12-09: "students from this cohort should not have access to old videos, it should look scrambled
+  // to them") a recording you can't watch comes back scrambled: its title is noise of the same shape and its date and
+  // length are dropped, so the real ones never leave the server
+  return json({ data: { signedIn: who.admin || who.cohorts.length > 0, mine: who.cohorts, rows: rows.map((r) => {
+    const open = who.admin || who.cohorts.includes(String(r.cohort_number));
+    return open ? { ...r, open } : { id: r.id, cohort_number: r.cohort_number, title: scramble(r.title, r.id), date: null, size: null, duration: null, open: false };
+  }) }, error: null });
+}
+// the same noise for the same recording every time, so the list doesn't flicker between visits
+function scramble(text, seed) {
+  let h = 2166136261;
+  for (const ch of String(seed)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  const glyphs = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz0123456789#%&@$*+=/\\<>?';
+  return String(text || '').replace(/\S/g, () => { h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0; return glyphs[h % glyphs.length]; });
 }
 async function recordingVideo(req, env, id) {
   const rec = await env.cohort.prepare('SELECT cohort_number, file_key FROM recordings WHERE id = ? AND published = 1').bind(id).first();
