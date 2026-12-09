@@ -315,7 +315,8 @@ async function db(req, env) {
 /* ---- email: Resend first (secret RESEND_API_KEY, 2026-11-30), then Cloudflare Email Sending (binding EMAIL) ----
    Resend only sends from a domain verified on its account; until mail.paulelite.com is, its attempt fails and the
    Cloudflare binding is tried instead. */
-/* every email the site sends copies the user (2026-12-09: "any email going out should copy me"), except sign-in
+/* every email the site sends goes to the user too, as a hidden copy the recipient can't see (2026-12-09: "any email
+   going out should copy me" / "not copying me in a way they see my email, just send a copy to me"), except sign-in
    links: those carry a one-time token for someone else's account, and a link scanner in a second inbox can spend it
    before the student clicks. Pass { copy: false } for mail like that. */
 const COPY_TO = 'elitethedev@gmail.com';
@@ -326,7 +327,7 @@ async function sendMail(env, to, { subject, text, html }, { copy = true } = {}) 
     const r = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ from: `${FROM.name} <${FROM.email}>`, to: [to], ...(cc.length ? { cc } : {}), subject, text, html }),
+      body: JSON.stringify({ from: `${FROM.name} <${FROM.email}>`, to: [to], ...(cc.length ? { bcc: cc } : {}), subject, text, html }),
     });
     if (r.ok) return;
     first = new Error(`resend ${r.status} ${(await r.text()).slice(0, 200)}`);
