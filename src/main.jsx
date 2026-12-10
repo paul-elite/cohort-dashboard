@@ -83,7 +83,7 @@ else if (path === '' || guide || letter || letterFor || timeline || join || fram
   else if (timeline) import('./timeline/Timeline.jsx').then(({ default: Timeline }) => root.render(<React.StrictMode><Timeline /></React.StrictMode>));
   else if (letterFor) import('./letter/LetterRead.jsx').then(({ default: LetterRead }) => root.render(<React.StrictMode><LetterRead /></React.StrictMode>));
   else if (letter) import('./letter/Letter.jsx').then(({ default: Letter }) => root.render(<React.StrictMode><Letter /></React.StrictMode>));
-  // Directing Type and AI Literacy are emptied to their titles (2026-12-04): its own small page, not the handbook template
+  // Directing Type is emptied to its title (2026-12-04); AI Literacy is back as a full handbook since Day 1 (2026-12-09)
   else if (guide && book.empty) import('./guide/TypePage.jsx').then(({ default: TypePage }) => root.render(<React.StrictMode><TypePage slug={book.slug} /></React.StrictMode>));
   else if (guide) Promise.all([import('./guide/Guide.jsx'), book.load()]).then(([{ default: Guide }, data]) => root.render(<React.StrictMode><Guide book={data} slug={book.slug} /></React.StrictMode>));
   // the front page is the Design Tales article since 2026-12-03 (the user); the cohort's own page stays at /register

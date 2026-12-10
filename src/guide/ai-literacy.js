@@ -21,6 +21,7 @@ export const CHAPTERS = [
       { p: 'You don’t need the maths. You need to know what each word points at, so you can read a release note, follow a conversation with a developer, and know why your prompt didn’t work.' },
       { pull: 'Knowing the word is knowing where to look when something breaks.' },
       { p: 'Each chapter is a short glossary on one theme. Read it top to bottom once, then come back to it when a word trips you up.' },
+      { p: 'The Day 1 class (Wednesday 9 December) drew all of this as one picture. The slides are on the dashboard: cohort.paulelite.com/dashboard/notes/day-1.' },
     ],
   },
   {
@@ -115,6 +116,8 @@ export const CHAPTERS = [
       { table: { head: ['Word', 'What it means'], rows: [
         ['Tool use (function calling)', 'Letting a model use a tool you define (search the web, check the weather, read a Figma file) and work with what comes back.'],
         ['Agent', 'A model working in a loop: it plans, uses tools, looks at the results and keeps going until the job is done, with less hand-holding.'],
+        ['Harness', 'Everything around the model that turns it into a product: the system prompt, the tools it may use and what needs your permission, memory, how the context is kept and trimmed, the loop, and the interface. ChatGPT, Claude Code and Cursor can run the same model and still behave differently because their harnesses differ.'],
+        ['Skill', 'A folder of instructions (sometimes with scripts and examples) for one kind of job, like your brand rules or how to fill a form. The agent sees a one-line description of each skill and loads the full one only when the job calls for it, which keeps the context window clear.'],
         ['MCP (Model Context Protocol)', 'A shared standard for connecting AI apps to other software. A Figma MCP server, for example, lets Claude or Cursor read and edit your Figma files.'],
         ['Workflow', 'A fixed series of steps, some of them AI, that runs the same way every time. More predictable than an agent.'],
         ['Reasoning (thinking) model', 'A model that works through a problem step by step before answering. Slower and costlier, better on hard problems.'],
@@ -136,6 +139,9 @@ export const CHAPTERS = [
         ['Frontier model', 'The newest, most capable models from the big labs.'],
         ['Open-weight model', 'A model whose files are released, so anyone can run it on their own machine or server, like Llama or Mistral.'],
         ['Chat app versus API', 'The chat app is the website you type into. The API is how software talks to the same model, so you can build it into your own product.'],
+        ['Request and response', 'One message to an API, written as data: which model, the instructions, the messages so far and how long the answer may be. The response carries the answer, why it stopped and how many tokens it used. There is no memory field: to continue a chat, the app sends the whole conversation again.'],
+        ['Server and client', 'A server is a computer somewhere that waits for requests and answers them; the client is whatever asks (your browser, a phone app, a script). Models run on the providers’ servers; some tools, like a desktop MCP server, run on your own machine.'],
+        ['SDK (software development kit)', 'A library for a programming language that wraps an API: it builds the requests, retries when they fail and hands back tidy answers. An agent SDK goes further and gives you a ready-made harness to build on.'],
         ['API key', 'A secret password that lets software use a model on your account, and spend your money. Never paste it in a chat or a public file.'],
         ['Pricing per token', 'APIs charge by tokens in and tokens out, usually quoted per million. Long prompts and long answers cost more.'],
         ['Rate limit', 'A cap on how many requests or tokens you can use per minute or per day.'],

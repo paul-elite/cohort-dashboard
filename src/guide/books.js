@@ -10,7 +10,7 @@ export const BOOKS = [
   { slug: 'getting-paid', paths: ['/getting-paid'], name: 'Getting Paid', line: 'Positioning, outreach, proposals and pricing a service.', glyph: '₦', toc: ['Positioning', 'Finding clients', 'Proposals', 'Pricing'], load: () => import('./getting-paid.js') },
   // Not one of the six course handbooks: shared as a file on the DesignTales dashboard (2026-12-03), so `listed: false`
   // keeps it off the front page's cards.
-  { slug: 'ai-literacy', paths: ['/ai-literacy'], name: 'AI Literacy', line: 'The basic words around AI, in plain language.', glyph: 'Ai', toc: ['The basics', 'Talking to a model', 'When it gets it wrong', 'Models that do things'], listed: false, empty: true, load: () => import('./ai-literacy.js') },
+  { slug: 'ai-literacy', paths: ['/ai-literacy'], name: 'AI Literacy', line: 'The basic words around AI, in plain language.', glyph: 'Ai', toc: ['The basics', 'Talking to a model', 'When it gets it wrong', 'Models that do things'], listed: false, load: () => import('./ai-literacy.js') },
   // two more shared files (the user, 2026-12-04: "lets add a resource on color too and another on motion"), empty for
   // now ("we are just about to start filling them"): their pages show only the title (TypePage)
   { slug: 'color', paths: ['/color', '/colour'], name: 'Color', line: 'Colour for building with AI.', glyph: '◐', toc: [], listed: false, empty: true, load: () => Promise.resolve({}) },
