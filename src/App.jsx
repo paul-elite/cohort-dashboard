@@ -366,7 +366,7 @@ function Tools({ menu, title = 'Bookmarked tools' }) {
       <div className="tool-grid">
         {TOOLS.map((t) => (
           <a key={t.name} className={'glass tool' + (isFrames(t) ? ' has-perk' : '')} href={t.href} target="_blank" rel="noreferrer">
-            <span style={{ background: t.color }}>{t.mark}</span>
+            {/^(\/|https?:)/.test(t.mark || '') ? <span className="logo"><img src={t.mark} alt="" /></span> : <span style={{ background: t.color }}>{t.mark}</span>}
             {isFrames(t) ? <b className="tool-name">{t.name}<small>{FRAMES_PERK}</small></b> : t.name}
           </a>
         ))}

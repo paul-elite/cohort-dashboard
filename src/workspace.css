@@ -1112,3 +1112,15 @@ li[data-open] .rec-icon { background: var(--ws-accent); color: #fff; }
 .notes-count { margin-left: 4px; font-size: 13px; color: var(--ws-muted, #707070); font-variant-numeric: tabular-nums; }
 .notes-slides { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
 .notes-slides img { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid #ebebeb; background: #fff; }
+
+/* Gooey selection in the left rail (the user, 2026-12-10). The pill (a) leads, the blob (b) follows; the goo filter
+   joins them while they're close, so a move reads as one liquid stretch. Links sit above the layer, unfiltered. */
+.ws-goo-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.ws-groups { position: relative; }
+.ws-goo { position: absolute; inset: 0; pointer-events: none; filter: url(#ws-goo); z-index: 0; }
+.ws-goo i { position: absolute; left: 0; top: 0; border-radius: 8px; background: #efefef; will-change: transform; }
+.ws-goo-a { transition: transform 0.42s cubic-bezier(0.65, 0, 0.35, 1), width 0.3s, height 0.3s; }
+.ws-goo-b { transition: transform 0.55s cubic-bezier(0.65, 0, 0.35, 1) 0.02s, width 0.3s, height 0.3s; }
+.ws-group { position: relative; z-index: 1; }
+.has-goo .ws-link.on, .has-goo .ws-link.on:hover { background: transparent; }
+@media (prefers-reduced-motion: reduce) { .ws-goo i { transition: none; } }

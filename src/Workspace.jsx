@@ -65,11 +65,35 @@ export function LeftRail({ groups, meta, prefs, foot, open, onClose }) {
 
   const pick = (fn) => (e) => { fn(e); onClose?.(); };
 
+  // Gooey selection (the user, 2026-12-10: "let the side nav select new components in gooey"): one pill sits behind
+  // the selected link; a second blob trails it a beat later, and an SVG goo filter on that layer melts the two
+  // together, so moving between items stretches and pinches like liquid before it settles. Text stays unfiltered.
+  const groupsRef = useRef(null);
+  const [goo, setGoo] = useState(null);
+  const currentKey = groups.flatMap((g) => g.items).find((it) => it.current)?.key ?? null;
+  useLayoutEffect(() => {
+    const box = groupsRef.current; if (!box) return;
+    const place = () => {
+      const on = box.querySelector('.ws-link.on');
+      if (!on) { setGoo(null); return; }
+      const a = box.getBoundingClientRect(), b = on.getBoundingClientRect();
+      setGoo({ x: b.left - a.left, y: b.top - a.top, w: b.width, h: b.height });
+    };
+    place();
+    const ro = new ResizeObserver(place); ro.observe(box);
+    return () => ro.disconnect();
+  }, [currentKey, groups.length]);
+
   return (
-    <nav className={'ws-rail ws-left' + (open ? ' open' : '')} aria-label="Workspace">
+    <nav className={'ws-rail ws-left' + (open ? ' open' : '') + (goo ? ' has-goo' : '')} aria-label="Workspace">
+      <svg className="ws-goo-defs" aria-hidden="true" width="0" height="0"><defs><filter id="ws-goo"><feGaussianBlur in="SourceGraphic" stdDeviation="6.5" result="b" /><feColorMatrix in="b" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9" result="g" /><feComposite in="SourceGraphic" in2="g" operator="atop" /></filter></defs></svg>
       <div className="ws-rail-top">
         <Brand />
-        <div className="ws-groups">
+        <div className="ws-groups" ref={groupsRef}>
+          {goo && <div className="ws-goo" aria-hidden="true">
+            <i className="ws-goo-a" style={{ width: goo.w, height: goo.h, transform: `translate(${goo.x}px, ${goo.y}px)` }} />
+            <i className="ws-goo-b" style={{ width: goo.w, height: goo.h, transform: `translate(${goo.x}px, ${goo.y}px)` }} />
+          </div>}
           {groups.map((g) => (
             <div className="ws-group" key={g.label} role="group" aria-label={g.label}>
               {g.showLabel && <span className="ws-group-label">{g.label}</span>}
