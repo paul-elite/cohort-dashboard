@@ -9,7 +9,7 @@
     "directory": "./dist",
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api/*", "/join", "/cursors", "/cursors/", "/better-cursors", "/better-cursors/", "/frames", "/frames/"]
+    "run_worker_first": ["/api/*", "/join", "/join/66", "/cursors", "/cursors/", "/better-cursors", "/better-cursors/", "/frames", "/frames/"]
   },
   "d1_databases": [
     { "binding": "cohort", "database_name": "cohort", "database_id": "b9106222-5678-4489-8a4b-29903f87d4e9", "migrations_dir": "d1" }
@@ -18,7 +18,7 @@
   "send_email": [{ "name": "EMAIL" }],
   // the Bachs product a place on the cohort is sold as, and the Google sign-in app's client ID (neither is a
   // secret; the Bachs keys and GOOGLE_CLIENT_SECRET are Worker secrets)
-  "vars": { "BACHS_PRODUCT_ID": "prod_d398df09a92643d4aab0", "GOOGLE_CLIENT_ID": "27390202816-7mgb4f044qg0arfcig12vj6iuuphm248.apps.googleusercontent.com" },
+  "vars": { "BACHS_PRODUCT_ID": "prod_d398df09a92643d4aab0", "BACHS_OFFER66_PRODUCT_ID": "prod_4c66a43d20cc4c93b5f8", "GOOGLE_CLIENT_ID": "27390202816-7mgb4f044qg0arfcig12vj6iuuphm248.apps.googleusercontent.com" },
   "routes": [{ "pattern": "cohort.paulelite.com", "custom_domain": true }],
   "workers_dev": true
 }

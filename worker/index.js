@@ -523,12 +523,15 @@ async function payInfo(req, env) {
    Every Join button links here; the Worker makes a Bachs checkout in the visitor's currency and redirects to it.
    Bachs asks for the buyer's email and name itself. Back from Bachs, /join?paid=<ref> is the site's confirmation
    page; a cancelled checkout goes back to the front page. Crawlers are sent home so they don't open checkouts. */
-async function join(req, env, url) {
+async function join(req, env, url, offer = null) {
+  // offer: a second product sold on its own link (the user, 2026-12-10: "a separate link on bachs that still reserves the
+  // cohort on the 66k discounted price"). Same checkout, same reservation; only the product (and its naira-only price) differ.
+  const product = offer ? offer.product : env.BACHS_PRODUCT_ID, billCur = offer ? offer.currency : currencyFor(req);
   if (url.searchParams.get('paid') || url.searchParams.get('pay') === 'failed') return env.ASSETS.fetch(req);
   const home = (q = '') => Response.redirect(`${url.origin}/${q}`, 302);
   if (url.searchParams.get('pay') === 'cancelled') return home();
   if (/bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|telegram|slack|discord|headless|lighthouse|curl|wget|python|monitor/i.test(req.headers.get('user-agent') || '')) return home();
-  if (!env.BACHS_API_KEY || !env.BACHS_PRODUCT_ID) return Response.redirect(`${url.origin}/join?pay=failed`, 302);
+  if (!env.BACHS_API_KEY || !product) return Response.redirect(`${url.origin}/join?pay=failed`, 302);
   const set = await env.cohort.prepare('SELECT cohort_number FROM settings WHERE id = 1').first().catch(() => null);
   const cohort = String(set?.cohort_number ?? '');
   const reference = 'cohort-' + crypto.randomUUID();
@@ -537,14 +540,14 @@ async function join(req, env, url) {
   const session = (extra, key) => bachs(env, '/v1/checkout-sessions', {
     method: 'POST', headers: { 'idempotency-key': key },
     body: JSON.stringify({
-      product_cart: [{ product_id: env.BACHS_PRODUCT_ID, quantity: 1 }],
-      reference, metadata: { cohort, currency: currencyFor(req) },
+      product_cart: [{ product_id: product, quantity: 1 }],
+      reference, metadata: { cohort, currency: billCur, ...(offer ? { offer: offer.name } : {}) },
       success_url: `${url.origin}/join?paid=${reference}`, cancel_url: `${url.origin}/join?pay=cancelled`, ...extra,
     }),
   });
-  let r = await session({ billing_currency: currencyFor(req) }, reference);
+  let r = await session({ billing_currency: billCur }, reference);
   if (!r.ok && /^BILLING_CURRENCY/.test(String(r.body.error_code || ''))) {
-    console.warn('bachs: billing currency refused', currencyFor(req), r.body.error_code);
+    console.warn('bachs: billing currency refused', billCur, r.body.error_code);
     r = await session({}, reference + '-any');
   }
   if (!r.ok || !r.body.checkout_url) {
@@ -648,6 +651,7 @@ export default {
     const url = new URL(req.url);
     const share = SHARE[url.pathname.replace(/\/$/, '')];
     if (share && req.method === 'GET') return sharePage(req, env, url, share);
+    if (url.pathname === '/join/66' && req.method === 'GET') { try { return await join(req, env, url, { product: env.BACHS_OFFER66_PRODUCT_ID, currency: 'NGN', name: '66k' }); } catch (e) { console.error(e); return Response.redirect(`${url.origin}/join?pay=failed`, 302); } }
     if (url.pathname === '/join' && req.method === 'GET') { try { return await join(req, env, url); } catch (e) { console.error(e); return Response.redirect(`${url.origin}/join?pay=failed`, 302); } }
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(req);
     // the unsubscribe page and its form, and mail apps' one-click unsubscribe, which posts a form rather than JSON
