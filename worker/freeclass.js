@@ -1,8 +1,12 @@
 /* One free class for past students (2026-12-12).
    GET  /api/free-class?t=TOKEN         who the link is for, the sessions still to come, and their pick
-   POST /api/free-class      {t, date}  book (or change) their one class; a confirmation email follows
+   GET  /api/free-class/sessions        the whole timeline, each marked whether it has started (the open page)
+   POST /api/free-class {t | email, date}  book (or change) their one class; a confirmation email follows (it
+                                        carries a personal link to change it). Without a link, the typed email must
+                                        be a past student's; the confirmation goes to that address.
    POST /api/free-class/link {email}    a past student who has no link asks for one; the answer is the same either way
-   GET  /api/admin/free-class           every pick (admins)
+   GET  /api/admin/free-class           every pick, how many asked for a link, the sessions (admins)
+   POST /api/admin/free-class/remove {email}  takes a booking off (admins)
    A past student = in an earlier cohort's list, not in the current cohort, not a paying member. */
 import { TIMELINE } from '../src/timeline/timeline.js';
 
@@ -17,6 +21,10 @@ export function makeFreeClass({ json, fail, sendMail, sha256, randomToken, admin
   const upcoming = (now = new Date()) => TIMELINE.sessions
     .filter((s, i) => i > 0 && s.date && startOf(s) > now)
     .map((s) => ({ date: s.date, title: s.title, type: s.type, time: '6 PM WAT', topics: s.topics || [] }));
+  // the whole timeline for the page: the ones that have taken place are shown, greyed and not bookable
+  const allSessions = (now = new Date()) => TIMELINE.sessions
+    .filter((s) => s.date)
+    .map((s) => ({ date: s.date, title: s.title, type: s.type, time: '6 PM WAT', started: startOf(s) <= now }));
 
   async function current(env) {
     const s = await env.cohort.prepare('SELECT cohort_number FROM settings WHERE id = 1').first().catch(() => null);
@@ -72,20 +80,35 @@ ${meet ? `<p style="margin:20px 0 0;"><a href="${meet}" style="display:inline-bl
   async function handle(req, env, url) {
     if (url.pathname === '/api/admin/free-class' && req.method === 'GET') {
       if (!(await adminEmail(req, env))) return fail('Admins only', 'forbidden', 403);
-      const rows = (await env.cohort.prepare('SELECT email, session_date, picked_at FROM free_class_picks ORDER BY session_date, picked_at').all()).results;
-      return json({ data: rows, error: null });
+      const picks = (await env.cohort.prepare('SELECT email, session_date, picked_at FROM free_class_picks ORDER BY session_date, picked_at').all()).results;
+      const asked = await env.cohort.prepare('SELECT COUNT(DISTINCT email) n FROM free_class_passes').first();
+      const sessions = TIMELINE.sessions.filter((x, i) => i > 0 && x.date).map((x) => ({ date: x.date, title: x.title, type: x.type, started: startOf(x) <= new Date(), meet: MEET[x.date] || null }));
+      return json({ data: { picks, asked: asked ? asked.n : 0, sessions }, error: null });
+    }
+    // an admin takes a booking off (the person can book again with their link)
+    if (url.pathname === '/api/admin/free-class/remove' && req.method === 'POST') {
+      if (!(await adminEmail(req, env))) return fail('Admins only', 'forbidden', 403);
+      const { email } = await req.json().catch(() => ({}));
+      await env.cohort.prepare('DELETE FROM free_class_picks WHERE email = ?').bind(lower(email)).run();
+      return json({ data: { ok: true }, error: null });
     }
     if (url.pathname === '/api/free-class' && req.method === 'GET') {
       const email = await passEmail(env, url.searchParams.get('t'));
       if (!email) return fail('This link isn’t valid. Ask for a new one below.', 'bad_link', 404);
       const pick = await env.cohort.prepare('SELECT session_date FROM free_class_picks WHERE email = ?').bind(email).first();
-      return json({ data: { email, sessions: upcoming(), picked: pick ? pick.session_date : null }, error: null });
+      return json({ data: { email, sessions: allSessions(), picked: pick ? pick.session_date : null }, error: null });
+    }
+    if (url.pathname === '/api/free-class/sessions' && req.method === 'GET') {
+      return json({ data: { sessions: allSessions() }, error: null });
     }
     if (url.pathname === '/api/free-class' && req.method === 'POST') {
-      const { t, date } = await req.json().catch(() => ({}));
-      const email = await passEmail(env, t);
-      if (!email) return fail('This link isn’t valid. Ask for a new one below.', 'bad_link', 404);
-      if (!(await isPastStudent(env, email))) return fail('This offer is for students of earlier cohorts. You’re already in this one.', 'not_eligible', 403);
+      const { t, date, email: typed, website } = await req.json().catch(() => ({}));
+      if (website) return json({ data: { picked: date, meet: null }, error: null });
+      // with a personal link the email is known; on the open page the person types the one from their old cohort
+      let email = t ? await passEmail(env, t) : lower(typed);
+      if (t && !email) return fail('This link isn’t valid. Enter your email instead.', 'bad_link', 404);
+      if (!t && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return fail('Enter the email you used in your cohort.', 'invalid_email');
+      if (!(await isPastStudent(env, email))) return fail(t ? 'This offer is for students of earlier cohorts. You’re already in this one.' : 'That email isn’t on an earlier cohort’s list, or it’s already in this one. Use the email you joined with, or reply to our email and we’ll sort it out.', 'not_eligible', 403);
       const s = upcoming().find((x) => x.date === date);
       if (!s) return fail('That class has started or isn’t on the timeline. Choose another.', 'bad_session');
       const had = await env.cohort.prepare('SELECT session_date FROM free_class_picks WHERE email = ?').bind(email).first();
@@ -94,7 +117,8 @@ ${meet ? `<p style="margin:20px 0 0;"><a href="${meet}" style="display:inline-bl
         if (prev && startOf(prev) <= new Date()) return fail('You’ve already used your free class.', 'used');
       }
       await env.cohort.prepare('INSERT INTO free_class_picks (email, session_date, picked_at) VALUES (?, ?, ?) ON CONFLICT(email) DO UPDATE SET session_date = excluded.session_date, picked_at = excluded.picked_at').bind(email, date, new Date().toISOString()).run();
-      await confirm(env, email, s, `${SITE}/free-class?t=${t}`).catch((e) => console.error('free class confirm', e));
+      const manage = t ? `${SITE}/free-class?t=${t}` : await newPass(env, email);
+      await confirm(env, email, s, manage).catch((e) => console.error('free class confirm', e));
       return json({ data: { picked: date, meet: MEET[date] || null }, error: null });
     }
     if (url.pathname === '/api/free-class/link' && req.method === 'POST') {

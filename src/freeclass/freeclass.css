@@ -35,3 +35,11 @@
 [data-tone='neutral'] .fc-book { background: #f2f2f2; color: #111 !important; }
 [data-tone='neutral'] .fc-book.ghost { background: transparent; color: #f2f2f2 !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3); }
 @media (prefers-reduced-motion: reduce) { .fc-row, .fc-book { transition: none; } }
+/* classes that have taken place: greyed and not bookable */
+.fc-row.past { opacity: 0.42; cursor: default; background: rgba(0, 0, 0, 0.03); }
+.fc-row.past:hover { background: rgba(0, 0, 0, 0.03); }
+.fc-email { margin: 20px 0 0; display: grid; gap: 6px; max-width: 26rem; }
+.fc-email .nl-input { width: 100%; box-sizing: border-box; }
+/* the email label shows here (the newsletter form keeps it for screen readers only) */
+.fc-email .nl-label { position: static; width: auto; height: auto; margin: 0; clip: auto; clip-path: none; overflow: visible; white-space: normal; font-size: 14px; color: rgba(0, 0, 0, 0.55); }
+[data-tone='neutral'] .fc-email .nl-label { color: rgba(255, 255, 255, 0.6); }

@@ -8,30 +8,42 @@ import ThemeSwitch from '../article/ThemeSwitch.jsx';
 const Roll = ({ children }) => <span className="dt-roll"><span>{children}</span><span aria-hidden="true">{children}</span></span>;
 const day = (d) => new Date(`${d}T12:00:00+01:00`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Africa/Lagos' });
 
-/* /free-class (2026-12-12): students of earlier cohorts pick ONE Design Tales 3.0 class to attend free.
-   With their personal link (?t=…, from the email) they see the sessions still to come and book one. Without it,
-   they enter their email and, if they were in an earlier cohort, the link is emailed to them. */
+/* /free-class (2026-12-12): students of earlier cohorts choose ONE Design Tales 3.0 class to attend free.
+   The page is the class list itself (the user: "the link to choose the class should just be the class list with the
+   classes that have been taken in grey"): every session, the ones that have taken place greyed out; choose one, enter
+   the email from your old cohort, book. A personal link (?t=…, from a confirmation email) knows the email already. */
 export default function FreeClass() {
   const t = new URLSearchParams(location.search).get('t') || '';
-  const [state, setState] = useState(t ? { s: 'loading' } : { s: 'ask' });
+  const [data, setData] = useState(null); // { sessions, email?, picked? }
+  const [loadErr, setLoadErr] = useState(null);
   const [choice, setChoice] = useState('');
-  useEffect(() => { document.title = 'One free class · Design Tales 3.0'; }, []);
+  const [email, setEmail] = useState('');
+  const [website, setWebsite] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState(null);
+  const [done, setDone] = useState(null); // { date, meet }
+  useEffect(() => { document.title = 'Choose your free class · Design Tales 3.0'; }, []);
   useEffect(() => {
-    if (!t) return;
-    fetch(`/api/free-class?t=${encodeURIComponent(t)}`).then((r) => r.json()).then((j) => {
-      if (j.error) setState({ s: 'ask', note: j.error.message });
-      else { setState({ s: 'pick', ...j.data }); setChoice(j.data.picked || ''); }
-    }).catch(() => setState({ s: 'ask', note: 'Couldn’t load your link just now. Try again in a minute.' }));
+    const url = t ? `/api/free-class?t=${encodeURIComponent(t)}` : '/api/free-class/sessions';
+    fetch(url).then((r) => r.json()).then((j) => {
+      if (j.error && t) return fetch('/api/free-class/sessions').then((r) => r.json()).then((k) => { setData(k.data); setLoadErr(j.error.message); });
+      if (j.error) throw new Error(j.error.message);
+      setData(j.data); setChoice(j.data.picked || '');
+    }).catch(() => setLoadErr('Couldn’t load the classes just now. Try again in a minute.'));
   }, [t]);
+  const known = data && data.email;
+  const chosen = data?.sessions.find((s) => s.date === choice);
 
   const book = async (e) => {
     e.preventDefault();
     if (!choice) return;
-    setState((p) => ({ ...p, busy: true, err: null }));
-    const r = await fetch('/api/free-class', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ t, date: choice }) }).catch(() => null);
+    setBusy(true); setErr(null);
+    const body = known ? { t, date: choice } : { email, date: choice, website };
+    const r = await fetch('/api/free-class', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).catch(() => null);
     const j = r ? await r.json().catch(() => ({})) : {};
-    if (!r || !r.ok || j.error) setState((p) => ({ ...p, busy: false, err: j.error?.message || 'Couldn’t book just now. Try again in a minute.' }));
-    else setState((p) => ({ ...p, busy: false, picked: j.data.picked, meet: j.data.meet, done: true }));
+    setBusy(false);
+    if (!r || !r.ok || j.error) setErr(j.error?.message || 'Couldn’t book just now. Try again in a minute.');
+    else setDone({ date: j.data.picked, meet: j.data.meet });
   };
 
   return (
@@ -47,77 +59,57 @@ export default function FreeClass() {
         <article className="ar-article dt-article">
           <p className="fc-kicker">For students of earlier cohorts</p>
           <h1 className="ar-title">Choose your free class.</h1>
-          <p>Wednesday’s AI Literacy was the introduction. From Saturday we get into the work itself: design systems built for agents, shipping a real product, prompting, motion and presenting. Choose one of the sessions still to come and attend it free, live on Google Meet at 6 PM WAT.</p>
+          <p>Wednesday’s AI Literacy was the introduction. From Saturday we get into the work itself: design systems built for agents, shipping a real product, prompting, motion and presenting. Choose one of the classes still to come and attend it free, live on Google Meet at 6 PM WAT.</p>
 
-          {state.s === 'loading' && <p className="nl-small" role="status">Loading your classes…</p>}
+          {!data && !loadErr && <p className="nl-small" role="status">Loading the classes…</p>}
+          {loadErr && !data && <p className="nl-err" role="alert">{loadErr}</p>}
 
-          {state.s === 'pick' && !state.done && (
+          {data && !done && (
             <form className="fc-form" onSubmit={book}>
-              <p className="nl-small">Booking for <strong>{state.email}</strong>{state.picked ? '. You can change your class until it starts.' : '.'}</p>
-              <fieldset className="fc-list" disabled={state.busy}>
-                <legend className="fc-legend">Sessions still to come</legend>
-                {state.sessions.map((s) => (
-                  <label key={s.date} className={'fc-row' + (choice === s.date ? ' on' : '')}>
-                    <input type="radio" name="session" value={s.date} checked={choice === s.date} onChange={() => setChoice(s.date)} />
+              {loadErr && <p className="nl-err" role="alert">{loadErr}</p>}
+              <fieldset className="fc-list" disabled={busy}>
+                <legend className="fc-legend">The classes</legend>
+                {data.sessions.map((s) => (
+                  <label key={s.date} className={'fc-row' + (choice === s.date ? ' on' : '') + (s.started ? ' past' : '')} aria-disabled={s.started || undefined}>
+                    <input type="radio" name="session" value={s.date} checked={choice === s.date} disabled={s.started} onChange={() => setChoice(s.date)} />
                     <span className="fc-date">{day(s.date)}</span>
-                    <span className="fc-title">{s.title}<span className="fc-type">{s.type}</span></span>
+                    <span className="fc-title">{s.title}<span className="fc-type">{s.started ? 'Taken place' : s.type}</span></span>
                   </label>
                 ))}
-                {state.sessions.length === 0 && <p className="nl-small">Every session has started, so there’s nothing left to book.</p>}
               </fieldset>
-              {state.err && <p className="nl-err" role="alert">{state.err}</p>}
-              <button type="submit" className="fc-book" disabled={!choice || state.busy || choice === state.picked}>{state.busy ? 'Booking…' : state.picked && choice !== state.picked ? 'Change to this class' : 'Book my free class'}</button>
+
+              {known ? (
+                <p className="nl-small">Booking for <strong>{data.email}</strong>{data.picked ? '. You can change your class until it starts.' : '.'}</p>
+              ) : (
+                <div className="fc-email">
+                  <div className="nl-hp" aria-hidden="true"><label>Website<input tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} /></label></div>
+                  <label className="nl-label" htmlFor="fc-email">The email you used in your cohort</label>
+                  <input id="fc-email" className="nl-input" type="email" required autoComplete="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
+                </div>
+              )}
+              {err && <p className="nl-err" role="alert">{err}</p>}
+              <button type="submit" className="fc-book" disabled={!choice || busy || (known && choice === data.picked)}>
+                {busy ? 'Booking…' : chosen ? `Book ${chosen.title}` : 'Choose a class above'}
+              </button>
             </form>
           )}
 
-          {state.done && (
+          {done && (
             <div className="fc-done" role="status">
-              <p><strong>You’re booked: {state.sessions.find((s) => s.date === state.picked)?.title}</strong>, {day(state.picked)} at 6 PM WAT.</p>
-              {state.meet ? <p><a className="fc-book" href={state.meet}>Join on Google Meet</a></p> : <p>A confirmation is in your inbox. The Meet link comes by email on the morning of the class.</p>}
+              <p><strong>You’re booked: {data.sessions.find((s) => s.date === done.date)?.title}</strong>, {day(done.date)} at 6 PM WAT.</p>
+              <p>A confirmation is in your inbox, with a link to change your class until it starts.</p>
+              {done.meet ? <p><a className="fc-book" href={done.meet}>Join on Google Meet</a></p> : <p>The Meet link comes by email on the morning of the class.</p>}
             </div>
           )}
 
-          {state.s === 'ask' && <AskLink note={state.note} />}
-
           <div className="fc-offer">
             <h2>Want all of it?</h2>
-            <p>The remaining five sessions, every recording (Wednesday’s included) and the student dashboard are <strong>₦66,000</strong> for past students, instead of ₦100,000.</p>
+            <p>You can still join the rest of the cohort at <strong>₦66,000</strong> instead of ₦100,000: every remaining class, every recording (Wednesday’s included) and the student dashboard.</p>
             <p><a className="fc-book ghost" href="/join/66">Join the rest at ₦66,000</a></p>
           </div>
           <p className="ar-end"><a href="/timeline">The full timeline</a></p>
         </article>
       </div>
     </main>
-  );
-}
-
-function AskLink({ note }) {
-  const [email, setEmail] = useState('');
-  const [website, setWebsite] = useState('');
-  const [s, setS] = useState('idle');
-  const [err, setErr] = useState(null);
-  const submit = async (e) => {
-    e.preventDefault();
-    setS('busy'); setErr(null);
-    const r = await fetch('/api/free-class/link', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, website }) }).catch(() => null);
-    const j = r ? await r.json().catch(() => ({})) : {};
-    if (!r || !r.ok || j.error) { setS('idle'); setErr(j.error?.message || 'Couldn’t send just now. Try again in a minute.'); }
-    else setS('sent');
-  };
-  if (s === 'sent') return <p className="nl-done" role="status">If <strong>{email.trim().toLowerCase()}</strong> was in an earlier Design Tales cohort, your link is on its way. Check your inbox.</p>;
-  return (
-    <div className="nl-block nl-page">
-      {note && <p className="nl-err" role="alert">{note}</p>}
-      <p className="nl-small" style={{ marginTop: 0 }}>Were you in an earlier cohort? Enter the email you used then and we’ll send your personal link.</p>
-      <form className="nl-form" onSubmit={submit}>
-        <div className="nl-hp" aria-hidden="true"><label>Website<input tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} /></label></div>
-        <label className="nl-label" htmlFor="fc-email">Email address</label>
-        <div className="nl-row">
-          <input id="fc-email" className="nl-input" type="email" required autoComplete="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
-          <button className="nl-btn" type="submit" disabled={s === 'busy'}>{s === 'busy' ? 'Sending…' : 'Send my link'}</button>
-        </div>
-      </form>
-      {err && <p className="nl-err" role="alert">{err}</p>}
-    </div>
   );
 }

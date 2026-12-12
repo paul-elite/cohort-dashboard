@@ -668,7 +668,7 @@ export default {
     if (url.pathname === '/api/newsletter/unsubscribe' && (req.method === 'GET' || req.method === 'POST')) return await newsletter.unsubscribe(req, env, url).catch((e) => { console.error(e); return fail('Something went wrong on our side.', 'internal', 500); });
     // writes only as JSON from this site: a form on another site can't send that without asking first
     if (req.method === 'POST' && !(req.headers.get('content-type') || '').includes('application/json')) return fail('Bad request', 'error', 415);
-    if (url.pathname === '/api/free-class' || url.pathname.startsWith('/api/free-class/') || url.pathname === '/api/admin/free-class') {
+    if (url.pathname === '/api/free-class' || url.pathname.startsWith('/api/free-class/') || url.pathname === '/api/admin/free-class' || url.pathname === '/api/admin/free-class/remove') {
       const r = await freeClass.handle(req, env, url).catch((e) => { console.error('free class', e); return fail('Something went wrong on our side.', 'internal', 500); });
       if (r) return r;
     }

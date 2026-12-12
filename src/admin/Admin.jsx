@@ -118,7 +118,7 @@ const NAV = [
   { group: 'Site', items: [['settings', 'Settings']] },
   { group: 'Content', items: [['sessions', 'Sessions'], ['resources', 'Resources'], ['tools', 'Tools'], ['starter_todos', 'Starter to-dos']] },
   { group: 'Past cohorts', items: [['recordings', 'Recordings'], ['students', 'Past students']] },
-  { group: 'People', items: [['registrations', 'Registrations'], ['newsletter', 'Newsletter']] },
+  { group: 'People', items: [['registrations', 'Registrations'], ['newsletter', 'Newsletter'], ['free-class', 'Free class']] },
   { group: 'Access', items: [['admins', 'Admins']] },
 ];
 
@@ -628,6 +628,76 @@ function Newsletter({ toast }) {
   );
 }
 
+/* ---------- Free class (2026-12-12) ----------
+   Past students choose one Design Tales 3.0 class to attend free (/free-class, worker/freeclass.js). Who has booked
+   which class, so they can be added to that day's invite and reminder; an admin can take a booking off. */
+async function fcApi(path = '', body) {
+  const r = await fetch('/api/admin/free-class' + path, body ? { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : { credentials: 'same-origin' });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || j.error) throw new Error(j.error?.message || 'Couldn’t load the free class bookings.');
+  return j.data;
+}
+
+function FreeClassAdmin({ toast }) {
+  const [data, setData] = useState(null);
+  const load = useCallback(() => fcApi().then(setData).catch((e) => toast({ tone: 'error', text: e.message })), [toast]);
+  useEffect(() => { load(); }, [load]);
+  const day = (d) => new Date(`${d}T12:00:00+01:00`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+  const when = (d) => (d ? new Date(d).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '');
+  const of = (date) => (data?.picks || []).filter((p) => p.session_date === date);
+  const copy = async (date) => {
+    const list = of(date).map((p) => p.email).join(', ');
+    try { await navigator.clipboard.writeText(list); toast({ tone: 'ok', text: `Copied ${of(date).length} ${of(date).length === 1 ? 'email' : 'emails'}` }); }
+    catch { toast({ tone: 'error', text: 'Couldn’t copy. Select them from the list instead.' }); }
+  };
+  const remove = async (p) => {
+    if (!window.confirm(`Take ${p.email} off ${day(p.session_date)}? They can book again with their link.`)) return;
+    try { await fcApi('/remove', { email: p.email }); toast({ tone: 'ok', text: 'Booking removed' }); load(); }
+    catch (e) { toast({ tone: 'error', text: e.message }); }
+  };
+  const csv = () => {
+    const q = (x) => '"' + String(x ?? '').replace(/"/g, '""') + '"';
+    const title = (d) => data.sessions.find((x) => x.date === d)?.title || d;
+    const text = ['email,class,date,booked', ...data.picks.map((p) => [p.email, title(p.session_date), p.session_date, p.picked_at].map(q).join(','))].join('\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv' })); a.download = 'free-class-bookings.csv'; a.click(); URL.revokeObjectURL(a.href);
+  };
+
+  return (
+    <section className="ws-block" aria-labelledby="fc-h">
+      <div className="ws-block-head">
+        <h2 id="fc-h">Free class</h2>
+        <p>Past students choose one class to attend free, at <a href="/free-class" target="_blank" rel="noreferrer">/free-class</a> (the banner on the front page). Add each day&rsquo;s bookings to that class&rsquo;s invite and reminder.</p>
+      </div>
+      <div className="card adm-card">
+        <div className="card-head">
+          <h2>{data ? `${data.picks.length} ${data.picks.length === 1 ? 'booking' : 'bookings'} · ${data.asked} ${data.asked === 1 ? 'person' : 'people'} asked for a link` : 'Loading…'}</h2>
+          {data && data.picks.length > 0 && <span className="adm-nl-head-acts"><button type="button" className="ws-btn" onClick={csv}>Download CSV</button></span>}
+        </div>
+      </div>
+      {data && data.sessions.map((x) => (
+        <div key={x.date} className={'card adm-card' + (x.started ? ' adm-fc-past' : '')}>
+          <div className="card-head">
+            <h2>{day(x.date)} · {x.title}<span className="adm-row-meta"> {of(x.date).length} {of(x.date).length === 1 ? 'booked' : 'booked'}{x.started ? ' · started' : ''}</span></h2>
+            {of(x.date).length > 0 && <span className="adm-nl-head-acts"><button type="button" className="ws-btn" onClick={() => copy(x.date)}>Copy emails</button></span>}
+          </div>
+          <ul className="adm-rows">
+            {of(x.date).map((p) => (
+              <li key={p.email} className="adm-row">
+                <span className="adm-row-main static"><span className="adm-row-text">
+                  <span className="adm-row-title">{p.email}</span>
+                  <span className="adm-row-meta">Booked {when(p.picked_at)}</span>
+                </span></span>
+                {!x.started && <button type="button" className="adm-link danger" onClick={() => remove(p)}>Remove</button>}
+              </li>
+            ))}
+            {!of(x.date).length && <li className="adm-row"><span className="adm-row-meta">No bookings yet.</span></li>}
+          </ul>
+        </div>
+      ))}
+    </section>
+  );
+}
+
 /* ---------- Admins ---------- */
 function Admins({ toast, me }) {
   const [rows, setRows] = useState(null);
@@ -749,7 +819,7 @@ export default function Admin() {
   const [isAdmin, setIsAdmin] = useState(null);
   const [view, setView] = useState(() => {
     const h = location.hash.slice(1);
-    return h === 'settings' || h === 'admins' || h === 'registrations' || h === 'newsletter' || COLLECTIONS[h] ? h : 'sessions';
+    return h === 'settings' || h === 'admins' || h === 'registrations' || h === 'newsletter' || h === 'free-class' || COLLECTIONS[h] ? h : 'sessions';
   });
   const [inspector, setInspector] = useState(null);
   const [railOpen, setRailOpen] = useState(false);
@@ -814,7 +884,7 @@ export default function Admin() {
         <header className="ws-top">
           <div className="ws-top-left">
             <button type="button" className="ws-menu" aria-label="Open navigation" onClick={() => setRailOpen(true)}><WsIcon name="square-equal" /></button>
-            <ol className="ws-crumbs" aria-label="Breadcrumb"><li><span>Admin</span></li><li><span className="ws-sep" aria-hidden="true">/</span><span aria-current="page">{cfg ? cfg.label : view === 'settings' ? 'Settings' : view === 'registrations' ? 'Registrations' : view === 'newsletter' ? 'Newsletter' : 'Admins'}</span></li></ol>
+            <ol className="ws-crumbs" aria-label="Breadcrumb"><li><span>Admin</span></li><li><span className="ws-sep" aria-hidden="true">/</span><span aria-current="page">{cfg ? cfg.label : view === 'settings' ? 'Settings' : view === 'registrations' ? 'Registrations' : view === 'newsletter' ? 'Newsletter' : view === 'free-class' ? 'Free class' : 'Admins'}</span></li></ol>
           </div>
         </header>
         <div className="ws-col">
@@ -822,6 +892,7 @@ export default function Admin() {
           {view === 'admins' && <Admins toast={toast} me={email} />}
           {view === 'registrations' && <Registrations toast={toast} />}
           {view === 'newsletter' && <Newsletter toast={toast} />}
+          {view === 'free-class' && <FreeClassAdmin toast={toast} />}
           {cfg && <Collection key={view} cfg={cfg} toast={toast} setInspector={setInspector} />}
         </div>
       </main>
