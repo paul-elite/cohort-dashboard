@@ -1179,3 +1179,5 @@ li[data-open] .rec-icon { background: var(--ws-accent); color: #fff; }
 /* card titles on one line (cut off with an ellipsis; the full name is in the tooltip) */
 .rec-cohort .rec-text { min-width: 0; }
 .rec-cohort .rec-text b, .rec-cohort .rec-text i { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* no divider under each cohort's heading (2026-12-12) */
+.rec-cohort > header { border-bottom: 0; padding-bottom: 0; }
