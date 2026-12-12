@@ -19,6 +19,7 @@
 import WELCOME_HTML from '../emails/welcome.html';
 import WELCOME_TEXT from '../emails/welcome.txt';
 import { makeNewsletter } from './newsletter.js';
+import { makeFreeClass } from './freeclass.js';
 
 const SITE = 'https://designtales.dev';
 const FROM = { name: 'DesignTales', email: 'signin@mail.paulelite.com' };
@@ -645,6 +646,8 @@ async function sharePage(req, env, url, s) {
 
 // the newsletter (worker/newsletter.js); built here so it shares the site's mail, sessions and responses
 const newsletter = makeNewsletter({ json, fail, adminEmail, sendMail, randomToken });
+// one free class for past students (worker/freeclass.js)
+const freeClass = makeFreeClass({ json, fail, sendMail, sha256, randomToken, adminEmail, SITE });
 
 export default {
   async fetch(req, env) {
@@ -665,6 +668,10 @@ export default {
     if (url.pathname === '/api/newsletter/unsubscribe' && (req.method === 'GET' || req.method === 'POST')) return await newsletter.unsubscribe(req, env, url).catch((e) => { console.error(e); return fail('Something went wrong on our side.', 'internal', 500); });
     // writes only as JSON from this site: a form on another site can't send that without asking first
     if (req.method === 'POST' && !(req.headers.get('content-type') || '').includes('application/json')) return fail('Bad request', 'error', 415);
+    if (url.pathname === '/api/free-class' || url.pathname.startsWith('/api/free-class/') || url.pathname === '/api/admin/free-class') {
+      const r = await freeClass.handle(req, env, url).catch((e) => { console.error('free class', e); return fail('Something went wrong on our side.', 'internal', 500); });
+      if (r) return r;
+    }
     if (url.pathname.startsWith('/api/admin/upload/') && (req.method === 'PUT' || req.method === 'POST')) return await upload(req, env, url).catch((e) => { console.error(e); return fail('Upload failed', 'error', 500); });
     try {
       if (url.pathname === '/api/db' && req.method === 'POST') return await db(req, env);

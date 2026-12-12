@@ -145,6 +145,11 @@ export default function Article() {
   const pick = (e) => { const a = e.target.closest('.dt-article p a, .dt-article li a'); if (a && a.closest('.dt-toc')) return; if (a) a.style.setProperty('--u', LOGO[Math.floor(Math.random() * LOGO.length)]); };
   return (
     <main className="ar dt">
+      {/* past students: one class free (2026-12-12), see /free-class */}
+      <a className="dt-alumni" href="/free-class">
+        <span><strong>In an earlier cohort?</strong> Pick one class of 3.0 to attend free.</span>
+        <span className="dt-alumni-cta">Pick your class</span>
+      </a>
       <div className="ar-topbar dt-top">
         <a href="/" className="dt-brand" aria-label="Design Tales"><img src="/brand/designtales.svg" alt="" width="901" height="508" /></a>
         <nav className="dt-nav">
