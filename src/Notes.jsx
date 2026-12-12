@@ -13,6 +13,14 @@ export const NOTES = {
     dir: '/guides/day-1/',
     slides: 21,
   },
+  'day-2': {
+    title: 'Day 2 · Design Systems with AI',
+    date: 'Saturday 12 December 2026',
+    lead: 'Building a design system that agents can use as well as people: code as the source of truth, structure, naming, props, composition, tokens and variables, the index, the skill, lint rules and checking the result.',
+    pdf: '/guides/day-2-design-systems-class-notes.pdf',
+    dir: '/guides/day-2/',
+    slides: 18,
+  },
 };
 
 export default function Notes({ slug }) {
