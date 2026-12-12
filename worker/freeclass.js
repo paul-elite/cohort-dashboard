@@ -87,7 +87,7 @@ ${meet ? `<p style="margin:20px 0 0;"><a href="${meet}" style="display:inline-bl
       if (!email) return fail('This link isn’t valid. Ask for a new one below.', 'bad_link', 404);
       if (!(await isPastStudent(env, email))) return fail('This offer is for students of earlier cohorts. You’re already in this one.', 'not_eligible', 403);
       const s = upcoming().find((x) => x.date === date);
-      if (!s) return fail('That class has started or isn’t on the timeline. Pick another.', 'bad_session');
+      if (!s) return fail('That class has started or isn’t on the timeline. Choose another.', 'bad_session');
       const had = await env.cohort.prepare('SELECT session_date FROM free_class_picks WHERE email = ?').bind(email).first();
       if (had && had.session_date !== date) {
         const prev = TIMELINE.sessions.find((x) => x.date === had.session_date);

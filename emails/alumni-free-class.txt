@@ -7,7 +7,7 @@ On Wednesday we opened Design Tales 3.0 with AI Literacy: what a model actually 
 
 From tonight we get into the meat of the course: design systems built for agents, shipping a real product, prompt engineering, motion and presenting your work. Most of it is built live, hands-on.
 
-You were in an earlier cohort, so here's something for you: pick one of the remaining classes and attend it free. Go here, enter the email you used in your cohort, and we'll send you your own link to choose your class:
+You were in an earlier cohort, so here's something for you: choose one of the remaining classes and attend it free. Go here, enter the email you used in your cohort, and we'll send you your own link to choose your class:
 https://designtales.dev/free-class
 
 One free class per person. You can change it until that class starts.
