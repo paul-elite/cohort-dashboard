@@ -7,6 +7,8 @@ import { TIMELINE } from './timeline/timeline.js';
    access this, lets have a way to seperate them"). One section per cohort, newest first. Everyone sees what each
    cohort covered; only that cohort's students (and admins) can play its recordings. The Worker checks again on
    every byte of video, so hiding the player here is a courtesy, not the lock. */
+// each card's tile, in turn from the Design Tales logo's colours (2026-12-12: the recordings on a grid)
+const TILES = ['#3B82F6', '#EC4899', '#F59E0B', '#10B981', '#8B5CF6', '#EF4444'];
 const mins = (s) => (s ? `${Math.floor(s / 3600) ? `${Math.floor(s / 3600)}h ` : ''}${Math.round((s % 3600) / 60)}m` : '');
 const day = (k) => (k ? new Date(k + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : '');
 
@@ -52,13 +54,13 @@ export default function Recordings({ me }) {
           <section key={c} className="rec-cohort" aria-label={`Cohort ${c}`}>
             <header><h3>Cohort {c}</h3><span>{rows.length ? `${rows.length} ${rows.length === 1 ? 'class' : 'classes'} recorded${!open ? ' · for its students' : ''}` : 'Recordings appear after each class'}</span></header>
             <ol>
-              {rows.map((r) => (
-                <li key={r.id} data-open={r.open || undefined}>
+              {rows.map((r, i) => (
+                <li key={r.id} data-open={r.open || undefined} className={playing === r.id ? 'rec-playing' : undefined} style={{ '--tile': TILES[i % TILES.length] }}>
                   {playing === r.id ? (
                     <Player id={r.id} viewer={data.viewer} />
                   ) : (
                     <button type="button" className="rec-row" disabled={!r.open} onClick={() => setPlaying(r.id)} aria-label={r.open ? `Play ${r.title}` : `A cohort ${c} class, for its students`}>
-                      <span className="rec-icon" aria-hidden="true">{r.open ? '▶' : '🔒'}</span>
+                      <span className="rec-thumb" aria-hidden="true"><span className="rec-icon">{r.open ? '▶' : '🔒'}</span></span>
                       {r.open
                         ? <span className="rec-text"><b>{r.title}</b><i>{[day(r.date), mins(r.duration)].filter(Boolean).join(' · ')}</i></span>
                         /* locked: the Worker already sent noise in place of the title (see recordingsList) */
@@ -70,7 +72,7 @@ export default function Recordings({ me }) {
               {coming.map((t) => (
                 <li key={'soon-' + t.title} className="rec-soon">
                   <div className="rec-row" aria-disabled="true">
-                    <span className="rec-icon" aria-hidden="true">◷</span>
+                    <span className="rec-thumb" aria-hidden="true"><span className="rec-icon">◷</span></span>
                     <span className="rec-text"><b>{t.title}</b><i>{[day(t.date), 'Recording after the class'].filter(Boolean).join(' · ')}</i></span>
                   </div>
                 </li>
