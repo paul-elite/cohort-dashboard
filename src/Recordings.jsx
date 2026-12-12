@@ -62,7 +62,7 @@ export default function Recordings({ me, onPlay }) {
                     <button type="button" className="rec-row" disabled={!r.open} onClick={() => { setPlaying(r.id); if (onPlay) onPlay(r); }} aria-label={r.open ? `Play ${r.title}` : `A cohort ${c} class, for its students`}>
                       <span className="rec-thumb" aria-hidden="true"><span className="rec-icon">{r.open ? '▶' : '🔒'}</span></span>
                       {r.open
-                        ? <span className="rec-text"><b>{r.title}</b><i>{[day(r.date), mins(r.duration)].filter(Boolean).join(' · ')}</i></span>
+                        ? <span className="rec-text"><b title={r.title}>{r.title}</b><i>{[day(r.date), mins(r.duration)].filter(Boolean).join(' · ')}</i></span>
                         /* locked: the Worker already sent noise in place of the title (see recordingsList) */
                         : <span className="rec-text rec-scrambled" aria-hidden="true"><b>{r.title}</b><i>Cohort {c} students only</i></span>}
                     </button>
@@ -73,7 +73,7 @@ export default function Recordings({ me, onPlay }) {
                 <li key={'soon-' + t.title} className="rec-soon">
                   <div className="rec-row" aria-disabled="true">
                     <span className="rec-thumb" aria-hidden="true"><span className="rec-icon">◷</span></span>
-                    <span className="rec-text"><b>{t.title}</b><i>{[day(t.date), 'Recording after the class'].filter(Boolean).join(' · ')}</i></span>
+                    <span className="rec-text"><b title={t.title}>{t.title}</b><i>{[day(t.date), 'Recording after the class'].filter(Boolean).join(' · ')}</i></span>
                   </div>
                 </li>
               ))}

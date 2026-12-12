@@ -1176,3 +1176,6 @@ li[data-open] .rec-icon { background: var(--ws-accent); color: #fff; }
 .recent-label { font-size: 14px; font-weight: 500; color: var(--ws-value); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .recent-at { font-size: 12px; color: var(--ws-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 @media (max-width: 560px) { .recent-row { grid-template-columns: minmax(0, 1fr) auto; } .recent-kind { display: none; } }
+/* card titles on one line (cut off with an ellipsis; the full name is in the tooltip) */
+.rec-cohort .rec-text { min-width: 0; }
+.rec-cohort .rec-text b, .rec-cohort .rec-text i { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
