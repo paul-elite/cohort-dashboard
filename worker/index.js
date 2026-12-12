@@ -654,6 +654,8 @@ export default {
     if ((url.hostname === 'cohort.paulelite.com' || url.hostname === 'www.designtales.dev') && (req.method === 'GET' || req.method === 'HEAD')) {
       return Response.redirect(`https://designtales.dev${url.pathname}${url.search}`, 301);
     }
+    // a common misspelling of the newsletter page
+    if (/^\/newletter\/?$/.test(url.pathname)) return Response.redirect(`${url.origin}/newsletter${url.search}`, 301);
     const share = SHARE[url.pathname.replace(/\/$/, '')];
     if (share && req.method === 'GET') return sharePage(req, env, url, share);
     if (url.pathname === '/join/66' && req.method === 'GET') { try { return await join(req, env, url, { product: env.BACHS_OFFER66_PRODUCT_ID, currency: 'NGN', name: '66k' }); } catch (e) { console.error(e); return Response.redirect(`${url.origin}/join?pay=failed`, 302); } }
