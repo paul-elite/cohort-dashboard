@@ -1181,3 +1181,18 @@ li[data-open] .rec-icon { background: var(--ws-accent); color: #fff; }
 .rec-cohort .rec-text b, .rec-cohort .rec-text i { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* no divider under each cohort's heading (2026-12-12) */
 .rec-cohort > header { border-bottom: 0; padding-bottom: 0; }
+
+/* Recent as a grid (2026-12-12): a card each, kind on top, name, when */
+.recent-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+.recent-list li { min-width: 0; }
+.recent-row {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 6px; height: 100%; box-sizing: border-box;
+  padding: 14px; border: 0; border-radius: 12px; background: var(--ws-btn); box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.05);
+}
+.recent-list li:first-child .recent-row { border-top: 0; }
+.recent-row:hover { background: color-mix(in srgb, var(--ws-btn) 80%, #000 4%); }
+.recent-row:active { transform: scale(0.98); }
+.recent-label { width: 100%; }
+.recent-kind { display: block !important; font-size: 11px; letter-spacing: 0.02em; }
+.recent-at { margin-top: auto; }
+@media (prefers-reduced-motion: reduce) { .recent-row:active { transform: none; } }

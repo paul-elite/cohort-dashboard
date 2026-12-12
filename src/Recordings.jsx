@@ -39,17 +39,19 @@ export default function Recordings({ me, onPlay }) {
   if (!data) return <Block id="blk-rec" title="Recordings" desc="Loading…" />;
   // Titled by cohort, recordings listed under (the user, 2026-12-03). The current cohort always has its section:
   // until a class is recorded, its sessions from the timeline sit there as what's coming.
-  const cohorts = [...new Set([COHORT.number, ...data.rows.map((r) => r.cohort_number)].filter(Boolean))].sort((a, b) => b - a);
+  // as text throughout: settings hold the current cohort as a number, recordings as text, and 3 and '3' made two sections
+  const current = COHORT.number != null ? String(COHORT.number) : '';
+  const cohorts = [...new Set([current, ...data.rows.map((r) => String(r.cohort_number))].filter(Boolean))].sort((a, b) => b - a);
   return (
     <Block id="blk-rec" title="Recordings" wide
       desc={data.signedIn ? 'Each cohort’s classes, recorded. You can watch the cohorts you were in.' : 'Each cohort’s classes, recorded. Students of a cohort can watch its recordings once they sign in.'}>
       {!data.signedIn && <a className="rec-signin" href="/dashboard?signin=start">Sign in to watch</a>}
 
       {cohorts.map((c) => {
-        const rows = data.rows.filter((r) => r.cohort_number === c);
+        const rows = data.rows.filter((r) => String(r.cohort_number) === c);
         const open = rows.some((r) => r.open);
         const recorded = new Set(rows.map((r) => r.date));
-        const coming = c === COHORT.number ? TIMELINE.sessions.filter((t) => !t.date || !recorded.has(t.date)) : [];
+        const coming = c === current ? TIMELINE.sessions.filter((t) => !t.date || !recorded.has(t.date)) : [];
         return (
           <section key={c} className="rec-cohort" aria-label={`Cohort ${c}`}>
             <header><h3>Cohort {c}</h3><span>{rows.length ? `${rows.length} ${rows.length === 1 ? 'class' : 'classes'} recorded${!open ? ' · for its students' : ''}` : 'Recordings appear after each class'}</span></header>
