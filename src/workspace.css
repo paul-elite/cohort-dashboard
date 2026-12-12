@@ -1124,3 +1124,17 @@ li[data-open] .rec-icon { background: var(--ws-accent); color: #fff; }
 .ws-group { position: relative; z-index: 1; }
 .has-goo .ws-link.on, .has-goo .ws-link.on:hover { background: transparent; }
 @media (prefers-reduced-motion: reduce) { .ws-goo i { transition: none; } }
+
+/* the recordings player: the viewer's email drifts faintly over the picture (a screen recording shows whose it was) */
+.rec-player { position: relative; user-select: none; -webkit-user-select: none; }
+.rec-mark {
+  position: absolute; pointer-events: none; z-index: 2;
+  font: 500 13px/1 Inter, system-ui, sans-serif; letter-spacing: 0.02em;
+  color: rgba(255, 255, 255, 0.28); text-shadow: 0 0 2px rgba(0, 0, 0, 0.35);
+  transition: top 1.2s ease-in-out, left 1.2s ease-in-out, right 1.2s ease-in-out;
+}
+.rec-mark-0 { top: 12%; left: 8%; }
+.rec-mark-1 { top: 18%; left: 58%; }
+.rec-mark-2 { top: 64%; left: 52%; }
+.rec-mark-3 { top: 70%; left: 10%; }
+@media (prefers-reduced-motion: reduce) { .rec-mark { transition: none; } }

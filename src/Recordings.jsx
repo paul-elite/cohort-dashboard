@@ -10,6 +10,22 @@ import { TIMELINE } from './timeline/timeline.js';
 const mins = (s) => (s ? `${Math.floor(s / 3600) ? `${Math.floor(s / 3600)}h ` : ''}${Math.round((s % 3600) / 60)}m` : '');
 const day = (k) => (k ? new Date(k + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : '');
 
+/* The player (2026-12-12, "make it impossible for anyone to download the videos"): no download, casting or
+   picture-in-picture in the controls, no right-click menu, and the viewer's email drifting faintly over the picture,
+   so a screen recording shows whose it was. The Worker only hands the file to a video element, in small pieces. */
+function Player({ id, viewer }) {
+  const [spot, setSpot] = useState(0);
+  useEffect(() => { const t = setInterval(() => setSpot((n) => (n + 1) % 4), 9000); return () => clearInterval(t); }, []);
+  return (
+    <div className="rec-player" onContextMenu={(e) => e.preventDefault()}>
+      <video className="rec-video" src={`/api/recordings/${id}/video`} controls autoPlay playsInline preload="metadata"
+        controlsList="nodownload noremoteplayback noplaybackrate" disablePictureInPicture disableRemotePlayback
+        draggable={false} onContextMenu={(e) => e.preventDefault()} />
+      {viewer && <span className={'rec-mark rec-mark-' + spot} aria-hidden="true">{viewer}</span>}
+    </div>
+  );
+}
+
 export default function Recordings({ me }) {
   const [data, setData] = useState(null);
   const [err, setErr] = useState(false);
@@ -39,7 +55,7 @@ export default function Recordings({ me }) {
               {rows.map((r) => (
                 <li key={r.id} data-open={r.open || undefined}>
                   {playing === r.id ? (
-                    <video className="rec-video" src={`/api/recordings/${r.id}/video`} controls autoPlay playsInline controlsList="nodownload" onContextMenu={(e) => e.preventDefault()} />
+                    <Player id={r.id} viewer={data.viewer} />
                   ) : (
                     <button type="button" className="rec-row" disabled={!r.open} onClick={() => setPlaying(r.id)} aria-label={r.open ? `Play ${r.title}` : `A cohort ${c} class, for its students`}>
                       <span className="rec-icon" aria-hidden="true">{r.open ? '▶' : '🔒'}</span>

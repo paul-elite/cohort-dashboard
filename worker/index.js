@@ -126,12 +126,13 @@ async function cohortsOf(env, email) {
   return { admin: false, cohorts: [...new Set([...a.results, ...b.results].map((r) => String(r.cohort_number)))] };
 }
 async function recordingsList(req, env) {
-  const who = await cohortsOf(env, await studentEmail(req, env));
+  const viewer = await studentEmail(req, env);
+  const who = await cohortsOf(env, viewer);
   const rows = (await env.cohort.prepare('SELECT id, cohort_number, title, date, size, duration FROM recordings WHERE published = 1 ORDER BY cohort_number DESC, date, position').all()).results;
   // (the user, 2026-12-09: "students from this cohort should not have access to old videos, it should look scrambled
   // to them") a recording you can't watch comes back scrambled: its title is noise of the same shape and its date and
   // length are dropped, so the real ones never leave the server
-  return json({ data: { signedIn: who.admin || who.cohorts.length > 0, mine: who.cohorts, rows: rows.map((r) => {
+  return json({ data: { signedIn: who.admin || who.cohorts.length > 0, viewer: who.admin || who.cohorts.length > 0 ? viewer : null, mine: who.cohorts, rows: rows.map((r) => {
     const open = who.admin || who.cohorts.includes(String(r.cohort_number));
     return open ? { ...r, open } : { id: r.id, cohort_number: r.cohort_number, title: scramble(r.title, r.id), date: null, size: null, duration: null, open: false };
   }) }, error: null });
@@ -149,21 +150,27 @@ async function recordingVideo(req, env, id) {
   const who = await cohortsOf(env, await studentEmail(req, env));
   if (!who.admin && !who.cohorts.includes(String(rec.cohort_number))) return fail('This recording is for its cohort’s students.', 'forbidden', 403);
   if (!env.RECORDINGS) return fail('Recordings aren’t switched on yet.', 'off', 503);
+  // (the user, 2026-12-12: "make it impossible for anyone to download the videos") only the page's own video player
+  // gets the file: a browser asking for it as a page, a download or a script fetch (Sec-Fetch-Dest other than
+  // "video") is refused, and it only ever comes in pieces of at most CHUNK bytes, never whole. Screen recording
+  // can't be stopped from here; the player overlays the viewer's email for that.
+  const dest = req.headers.get('sec-fetch-dest');
+  if (dest && dest !== 'video') return fail('Recordings play on the Recordings page.', 'forbidden', 403);
   const range = req.headers.get('range');
   const m = range && range.match(/bytes=(\d*)-(\d*)/);
+  if (!m) return fail('Recordings play on the Recordings page.', 'forbidden', 403);
+  const CHUNK = 4 * 1024 * 1024;
   const head = await env.RECORDINGS.head(rec.file_key);
   if (!head) return fail('Not found', 'not_found', 404);
   const total = head.size;
   const base = { 'content-type': 'video/mp4', 'accept-ranges': 'bytes', 'cache-control': 'private, no-store', 'content-disposition': 'inline' };
   if (m) {
     const start = m[1] ? Number(m[1]) : Math.max(0, total - Number(m[2]));
-    const end = m[1] && m[2] ? Math.min(Number(m[2]), total - 1) : total - 1;
+    const end = Math.min(m[1] && m[2] ? Number(m[2]) : total - 1, start + CHUNK - 1, total - 1);
     if (start >= total) return new Response(null, { status: 416, headers: { 'content-range': `bytes */${total}` } });
     const obj = await env.RECORDINGS.get(rec.file_key, { range: { offset: start, length: end - start + 1 } });
     return new Response(obj.body, { status: 206, headers: { ...base, 'content-length': String(end - start + 1), 'content-range': `bytes ${start}-${end}/${total}` } });
   }
-  const obj = await env.RECORDINGS.get(rec.file_key);
-  return new Response(obj.body, { status: 200, headers: { ...base, 'content-length': String(total) } });
 }
 async function uploader(req, env) {
   const tok = req.headers.get('x-upload-token');
