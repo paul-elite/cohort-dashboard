@@ -28,7 +28,7 @@ function Player({ id, viewer }) {
   );
 }
 
-export default function Recordings({ me }) {
+export default function Recordings({ me, onPlay }) {
   const [data, setData] = useState(null);
   const [err, setErr] = useState(false);
   const [playing, setPlaying] = useState(null);
@@ -59,7 +59,7 @@ export default function Recordings({ me }) {
                   {playing === r.id ? (
                     <Player id={r.id} viewer={data.viewer} />
                   ) : (
-                    <button type="button" className="rec-row" disabled={!r.open} onClick={() => setPlaying(r.id)} aria-label={r.open ? `Play ${r.title}` : `A cohort ${c} class, for its students`}>
+                    <button type="button" className="rec-row" disabled={!r.open} onClick={() => { setPlaying(r.id); if (onPlay) onPlay(r); }} aria-label={r.open ? `Play ${r.title}` : `A cohort ${c} class, for its students`}>
                       <span className="rec-thumb" aria-hidden="true"><span className="rec-icon">{r.open ? '▶' : '🔒'}</span></span>
                       {r.open
                         ? <span className="rec-text"><b>{r.title}</b><i>{[day(r.date), mins(r.duration)].filter(Boolean).join(' · ')}</i></span>

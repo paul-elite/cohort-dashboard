@@ -359,18 +359,46 @@ function Todos({ todos, setTodos, query }) {
 const isFrames = (t) => /goframes\.app/.test(t.href || '') || t.name === 'Frames';
 const FRAMES_PERK = 'A month of Pro, free';
 
-function Tools({ menu, title = 'Bookmarked tools' }) {
+function Tools({ menu, title = 'Bookmarked tools', onOpen }) {
   return (
     <section className="card tools" aria-labelledby="tools-h">
       <div className="card-head"><h2 id="tools-h">{title}</h2>{menu}</div>
       <div className="tool-grid">
         {TOOLS.map((t) => (
-          <a key={t.name} className={'glass tool' + (isFrames(t) ? ' has-perk' : '')} href={t.href} target="_blank" rel="noreferrer">
+          <a key={t.name} className={'glass tool' + (isFrames(t) ? ' has-perk' : '')} href={t.href} target="_blank" rel="noreferrer" onClick={() => onOpen && onOpen(t)}>
             {/^(\/|https?:)/.test(t.mark || '') ? <span className="logo"><img src={t.mark} alt="" /></span> : <span style={{ background: t.color }}>{t.mark}</span>}
             {isFrames(t) ? <b className="tool-name">{t.name}<small>{FRAMES_PERK}</small></b> : t.name}
           </a>
         ))}
       </div>
+    </section>
+  );
+}
+
+const ago = (t) => {
+  const m = Math.round((Date.now() - t) / 60000);
+  if (m < 1) return 'Just now';
+  if (m < 60) return `${m} min ago`;
+  const h = Math.round(m / 60);
+  if (h < 24) return `${h} ${h === 1 ? 'hour' : 'hours'} ago`;
+  const d = Math.round(h / 24);
+  return d === 1 ? 'Yesterday' : `${d} days ago`;
+};
+function Recent({ items, onOpen, onClear }) {
+  return (
+    <section className="card recent" aria-labelledby="recent-h">
+      <div className="card-head"><h2 id="recent-h">Recent</h2><button type="button" className="recent-clear" onClick={onClear}>Clear</button></div>
+      <ul className="recent-list">
+        {items.map((e) => (
+          <li key={e.id}>
+            <button type="button" className="recent-row" onClick={() => onOpen(e)}>
+              <span className="recent-kind">{e.kind}</span>
+              <span className="recent-label">{e.label}</span>
+              <span className="recent-at">{ago(e.at)}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
@@ -539,6 +567,20 @@ export default function App({ me }) {
   // signed out, only notes pages are open: moving anywhere else reloads into the sign-in page (src/main.jsx)
   useEffect(() => { if (!me && !notesSlug) location.reload(); }, [me, notesSlug]);
   const sessionKey = isSession ? view.slice('session:'.length) : null;
+
+  // Recent (2026-12-12, the user: "overview should be the most recent things the particular user interacted with"):
+  // what this person opened last (pages, sessions, notes, files, recordings, tools), newest first. Kept per signed-in
+  // email in this browser, so two people on one computer each see their own.
+  const recentKey = 'cohort-recent:' + (me?.email || 'guest').toLowerCase();
+  const [recent, setRecent] = useState(() => load(recentKey, []));
+  useEffect(() => save(recentKey, recent), [recentKey, recent]);
+  const track = useCallback((e) => setRecent((cur) => [{ ...e, at: Date.now() }, ...cur.filter((x) => x.id !== e.id)].slice(0, 12)), []);
+  useEffect(() => {
+    if (view === 'overview' || view === 'notfound') return;
+    if (isSession) { if (SESSIONS[sessionKey]) track({ id: 'session:' + sessionKey, kind: 'Session', label: SESSIONS[sessionKey].title }); return; }
+    if (notesSlug) { track({ id: 'notes:' + notesSlug, kind: 'Class notes', label: NOTES[notesSlug]?.title || 'Class notes' }); return; }
+    if (VIEWS[view]) track({ id: 'view:' + view, kind: 'Page', label: VIEWS[view] });
+  }, [view]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const name = isSession ? SESSIONS[sessionKey]?.title : view === 'notfound' ? 'Page not found' : VIEWS[view];
     document.title = `${name || 'Overview'} · Cohort | ${BRAND}`;
@@ -557,17 +599,28 @@ export default function App({ me }) {
   };
   const back = () => history.back();
   // The overview (homepage) holds only Resources and To-dos; the other cards live on their own pages.
-  const ON_OVERVIEW = ['pinned', 'resources', 'tools']; // 2026-12-03 (the user): Pinned, then Shared in DesignTales, then external tools. Overview order follows `blocks`. // 2026-12-03: calendar and to-dos hidden for now (the user); add 'calendar' back first once dates exist
-  const visible = (k) => (view === 'overview' ? ON_OVERVIEW.includes(k) : view === k);
+  const ON_OVERVIEW = ['recent', 'pinned', 'resources', 'tools']; // 2026-12-03 (the user): Pinned, then Shared in DesignTales, then external tools. Overview order follows `blocks`. // 2026-12-03: calendar and to-dos hidden for now (the user); add 'calendar' back first once dates exist
+  const visible = (k) => (view === 'overview' ? ON_OVERVIEW.includes(k) && !(recent.length > 0 && (k === 'resources' || k === 'tools')) : view === k);
   const openDay = (key) => setPanel((cur) => (cur?.type === 'day' && cur.key === key ? null : { type: 'day', key }));
   const showDay = (key) => setPanel({ type: 'day', key });
   const openSession = (key) => {
+    if (SESSIONS[key]) track({ id: 'session:' + key, kind: 'Session', label: SESSIONS[key].title });
     if (!SESSION_PAGES[key]) { showDay(key); return; }
     setPanel(null);
     go('session:' + key);
   };
   const markOpened = (item) => setOpened((cur) => (cur.includes(item.name) ? cur : [...cur, item.name]));
-  const showResource = (item) => { markOpened(item); setPanel({ type: 'resource', item }); };
+  const showResource = (item) => { markOpened(item); track({ id: 'res:' + item.name, kind: item.kind || 'File', label: item.name }); setPanel({ type: 'resource', item }); };
+  // reopen something from Recent
+  const reopen = (e) => {
+    const [kind, ...rest] = e.id.split(':'); const key = rest.join(':');
+    if (kind === 'view') go(key);
+    else if (kind === 'session') openSession(key);
+    else if (kind === 'notes') go('notes:' + key);
+    else if (kind === 'rec') go('recordings');
+    else if (kind === 'res') { const r = RESOURCES.find((x) => x.name === key); if (r) showResource(r); }
+    else if (kind === 'tool') { const t = TOOLS.find((x) => x.name === key); if (t) { track(e); window.open(t.href, '_blank', 'noreferrer'); } }
+  };
 
   // Pinned replaces Recents (the user, 2026-12-03): the two handbooks start pinned; files are pinned or unpinned
   // from their details panel.
@@ -655,11 +708,12 @@ export default function App({ me }) {
   // the pinned files, as their own shelf on the overview (above the shared files)
   const pinnedFiles = RESOURCES.filter((r) => pinned.includes('res:' + r.name));
   const blocks = [
+    ['recent', recent.length > 0 && <Recent items={recent} onOpen={reopen} onClear={() => setRecent([])} />],
     ['pinned', pinnedFiles.length > 0 && <FileManager files={pinnedFiles} title="Pinned" label="Pinned" selected={panel?.type === 'resource' ? panel.item.name : null} onSelect={showResource} compact />],
     ['calendar', <Calendar big={view === 'calendar'} todayKey={todayKey} onOpenDay={openDay} selectedKey={panel?.type === 'day' ? panel.key : null} />],
     ['resources', <FileManager files={RESOURCES} selected={panel?.type === 'resource' ? panel.item.name : null} onSelect={showResource} compact={view === 'overview'} flat={view === 'resources'} />],
     ['todos', <Todos todos={todos} setTodos={setTodos} query="" />],
-    ['tools', <Tools menu={menuFor('tools')} title={view === 'overview' ? 'External tools' : 'Bookmarked tools'} />],
+    ['tools', <Tools menu={menuFor('tools')} title={view === 'overview' ? 'External tools' : 'Bookmarked tools'} onOpen={(t) => track({ id: 'tool:' + t.name, kind: 'Tool', label: t.name })} />],
   ];
 
   const inspectorOpen = !!panel;
@@ -683,7 +737,7 @@ export default function App({ me }) {
             <SessionPage dayKey={sessionKey} onOpenDay={showDay} onOpenSession={openSession} onBack={() => go('overview')} />
           )}
           {notesSlug && <Notes slug={notesSlug} />}
-          {view === 'recordings' && <Recordings me={me} />}
+          {view === 'recordings' && <Recordings me={me} onPlay={(r) => track({ id: 'rec:' + r.id, kind: 'Recording', label: r.title })} />}
           {view === 'timeline' && <DashTimeline />}
           {view === 'notfound' && <NotFound path={location.pathname} go={go} />}
           {view === 'elements' && <ElementsPage />}

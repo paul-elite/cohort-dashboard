@@ -157,11 +157,9 @@ body { background: var(--ws-bg); color: var(--ws-ink); }
 .ws-crumbs { overflow: hidden; }
 .ws-sep { font-size: 15px; color: rgba(118, 118, 118, 0.5); }
 
-/* top right (2026-12-12, the user: "search should be top right"), a compact pill rather than the centre column's width */
 .ws-search-trigger {
-  grid-column: 3; justify-self: end; margin-right: clamp(16px, 4.5cqi, 57px);
-  position: relative; height: 32px; width: min(260px, calc(100% - 32px));
-  display: flex; align-items: center; justify-content: flex-start; gap: 8px; padding: 0 36px 0 12px;
+  grid-column: 2; position: relative; height: 32px; width: 100%;
+  display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 12px;
   border: 0; border-radius: 101px; background: #fff; cursor: text;
   box-shadow: 0 0 0 0.5px #e8e8e8;
   font-size: 11.15px; font-weight: 500; line-height: 1.4; color: var(--ws-hint);
@@ -366,7 +364,7 @@ body { background: var(--ws-bg); color: var(--ws-ink); }
   .ws-menu { display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 10px; background: #fff; box-shadow: 0 0 0 0.5px #e8e8e8; cursor: pointer; }
   .ws-back { height: 32px; padding: 0 10px 0 4px; }
   .ws-crumbs { display: none; }
-  .ws-search-trigger { grid-column: 2; justify-content: flex-start; margin-right: 0; width: 100%; padding-right: 12px; }
+  .ws-search-trigger { grid-column: 2; justify-content: flex-start; }
   .ws-search-trigger kbd { display: none; }
   .ws-col { width: calc(100% - 32px); padding-top: 32px; gap: 36px; }
   .ws-block-head { padding: 0 4px; }
@@ -1161,3 +1159,20 @@ li[data-open] .rec-icon { background: var(--ws-accent); color: #fff; }
 .rec-soon .rec-thumb { background: rgba(0, 0, 0, 0.035); }
 .rec-cohort .rec-video { margin: 0; }
 @media (prefers-reduced-motion: reduce) { .rec-cohort .rec-icon { transition: none; } }
+
+/* Overview › Recent (2026-12-12): what this person opened last, newest first */
+.recent .card-head { display: flex; align-items: baseline; justify-content: space-between; }
+.recent-clear { border: 0; background: none; padding: 4px 6px; font-size: 12px; color: var(--ws-muted); cursor: pointer; border-radius: 6px; }
+.recent-clear:hover { color: var(--ws-value); background: var(--ws-btn); }
+.recent-list { list-style: none; margin: 8px 0 0; padding: 0; }
+.recent-row {
+  display: grid; grid-template-columns: 104px minmax(0, 1fr) auto; align-items: baseline; gap: 12px; width: 100%;
+  padding: 11px 8px; border: 0; border-top: 1px solid var(--ws-line, rgba(0, 0, 0, 0.06)); background: none; text-align: left; cursor: pointer; border-radius: 8px;
+  transition: background-color 0.12s ease;
+}
+.recent-list li:first-child .recent-row { border-top: 0; }
+.recent-row:hover { background: var(--ws-btn); }
+.recent-kind { font-size: 12px; color: var(--ws-muted); }
+.recent-label { font-size: 14px; font-weight: 500; color: var(--ws-value); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.recent-at { font-size: 12px; color: var(--ws-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+@media (max-width: 560px) { .recent-row { grid-template-columns: minmax(0, 1fr) auto; } .recent-kind { display: none; } }
