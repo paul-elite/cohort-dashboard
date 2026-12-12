@@ -572,14 +572,16 @@ export default function App({ me }) {
   // what this person opened last (pages, sessions, notes, files, recordings, tools), newest first. Kept per signed-in
   // email in this browser, so two people on one computer each see their own.
   const recentKey = 'cohort-recent:' + (me?.email || 'guest').toLowerCase();
-  const [recent, setRecent] = useState(() => load(recentKey, []));
+  // only actual things (files, recordings, notes, sessions, tools), not section pages (the user: "recents should be the
+  // actual files/ resources and not the groups"); page visits saved before that are dropped
+  const [recent, setRecent] = useState(() => load(recentKey, []).filter((e) => !String(e.id).startsWith('view:')));
+  const [autoplay, setAutoplay] = useState(null);
   useEffect(() => save(recentKey, recent), [recentKey, recent]);
   const track = useCallback((e) => setRecent((cur) => [{ ...e, at: Date.now() }, ...cur.filter((x) => x.id !== e.id)].slice(0, 12)), []);
   useEffect(() => {
     if (view === 'overview' || view === 'notfound') return;
     if (isSession) { if (SESSIONS[sessionKey]) track({ id: 'session:' + sessionKey, kind: 'Session', label: SESSIONS[sessionKey].title }); return; }
     if (notesSlug) { track({ id: 'notes:' + notesSlug, kind: 'Class notes', label: NOTES[notesSlug]?.title || 'Class notes' }); return; }
-    if (VIEWS[view]) track({ id: 'view:' + view, kind: 'Page', label: VIEWS[view] });
   }, [view]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const name = isSession ? SESSIONS[sessionKey]?.title : view === 'notfound' ? 'Page not found' : VIEWS[view];
@@ -617,7 +619,7 @@ export default function App({ me }) {
     if (kind === 'view') go(key);
     else if (kind === 'session') openSession(key);
     else if (kind === 'notes') go('notes:' + key);
-    else if (kind === 'rec') go('recordings');
+    else if (kind === 'rec') { setAutoplay(key); go('recordings'); }
     else if (kind === 'res') { const r = RESOURCES.find((x) => x.name === key); if (r) showResource(r); }
     else if (kind === 'tool') { const t = TOOLS.find((x) => x.name === key); if (t) { track(e); window.open(t.href, '_blank', 'noreferrer'); } }
   };
@@ -737,7 +739,7 @@ export default function App({ me }) {
             <SessionPage dayKey={sessionKey} onOpenDay={showDay} onOpenSession={openSession} onBack={() => go('overview')} />
           )}
           {notesSlug && <Notes slug={notesSlug} />}
-          {view === 'recordings' && <Recordings me={me} onPlay={(r) => track({ id: 'rec:' + r.id, kind: 'Recording', label: r.title })} />}
+          {view === 'recordings' && <Recordings me={me} autoplay={autoplay} onPlay={(r) => track({ id: 'rec:' + r.id, kind: 'Recording', label: r.title })} />}
           {view === 'timeline' && <DashTimeline />}
           {view === 'notfound' && <NotFound path={location.pathname} go={go} />}
           {view === 'elements' && <ElementsPage />}

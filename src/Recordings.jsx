@@ -28,10 +28,11 @@ function Player({ id, viewer }) {
   );
 }
 
-export default function Recordings({ me, onPlay }) {
+export default function Recordings({ me, onPlay, autoplay }) {
   const [data, setData] = useState(null);
   const [err, setErr] = useState(false);
-  const [playing, setPlaying] = useState(null);
+  // opened from Recent: start that recording
+  const [playing, setPlaying] = useState(autoplay || null);
   useEffect(() => {
     fetch('/api/recordings', { credentials: 'same-origin' }).then((r) => r.json()).then((j) => setData(j.data)).catch(() => setErr(true));
   }, []);
