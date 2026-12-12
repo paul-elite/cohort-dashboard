@@ -49,7 +49,7 @@ export function makeFreeClass({ json, fail, sendMail, sha256, randomToken, admin
       `You're booked: ${s.title}.`, '',
       `${when}, on Google Meet.`,
       meet ? `Join here: ${meet}` : 'The Meet link comes by email on the morning of the class.', '',
-      `Changed your mind? Pick another class before this one starts: ${link}`, '',
+      `Changed your mind? Choose another class before this one starts: ${link}`, '',
       'Want the rest of the cohort too? The remaining sessions, every recording and the dashboard are ₦66,000 for past students (usually ₦100,000):',
       `${SITE}/join/66`, '',
       'See you there,', 'Paul Elite', '', '--', 'Design Tales · designtales.dev',
@@ -62,7 +62,7 @@ export function makeFreeClass({ json, fail, sendMail, sha256, randomToken, admin
 <h1 style="margin:8px 0 0;font-weight:400;font-size:32px;line-height:38px;letter-spacing:-0.02em;color:#1F1F1F;">${esc(s.title)}</h1>
 <p style="margin:16px 0 0;color:#1F1F1F;">${esc(when)}, on Google Meet.</p>
 ${meet ? `<p style="margin:20px 0 0;"><a href="${meet}" style="display:inline-block;padding:12px 20px;background:#FFC93F;border:1px solid #E9A514;border-radius:8px;color:#2A1E00;font-weight:600;text-decoration:none;">Join on Google Meet</a></p>` : '<p style="margin:12px 0 0;">The Meet link comes by email on the morning of the class.</p>'}
-<p style="margin:20px 0 0;font-size:14px;color:#707070;">Changed your mind? <a href="${link}" style="color:#707070;">Pick another class</a> before this one starts.</p>
+<p style="margin:20px 0 0;font-size:14px;color:#707070;">Changed your mind? <a href="${link}" style="color:#707070;">Choose another class</a> before this one starts.</p>
 <p style="margin:24px 0 0;padding-top:20px;border-top:1px solid #EBEBEB;">Want the rest of the cohort too? The remaining sessions, every recording and the dashboard are <strong style="color:#1F1F1F;">₦66,000</strong> for past students (usually ₦100,000). <a href="${SITE}/join/66" style="color:#1F1F1F;">Join at ₦66,000</a></p>
 <p style="margin:24px 0 0;">See you there,<br><strong style="color:#1F1F1F;font-weight:600;">Paul Elite</strong></p>
 </div><p style="margin:16px 0 0;font-size:12px;color:#707070;padding:0 8px;">Design Tales · <a href="${SITE}" style="color:#707070;">designtales.dev</a></p></div></body></html>`;
@@ -105,9 +105,9 @@ ${meet ? `<p style="margin:20px 0 0;"><a href="${meet}" style="display:inline-bl
       if (await isPastStudent(env, email)) {
         const link = await newPass(env, email);
         await sendMail(env, email, {
-          subject: 'Your free Design Tales class: pick one',
-          text: `Here's your link to pick one Design Tales 3.0 class to attend free:\n${link}\n\nIt's yours alone, so keep it to yourself.\n\nPaul Elite\nDesign Tales · designtales.dev`,
-          html: `<p>Here's your link to pick one Design Tales 3.0 class to attend free:</p><p><a href="${link}">Pick your free class</a></p><p>It's yours alone, so keep it to yourself.</p><p>Paul Elite<br>Design Tales · designtales.dev</p>`,
+          subject: 'Your free Design Tales class: choose one',
+          text: `Here's your link to choose one Design Tales 3.0 class to attend free:\n${link}\n\nIt's yours alone, so keep it to yourself.\n\nPaul Elite\nDesign Tales · designtales.dev`,
+          html: `<p>Here's your link to choose one Design Tales 3.0 class to attend free:</p><p><a href="${link}">Choose your free class</a></p><p>It's yours alone, so keep it to yourself.</p><p>Paul Elite<br>Design Tales · designtales.dev</p>`,
         }, { copy: false }).catch((e) => console.error('free class link', e));
       }
       // the same answer either way, so the form doesn't reveal who was in a cohort
