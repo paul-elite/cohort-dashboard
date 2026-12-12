@@ -1,0 +1,23 @@
+DAY 2 · DESIGN SYSTEMS WITH AI
+Today at __START__.
+
+Hi,
+
+We start at __START__ WAT with Design Systems with AI, built live in session. Agents are the new players on the team, so we'll build a system with them in mind: the same prompt, the same clean result, and none of the hours spent tidying up after it.__EARLY__
+
+Join on Google Meet: __MEET_LINK__
+The room opens a few minutes before __AT__.
+
+BEFORE YOU JOIN
+01  Join from a laptop if you can, on a steady connection.
+02  Have Figma open, and Claude, ChatGPT or Gemini in another tab. A free account is fine.
+03  If you work with a design system or component library, have it to hand. We'll look at how agents would read it.
+
+Can't make it live? The recording goes on the Recordings page of your dashboard: https://designtales.dev/dashboard
+
+See you at __AT__,
+Paul Elite
+
+--
+You're getting this because you're in Design Tales 3.0.
+Design Tales · designtales.dev
