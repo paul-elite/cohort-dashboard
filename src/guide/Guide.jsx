@@ -5,7 +5,7 @@ import ScrollRail from './ScrollRail.jsx';
 import SiteTop from '../article/SiteTop.jsx';
 import { SiteFooter } from '../newsletter/Signup.jsx';
 
-/* The typography handbook's page (cohort.paulelite.com/typography), in the portfolio's article template (the
+/* The typography handbook's page (designtales.dev/typography), in the portfolio's article template (the
    user, 2026-11-28: "the individual blogs should use our article template"; components/home/reader.module.css
    there): the cream page, Back and a ruler of contents fixed at the far left, a 600px reading column, the title
    in the sans and the text in Hedvig Letters Serif, sections set apart by space, a yellow marker for the line a

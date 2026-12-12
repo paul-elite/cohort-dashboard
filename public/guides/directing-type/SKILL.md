@@ -5,7 +5,7 @@ description: Typography rules for anything with text on a screen. Apply automati
 
 # Directing Type
 
-Generated pages look generated mostly because of their type: the default typeface, many near-identical sizes, paragraphs the full width of the page, even spacing everywhere. These rules replace those defaults. They come from the handbook at https://cohort.paulelite.com/typography.
+Generated pages look generated mostly because of their type: the default typeface, many near-identical sizes, paragraphs the full width of the page, even spacing everywhere. These rules replace those defaults. They come from the handbook at https://designtales.dev/typography.
 
 **Precedence:** the user's explicit instructions first, then the project's own design tokens or type spec (look for `DESIGN.md`, a tokens file or CSS variables before inventing anything), then these rules.
 

@@ -390,7 +390,7 @@ const SETTINGS_FIELDS = [
   { key: 'live_date', label: 'Live session date', type: 'date', hint: 'On this day the site announces the session as live.' },
   { key: 'live_on', label: 'Announce the live session', type: 'bool' },
 ];
-// What the front page (cohort.paulelite.com) shows; its long text is in src/register/copy.js
+// What the front page (designtales.dev) shows; its long text is in src/register/copy.js
 const FRONT_FIELDS = [
   { key: 'programme_name', label: 'Programme name', type: 'text', hint: 'The name at the top of the front page and in its tab title.' },
   { key: 'registration_open', label: 'Registration is open', type: 'bool' },

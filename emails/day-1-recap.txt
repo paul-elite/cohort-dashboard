@@ -5,7 +5,7 @@ Hi,
 
 Thank you for tonight. We covered the words you'll hear for the rest of the cohort, and how they fit together. Here's all of it on one page, plus the slides and the recording.
 
-Class notes (no sign-in needed): https://cohort.paulelite.com/dashboard/notes/day-1
+Class notes (no sign-in needed): https://designtales.dev/dashboard/notes/day-1
 Your recordings (personal link, signs you in): __PASS__
 Today's recording goes up there shortly.
 
@@ -27,4 +27,4 @@ Paul Elite
 
 --
 You're getting this because you're in Design Tales 3.0.
-Design Tales · cohort.paulelite.com
+Design Tales · designtales.dev

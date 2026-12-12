@@ -21,7 +21,7 @@ export const CHAPTERS = [
       { p: 'You don’t need the maths. You need to know what each word points at, so you can read a release note, follow a conversation with a developer, and know why your prompt didn’t work.' },
       { pull: 'Knowing the word is knowing where to look when something breaks.' },
       { p: 'Each chapter is a short glossary on one theme. Read it top to bottom once, then come back to it when a word trips you up.' },
-      { p: 'The Day 1 class (Wednesday 9 December) drew all of this as one picture. The slides are on the dashboard: cohort.paulelite.com/dashboard/notes/day-1.' },
+      { p: 'The Day 1 class (Wednesday 9 December) drew all of this as one picture. The slides are on the dashboard: designtales.dev/dashboard/notes/day-1.' },
     ],
   },
   {

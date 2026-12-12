@@ -16,7 +16,7 @@
    Newsletter mail never carries the organiser's hidden copy: one per subscriber would flood that inbox. The test
    send is the organiser's copy. */
 
-const SITE = 'https://cohort.paulelite.com';
+const SITE = 'https://designtales.dev';
 const BATCH = 10; // emails per request, well inside a Worker's subrequest limit
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -95,7 +95,7 @@ ${bodyHtml(body)}
   <table role="presentation" class="wrap" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;">
     <tr><td class="pad" style="padding:24px 48px 0;font-family:${FONT};font-size:12px;line-height:18px;color:#707070;">
       You're getting this because you subscribed to the Design Tales newsletter.<br>
-      <a href="${unsubUrl}" style="color:#707070;">Unsubscribe</a> &middot; <a href="${SITE}" style="color:#707070;">cohort.paulelite.com</a>
+      <a href="${unsubUrl}" style="color:#707070;">Unsubscribe</a> &middot; <a href="${SITE}" style="color:#707070;">designtales.dev</a>
     </td></tr>
   </table>
 </td></tr></table>

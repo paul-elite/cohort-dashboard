@@ -1,10 +1,10 @@
 // Writes public/.well-known/agent-skills/index.json from public/skills/*/SKILL.md, so
-// `npx skills add cohort.paulelite.com` finds the skills this site publishes. Runs before every build, so the
+// `npx skills add designtales.dev` finds the skills this site publishes. Runs before every build, so the
 // digest always matches the SKILL.md that ships.
 import { readdirSync, readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 
-const ORIGIN = 'https://cohort.paulelite.com';
+const ORIGIN = 'https://designtales.dev';
 const dir = new URL('../public/skills/', import.meta.url);
 const skills = [];
 for (const d of readdirSync(dir, { withFileTypes: true })) {

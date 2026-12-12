@@ -5,7 +5,7 @@ import '../guide/guide.css';
 import './timeline.css';
 import SiteTop from '../article/SiteTop.jsx';
 
-/* cohort.paulelite.com/timeline: the six sessions in order, then every handbook chapter, linked. In the handbooks'
+/* designtales.dev/timeline: the six sessions in order, then every handbook chapter, linked. In the handbooks'
    article template. Its words live in timeline.js; chapter lists come from the handbooks themselves (toc.js). */
 
 const bookOf = (slug) => BOOKS.find((b) => b.slug === slug);

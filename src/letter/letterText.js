@@ -27,9 +27,9 @@ export function letterParts(name, { boss = '', forReader = false, fee = '₦100,
     'The time: six live online sessions from Wednesday 9 to Sunday 20 December 2026. Wednesdays are theory classes; on Saturdays and Sundays we build products live in session.',
     forReader
       ? `The fee is ${fee}.`
-      : `The fee is ${fee}. Registration is here: https://cohort.paulelite.com/join.`,
-    'The full programme is at https://cohort.paulelite.com. If you have any questions, I’m happy to answer them.',
-    'Kind regards,\nPaul Elite\nDesign Tales · cohort.paulelite.com',
+      : `The fee is ${fee}. Registration is here: https://designtales.dev/join.`,
+    'The full programme is at https://designtales.dev. If you have any questions, I’m happy to answer them.',
+    'Kind regards,\nPaul Elite\nDesign Tales · designtales.dev',
   ];
 }
 

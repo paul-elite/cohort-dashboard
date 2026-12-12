@@ -5,7 +5,7 @@ import './letter.css';
 import SiteTop from '../article/SiteTop.jsx';
 import { usePrice } from '../price.js';
 
-/* A letter for your boss (first made 2026-11-30, after animations.dev and aiforui). At cohort.paulelite.com/letter,
+/* A letter for your boss (first made 2026-11-30, after animations.dev and aiforui). At designtales.dev/letter,
    in the handbooks' article template. Since 2026-12-04 it asks only for the reader's name and the letter comes from
    Paul to their employer, with Design Tales 3.0's dates and six topics. Copy it, or copy a link made for that name
    (/letter/for/<name>, LetterRead.jsx) for the employer to read it and pay. */

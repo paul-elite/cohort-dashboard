@@ -20,7 +20,7 @@ import WELCOME_HTML from '../emails/welcome.html';
 import WELCOME_TEXT from '../emails/welcome.txt';
 import { makeNewsletter } from './newsletter.js';
 
-const SITE = 'https://cohort.paulelite.com';
+const SITE = 'https://designtales.dev';
 const FROM = { name: 'DesignTales', email: 'signin@mail.paulelite.com' };
 const LINK_MINUTES = 15;
 const SESSION_DAYS = 30;
@@ -649,6 +649,11 @@ const newsletter = makeNewsletter({ json, fail, adminEmail, sendMail, randomToke
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
+    // designtales.dev is the cohort's address (2026-12-12). The old one and www send visitors there, path and
+    // query kept (sign-in links already in inboxes still work); posts (payment webhooks) are answered where they land.
+    if ((url.hostname === 'cohort.paulelite.com' || url.hostname === 'www.designtales.dev') && (req.method === 'GET' || req.method === 'HEAD')) {
+      return Response.redirect(`https://designtales.dev${url.pathname}${url.search}`, 301);
+    }
     const share = SHARE[url.pathname.replace(/\/$/, '')];
     if (share && req.method === 'GET') return sharePage(req, env, url, share);
     if (url.pathname === '/join/66' && req.method === 'GET') { try { return await join(req, env, url, { product: env.BACHS_OFFER66_PRODUCT_ID, currency: 'NGN', name: '66k' }); } catch (e) { console.error(e); return Response.redirect(`${url.origin}/join?pay=failed`, 302); } }

@@ -9,7 +9,7 @@ import { NAME, TAGLINE, HERO, CONTENTS, TOP_FACTS, SECTIONS, JOIN, CLOSING, QUOT
 import './register.css';
 import './column.css';
 
-/* The cohort's front page (cohort.paulelite.com, also /register). Its typography follows tiwd.courses (the user,
+/* The cohort's front page (designtales.dev, also /register). Its typography follows tiwd.courses (the user,
    2026-11-27, from a screenshot; measured on the live page): four sizes, all Medium. Headline 5.2667vw at line
    height 1 and -0.03em; large 2.1333vw at 1.08 and -0.02em; body 1.3333vw at 1.2; small 1.1333vw. Labels are plain
    text in parentheses, "(Cohort)", "(A)". Sections are rows under a hairline on a 12-column grid: a large title at

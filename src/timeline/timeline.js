@@ -1,4 +1,4 @@
-/* The cohort's timeline, at cohort.paulelite.com/timeline (the user, 2026-12-03: "give me a table of content link
+/* The cohort's timeline, at designtales.dev/timeline (the user, 2026-12-03: "give me a table of content link
    for the cohort we can edit it later"). EDIT THIS FILE to change the page; nothing else needs touching.
 
    Each session:

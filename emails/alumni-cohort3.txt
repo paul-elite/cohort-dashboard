@@ -6,8 +6,8 @@ You were in an earlier Design Tales cohort, so I wanted you to hear it from me: 
 
 This time it's about building better software with AI. Six live sessions over two weeks, from AI literacy and prompting to design systems, shipping a product and presenting your work. Four of them are hands-on builds.
 
-Join the cohort: https://cohort.paulelite.com/join
-Or read what it covers first: https://cohort.paulelite.com
+Join the cohort: https://designtales.dev/join
+Or read what it covers first: https://designtales.dev
 
 THE SIX SESSIONS
 6 PM WAT on Google Meet. Two hours, then an interactive session.
@@ -28,4 +28,4 @@ Paul Elite
 
 --
 You're getting this because you were in an earlier Design Tales cohort.
-Design Tales · cohort.paulelite.com
+Design Tales · designtales.dev

@@ -6,7 +6,7 @@ Thanks for joining. Over the next two weeks we'll design and build real software
 
 Everything lives on your dashboard: the sessions, the recordings and the handbooks. Sign in with the email address this message came to.
 
-Open your dashboard: https://cohort.paulelite.com/dashboard
+Open your dashboard: https://designtales.dev/dashboard
 
 THE SIX SESSIONS
 6 PM WAT on Google Meet. Two hours, then an interactive session.
@@ -31,4 +31,4 @@ See you Wednesday,
 Paul Elite
 
 You're getting this because you joined Design Tales 3.0.
-Design Tales · https://cohort.paulelite.com
+Design Tales · https://designtales.dev

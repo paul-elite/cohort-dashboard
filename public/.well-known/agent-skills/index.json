@@ -3,10 +3,10 @@
   "skills": [
     {
       "name": "better-cursors",
-      "description": "Rules for cursors in interfaces and in scripted demos. Use when choosing CSS cursor values for elements, building custom cursors, or animating a cursor in a product demo, walkthrough, video or scripted demo (paths, easing, orientation, timing, clicks, rest, state changes). From the free Better Cursors handbook by Paul Elite (cohort.paulelite.com/cursors).",
+      "description": "Rules for cursors in interfaces and in scripted demos. Use when choosing CSS cursor values for elements, building custom cursors, or animating a cursor in a product demo, walkthrough, video or scripted demo (paths, easing, orientation, timing, clicks, rest, state changes). From the free Better Cursors handbook by Paul Elite (designtales.dev/cursors).",
       "type": "skill-md",
-      "url": "https://cohort.paulelite.com/skills/better-cursors/SKILL.md",
-      "digest": "sha256:3d299f478cb6ba1e3abd078b7398a2f2696e45717c9b83479b332cc3342bd2bc"
+      "url": "https://designtales.dev/skills/better-cursors/SKILL.md",
+      "digest": "sha256:6c344f6a0c6b683aa64ec824a9bf52c8ea3602b822b54bff87047497769a7666"
     }
   ]
 }
