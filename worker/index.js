@@ -86,13 +86,11 @@ async function studentEmail(req, env) {
 const icsStamp = (t) => t.toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
 const icsText = (v) => String(v || '').replace(/[\\;,]/g, (c) => '\\' + c).replace(/\r?\n/g, '\\n');
 function icsFold(line) { const out = []; while (line.length > 74) { out.push(line.slice(0, 74)); line = ' ' + line.slice(74); } out.push(line); return out.join('\r\n'); }
-async function sendInvite(req, env) {
-  const email = await studentEmail(req, env);
-  if (!email) return json({ data: null, error: { message: 'Sign in first.' } }, 401);
-  const { date } = await req.json().catch(() => ({}));
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date || '')) return json({ data: null, error: { message: 'Which session?' } }, 400);
+/* The class's calendar invitation and its email, for one person. Shared by Save date (sendInvite) and the class-day
+   reminder (sendReminders). Both use the same UID, so a reminder updates the event a student already saved. */
+async function classInvite(env, date, email, { reminder = false } = {}) {
   const s = await env.cohort.prepare('SELECT title, time_label FROM sessions WHERE date = ? AND published = 1').bind(date).first();
-  if (!s) return json({ data: null, error: { message: 'No session that day.' } }, 404);
+  if (!s) return null;
   const set = await env.cohort.prepare('SELECT meet_link, cohort_name FROM settings WHERE id = 1').first();
   const meet = set?.meet_link || '';
   // "6 PM WAT" → a two-hour event (WAT is UTC+1); anything else is all day
@@ -106,7 +104,8 @@ async function sendInvite(req, env) {
   }
   const desc = `${set?.cohort_name || 'DesignTales'} class: ${s.title}.` + (meet ? `\nJoin on Google Meet: ${meet}` : '') + `\nYour dashboard: ${SITE}/dashboard`;
   const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//DesignTales//Cohort//EN', 'CALSCALE:GREGORIAN', 'METHOD:REQUEST', 'BEGIN:VEVENT',
-    `UID:session-${d}@designtales.dev`, 'SEQUENCE:0', 'DTSTAMP:' + icsStamp(new Date()), ...when,
+    // a reminder carries the Meet link the Save-date invite may not have had: a higher SEQUENCE makes it the newer copy
+    `UID:session-${d}@designtales.dev`, 'SEQUENCE:' + (reminder ? 1 : 0), 'DTSTAMP:' + icsStamp(new Date()), ...when,
     'SUMMARY:' + icsText(`${s.title} · DesignTales`), 'DESCRIPTION:' + icsText(desc), 'LOCATION:' + icsText(meet || `${SITE}/dashboard`),
     ...(meet ? ['URL:' + meet] : []),
     `ORGANIZER;CN=DesignTales:mailto:${FROM.email}`,
@@ -115,21 +114,72 @@ async function sendInvite(req, env) {
     'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsText(s.title), 'TRIGGER:-PT30M', 'END:VALARM',
     'END:VEVENT', 'END:VCALENDAR'].map(icsFold).join('\r\n');
   const day = new Date(date + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
-  const text = `${s.title}\n${day}, ${s.time_label || ''}\n\nThis invitation adds the class to your calendar. Say yes in Gmail or your calendar app to keep it there.` + (meet ? `\n\nGoogle Meet: ${meet}` : '') + `\n\nDesignTales`;
+  const lead = reminder
+    ? `Class is today at ${s.time_label || 'the usual time'}. Join with the link below, and keep the invitation to have it in your calendar.`
+    : 'This invitation adds the class to your calendar. Say yes in Gmail or your calendar app to keep it there.';
+  const P = 'font:14px/1.5 -apple-system,Segoe UI,sans-serif';
+  const tg = reminder && env.TELEGRAM_LINK;
+  const text = `${s.title}\n${day}, ${s.time_label || ''}\n\n${lead}` + (meet ? `\n\nGoogle Meet: ${meet}` : '') + `\nYour dashboard: ${SITE}/dashboard` + (tg ? `\n\nNot in the class Telegram group yet? Join here: ${tg}` : '') + `\n\nDesignTales`;
   const html = `<p style="font:16px/1.5 -apple-system,Segoe UI,sans-serif;color:#111;margin:0 0 4px"><b>${s.title}</b></p>`
-    + `<p style="font:14px/1.5 -apple-system,Segoe UI,sans-serif;color:#555;margin:0 0 16px">${day}, ${s.time_label || ''}</p>`
-    + `<p style="font:14px/1.5 -apple-system,Segoe UI,sans-serif;color:#333;margin:0 0 16px">This invitation adds the class to your calendar. Say yes in Gmail or your calendar app to keep it there.</p>`
-    + (meet ? `<p style="font:14px/1.5 -apple-system,Segoe UI,sans-serif;margin:0 0 16px"><a href="${meet}" style="color:#008fff">Join on Google Meet</a></p>` : '')
+    + `<p style="${P};color:#555;margin:0 0 16px">${day}, ${s.time_label || ''}</p>`
+    + `<p style="${P};color:#333;margin:0 0 16px">${lead}</p>`
+    + (meet ? (reminder
+      ? `<p style="margin:0 0 16px"><a href="${meet}" style="display:inline-block;padding:10px 18px;border-radius:999px;background:#111;color:#fff;text-decoration:none;${P}">Join the class</a></p><p style="${P};color:#555;margin:0 0 16px">Or open ${meet}</p>`
+      : `<p style="${P};margin:0 0 16px"><a href="${meet}" style="color:#008fff">Join on Google Meet</a></p>`) : '')
+    + `<p style="${P};margin:0 0 16px"><a href="${SITE}/dashboard" style="color:#008fff">Open your dashboard</a></p>`
+    + (tg ? `<p style="${P};color:#333;margin:0 0 16px">Not in the class Telegram group yet? <a href="${tg}" style="color:#008fff">Join it here</a>.</p>` : '')
     + `<p style="font:13px/1.5 -apple-system,Segoe UI,sans-serif;color:#888;margin:0">DesignTales</p>`;
+  return { s, day, text, html, attachments: [{ filename: 'invite.ics', type: 'text/calendar; charset=utf-8; method=REQUEST', content: ics }] };
+}
+async function sendInvite(req, env) {
+  const email = await studentEmail(req, env);
+  if (!email) return json({ data: null, error: { message: 'Sign in first.' } }, 401);
+  const { date } = await req.json().catch(() => ({}));
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date || '')) return json({ data: null, error: { message: 'Which session?' } }, 400);
+  const inv = await classInvite(env, date, email);
+  if (!inv) return json({ data: null, error: { message: 'No session that day.' } }, 404);
   try {
     // no hidden copy to the user: a copy of someone else's invite would put their RSVP buttons in the user's inbox
-    await sendMail(env, email, { subject: `Invitation: ${s.title} · ${day}`, text, html,
-      attachments: [{ filename: 'invite.ics', type: 'text/calendar; charset=utf-8; method=REQUEST', content: ics }] }, { copy: false });
+    await sendMail(env, email, { subject: `Invitation: ${inv.s.title} · ${inv.day}`, text: inv.text, html: inv.html, attachments: inv.attachments }, { copy: false });
   } catch (e) {
     console.error('invite', e);
     return json({ data: null, error: { message: 'Couldn’t send the invitation.' } }, 502);
   }
   return json({ data: { sent: email }, error: null });
+}
+/* Class-day reminder (2026-12-13): the link and the invitation to everyone who may attend that session — the current
+   cohort's paid sign-ups and students, and past students who picked it as their free class. Admins (or the upload
+   token) only. Each person is claimed in class_reminders before sending, so running it again sends to nobody twice;
+   a failed send drops the claim so the next run retries it. ?dry=1 only counts. */
+async function sendReminders(req, env, url) {
+  if (!(await uploader(req, env))) return fail('Admins only.', 'forbidden', 403);
+  const date = url.searchParams.get('date') || '';
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return fail('Which session?', 'bad_request', 400);
+  const set = await env.cohort.prepare('SELECT cohort_number FROM settings WHERE id = 1').first();
+  const cur = set?.cohort_number;
+  const rows = (await env.cohort.prepare(`SELECT lower(email) e FROM cohort_registrations WHERE paid_at IS NOT NULL AND cohort_number = ?1
+    UNION SELECT lower(email) FROM cohort_students WHERE cohort_number = ?1
+    UNION SELECT lower(email) FROM free_class_picks WHERE session_date = ?2`).bind(cur, date).all()).results.map((r) => r.e).filter((e) => e && e.includes('@'));
+  if (url.searchParams.get('dry')) {
+    const done = (await env.cohort.prepare('SELECT COUNT(*) n FROM class_reminders WHERE session_date = ?').bind(date).first()).n;
+    return json({ data: { eligible: rows.length, alreadySent: done }, error: null });
+  }
+  let sent = 0, skipped = 0; const failed = [];
+  for (const email of rows) {
+    const claimed = await env.cohort.prepare('INSERT OR IGNORE INTO class_reminders (email, session_date, sent_at) VALUES (?, ?, ?) RETURNING email').bind(email, date, new Date().toISOString()).first();
+    if (!claimed) { skipped++; continue; }
+    try {
+      const inv = await classInvite(env, date, email, { reminder: true });
+      if (!inv) return fail('No session that day.', 'not_found', 404);
+      await sendMail(env, email, { subject: `Today at ${inv.s.time_label || ''}: ${inv.s.title}`, text: inv.text, html: inv.html, attachments: inv.attachments }, { copy: false });
+      sent++;
+    } catch (e) {
+      console.error('reminder failed', String(e && e.message));
+      failed.push(email.replace(/^(.).*@/, '$1…@'));
+      await env.cohort.prepare('DELETE FROM class_reminders WHERE email = ? AND session_date = ?').bind(email, date).run();
+    }
+  }
+  return json({ data: { eligible: rows.length, sent, skipped, failed }, error: null });
 }
 
 async function me(req, env) {
@@ -137,7 +187,7 @@ async function me(req, env) {
   if (!email) return json({ data: null, error: null });
   const s = await standing(env, email.toLowerCase());
   if (!s.ok) return json({ data: null, error: null });
-  return json({ data: { email, role: s.role, name: s.name || null, cohort: s.cohort || null, liveTest: LIVE_TESTERS.has(email.toLowerCase()) }, error: null });
+  return json({ data: { email, role: s.role, name: s.name || null, cohort: s.cohort || null, liveTest: LIVE_TESTERS.has(email.toLowerCase()), telegram: env.TELEGRAM_LINK || null }, error: null });
 }
 // Accounts that always see the dashboard's Live now card with the next session, to test it outside class
 // (the user, 2026-12-12). Kept here so the addresses never reach the page's code.
@@ -747,6 +797,7 @@ export default {
       if (url.pathname === '/api/auth/google' && req.method === 'GET') return googleStart(env, url);
       if (url.pathname === '/api/me' && req.method === 'GET') return await me(req, env);
       if (url.pathname === '/api/invite' && req.method === 'POST') return await sendInvite(req, env);
+      if (url.pathname === '/api/admin/remind' && req.method === 'POST') return await sendReminders(req, env, url);
       if (url.pathname === '/api/recordings' && req.method === 'GET') return await recordingsList(req, env);
       { const m = url.pathname.match(/^\/api\/recordings\/([a-z0-9-]+)\/video$/); if (m && req.method === 'GET') return await recordingVideo(req, env, m[1]); }
       if (url.pathname === '/api/me/logout' && req.method === 'POST') return await studentLogout(req, env);

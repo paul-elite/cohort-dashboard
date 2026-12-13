@@ -954,7 +954,10 @@ export default function App({ me }) {
   }).filter(Boolean);
   const groups = [
     { label: 'Menu', items: MENU.map(menuItem) },
-    { label: 'Workspace', showLabel: true, items: MORE.map(menuItem) },
+    { label: 'Workspace', showLabel: true, items: [...MORE.map(menuItem),
+      // the class Telegram group (the user, 2026-12-13); the link comes only to signed-in students, from /api/me
+      ...(me?.telegram ? [{ key: 'telegram', label: 'Telegram group', current: false, onClick: () => window.open(me.telegram, '_blank', 'noreferrer'),
+        menu: [{ label: 'Open Telegram group', onSelect: () => window.open(me.telegram, '_blank', 'noreferrer') }, { label: 'Copy invite link', onSelect: () => copyText(me.telegram, toast, 'Invite link') }] }] : [])] },
     { label: 'Pinned', showLabel: true, items: pinnedItems, empty: 'Pin a file from its details to keep it here.' },
   ];
 

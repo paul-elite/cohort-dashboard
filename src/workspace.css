@@ -1303,19 +1303,17 @@ li[data-open] .rec-icon { background: var(--ws-accent); color: #fff; }
 /* Hover feedback on cards (the user, 2026-12-13): the artwork lifts a little with a deeper shadow; the class card and
    tools rise a touch. Pointer devices only; nothing moves for people who ask for reduced motion. */
 .fm-tile-art, .recent-art { transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.2s ease; }
-.live-call { transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.2s ease; }
-.ws-col .tool { transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.2s ease, background-color 0.2s ease; }
+.live-call { transition: box-shadow 0.2s ease; } /* cards don't lift; only books and resources do (the user, 2026-12-13) */
+.ws-col .tool { transition: box-shadow 0.2s ease, background-color 0.2s ease; }
 @media (hover: hover) {
   .fm-tile:hover .fm-tile-art, .recent-tile:hover .recent-art {
     transform: translateY(-3px);
     filter: drop-shadow(0 0.2px 0.3px rgba(0, 0, 0, 0.6)) drop-shadow(0 6px 10px rgba(0, 0, 0, 0.08));
   }
   .fm-tile { cursor: pointer; }
-  .live-call:hover { transform: translateY(-1px); }
   /* hover: the ground 1% darker (a wide inset wash, so it fades and works over the red gradient too) and a faint 0.5px-spread shadow (the user, 2026-12-13) */
   .live-now[data-phase='soon'] .live-call:hover { box-shadow: inset 0 0 0 999px rgba(0, 0, 0, 0.01), 0 0 0 0.5px #e6e6e6, 0 1px 3px 0.5px rgba(0, 0, 0, 0.04); }
   .live-now[data-phase='live'] .live-call:hover { box-shadow: inset 0 0 0 999px rgba(0, 0, 0, 0.01), inset 0 0 0 0.5px rgba(239, 59, 45, 0.18), 0 1px 3px 0.5px rgba(0, 0, 0, 0.04); }
-  .ws-col .tool:hover { transform: translateY(-2px); }
 }
 .fm-tile:active .fm-tile-art, .recent-tile:active .recent-art { transform: translateY(-1px) scale(0.98); }
 @media (prefers-reduced-motion: reduce) {
