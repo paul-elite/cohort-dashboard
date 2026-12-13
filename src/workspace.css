@@ -1200,3 +1200,51 @@ li[data-open] .rec-icon { background: var(--ws-accent); color: #fff; }
 /* Resources (2026-12-12, the user: "let the resources not be wrapped up in a div"): the date groups lose their white
    cards; the tiles and rows sit on the page under their label. */
 .fm.flat .fm-group, .fm.flat ul.fm-group.fm-grid, .fm.flat ul.fm-group.fm-list { background: none; box-shadow: none; border-radius: 0; }
+
+/* Live now (2026-12-12): above Recent on the first tab while a class is on. No card around the section, like Recent;
+   the call itself is one white row: the session's slide with a Live tag, what it is, and Join. */
+.live-now { width: 100%; align-self: stretch; align-items: stretch; box-sizing: border-box; }
+.live-now .fm-title { display: inline-flex; align-items: center; gap: 8px; }
+.live-dot { position: relative; width: 8px; height: 8px; border-radius: 50%; background: #ef3b2d; }
+.live-dot::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: #ef3b2d; animation: live-ping 1.6s ease-out infinite; }
+@keyframes live-ping { from { transform: scale(1); opacity: 0.6; } to { transform: scale(2.6); opacity: 0; } }
+.live-call {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 16px;
+  margin: 10px 0 8px; padding: 10px 12px 10px 10px; border-radius: 14px; background: #fff;
+  box-shadow: 0 0 0 0.5px #e6e6e6, 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+.live-art { position: relative; display: block; width: 160px; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; background: #f4f4f5; box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.08); }
+.live-art img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: left center; }
+.live-art > span { display: grid; place-items: center; width: 100%; height: 100%; }
+.live-art > span img { width: 40px; height: 40px; }
+.live-art em {
+  position: absolute; left: 6px; top: 6px; padding: 2px 6px; border-radius: 4px; background: #ef3b2d; color: #fff;
+  font-style: normal; font-size: 10px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase;
+}
+.live-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.live-kind { font-size: 12px; line-height: 16px; color: var(--ws-label); }
+.live-title { font-size: 16px; line-height: 20px; font-weight: 500; color: var(--ws-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.live-since { font-size: 12px; line-height: 16px; color: var(--ws-muted); font-variant-numeric: tabular-nums; }
+.live-actions { display: flex; align-items: center; gap: 6px; }
+.live-details, .live-join {
+  display: inline-flex; align-items: center; height: 34px; padding: 0 14px; border: 0; border-radius: 10px;
+  font: inherit; font-size: 13px; font-weight: 500; text-decoration: none; cursor: pointer; white-space: nowrap;
+  transition: background-color 0.15s ease, transform 0.15s ease-out;
+}
+.live-details { background: none; color: var(--ws-value); }
+.live-join { background: #ef3b2d; color: #fff; }
+@media (hover: hover) { .live-details:hover { background: var(--ws-btn); } .live-join:hover { background: #d92f22; } }
+.live-details:active, .live-join:active { transform: scale(0.97); }
+.live-details:focus-visible, .live-join:focus-visible { outline: 2px solid rgba(0, 143, 255, 0.45); outline-offset: 2px; }
+.live-now + .recent { margin-top: 28px; }
+@media (max-width: 640px) {
+  .live-call { grid-template-columns: 96px minmax(0, 1fr); gap: 12px; }
+  .live-art { width: 96px; }
+  .live-actions { grid-column: 1 / -1; }
+  .live-join { flex: 1; justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .live-dot::after { animation: none; }
+  .live-details, .live-join { transition: none; }
+  .live-details:active, .live-join:active { transform: none; }
+}

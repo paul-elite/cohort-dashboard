@@ -419,6 +419,61 @@ function RecentArt({ art }) {
     : <span>{type === 'mark' ? <b style={{ background: art.color }}>{art.text}</b> : img}</span>;
   return <span className="recent-art" data-type={type} aria-hidden="true">{inner}</span>;
 }
+/* Live now (2026-12-12, the user: "before recents, Live now, that shows the call happening, if applicable to the user,
+   and displays a button for them to join in"). A class counts as live on its day from its start (6 PM WAT) for
+   LIVE_HOURS, or whenever the admin's live switch is on for today. Only students of the current cohort, and admins,
+   see it. `?live=demo` shows it with the next session, for reviewing the design. */
+const LIVE_HOURS = 2.5;
+function watNow() {
+  const d = new Date(Date.now() + 3600e3); // WAT is UTC+1 all year
+  return { key: d.toISOString().slice(0, 10), hours: d.getUTCHours() + d.getUTCMinutes() / 60 };
+}
+const startHour = (label) => { const m = /(\d{1,2})(?::(\d{2}))?\s*(AM|PM)/i.exec(label || '6 PM'); if (!m) return 18; let h = +m[1] % 12; if (/pm/i.test(m[3])) h += 12; return h + (+m[2] || 0) / 60; };
+function liveSession(me) {
+  const demo = new URLSearchParams(location.search).get('live') === 'demo';
+  const mine = me && (me.role === 'admin' || (COHORT.number != null && String(me.cohort) === String(COHORT.number)));
+  if (!mine && !demo) return null;
+  const { key, hours } = watNow();
+  if (demo) {
+    const next = Object.keys(SESSIONS).sort().find((k) => k >= key) || Object.keys(SESSIONS).sort().pop();
+    return next ? { key: next, title: SESSIONS[next].title, time: SESSIONS[next].time || '6 PM WAT', startedAt: startHour(SESSIONS[next].time), href: MEET_LINK || '#', demo: true } : null;
+  }
+  if (!MEET_LINK) return null;
+  const s = SESSIONS[key];
+  if (LIVE_SESSION.live && LIVE_SESSION.date === key) return { key, title: LIVE_SESSION.title || s?.title || 'Class', time: s?.time || '', startedAt: startHour(s?.time), href: MEET_LINK };
+  if (s && hours >= startHour(s.time) && hours < startHour(s.time) + LIVE_HOURS) return { key, title: s.title, time: s.time, startedAt: startHour(s.time), href: MEET_LINK };
+  return null;
+}
+function LiveNow({ live, onDetails }) {
+  const [, tick] = useState(0);
+  useEffect(() => { const t = setInterval(() => tick((n) => n + 1), 30000); return () => clearInterval(t); }, []);
+  const mins = Math.max(0, Math.round((watNow().hours - live.startedAt) * 60));
+  const since = live.demo ? 'Started at ' + (live.time || '6 PM WAT').replace(/\s*WAT$/, '') : mins < 1 ? 'Just started' : mins < 60 ? `Started ${mins} min ago` : `Started ${Math.floor(mins / 60)} h ${mins % 60} min ago`;
+  const art = sessionArt({ date: live.key, title: live.title });
+  return (
+    <section className="fm flat live-now" aria-labelledby="live-h">
+      <div className="fm-bar">
+        <div className="fm-loc"><h2 id="live-h" className="fm-title"><i className="live-dot" aria-hidden="true" />Live now</h2></div>
+      </div>
+      <div className="live-call">
+        <span className="live-art" aria-hidden="true">
+          {art?.type === 'slide' ? <img src={art.src} alt="" /> : <span>{art?.src && <img src={art.src} alt="" />}</span>}
+          <em>Live</em>
+        </span>
+        <span className="live-text">
+          <span className="live-kind">Class · Google Meet</span>
+          <b className="live-title">{live.title}</b>
+          <span className="live-since">{since}</span>
+        </span>
+        <span className="live-actions">
+          <button type="button" className="live-details" onClick={() => onDetails(live.key)}>Details</button>
+          <a className="live-join" href={live.href} target="_blank" rel="noreferrer" onClick={live.demo ? (e) => e.preventDefault() : undefined}>Join call</a>
+        </span>
+      </div>
+    </section>
+  );
+}
+
 // Recent looks like the other file views (the user, 2026-12-12: "i dont want the recent in a div, i want it just like
 // the other instances"): a title bar, then tiles with no card around them or around each item.
 function Recent({ items, onOpen, onClear }) {
@@ -566,6 +621,7 @@ function viewOf(pathname) {
 
 export default function App({ me }) {
   const todayKey = keyOf(new Date());
+  const live = liveSession(me);
   // The URL is the source of truth. `depth` counts in-app steps, so Back only shows when there is one.
   // Unknown addresses show a 404 page (the user, 2026-12-03) instead of quietly falling back to the overview.
   const [route, setRoute] = useState(() => ({ view: viewOf(location.pathname) || 'notfound', depth: history.state?.depth || 0 }));
@@ -641,7 +697,7 @@ export default function App({ me }) {
   };
   const back = () => history.back();
   // The overview (homepage) holds only Resources and To-dos; the other cards live on their own pages.
-  const ON_OVERVIEW = ['recent', 'resources', 'tools']; // 2026-12-12 (the user): Pinned out of the main pane, it stays in the left rail. // 2026-12-03 (the user): Pinned, then Shared in DesignTales, then external tools. Overview order follows `blocks`. // 2026-12-03: calendar and to-dos hidden for now (the user); add 'calendar' back first once dates exist
+  const ON_OVERVIEW = ['live', 'recent', 'resources', 'tools']; // 2026-12-12 (the user): Pinned out of the main pane, it stays in the left rail. // 2026-12-03 (the user): Pinned, then Shared in DesignTales, then external tools. Overview order follows `blocks`. // 2026-12-03: calendar and to-dos hidden for now (the user); add 'calendar' back first once dates exist
   const visible = (k) => (view === 'overview' ? ON_OVERVIEW.includes(k) && !(recent.length > 0 && (k === 'resources' || k === 'tools')) : view === k);
   const openDay = (key) => setPanel((cur) => (cur?.type === 'day' && cur.key === key ? null : { type: 'day', key }));
   const showDay = (key) => setPanel({ type: 'day', key });
@@ -750,6 +806,7 @@ export default function App({ me }) {
   // the pinned files, as their own shelf on the overview (above the shared files)
   const pinnedFiles = RESOURCES.filter((r) => pinned.includes('res:' + r.name));
   const blocks = [
+    ['live', live && <LiveNow live={live} onDetails={showDay} />],
     ['recent', recent.length > 0 && <Recent items={recent} onOpen={reopen} onClear={() => setRecent([])} />],
     ['pinned', pinnedFiles.length > 0 && <FileManager files={pinnedFiles} title="Pinned" label="Pinned" selected={panel?.type === 'resource' ? panel.item.name : null} onSelect={showResource} compact />],
     ['calendar', <Calendar big={view === 'calendar'} todayKey={todayKey} onOpenDay={openDay} selectedKey={panel?.type === 'day' ? panel.key : null} />],
