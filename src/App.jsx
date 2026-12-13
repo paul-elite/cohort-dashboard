@@ -1,5 +1,5 @@
 import Recordings from './Recordings.jsx';
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import {
   ArrowLeft01Icon, ArrowRight01Icon, ArrowUpRight01Icon, Book02Icon, Calendar03Icon, CalendarAdd01Icon,
@@ -148,6 +148,8 @@ function AgendaRow({ k, todayKey, selected, onOpen }) {
 
 const DOW1 = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 const shortDate = (d) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+// a soft overshoot: things travel a touch past their mark and settle back, which reads as gooey
+const GOO = 'cubic-bezier(0.34, 1.32, 0.5, 1)';
 const startOfWeek = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate() - d.getDay());
 
 function Calendar({ big, todayKey, onOpenDay, selectedKey }) {
@@ -158,6 +160,55 @@ function Calendar({ big, todayKey, onOpenDay, selectedKey }) {
   useEffect(() => save(store, mode), [store, mode]);
   // anchor: any date inside the visible week or month
   const [anchor, setAnchor] = useState(today);
+
+  /* Week ⇄ Month morphs (the user, 2026-12-12: "smooth, more or less gooey"). Before the switch, note where each day
+     sits; after it, the days both views share glide from their old place to the new one, the others grow in row by
+     row from the shared week outwards, and the grid's height eases between the two, all on a soft overshoot. */
+  const daysRef = useRef(null);
+  const snap = useRef(null);
+  const switchMode = (m) => {
+    if (m === mode) return;
+    const el = daysRef.current;
+    if (el && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const rects = {};
+      el.querySelectorAll('[data-k]').forEach((c) => { rects[c.dataset.k] = c.getBoundingClientRect(); });
+      snap.current = { rects, h: el.getBoundingClientRect().height };
+    }
+    setMode(m);
+  };
+  useLayoutEffect(() => {
+    const s = snap.current; snap.current = null;
+    const el = daysRef.current;
+    if (!s || !el || !el.animate) return;
+    const cells = [...el.querySelectorAll('[data-k]')];
+    const h = el.getBoundingClientRect().height;
+    el.style.overflow = 'hidden';
+    // growing overshoots a little; shrinking settles without dipping below the week (it would clip the dots)
+    el.animate([{ height: s.h + 'px' }, { height: h + 'px' }], { duration: 560, easing: h > s.h ? GOO : 'cubic-bezier(0.22, 1, 0.36, 1)' }).onfinish = () => { el.style.overflow = ''; };
+    const sharedRow = cells.findIndex((c) => s.rects[c.dataset.k]);
+    const rowOf = (i) => Math.floor(i / 7);
+    cells.forEach((c, i) => {
+      const r = c.getBoundingClientRect();
+      const was = s.rects[c.dataset.k];
+      if (was) {
+        c.animate([{ transform: `translate(${was.left - r.left}px, ${was.top - r.top}px)` }, { transform: 'none' }], { duration: 560, easing: GOO });
+      } else {
+        const away = sharedRow < 0 ? rowOf(i) : Math.abs(rowOf(i) - rowOf(sharedRow));
+        c.animate(
+          [{ opacity: 0, transform: 'scale(0.55)', filter: 'blur(3px)' }, { opacity: 1, transform: 'none', filter: 'none' }],
+          { duration: 480, delay: 40 + away * 45, easing: GOO, fill: 'backwards' },
+        );
+      }
+    });
+  }, [mode]);
+
+  // the Week/Month highlight slides between the two, on the same overshoot
+  const modeRef = useRef(null);
+  const [pill, setPill] = useState(null);
+  useLayoutEffect(() => {
+    const on = modeRef.current?.querySelector('button.on');
+    if (on) setPill((p) => ({ left: on.offsetLeft, width: on.offsetWidth, ready: !!p }));
+  }, [mode]);
 
   const days = useMemo(() => {
     if (mode === 'week') {
@@ -190,9 +241,10 @@ function Calendar({ big, todayKey, onOpenDay, selectedKey }) {
       <div className="card-head">
         <h2 id="cal-h">{title} <span className="year">{anchor.getFullYear()}</span></h2>
         <div className="cal-tools">
-          <div className="mode" role="tablist" aria-label="Calendar view">
+          <div className="mode" role="tablist" aria-label="Calendar view" ref={modeRef}>
+            {pill && <span className="mode-pill" aria-hidden="true" data-ready={pill.ready || undefined} style={{ left: pill.left, width: pill.width }} />}
             {['week', 'month'].map((m) => (
-              <button key={m} type="button" role="tab" aria-selected={mode === m} className={mode === m ? 'on' : ''} onClick={() => setMode(m)}>
+              <button key={m} type="button" role="tab" aria-selected={mode === m} className={mode === m ? 'on' : ''} onClick={() => switchMode(m)}>
                 {m === 'week' ? 'Week' : 'Month'}
               </button>
             ))}
@@ -203,14 +255,14 @@ function Calendar({ big, todayKey, onOpenDay, selectedKey }) {
         </div>
       </div>
 
-      <div className="days" role="grid">
+      <div className="days" role="grid" ref={daysRef}>
         {DOW1.map((d, i) => <div key={i} className="dow" aria-hidden="true">{mode === 'week' ? DOW[i].slice(0, 3) : d}</div>)}
         {days.map((d) => {
           const k = keyOf(d);
           const s = SESSIONS[k];
           const out = !inRange(d);
           return (
-            <button type="button" key={k}
+            <button type="button" key={k} data-k={k}
               className={'day' + (s ? ' has' : '') + (k === todayKey ? ' today' : '') + (selectedKey === k ? ' selected' : '') + (out ? ' out' : '')}
               aria-pressed={selectedKey === k}
               onClick={() => onOpenDay(k)}
