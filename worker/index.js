@@ -157,9 +157,9 @@ async function sendReminders(req, env, url) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return fail('Which session?', 'bad_request', 400);
   const set = await env.cohort.prepare('SELECT cohort_number FROM settings WHERE id = 1').first();
   const cur = set?.cohort_number;
-  const rows = (await env.cohort.prepare(`SELECT lower(email) e FROM cohort_registrations WHERE paid_at IS NOT NULL AND cohort_number = ?1
-    UNION SELECT lower(email) FROM cohort_students WHERE cohort_number = ?1
-    UNION SELECT lower(email) FROM free_class_picks WHERE session_date = ?2`).bind(cur, date).all()).results.map((r) => r.e).filter((e) => e && e.includes('@'));
+  const rows = (await env.cohort.prepare(`SELECT lower(email) e FROM cohort_registrations WHERE paid_at IS NOT NULL AND CAST(cohort_number AS INTEGER) = CAST(?1 AS INTEGER)
+    UNION SELECT lower(email) FROM cohort_students WHERE CAST(cohort_number AS INTEGER) = CAST(?1 AS INTEGER)
+    UNION SELECT lower(email) FROM free_class_picks WHERE session_date = ?2`).bind(String(cur), date).all()).results.map((r) => r.e).filter((e) => e && e.includes('@'));
   if (url.searchParams.get('dry')) {
     const done = (await env.cohort.prepare('SELECT COUNT(*) n FROM class_reminders WHERE session_date = ?').bind(date).first()).n;
     return json({ data: { eligible: rows.length, alreadySent: done }, error: null });
