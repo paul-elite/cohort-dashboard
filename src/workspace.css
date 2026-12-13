@@ -1119,8 +1119,10 @@ li[data-open] .rec-icon { background: var(--ws-accent); color: #fff; }
 .ws-groups { position: relative; }
 .ws-goo { position: absolute; inset: 0; pointer-events: none; filter: url(#ws-goo); z-index: 0; }
 .ws-goo i { position: absolute; left: 0; top: 0; border-radius: 8px; background: #efefef; will-change: transform; }
-.ws-goo-a { transition: transform 0.3s cubic-bezier(0.65, 0, 0.35, 1), width 0.22s, height 0.22s; }
-.ws-goo-b { transition: transform 0.39s cubic-bezier(0.65, 0, 0.35, 1) 0.015s, width 0.22s, height 0.22s; }
+/* no start delay (the user, 2026-12-12: "take out the delay"): the pill leaves the moment you click and lands fast;
+   the blob trails it only by running a little longer, which keeps a short goo stretch */
+.ws-goo-a { transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), width 0.18s, height 0.18s; }
+.ws-goo-b { transition: transform 0.26s cubic-bezier(0.2, 0.8, 0.2, 1), width 0.18s, height 0.18s; }
 .ws-group { position: relative; z-index: 1; }
 .has-goo .ws-link.on, .has-goo .ws-link.on:hover { background: transparent; }
 @media (prefers-reduced-motion: reduce) { .ws-goo i { transition: none; } }
