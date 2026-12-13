@@ -628,7 +628,7 @@ function Recent({ items, onOpen, onClear, onRemove }) {
     <section className="fm flat recent" aria-labelledby="recent-h">
       <div className="fm-bar">
         <div className="fm-loc"><h2 id="recent-h" className="fm-title">Recent</h2></div>
-        <div className="fm-tools"><button type="button" className="recent-clear" onClick={onClear}><Icon icon={Cancel01Icon} size={12} />Clear</button></div>
+        <div className="fm-tools"><button type="button" className="recent-clear" onClick={onClear}>Clear<span className="recent-clear-x" aria-hidden="true"><Icon icon={Cancel01Icon} size={10} /></span></button></div>
       </div>
       <ul className="recent-grid">
         {items.map((e) => (
