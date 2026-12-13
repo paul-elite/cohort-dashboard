@@ -594,7 +594,10 @@ function DayDetails({ dayKey, onOpenDay, onOpenPage }) {
         {isLive && MEET_LINK
           ? <button type="button" className="ws-btn" onClick={() => copy(MEET_LINK, 'Meet link')}>{copied ? 'Link copied' : 'Copy link'}</button>
           : <button type="button" className="ws-btn" onClick={saveIcs} disabled={sending} aria-busy={sending || undefined} title="Email me a calendar invitation">{sending ? 'Sending…' : 'Save date'}</button>}
-        <a className="ws-btn primary" href={MEET_LINK} target="_blank" rel="noreferrer">Join Meet</a>
+        {/* Join Meet only works while the class is on, and once a Meet link is saved (the user, 2026-12-12) */}
+        {isLive && MEET_LINK
+          ? <a className="ws-btn primary" href={MEET_LINK} target="_blank" rel="noreferrer">Join Meet</a>
+          : <button type="button" className="ws-btn primary" disabled title={MEET_LINK ? 'Opens when the class starts' : 'The Meet link isn’t up yet'}>Join Meet</button>}
       </div>
       <div className="ws-sublinks">
         {onOpenPage && <button type="button" className="ws-sublink" onClick={onOpenPage}>Read the session page</button>}
