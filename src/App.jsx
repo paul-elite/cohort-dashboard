@@ -526,9 +526,21 @@ function DayDetails({ dayKey, onOpenDay, onOpenPage }) {
   const d = fromKey(dayKey);
   const next = sessionKeys().find((k) => k > dayKey);
   const isLive = LIVE_SESSION.live && dayKey === LIVE_SESSION.date && dayKey === keyOf(new Date());
-  const saveIcs = () => {
-    downloadIcs(dayKey, s);
-    toast({ tone: 'success', icon: CalendarAdd01Icon, title: 'Calendar file downloaded', desc: 'Open it to add “' + s.title + '” to your calendar.' });
+  // Save date sends a calendar invitation to the student's email, so they can say yes in Gmail or their calendar
+  // (the user, 2026-12-12). If that fails, the calendar file downloads as before.
+  const [sending, setSending] = useState(false);
+  const saveIcs = async () => {
+    if (sending) return;
+    setSending(true);
+    try {
+      const r = await fetch('/api/invite', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ date: dayKey }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.data) throw new Error(j.error?.message || 'failed');
+      toast({ tone: 'success', icon: CalendarAdd01Icon, title: 'Invitation sent to ' + j.data.sent, desc: 'Open it in Gmail or your calendar and say yes to “' + s.title + '”.' });
+    } catch (e) {
+      downloadIcs(dayKey, s);
+      toast({ tone: 'info', icon: CalendarAdd01Icon, title: 'Calendar file downloaded', desc: 'The invitation couldn’t be emailed. Open the file to add “' + s.title + '” to your calendar.' });
+    } finally { setSending(false); }
   };
   if (!s) {
     return (
@@ -551,7 +563,7 @@ function DayDetails({ dayKey, onOpenDay, onOpenPage }) {
         ['Status', isLive ? <span className="ws-live"><span className="pulse" aria-hidden="true" />Live now</span> : dayKey < keyOf(new Date()) ? 'Done' : 'Upcoming'],
       ]} />
       <div className="ws-actions">
-        <button type="button" className="ws-btn" onClick={saveIcs} title="Download a calendar file">Save date</button>
+        <button type="button" className="ws-btn" onClick={saveIcs} disabled={sending} aria-busy={sending || undefined} title="Email me a calendar invitation">{sending ? 'Sending…' : 'Save date'}</button>
         <a className="ws-btn primary" href={MEET_LINK} target="_blank" rel="noreferrer">Join Meet</a>
       </div>
       <div className="ws-sublinks">

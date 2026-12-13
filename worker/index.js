@@ -79,6 +79,59 @@ async function studentEmail(req, env) {
   }
   return adminEmail(req, env); // an admin signed in on /admin can open the dashboard too
 }
+/* ---- Save date: a calendar invitation by email (2026-12-12, the user: "save date should go to calendar so they can
+   say yes"). A METHOD:REQUEST invite with the student as an attendee, so Gmail and Google Calendar add the class and
+   show Yes / Maybe / No; replies go to the organiser address, which forwards to the user. The UID is the session's
+   date, so sending again updates the same event instead of adding another. */
+const icsStamp = (t) => t.toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
+const icsText = (v) => String(v || '').replace(/[\\;,]/g, (c) => '\\' + c).replace(/\r?\n/g, '\\n');
+function icsFold(line) { const out = []; while (line.length > 74) { out.push(line.slice(0, 74)); line = ' ' + line.slice(74); } out.push(line); return out.join('\r\n'); }
+async function sendInvite(req, env) {
+  const email = await studentEmail(req, env);
+  if (!email) return json({ data: null, error: { message: 'Sign in first.' } }, 401);
+  const { date } = await req.json().catch(() => ({}));
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date || '')) return json({ data: null, error: { message: 'Which session?' } }, 400);
+  const s = await env.cohort.prepare('SELECT title, time_label FROM sessions WHERE date = ? AND published = 1').bind(date).first();
+  if (!s) return json({ data: null, error: { message: 'No session that day.' } }, 404);
+  const set = await env.cohort.prepare('SELECT meet_link, cohort_name FROM settings WHERE id = 1').first();
+  const meet = set?.meet_link || '';
+  // "6 PM WAT" → a two-hour event (WAT is UTC+1); anything else is all day
+  const m = /^(\d{1,2})(?::(\d{2}))?\s*(AM|PM)\s*WAT$/i.exec((s.time_label || '').trim());
+  const d = date.replace(/-/g, '');
+  let when = ['DTSTART;VALUE=DATE:' + d];
+  if (m) {
+    const h = (+m[1] % 12) + (/pm/i.test(m[3]) ? 12 : 0);
+    const start = new Date(Date.UTC(+date.slice(0, 4), +date.slice(5, 7) - 1, +date.slice(8, 10), h - 1, +(m[2] || 0)));
+    when = ['DTSTART:' + icsStamp(start), 'DTEND:' + icsStamp(new Date(start.getTime() + 2 * 3600e3))];
+  }
+  const desc = `${set?.cohort_name || 'DesignTales'} class: ${s.title}.` + (meet ? `\nJoin on Google Meet: ${meet}` : '') + `\nYour dashboard: ${SITE}/dashboard`;
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//DesignTales//Cohort//EN', 'CALSCALE:GREGORIAN', 'METHOD:REQUEST', 'BEGIN:VEVENT',
+    `UID:session-${d}@designtales.dev`, 'SEQUENCE:0', 'DTSTAMP:' + icsStamp(new Date()), ...when,
+    'SUMMARY:' + icsText(`${s.title} · DesignTales`), 'DESCRIPTION:' + icsText(desc), 'LOCATION:' + icsText(meet || `${SITE}/dashboard`),
+    ...(meet ? ['URL:' + meet] : []),
+    `ORGANIZER;CN=DesignTales:mailto:${FROM.email}`,
+    `ATTENDEE;CUTYPE=INDIVIDUAL;ROLE=REQ-PARTICIPANT;PARTSTAT=NEEDS-ACTION;RSVP=TRUE;CN=${icsText(email)}:mailto:${email}`,
+    'STATUS:CONFIRMED', 'TRANSP:OPAQUE',
+    'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsText(s.title), 'TRIGGER:-PT30M', 'END:VALARM',
+    'END:VEVENT', 'END:VCALENDAR'].map(icsFold).join('\r\n');
+  const day = new Date(date + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+  const text = `${s.title}\n${day}, ${s.time_label || ''}\n\nThis invitation adds the class to your calendar. Say yes in Gmail or your calendar app to keep it there.` + (meet ? `\n\nGoogle Meet: ${meet}` : '') + `\n\nDesignTales`;
+  const html = `<p style="font:16px/1.5 -apple-system,Segoe UI,sans-serif;color:#111;margin:0 0 4px"><b>${s.title}</b></p>`
+    + `<p style="font:14px/1.5 -apple-system,Segoe UI,sans-serif;color:#555;margin:0 0 16px">${day}, ${s.time_label || ''}</p>`
+    + `<p style="font:14px/1.5 -apple-system,Segoe UI,sans-serif;color:#333;margin:0 0 16px">This invitation adds the class to your calendar. Say yes in Gmail or your calendar app to keep it there.</p>`
+    + (meet ? `<p style="font:14px/1.5 -apple-system,Segoe UI,sans-serif;margin:0 0 16px"><a href="${meet}" style="color:#008fff">Join on Google Meet</a></p>` : '')
+    + `<p style="font:13px/1.5 -apple-system,Segoe UI,sans-serif;color:#888;margin:0">DesignTales</p>`;
+  try {
+    // no hidden copy to the user: a copy of someone else's invite would put their RSVP buttons in the user's inbox
+    await sendMail(env, email, { subject: `Invitation: ${s.title} · ${day}`, text, html,
+      attachments: [{ filename: 'invite.ics', type: 'text/calendar; charset=utf-8; method=REQUEST', content: ics }] }, { copy: false });
+  } catch (e) {
+    console.error('invite', e);
+    return json({ data: null, error: { message: 'Couldn’t send the invitation.' } }, 502);
+  }
+  return json({ data: { sent: email }, error: null });
+}
+
 async function me(req, env) {
   const email = await studentEmail(req, env);
   if (!email) return json({ data: null, error: null });
@@ -342,21 +395,22 @@ async function db(req, env) {
    links: those carry a one-time token for someone else's account, and a link scanner in a second inbox can spend it
    before the student clicks. Pass { copy: false } for mail like that. */
 const COPY_TO = 'elitethedev@gmail.com';
-async function sendMail(env, to, { subject, text, html, headers }, { copy = true } = {}) {
+async function sendMail(env, to, { subject, text, html, headers, attachments }, { copy = true } = {}) {
   const cc = copy && String(to).toLowerCase() !== COPY_TO ? [COPY_TO] : [];
   let first;
   if (env.RESEND_API_KEY) {
     const r = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ from: `${FROM.name} <${FROM.email}>`, to: [to], ...(cc.length ? { bcc: cc } : {}), ...(headers ? { headers } : {}), subject, text, html }),
+      body: JSON.stringify({ from: `${FROM.name} <${FROM.email}>`, to: [to], ...(cc.length ? { bcc: cc } : {}), ...(headers ? { headers } : {}), subject, text, html,
+        ...(attachments ? { attachments: attachments.map((a) => ({ filename: a.filename, content: btoa(unescape(encodeURIComponent(a.content))), content_type: a.type })) } : {}) }),
     });
     if (r.ok) return;
     first = new Error(`resend ${r.status} ${(await r.text()).slice(0, 200)}`);
     console.error('email', first.message);
   }
   if (env.EMAIL) {
-    await env.EMAIL.send({ from: FROM, to, subject, text, html });
+    await env.EMAIL.send({ from: FROM, to, subject, text, html, ...(attachments ? { attachments: attachments.map((a) => ({ disposition: 'attachment', filename: a.filename, type: a.type, content: a.content })) } : {}) });
     // the fallback sends the copy as its own message, so a problem with it never stops the real one
     for (const c of cc) await env.EMAIL.send({ from: FROM, to: c, subject: `[Copy to ${to}] ${subject}`, text, html }).catch((e) => console.error('email copy', e));
     return;
@@ -692,6 +746,7 @@ export default {
       if (url.pathname === '/api/auth/pass' && req.method === 'GET') return await emailPass(url, env);
       if (url.pathname === '/api/auth/google' && req.method === 'GET') return googleStart(env, url);
       if (url.pathname === '/api/me' && req.method === 'GET') return await me(req, env);
+      if (url.pathname === '/api/invite' && req.method === 'POST') return await sendInvite(req, env);
       if (url.pathname === '/api/recordings' && req.method === 'GET') return await recordingsList(req, env);
       { const m = url.pathname.match(/^\/api\/recordings\/([a-z0-9-]+)\/video$/); if (m && req.method === 'GET') return await recordingVideo(req, env, m[1]); }
       if (url.pathname === '/api/me/logout' && req.method === 'POST') return await studentLogout(req, env);
