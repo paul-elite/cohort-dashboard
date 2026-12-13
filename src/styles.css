@@ -757,6 +757,8 @@ kbd { font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11px; line-
 .toast-text { flex: 1; min-width: 0; line-height: 1.35; }
 .toast-title { font-weight: 500; color: var(--text-1); }
 .toast-desc { margin-top: 1px; font-size: var(--fs-caption); color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* on hover (which also pauses the timer) or keyboard focus, the note shows in full (the user, 2026-12-12) */
+.toast:hover .toast-desc, .toast:focus-within .toast-desc { white-space: normal; overflow: visible; text-overflow: clip; }
 .toast-action {
   flex: none; height: 32px; padding: 0 12px; border: 0; border-radius: 10px; display: inline-flex; align-items: center;
   font-size: var(--fs-caption); font-weight: 500; text-decoration: none; cursor: pointer;
