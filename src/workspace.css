@@ -822,7 +822,7 @@ body { background: var(--ws-bg); color: var(--ws-ink); }
 .ws-search-move { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; will-change: transform; }
 
 /* Left rail links at 15px (menu and recents). Group labels and the brand stay small. */
-.ws-left .ws-link { height: 32px; font-size: 15px; line-height: 20px; letter-spacing: 0; }
+.ws-left .ws-link { height: 36px; margin: 0 -12px; padding: 0 12px; font-size: 15px; line-height: 20px; letter-spacing: 0; } /* 4px more room (the user, 2026-12-13); the text stays lined up with the group labels */
 .ws-left .ws-group { gap: 2px; }
 .ws-left .ws-link-text { max-width: 178px; }
 .ws-left .ws-count { font-size: 12px; letter-spacing: 0; }
