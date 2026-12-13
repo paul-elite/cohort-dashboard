@@ -638,7 +638,7 @@ export default function App({ me }) {
   };
   const back = () => history.back();
   // The overview (homepage) holds only Resources and To-dos; the other cards live on their own pages.
-  const ON_OVERVIEW = ['recent', 'pinned', 'resources', 'tools']; // 2026-12-03 (the user): Pinned, then Shared in DesignTales, then external tools. Overview order follows `blocks`. // 2026-12-03: calendar and to-dos hidden for now (the user); add 'calendar' back first once dates exist
+  const ON_OVERVIEW = ['recent', 'resources', 'tools']; // 2026-12-12 (the user): Pinned out of the main pane, it stays in the left rail. // 2026-12-03 (the user): Pinned, then Shared in DesignTales, then external tools. Overview order follows `blocks`. // 2026-12-03: calendar and to-dos hidden for now (the user); add 'calendar' back first once dates exist
   const visible = (k) => (view === 'overview' ? ON_OVERVIEW.includes(k) && !(recent.length > 0 && (k === 'resources' || k === 'tools')) : view === k);
   const openDay = (key) => setPanel((cur) => (cur?.type === 'day' && cur.key === key ? null : { type: 'day', key }));
   const showDay = (key) => setPanel({ type: 'day', key });
