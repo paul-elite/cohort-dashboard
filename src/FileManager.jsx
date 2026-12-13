@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { ArrowDown01Icon, ArrowUp01Icon, GridViewIcon, ListViewIcon } from '@hugeicons/core-free-icons';
 import { COHORT } from './data.js';
+import { openMenu } from './ContextMenu.jsx';
 
 /* ==========================================================================
    Resources as a file manager: toolbar (kind filter, sort, view), a sortable
@@ -51,7 +52,7 @@ function save(key, value) {
 const fullDate = (iso) => (iso ? new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '');
 const openFile = (f) => { if (f.href && f.href !== '#') window.open(f.href, '_blank', 'noreferrer'); };
 
-export default function FileManager({ files, selected, onSelect, compact = false, flat = false, title, label = 'Resources' }) {
+export default function FileManager({ files, selected, onSelect, compact = false, flat = false, title, label = 'Resources', menuFor }) {
   const [savedView, setView] = useState(() => load('cohort-fm-view-v2', 'grid'));
   // the Overview always shows icons, with no list/icon switch (the user, 2026-12-03)
   const view = compact ? 'grid' : savedView;
@@ -121,6 +122,7 @@ export default function FileManager({ files, selected, onSelect, compact = false
       className: (view === 'grid' ? 'fm-tile' : 'fm-row') + (on ? ' on' : ''),
       onClick: () => onSelect(f),
       onDoubleClick: () => openFile(f),
+      onContextMenu: menuFor ? (e) => openMenu(e, menuFor(f)) : undefined,
       title: f.href && f.href !== '#' ? 'Double-click to open' : undefined,
     };
     if (view === 'grid') {

@@ -1,4 +1,5 @@
 import Logo from './Logo.jsx';
+import { openMenu } from './ContextMenu.jsx';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { WORKSPACE } from './data.js';
 
@@ -105,6 +106,7 @@ export function LeftRail({ groups, meta, prefs, foot, open, onClose }) {
                   className={'ws-link' + (it.current ? ' on' : '')}
                   aria-current={it.current ? (g.toc ? 'location' : 'page') : undefined}
                   onClick={pick(it.onClick)}
+                  onContextMenu={it.menu ? (e) => openMenu(e, it.menu.map((m) => (m === '-' ? m : { ...m, onSelect: () => { m.onSelect(); onClose?.(); } }))) : undefined}
                   title={it.label}
                 >
                   <span className="ws-link-text">{it.label}</span>

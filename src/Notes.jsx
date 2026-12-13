@@ -6,7 +6,7 @@ import { Block } from './Workspace.jsx';
    Add a class by adding an entry here and its slides under public/guides/<dir>/01.jpg… */
 export const NOTES = {
   'day-1': {
-    title: 'Day 1 · AI Literacy',
+    title: 'AI Literacy',
     date: 'Wednesday 9 December 2026',
     lead: 'Models, tokens, context, memory, harnesses, agents, tools, skills, APIs, servers, SDKs and MCP: what each one means, and how they fit together.',
     pdf: '/guides/day-1-ai-literacy-class-notes.pdf',
@@ -14,7 +14,7 @@ export const NOTES = {
     slides: 21,
   },
   'day-2': {
-    title: 'Day 2 · Design Systems with AI',
+    title: 'Design Systems with AI',
     date: 'Saturday 12 December 2026',
     lead: 'Building a design system that agents can use as well as people: code as the source of truth, structure, naming, props, composition, tokens and variables, the index, the skill, lint rules and checking the result.',
     pdf: '/guides/day-2-design-systems-class-notes.pdf',

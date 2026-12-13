@@ -17,6 +17,7 @@ import InputPlayground from './InputPlayground.jsx';
 import { LeftRail, TopBar, SearchOverlay, Inspector, Facts, CardMenu, Block } from './Workspace.jsx';
 import DashTimeline from './timeline/DashTimeline.jsx';
 import FileManager, { artOf, fileKey } from './FileManager.jsx';
+import { ContextMenuHost, openMenu, copyText } from './ContextMenu.jsx';
 import { TIMELINE } from './timeline/timeline.js';
 import Notes, { NOTES } from './Notes.jsx';
 
@@ -104,6 +105,26 @@ function MeFace({ me }) {
   );
 }
 
+// Save date: email a calendar invitation (see the Worker's /api/invite); the file downloads if that fails
+async function emailInvite(dayKey, toast) {
+  const s = SESSIONS[dayKey]; if (!s) return;
+  try {
+    const r = await fetch('/api/invite', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ date: dayKey }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.data) throw new Error(j.error?.message || 'failed');
+    toast({ tone: 'success', icon: CalendarAdd01Icon, title: 'Invitation sent to ' + j.data.sent, desc: 'Open it in Gmail or your calendar and say yes to “' + s.title + '”.' });
+  } catch (e) {
+    downloadIcs(dayKey, s);
+    toast({ tone: 'info', icon: CalendarAdd01Icon, title: 'Calendar file downloaded', desc: 'The invitation couldn’t be emailed. Open the file to add “' + s.title + '” to your calendar.' });
+  }
+}
+// the two-finger-click menu for a session, wherever it shows (calendar day, agenda row)
+const sessionMenu = (k, onOpen, toast) => [
+  { label: 'Session details', onSelect: () => onOpen(k) },
+  { label: 'Save date', onSelect: () => emailInvite(k, toast) },
+  { label: 'Copy Meet link', hidden: !MEET_LINK, onSelect: () => copyText(MEET_LINK, toast, 'Meet link') },
+];
+
 // a resource by its id, or by the name older saved entries (Recent, Pinned) used
 // (an old entry's plain name means the handbook: the class notes were named "Day 1 · … · class notes" back then)
 const findRes = (key) => RESOURCES.find((x) => x.id === key)
@@ -162,12 +183,13 @@ function Rings({ n = 14 }) {
 }
 
 function AgendaRow({ k, todayKey, selected, onOpen }) {
+  const toast = useToast();
   const s = SESSIONS[k];
   const d = fromKey(k);
   const isToday = k === todayKey;
   return (
     <li>
-      <button type="button" className={'ag' + (selected ? ' selected' : '') + (isToday ? ' today' : '')} onClick={() => onOpen(k)}>
+      <button type="button" className={'ag' + (selected ? ' selected' : '') + (isToday ? ' today' : '')} onClick={() => onOpen(k)} onContextMenu={(e) => openMenu(e, sessionMenu(k, onOpen, toast))}>
         <span className="bar" style={{ background: s.tags[0].color }} aria-hidden="true" />
         <span className="ag-date"><b>{d.getDate()}</b>{d.toLocaleDateString('en-US', { month: 'short' })}</span>
         <span className="ag-text">
@@ -187,6 +209,7 @@ const GOO = 'cubic-bezier(0.34, 1.32, 0.5, 1)';
 const startOfWeek = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate() - d.getDay());
 
 function Calendar({ big, todayKey, onOpenDay, selectedKey }) {
+  const toast = useToast();
   const today = fromKey(todayKey);
   // the Calendar page opens on the month (the user, 2026-12-03); smaller calendars keep the week
   const store = big ? 'cohort-cal-view-page' : 'cohort-cal-view';
@@ -300,6 +323,7 @@ function Calendar({ big, todayKey, onOpenDay, selectedKey }) {
               className={'day' + (s ? ' has' : '') + (k === todayKey ? ' today' : '') + (selectedKey === k ? ' selected' : '') + (out ? ' out' : '')}
               aria-pressed={selectedKey === k}
               onClick={() => onOpenDay(k)}
+              onContextMenu={s ? (e) => openMenu(e, sessionMenu(k, onOpenDay, toast)) : undefined}
               aria-label={longDate(k) + (k === todayKey ? ', today' : '') + (s ? ': ' + s.title : '')}>
               <span className="n">{d.getDate()}</span>
               <span className="dot" style={s && !out ? { background: s.tags[0].color } : undefined} aria-hidden="true" />
@@ -390,7 +414,12 @@ function Todos({ todos, setTodos, query }) {
       </div>
       <ul className="ruled">
         {shown.map((t) => (
-          <li key={t.id} className={'item' + (t.done ? ' done' : '') + (justAdded === t.id ? ' new' : '')}>
+          <li key={t.id} className={'item' + (t.done ? ' done' : '') + (justAdded === t.id ? ' new' : '')} onContextMenu={(e) => openMenu(e, [
+            { label: t.done ? 'Mark not done' : 'Mark done', onSelect: () => toggle(t) },
+            { label: 'Copy text', onSelect: () => copyText(t.text, toast, 'To-do') },
+            '-',
+            { label: 'Remove', danger: true, onSelect: () => remove(t) },
+          ])}>
             <span className="gutter">
               <button type="button" className="tick" aria-pressed={t.done} aria-label={(t.done ? 'Mark not done: ' : 'Mark done: ') + t.text} onClick={() => toggle(t)}>
                 <span className="circle">{t.done && <Icon icon={Tick02Icon} size={13} bold />}</span>
@@ -445,12 +474,16 @@ const isFrames = (t) => /goframes\.app/.test(t.href || '') || t.name === 'Frames
 const FRAMES_PERK = 'A month of Pro, free';
 
 function Tools({ menu, title = 'Bookmarked tools', onOpen }) {
+  const toast = useToast();
   return (
     <section className="card tools" aria-labelledby="tools-h">
       <div className="card-head"><h2 id="tools-h">{title}</h2>{menu}</div>
       <div className="tool-grid">
         {TOOLS.map((t) => (
-          <a key={t.name} className={'glass tool' + (isFrames(t) ? ' has-perk' : '')} href={t.href} target="_blank" rel="noreferrer" onClick={() => onOpen && onOpen(t)}>
+          <a key={t.name} className={'glass tool' + (isFrames(t) ? ' has-perk' : '')} href={t.href} target="_blank" rel="noreferrer" onClick={() => onOpen && onOpen(t)} onContextMenu={(e) => openMenu(e, [
+            { label: 'Open ' + t.name, onSelect: () => { onOpen && onOpen(t); window.open(t.href, '_blank', 'noreferrer'); } },
+            { label: 'Copy link', onSelect: () => copyText(t.href, toast) },
+          ])}>
             {/^(\/|https?:)/.test(t.mark || '') ? <span className="logo"><img src={t.mark} alt="" /></span> : <span style={{ background: t.color }}>{t.mark}</span>}
             {isFrames(t) ? <b className="tool-name">{t.name}<small>{FRAMES_PERK}</small></b> : t.name}
           </a>
@@ -545,6 +578,7 @@ const shortSpan = (ms) => (hoursLeft(ms) >= 1 ? `${hoursLeft(ms)}h` : `${Math.ma
 const longSpan = (ms) => (hoursLeft(ms) >= 1 ? `${hoursLeft(ms)} h` : `${Math.max(1, Math.ceil(ms / 60000))} min`);
 // Before the class: a countdown ("Starts in 5 h 12 min") from 24 hours out. During it: LIVE and how long it has run.
 function LiveNow({ call, onDetails }) {
+  const toast = useToast();
   const [now, setNow] = useState(Date.now());
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 30000); return () => clearInterval(t); }, []);
   const live = call.forced || (now >= call.start && now < call.start + LIVE_HOURS * HOUR);
@@ -563,7 +597,12 @@ function LiveNow({ call, onDetails }) {
     <section className="fm flat live-now" aria-label={live ? 'Live now' : undefined} aria-labelledby={live ? undefined : 'soon-h'} data-phase={live ? 'live' : 'soon'}>
       {/* before the class, a "Coming up" heading outside the card, like Recent's (the user, 2026-12-12); none while live */}
       {!live && <div className="fm-bar"><div className="fm-loc"><h2 id="soon-h" className="fm-title">Coming up</h2></div></div>}
-      <div className="live-call">
+      <div className="live-call" onContextMenu={(e) => openMenu(e, [
+        { label: 'Join call', hidden: !MEET_LINK, onSelect: () => window.open(MEET_LINK, '_blank', 'noreferrer') },
+        { label: 'Session details', onSelect: () => onDetails(call.key) },
+        { label: 'Save date', hidden: Date.now() >= call.start, onSelect: () => emailInvite(call.key, toast) },
+        { label: 'Copy Meet link', hidden: !MEET_LINK, onSelect: () => copyText(MEET_LINK, toast, 'Meet link') },
+      ])}>
         <span className="live-art" aria-hidden="true">
           {art?.type === 'slide' ? <img src={art.src} alt="" /> : <span>{art?.src && <img src={art.src} alt="" />}</span>}
           <em>{live ? 'Live' : `In ${shortSpan(call.start - now)}`}</em>
@@ -584,7 +623,7 @@ function LiveNow({ call, onDetails }) {
 
 // Recent looks like the other file views (the user, 2026-12-12: "i dont want the recent in a div, i want it just like
 // the other instances"): a title bar, then tiles with no card around them or around each item.
-function Recent({ items, onOpen, onClear }) {
+function Recent({ items, onOpen, onClear, onRemove }) {
   return (
     <section className="fm flat recent" aria-labelledby="recent-h">
       <div className="fm-bar">
@@ -594,9 +633,15 @@ function Recent({ items, onOpen, onClear }) {
       <ul className="recent-grid">
         {items.map((e) => (
           <li key={e.id}>
-            <button type="button" className="recent-tile" onClick={() => onOpen(e)}>
+            <button type="button" className="recent-tile" onClick={() => onOpen(e)} onContextMenu={(ev) => openMenu(ev, [
+              { label: 'Open', onSelect: () => onOpen(e) },
+              { label: 'Remove from Recent', onSelect: () => onRemove(e.id) },
+              '-',
+              { label: 'Clear Recent', danger: true, onSelect: onClear },
+            ])}>
               <RecentArt art={recentArt(e)} />
-              <span className="recent-name">{e.label}</span>
+              {/* notes opened before 2026-12-13 were saved as "Day 1 · …": no day in titles now */}
+              <span className="recent-name">{String(e.label).replace(/^Day \d+\s*·\s*/, '')}</span>
               <span className="recent-meta">{e.kind} · {ago(e.at)}</span>
             </button>
           </li>
@@ -645,15 +690,7 @@ function DayDetails({ dayKey, onOpenDay, onOpenPage }) {
   const saveIcs = async () => {
     if (sending) return;
     setSending(true);
-    try {
-      const r = await fetch('/api/invite', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ date: dayKey }) });
-      const j = await r.json().catch(() => ({}));
-      if (!r.ok || !j.data) throw new Error(j.error?.message || 'failed');
-      toast({ tone: 'success', icon: CalendarAdd01Icon, title: 'Invitation sent to ' + j.data.sent, desc: 'Open it in Gmail or your calendar and say yes to “' + s.title + '”.' });
-    } catch (e) {
-      downloadIcs(dayKey, s);
-      toast({ tone: 'info', icon: CalendarAdd01Icon, title: 'Calendar file downloaded', desc: 'The invitation couldn’t be emailed. Open the file to add “' + s.title + '” to your calendar.' });
-    } finally { setSending(false); }
+    try { await emailInvite(dayKey, toast); } finally { setSending(false); }
   };
   if (!s) {
     return (
@@ -855,6 +892,18 @@ export default function App({ me }) {
     .map((id) => { if (!id.startsWith('res:')) return id; const r = findRes(id.slice(4)); return r ? 'res:' + fileKey(r) : id; }));
   useEffect(() => save('cohort-pinned', pinned), [pinned]);
   const togglePin = useCallback((id) => setPinned((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id])), []);
+  // two-finger click on a file, in Resources, Pinned and the left rail
+  const fileMenu = (f) => {
+    const id = 'res:' + fileKey(f);
+    const href = f.href && f.href !== '#' ? f.href : null;
+    return [
+      { label: 'Open', onSelect: () => (href ? (track({ id, kind: f.kind || 'File', label: f.name }), window.open(href, '_blank', 'noreferrer')) : showResource(f)) },
+      { label: 'Show details', onSelect: () => showResource(f) },
+      '-',
+      { label: pinned.includes(id) ? 'Unpin' : 'Pin', onSelect: () => togglePin(id) },
+      { label: 'Copy link', hidden: !href, onSelect: () => copyText(href, toast) },
+    ];
+  };
 
   // Live session announcement, once per browser session
   useEffect(() => {
@@ -890,15 +939,18 @@ export default function App({ me }) {
   const MENU = [['overview', 'Live activities'], ['calendar', 'Calendar'], ['timeline', 'Timeline'], ['recordings', 'Recordings'], ['resources', 'Resources']];   // Timeline added 2026-12-03
   // To-dos and Tools sit in their own group above Pinned (the user, 2026-12-03)
   const MORE = [['todos', 'To-dos'], ['tools', 'Tools']];
-  const menuItem = ([k, label]) => ({ key: k, label, current: view === k, onClick: () => { setPanel(null); go(k); } });
+  const menuItem = ([k, label]) => ({ key: k, label, current: view === k, onClick: () => { setPanel(null); go(k); },
+    menu: [{ label: 'Open', onSelect: () => { setPanel(null); go(k); } }, { label: 'Open in new tab', onSelect: () => window.open(pathOf(k), '_blank') },
+      { label: 'Copy link', onSelect: () => copyText(location.origin + pathOf(k), toast) }] });
+  const unpinMenu = (id, open) => [{ label: 'Open', onSelect: open }, '-', { label: 'Unpin', onSelect: () => togglePin(id) }];
   const pinnedItems = pinned.map((id) => {
     const i = id.indexOf(':'); const kind = id.slice(0, i); const key = id.slice(i + 1);
-    if (kind === 'view' && VIEWS[key]) return { key: id, label: VIEWS[key], count: 'Page', current: view === key, onClick: () => { setPanel(null); go(key); } };
-    if (kind === 'session' && SESSIONS[key] && SESSION_PAGES[key]) return { key: id, label: SESSIONS[key].title, count: 'Session', current: view === id, onClick: () => openSession(key) };
-    if (kind === 'day' && SESSIONS[key]) return { key: id, label: SESSIONS[key].title, count: shortD(key), current: panel?.type === 'day' && panel.key === key, onClick: () => showDay(key) };
+    if (kind === 'view' && VIEWS[key]) return { key: id, label: VIEWS[key], count: 'Page', current: view === key, onClick: () => { setPanel(null); go(key); }, menu: unpinMenu(id, () => { setPanel(null); go(key); }) };
+    if (kind === 'session' && SESSIONS[key] && SESSION_PAGES[key]) return { key: id, label: SESSIONS[key].title, count: 'Session', current: view === id, onClick: () => openSession(key), menu: unpinMenu(id, () => openSession(key)) };
+    if (kind === 'day' && SESSIONS[key]) return { key: id, label: SESSIONS[key].title, count: shortD(key), current: panel?.type === 'day' && panel.key === key, onClick: () => showDay(key), menu: unpinMenu(id, () => showDay(key)) };
     if (kind === 'res') {
       const r = findRes(key);
-      if (r) return { key: id, label: r.name, count: 'File', current: panel?.type === 'resource' && fileKey(panel.item) === fileKey(r), onClick: () => showResource(r) };
+      if (r) return { key: id, label: r.name, count: 'File', current: panel?.type === 'resource' && fileKey(panel.item) === fileKey(r), onClick: () => showResource(r), menu: fileMenu(r) };
     }
     return null;
   }).filter(Boolean);
@@ -937,10 +989,10 @@ export default function App({ me }) {
   const pinnedFiles = RESOURCES.filter((r) => pinned.includes('res:' + fileKey(r)));
   const blocks = [
     ['live', call && <LiveNow call={call} onDetails={showDay} />],
-    ['recent', recent.length > 0 && <Recent items={recent} onOpen={reopen} onClear={() => setRecent([])} />],
-    ['pinned', pinnedFiles.length > 0 && <FileManager files={pinnedFiles} title="Pinned" label="Pinned" selected={panel?.type === 'resource' ? fileKey(panel.item) : null} onSelect={showResource} compact />],
+    ['recent', recent.length > 0 && <Recent items={recent} onOpen={reopen} onClear={() => setRecent([])} onRemove={(id) => setRecent((cur) => cur.filter((x) => x.id !== id))} />],
+    ['pinned', pinnedFiles.length > 0 && <FileManager menuFor={fileMenu} files={pinnedFiles} title="Pinned" label="Pinned" selected={panel?.type === 'resource' ? fileKey(panel.item) : null} onSelect={showResource} compact />],
     ['calendar', <Calendar big={view === 'calendar'} todayKey={todayKey} onOpenDay={openDay} selectedKey={panel?.type === 'day' ? panel.key : null} />],
-    ['resources', <FileManager files={RESOURCES} selected={panel?.type === 'resource' ? fileKey(panel.item) : null} onSelect={showResource} compact={view === 'overview'} flat={view === 'resources'} />],
+    ['resources', <FileManager menuFor={fileMenu} files={RESOURCES} selected={panel?.type === 'resource' ? fileKey(panel.item) : null} onSelect={showResource} compact={view === 'overview'} flat={view === 'resources'} />],
     ['todos', <Todos todos={todos} setTodos={setTodos} query="" />],
     ['tools', <Tools menu={menuFor('tools')} title={view === 'overview' ? 'External tools' : 'Bookmarked tools'} onOpen={(t) => track({ id: 'tool:' + t.name, kind: 'Tool', label: t.name })} />],
   ];
@@ -994,6 +1046,7 @@ export default function App({ me }) {
       )}
       <SearchOverlay open={searchOpen} onClose={() => setSearchOpen(false)} index={searchIndex} onPick={(it) => it.onPick()} />
       <Toaster toasts={toasts} onDismiss={dismiss} />
+      <ContextMenuHost />
     </div>
     </ToastCtx.Provider>
   );
