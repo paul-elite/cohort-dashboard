@@ -22,7 +22,7 @@ import Notes, { NOTES } from './Notes.jsx';
 
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const DOW = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
-const VIEWS = { overview: 'Live activities', calendar: 'Calendar', recordings: 'Recordings', resources: 'Resources', todos: 'To-dos', tools: 'Tools', elements: 'UI elements', anatomy: 'Type anatomy', inputs: 'Input playground' };
+const VIEWS = { overview: 'Live activities', calendar: 'Calendar', recordings: 'Recordings', resources: 'Resources', todos: 'To-dos', tools: 'Tools', joining: 'Joining class', elements: 'UI elements', anatomy: 'Type anatomy', inputs: 'Input playground' };
 const pad = (n) => String(n).padStart(2, '0');
 const keyOf = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const fromKey = (k) => new Date(k + 'T12:00:00');
@@ -764,6 +764,30 @@ function ResourceDetails({ item, pinned, onTogglePin }) {
 }
 
 /* ---------- 404 ---------- */
+/* How to join class (the user, 2026-12-13: "move the guide into the dashboard itself"). Three steps with shots of
+   the dashboard itself; the class email links here. Images live in public/emails/join/. */
+const JOIN_STEPS = [
+  { title: 'Open your dashboard', body: 'From 24 hours before a class, it shows at the top of Live activities, with a countdown.', img: '1-dashboard.png', w: 1200 },
+  { title: 'Click Join call', body: 'When class starts the card turns red. Click Join call and you’re in.', img: '2-join-call.png', w: 1200 },
+  { title: 'Or open the details', body: 'Click Details on the card, or the day in your Calendar, and use Join Meet. Copy link is there if you’d rather join on another device.', img: '3-details.png', w: 600 },
+];
+function JoiningGuide({ go }) {
+  return (
+    <Block id="blk-joining" title="Joining class" desc="Every class can be joined from here. No need to look for the link in your inbox." wide>
+      <ol className="join-guide">
+        {JOIN_STEPS.map((s, i) => (
+          <li key={s.img}>
+            <p className="join-step"><span>{i + 1}</span>{s.title}</p>
+            <p className="join-body">{s.body}</p>
+            <img src={'/emails/join/' + s.img} alt="" loading="lazy" decoding="async" style={{ maxWidth: s.w / 2 }} />
+          </li>
+        ))}
+      </ol>
+      <p className="join-body">After each class, its recording and notes go up here too, under Recordings and Resources.</p>
+      <button type="button" className="ws-btn primary" onClick={() => go('overview')}>Go to Live activities</button>
+    </Block>
+  );
+}
 // Any address the dashboard doesn't know (the user, 2026-12-03). Keeps the address in the bar so it can be checked.
 function NotFound({ path, go }) {
   return (
@@ -949,7 +973,7 @@ export default function App({ me }) {
   // UI elements, Type anatomy and Input playground left out of the menu (the user, 2026-12-03); their pages still exist
   const MENU = [['overview', 'Live activities'], ['calendar', 'Calendar'], ['recordings', 'Recordings'], ['resources', 'Resources']];   // Timeline removed 2026-12-13
   // To-dos and Tools sit in their own group above Pinned (the user, 2026-12-03)
-  const MORE = [['todos', 'To-dos'], ['tools', 'Tools']];
+  const MORE = [['todos', 'To-dos'], ['tools', 'Tools'], ['joining', 'Joining class']];
   const menuItem = ([k, label]) => ({ key: k, label, current: view === k, onClick: () => { setPanel(null); go(k); },
     menu: [{ label: 'Open', onSelect: () => { setPanel(null); go(k); } }, { label: 'Open in new tab', onSelect: () => window.open(pathOf(k), '_blank') },
       { label: 'Copy link', onSelect: () => copyText(location.origin + pathOf(k), toast) }] });
@@ -1034,11 +1058,12 @@ export default function App({ me }) {
           {notesSlug && <Notes slug={notesSlug} />}
           {view === 'recordings' && <Recordings me={me} autoplay={autoplay} onPlay={(r) => track({ id: 'rec:' + r.id, kind: 'Recording', label: r.title, date: r.date })} />}
           {view === 'notfound' && <NotFound path={location.pathname} go={go} />}
+          {view === 'joining' && <JoiningGuide go={go} />}
           {view === 'elements' && <ElementsPage />}
           {view === 'anatomy' && <Block id="blk-anatomy" title="Type anatomy" desc="The named parts of a letter, measured from the live font. Pick a term to see it drawn." wide><TypeAnatomy query="" selected={anatomyTerm} onSelect={setAnatomyTerm} /></Block>}
           {view === 'inputs' && <Block id="blk-inputs" title="Input playground" desc="Every input in one place. Change the settings and the preview updates." wide><InputPlayground query="" /></Block>}
           {/* Tools and the lobby are apps, not articles: their panels sit straight in the column. */}
-          {!isSession && !notesSlug && !['elements', 'anatomy', 'inputs', 'recordings', 'notfound'].includes(view) && blocks.filter(([k, node]) => node && visible(k)).map(([k, node]) => (
+          {!isSession && !notesSlug && !['elements', 'anatomy', 'inputs', 'recordings', 'joining', 'notfound'].includes(view) && blocks.filter(([k, node]) => node && visible(k)).map(([k, node]) => (
             <div key={k} className="ws-app-panel" id={'blk-' + k}>{node}</div>
           ))}
         </div>
