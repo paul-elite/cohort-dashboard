@@ -23,6 +23,10 @@ import { makeFreeClass } from './freeclass.js';
 
 const SITE = 'https://designtales.dev';
 const FROM = { name: 'DesignTales', email: 'signin@mail.paulelite.com' };
+// Class emails (reminders, invitations, announcements) come from a person on the cohort's own domain (the user,
+// 2026-12-13), apart from sign-in links and the newsletter, so Gmail doesn't file them with bulk mail.
+// designtales.dev is onboarded to Cloudflare Email Sending; replies go to CLASS_REPLY_TO when that's set.
+const CLASS_FROM = { name: 'Paul at DesignTales', email: 'paul@designtales.dev' };
 const LINK_MINUTES = 15;
 const SESSION_DAYS = 30;
 const COOKIE = 'cohort_session';
@@ -140,7 +144,7 @@ async function sendInvite(req, env) {
   if (!inv) return json({ data: null, error: { message: 'No session that day.' } }, 404);
   try {
     // no hidden copy to the user: a copy of someone else's invite would put their RSVP buttons in the user's inbox
-    await sendMail(env, email, { subject: `Invitation: ${inv.s.title} · ${inv.day}`, text: inv.text, html: inv.html, attachments: inv.attachments }, { copy: false });
+    await sendMail(env, email, { subject: `Invitation: ${inv.s.title} · ${inv.day}`, text: inv.text, html: inv.html, attachments: inv.attachments }, { copy: false, from: CLASS_FROM });
   } catch (e) {
     console.error('invite', e);
     return json({ data: null, error: { message: 'Couldn’t send the invitation.' } }, 502);
@@ -163,7 +167,7 @@ async function sendAnnouncement(req, env) {
   const { id, subject, html, text, test } = await req.json().catch(() => ({}));
   if (!/^[a-z0-9-]{3,60}$/.test(id || '') || !subject || !html || !text) return fail('id, subject, html and text are needed.', 'bad_request', 400);
   if (test) {
-    await sendMail(env, COPY_TO, { subject: '[Test] ' + subject, html, text }, { copy: false });
+    await sendMail(env, COPY_TO, { subject: '[Test] ' + subject, html, text }, { copy: false, from: CLASS_FROM });
     return json({ data: { test: true, sent: 1 }, error: null });
   }
   const rows = await cohortEmails(env);
@@ -171,7 +175,7 @@ async function sendAnnouncement(req, env) {
   for (const email of rows) {
     const claimed = await env.cohort.prepare('INSERT OR IGNORE INTO announcements (announcement, email, sent_at) VALUES (?, ?, ?) RETURNING email').bind(id, email, new Date().toISOString()).first();
     if (!claimed) { skipped++; continue; }
-    try { await sendMail(env, email, { subject, html, text }, { copy: false }); sent++; }
+    try { await sendMail(env, email, { subject, html, text }, { copy: false, from: CLASS_FROM }); sent++; }
     catch (e) {
       console.error('announcement failed', id, String(e && e.message));
       failed.push(email.replace(/^(.).*@/, '$1…@'));
@@ -200,7 +204,7 @@ async function sendReminders(req, env, url) {
     try {
       const inv = await classInvite(env, date, email, { reminder: true });
       if (!inv) return fail('No session that day.', 'not_found', 404);
-      await sendMail(env, email, { subject: `Today at ${inv.s.time_label || ''}: ${inv.s.title}`, text: inv.text, html: inv.html, attachments: inv.attachments }, { copy: false });
+      await sendMail(env, email, { subject: `Today at ${inv.s.time_label || ''}: ${inv.s.title}`, text: inv.text, html: inv.html, attachments: inv.attachments }, { copy: false, from: CLASS_FROM });
       sent++;
     } catch (e) {
       console.error('reminder failed', String(e && e.message));
@@ -474,10 +478,11 @@ async function db(req, env) {
    links: those carry a one-time token for someone else's account, and a link scanner in a second inbox can spend it
    before the student clicks. Pass { copy: false } for mail like that. */
 const COPY_TO = 'elitethedev@gmail.com';
-async function sendMail(env, to, { subject, text, html, headers, attachments }, { copy = true } = {}) {
+async function sendMail(env, to, { subject, text, html, headers, attachments }, { copy = true, from = null } = {}) {
   const cc = copy && String(to).toLowerCase() !== COPY_TO ? [COPY_TO] : [];
   let first;
-  if (env.RESEND_API_KEY) {
+  // a class sender is only onboarded on Cloudflare Email Sending, so it skips Resend
+  if (env.RESEND_API_KEY && !from) {
     const r = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
@@ -489,9 +494,10 @@ async function sendMail(env, to, { subject, text, html, headers, attachments }, 
     console.error('email', first.message);
   }
   if (env.EMAIL) {
-    await env.EMAIL.send({ from: FROM, to, subject, text, html, ...(attachments ? { attachments: attachments.map((a) => ({ disposition: 'attachment', filename: a.filename, type: a.type, content: a.content })) } : {}) });
+    const replyTo = from && env.CLASS_REPLY_TO ? { replyTo: env.CLASS_REPLY_TO } : {};
+    await env.EMAIL.send({ from: from || FROM, to, subject, text, html, ...replyTo, ...(attachments ? { attachments: attachments.map((a) => ({ disposition: 'attachment', filename: a.filename, type: a.type, content: a.content })) } : {}) });
     // the fallback sends the copy as its own message, so a problem with it never stops the real one
-    for (const c of cc) await env.EMAIL.send({ from: FROM, to: c, subject: `[Copy to ${to}] ${subject}`, text, html }).catch((e) => console.error('email copy', e));
+    for (const c of cc) await env.EMAIL.send({ from: from || FROM, to: c, subject: `[Copy to ${to}] ${subject}`, text, html }).catch((e) => console.error('email copy', e));
     return;
   }
   throw first || new Error('no email transport');
