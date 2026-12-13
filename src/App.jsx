@@ -430,13 +430,13 @@ function watNow() {
 }
 const startHour = (label) => { const m = /(\d{1,2})(?::(\d{2}))?\s*(AM|PM)/i.exec(label || '6 PM'); if (!m) return 18; let h = +m[1] % 12; if (/pm/i.test(m[3])) h += 12; return h + (+m[2] || 0) / 60; };
 function liveSession(me) {
-  const demo = new URLSearchParams(location.search).get('live') === 'demo';
+  const demo = new URLSearchParams(location.search).get('live') === 'demo' || !!me?.liveTest; // testers always see it
   const mine = me && (me.role === 'admin' || (COHORT.number != null && String(me.cohort) === String(COHORT.number)));
   if (!mine && !demo) return null;
   const { key, hours } = watNow();
   if (demo) {
     const next = Object.keys(SESSIONS).sort().find((k) => k >= key) || Object.keys(SESSIONS).sort().pop();
-    return next ? { key: next, title: SESSIONS[next].title, time: SESSIONS[next].time || '6 PM WAT', startedAt: startHour(SESSIONS[next].time), href: MEET_LINK || '#', demo: true } : null;
+    return next ? { key: next, title: SESSIONS[next].title, time: SESSIONS[next].time || '6 PM WAT', startedAt: startHour(SESSIONS[next].time), href: MEET_LINK || '#', demo: true, canJoin: !!MEET_LINK } : null;
   }
   if (!MEET_LINK) return null;
   const s = SESSIONS[key];
@@ -467,7 +467,7 @@ function LiveNow({ live, onDetails }) {
         </span>
         <span className="live-actions">
           <button type="button" className="live-details" onClick={() => onDetails(live.key)}>Details</button>
-          <a className="live-join" href={live.href} target="_blank" rel="noreferrer" onClick={live.demo ? (e) => e.preventDefault() : undefined}>Join call</a>
+          <a className="live-join" href={live.href} target="_blank" rel="noreferrer" onClick={live.demo && !live.canJoin ? (e) => e.preventDefault() : undefined}>Join call</a>
         </span>
       </div>
     </section>

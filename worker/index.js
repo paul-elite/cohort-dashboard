@@ -84,8 +84,11 @@ async function me(req, env) {
   if (!email) return json({ data: null, error: null });
   const s = await standing(env, email.toLowerCase());
   if (!s.ok) return json({ data: null, error: null });
-  return json({ data: { email, role: s.role, name: s.name || null, cohort: s.cohort || null }, error: null });
+  return json({ data: { email, role: s.role, name: s.name || null, cohort: s.cohort || null, liveTest: LIVE_TESTERS.has(email.toLowerCase()) }, error: null });
 }
+// Accounts that always see the dashboard's Live now card with the next session, to test it outside class
+// (the user, 2026-12-12). Kept here so the addresses never reach the page's code.
+const LIVE_TESTERS = new Set(['elitethedev@gmail.com']);
 async function studentLogout(req, env) {
   const id = cookieOf(req, STUDENT_COOKIE);
   if (id) await env.cohort.prepare('DELETE FROM student_sessions WHERE id_hash = ?').bind(await sha256(id)).run();
