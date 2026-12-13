@@ -455,7 +455,10 @@ const span = (ms) => {
   if (m < 60) return `${m} min`;
   return `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`;
 };
-const shortSpan = (ms) => { const m = Math.max(1, Math.round(ms / 60000)); return m < 60 ? `${m}m` : `${Math.floor(m / 60)}h${m % 60 ? ` ${m % 60}m` : ''}`; };
+// the countdown before a class is in whole hours, no minutes (the user, 2026-12-12); only the last hour counts minutes
+const hoursLeft = (ms) => Math.floor(ms / HOUR);
+const shortSpan = (ms) => (hoursLeft(ms) >= 1 ? `${hoursLeft(ms)}h` : `${Math.max(1, Math.ceil(ms / 60000))}m`);
+const longSpan = (ms) => (hoursLeft(ms) >= 1 ? `${hoursLeft(ms)} h` : `${Math.max(1, Math.ceil(ms / 60000))} min`);
 // Before the class: a countdown ("Starts in 5 h 12 min") from 24 hours out. During it: LIVE and how long it has run.
 function LiveNow({ call, onDetails }) {
   const [now, setNow] = useState(Date.now());
@@ -469,7 +472,7 @@ function LiveNow({ call, onDetails }) {
   const dayWord = call.key === today ? 'Today' : call.key === tomorrow ? 'Tomorrow' : at.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short', timeZone: 'UTC' });
   const line = live
     ? (now - call.start < 60000 ? 'Just started' : `Started ${span(now - call.start)} ago`)
-    : `Starts in ${span(call.start - now)} · ${dayWord}, ${call.time}`;
+    : `Starts in ${longSpan(call.start - now)} · ${dayWord}, ${call.time}`;
   const art = sessionArt({ date: call.key, title: call.title });
   return (
     // no "Live now" heading above the card (the user, 2026-12-12): the tag on the picture says it
