@@ -147,6 +147,39 @@ async function sendInvite(req, env) {
   }
   return json({ data: { sent: email }, error: null });
 }
+// Everyone who may attend the current cohort's classes: paid sign-ups and students of the current cohort, plus past
+// students who picked `date` as their free class. cohort_number is text in one table and a number in the other.
+async function cohortEmails(env, date = '') {
+  const set = await env.cohort.prepare('SELECT cohort_number FROM settings WHERE id = 1').first();
+  return (await env.cohort.prepare(`SELECT lower(email) e FROM cohort_registrations WHERE paid_at IS NOT NULL AND CAST(cohort_number AS INTEGER) = CAST(?1 AS INTEGER)
+    UNION SELECT lower(email) FROM cohort_students WHERE CAST(cohort_number AS INTEGER) = CAST(?1 AS INTEGER)
+    UNION SELECT lower(email) FROM free_class_picks WHERE session_date = ?2`).bind(String(set?.cohort_number ?? ''), date).all()).results.map((r) => r.e).filter((e) => e && e.includes('@'));
+}
+/* A one-off email to the cohort (2026-12-13). Body: { id, subject, html, text, test }. `test` sends only to the
+   user's own inbox (COPY_TO) and records nothing. Otherwise each person is claimed in `announcements` under `id`
+   before sending, so running it again never repeats; a failed send drops the claim. Admins or the upload token. */
+async function sendAnnouncement(req, env) {
+  if (!(await uploader(req, env))) return fail('Admins only.', 'forbidden', 403);
+  const { id, subject, html, text, test } = await req.json().catch(() => ({}));
+  if (!/^[a-z0-9-]{3,60}$/.test(id || '') || !subject || !html || !text) return fail('id, subject, html and text are needed.', 'bad_request', 400);
+  if (test) {
+    await sendMail(env, COPY_TO, { subject: '[Test] ' + subject, html, text }, { copy: false });
+    return json({ data: { test: true, sent: 1 }, error: null });
+  }
+  const rows = await cohortEmails(env);
+  let sent = 0, skipped = 0; const failed = [];
+  for (const email of rows) {
+    const claimed = await env.cohort.prepare('INSERT OR IGNORE INTO announcements (announcement, email, sent_at) VALUES (?, ?, ?) RETURNING email').bind(id, email, new Date().toISOString()).first();
+    if (!claimed) { skipped++; continue; }
+    try { await sendMail(env, email, { subject, html, text }, { copy: false }); sent++; }
+    catch (e) {
+      console.error('announcement failed', id, String(e && e.message));
+      failed.push(email.replace(/^(.).*@/, '$1…@'));
+      await env.cohort.prepare('DELETE FROM announcements WHERE announcement = ? AND email = ?').bind(id, email).run();
+    }
+  }
+  return json({ data: { eligible: rows.length, sent, skipped, failed }, error: null });
+}
 /* Class-day reminder (2026-12-13): the link and the invitation to everyone who may attend that session — the current
    cohort's paid sign-ups and students, and past students who picked it as their free class. Admins (or the upload
    token) only. Each person is claimed in class_reminders before sending, so running it again sends to nobody twice;
@@ -155,11 +188,7 @@ async function sendReminders(req, env, url) {
   if (!(await uploader(req, env))) return fail('Admins only.', 'forbidden', 403);
   const date = url.searchParams.get('date') || '';
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return fail('Which session?', 'bad_request', 400);
-  const set = await env.cohort.prepare('SELECT cohort_number FROM settings WHERE id = 1').first();
-  const cur = set?.cohort_number;
-  const rows = (await env.cohort.prepare(`SELECT lower(email) e FROM cohort_registrations WHERE paid_at IS NOT NULL AND CAST(cohort_number AS INTEGER) = CAST(?1 AS INTEGER)
-    UNION SELECT lower(email) FROM cohort_students WHERE CAST(cohort_number AS INTEGER) = CAST(?1 AS INTEGER)
-    UNION SELECT lower(email) FROM free_class_picks WHERE session_date = ?2`).bind(String(cur), date).all()).results.map((r) => r.e).filter((e) => e && e.includes('@'));
+  const rows = await cohortEmails(env, date);
   if (url.searchParams.get('dry')) {
     const done = (await env.cohort.prepare('SELECT COUNT(*) n FROM class_reminders WHERE session_date = ?').bind(date).first()).n;
     return json({ data: { eligible: rows.length, alreadySent: done }, error: null });
@@ -797,6 +826,7 @@ export default {
       if (url.pathname === '/api/auth/google' && req.method === 'GET') return googleStart(env, url);
       if (url.pathname === '/api/me' && req.method === 'GET') return await me(req, env);
       if (url.pathname === '/api/invite' && req.method === 'POST') return await sendInvite(req, env);
+      if (url.pathname === '/api/admin/announce' && req.method === 'POST') return await sendAnnouncement(req, env);
       if (url.pathname === '/api/admin/remind' && req.method === 'POST') return await sendReminders(req, env, url);
       if (url.pathname === '/api/recordings' && req.method === 'GET') return await recordingsList(req, env);
       { const m = url.pathname.match(/^\/api\/recordings\/([a-z0-9-]+)\/video$/); if (m && req.method === 'GET') return await recordingVideo(req, env, m[1]); }
