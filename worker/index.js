@@ -164,13 +164,17 @@ async function cohortEmails(env, date = '') {
    before sending, so running it again never repeats; a failed send drops the claim. Admins or the upload token. */
 async function sendAnnouncement(req, env) {
   if (!(await uploader(req, env))) return fail('Admins only.', 'forbidden', 403);
-  const { id, subject, html, text, test } = await req.json().catch(() => ({}));
+  const { id, subject, html, text, test, audience } = await req.json().catch(() => ({}));
   if (!/^[a-z0-9-]{3,60}$/.test(id || '') || !subject || !html || !text) return fail('id, subject, html and text are needed.', 'bad_request', 400);
   if (test) {
     await sendMail(env, COPY_TO, { subject: '[Test] ' + subject, html, text }, { copy: false, from: CLASS_FROM });
     return json({ data: { test: true, sent: 1 }, error: null });
   }
-  const rows = await cohortEmails(env);
+  // audience 'free-upcoming': past students whose free class is still to come (the user, 2026-12-13)
+  const today = new Date(Date.now() + 3600e3).toISOString().slice(0, 10); // WAT
+  const rows = audience === 'free-upcoming'
+    ? (await env.cohort.prepare('SELECT lower(email) e FROM free_class_picks WHERE session_date >= ?').bind(today).all()).results.map((r) => r.e)
+    : await cohortEmails(env);
   let sent = 0, skipped = 0; const failed = [];
   for (const email of rows) {
     const claimed = await env.cohort.prepare('INSERT OR IGNORE INTO announcements (announcement, email, sent_at) VALUES (?, ?, ?) RETURNING email').bind(id, email, new Date().toISOString()).first();
