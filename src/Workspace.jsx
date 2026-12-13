@@ -295,7 +295,7 @@ export function SearchOverlay({ open, onClose, index, onPick }) {
       onClick={() => pick(item)}
     >
       <span className="ws-row-main">
-        <span className="ws-aa" aria-hidden="true">Aa</span>
+        {item.art || <span className="ws-aa" aria-hidden="true">Aa</span>}
         <span className="ws-row-label">{item.label}</span>
         {item.hint && <span className="ws-row-hint">{item.hint}</span>}
       </span>

@@ -15,7 +15,7 @@ import ElementsPage from './ElementsPage.jsx';
 import TypeAnatomy, { ANATOMY } from './TypeAnatomy.jsx';
 import InputPlayground from './InputPlayground.jsx';
 import { LeftRail, TopBar, SearchOverlay, Inspector, Facts, CardMenu, Block } from './Workspace.jsx';
-import FileManager, { artOf, fileKey, NotesCover } from './FileManager.jsx';
+import FileManager, { artOf, fileKey, NotesCover, classThumb } from './FileManager.jsx';
 import { ContextMenuHost, openMenu, copyText } from './ContextMenu.jsx';
 import { TIMELINE } from './timeline/timeline.js';
 import Notes, { NOTES } from './Notes.jsx';
@@ -535,6 +535,19 @@ function RecentArt({ art }) {
     : <span>{type === 'mark' ? <b style={{ background: art.color }}>{art.text}</b> : img}</span>;
   return <span className="recent-art" data-type={type} aria-hidden="true">{inner}</span>;
 }
+/* Search suggestions show the item's own artwork, whole (the user, 2026-12-13: "the search suggestions should be the
+   complete icon"): a session's topic icon, a file's cover, a tool's logo, a class's picture, scaled to fit, never cropped. */
+function SearchArt({ id, label }) {
+  const art = recentArt({ id, label });
+  if (!art) return null;
+  const src = art.type === 'notes' ? classThumb(art.text) : art.src;
+  return (
+    <span className="ws-row-art" data-type={art.type} aria-hidden="true">
+      {src ? <img src={src} alt="" loading="lazy" decoding="async" draggable={false} />
+        : art.type === 'mark' ? <b style={{ background: art.color }}>{art.text}</b> : <i>{(art.text || label || '')[0]}</i>}
+    </span>
+  );
+}
 /* Live now (2026-12-12, the user: "before recents, Live now, that shows the call happening, if applicable to the user,
    and displays a button for them to join in"). A class counts as live on its day from its start (6 PM WAT) for
    LIVE_HOURS, or whenever the admin's live switch is on for today. Only students of the current cohort, and admins,
@@ -978,12 +991,12 @@ export default function App({ me }) {
 
   const searchIndex = useMemo(() => [
     ...Object.entries(VIEWS).map(([k, label]) => ({ id: 'view:' + k, group: 'Pages', label, onPick: () => go(k) })),
-    ...sessionKeys().map((k) => ({ id: 'session:' + k, group: 'Sessions', label: SESSIONS[k].title, hint: shortD(k),
+    ...sessionKeys().map((k) => ({ id: 'session:' + k, group: 'Sessions', label: SESSIONS[k].title, hint: shortD(k), art: <SearchArt id={'session:' + k} label={SESSIONS[k].title} />,
       keywords: SESSIONS[k].tags.map((t) => t.label).join(' '), onPick: () => openSession(k) })),
-    ...RESOURCES.map((r) => ({ id: 'res:' + fileKey(r), group: 'Resources', label: r.name, hint: r.kind,
+    ...RESOURCES.map((r) => ({ id: 'res:' + fileKey(r), group: 'Resources', label: r.name, hint: r.kind, art: <SearchArt id={'res:' + fileKey(r)} label={r.name} />,
       onPick: () => { go('resources'); showResource(r); } })),
     ...todos.map((t) => ({ id: 'todo:' + t.id, group: 'To-dos', label: t.text, hint: t.done ? 'Done' : 'Open', onPick: () => go('todos') })),
-    ...TOOLS.map((t) => ({ id: 'tool:' + t.name, group: 'Tools', label: t.name, hint: isFrames(t) ? FRAMES_PERK + ' · opens in a new tab' : 'Opens in a new tab', onPick: () => window.open(t.href, '_blank', 'noreferrer') })),
+    ...TOOLS.map((t) => ({ id: 'tool:' + t.name, group: 'Tools', label: t.name, art: <SearchArt id={'tool:' + t.name} label={t.name} />, hint: isFrames(t) ? FRAMES_PERK + ' · opens in a new tab' : 'Opens in a new tab', onPick: () => window.open(t.href, '_blank', 'noreferrer') })),
   ], [todos]);
 
   // the pinned files, as their own shelf on the overview (above the shared files)
