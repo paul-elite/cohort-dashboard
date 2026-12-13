@@ -424,48 +424,69 @@ function RecentArt({ art }) {
    LIVE_HOURS, or whenever the admin's live switch is on for today. Only students of the current cohort, and admins,
    see it. `?live=demo` shows it with the next session, for reviewing the design. */
 const LIVE_HOURS = 2.5;
-function watNow() {
-  const d = new Date(Date.now() + 3600e3); // WAT is UTC+1 all year
-  return { key: d.toISOString().slice(0, 10), hours: d.getUTCHours() + d.getUTCMinutes() / 60 };
+const SOON_HOURS = 24; // the card appears this long before a class (the user, 2026-12-12: "tagged from 24 hours before")
+const HOUR = 3600e3;
+// a session's start as a moment: "6 PM WAT" on its date (WAT is UTC+1 all year)
+function startOf(key, label) {
+  const m = /(\d{1,2})(?::(\d{2}))?\s*(AM|PM)/i.exec(label || '6 PM');
+  let h = m ? +m[1] % 12 + (/pm/i.test(m[3]) ? 12 : 0) : 18;
+  return Date.UTC(+key.slice(0, 4), +key.slice(5, 7) - 1, +key.slice(8, 10), h - 1, m ? +(m[2] || 0) : 0);
 }
-const startHour = (label) => { const m = /(\d{1,2})(?::(\d{2}))?\s*(AM|PM)/i.exec(label || '6 PM'); if (!m) return 18; let h = +m[1] % 12; if (/pm/i.test(m[3])) h += 12; return h + (+m[2] || 0) / 60; };
-function liveSession(me) {
-  const demo = new URLSearchParams(location.search).get('live') === 'demo' || !!me?.liveTest; // testers always see it
+// The class the card is about: the next one that hasn't finished, for students of the current cohort and admins.
+// Testers (set in the Worker) and ?live=demo see it whatever the time, so the card can be checked outside class.
+function nextCall(me) {
+  const tester = new URLSearchParams(location.search).get('live') === 'demo' || !!me?.liveTest;
   const mine = me && (me.role === 'admin' || (COHORT.number != null && String(me.cohort) === String(COHORT.number)));
-  if (!mine && !demo) return null;
-  const { key, hours } = watNow();
-  if (demo) {
-    const next = Object.keys(SESSIONS).sort().find((k) => k >= key) || Object.keys(SESSIONS).sort().pop();
-    return next ? { key: next, title: SESSIONS[next].title, time: SESSIONS[next].time || '6 PM WAT', startedAt: startHour(SESSIONS[next].time), href: MEET_LINK || '#', demo: true, canJoin: !!MEET_LINK } : null;
+  if (!mine && !tester) return null;
+  const now = Date.now();
+  const today = new Date(now + HOUR).toISOString().slice(0, 10);
+  // the admin's live switch puts today's class live whatever the clock says
+  if (LIVE_SESSION.live && LIVE_SESSION.date === today) {
+    const s = SESSIONS[today];
+    return { key: today, title: LIVE_SESSION.title || s?.title || 'Class', time: s?.time || '', start: startOf(today, s?.time), forced: true, tester };
   }
-  if (!MEET_LINK) return null;
-  const s = SESSIONS[key];
-  if (LIVE_SESSION.live && LIVE_SESSION.date === key) return { key, title: LIVE_SESSION.title || s?.title || 'Class', time: s?.time || '', startedAt: startHour(s?.time), href: MEET_LINK };
-  if (s && hours >= startHour(s.time) && hours < startHour(s.time) + LIVE_HOURS) return { key, title: s.title, time: s.time, startedAt: startHour(s.time), href: MEET_LINK };
-  return null;
+  const key = Object.keys(SESSIONS).sort().find((k) => startOf(k, SESSIONS[k].time) + LIVE_HOURS * HOUR > now);
+  if (!key) return null;
+  return { key, title: SESSIONS[key].title, time: SESSIONS[key].time || '6 PM WAT', start: startOf(key, SESSIONS[key].time), tester };
 }
-function LiveNow({ live, onDetails }) {
-  const [, tick] = useState(0);
-  useEffect(() => { const t = setInterval(() => tick((n) => n + 1), 30000); return () => clearInterval(t); }, []);
-  const mins = Math.max(0, Math.round((watNow().hours - live.startedAt) * 60));
-  const since = live.demo ? 'Started at ' + (live.time || '6 PM WAT').replace(/\s*WAT$/, '') : mins < 1 ? 'Just started' : mins < 60 ? `Started ${mins} min ago` : `Started ${Math.floor(mins / 60)} h ${mins % 60} min ago`;
-  const art = sessionArt({ date: live.key, title: live.title });
+const span = (ms) => {
+  const m = Math.max(0, Math.round(ms / 60000));
+  if (m < 1) return 'less than a minute';
+  if (m < 60) return `${m} min`;
+  return `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`;
+};
+const shortSpan = (ms) => { const m = Math.max(1, Math.round(ms / 60000)); return m < 60 ? `${m}m` : `${Math.floor(m / 60)}h${m % 60 ? ` ${m % 60}m` : ''}`; };
+// Before the class: a countdown ("Starts in 5 h 12 min") from 24 hours out. During it: LIVE and how long it has run.
+function LiveNow({ call, onDetails }) {
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 30000); return () => clearInterval(t); }, []);
+  const live = call.forced || (now >= call.start && now < call.start + LIVE_HOURS * HOUR);
+  const soon = !live && now < call.start && (call.start - now <= SOON_HOURS * HOUR || call.tester);
+  if (!live && !soon) return null;
+  const at = new Date(call.start + HOUR);
+  const today = new Date(now + HOUR).toISOString().slice(0, 10);
+  const tomorrow = new Date(now + HOUR + 24 * HOUR).toISOString().slice(0, 10);
+  const dayWord = call.key === today ? 'Today' : call.key === tomorrow ? 'Tomorrow' : at.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short', timeZone: 'UTC' });
+  const line = live
+    ? (now - call.start < 60000 ? 'Just started' : `Started ${span(now - call.start)} ago`)
+    : `Starts in ${span(call.start - now)} · ${dayWord}, ${call.time}`;
+  const art = sessionArt({ date: call.key, title: call.title });
   return (
-    // no "Live now" heading above the card (the user, 2026-12-12): the LIVE tag on the picture says it
-    <section className="fm flat live-now" aria-label="Live now">
+    // no "Live now" heading above the card (the user, 2026-12-12): the tag on the picture says it
+    <section className="fm flat live-now" aria-label={live ? 'Live now' : 'Next class'} data-phase={live ? 'live' : 'soon'}>
       <div className="live-call">
         <span className="live-art" aria-hidden="true">
           {art?.type === 'slide' ? <img src={art.src} alt="" /> : <span>{art?.src && <img src={art.src} alt="" />}</span>}
-          <em>Live</em>
+          <em>{live ? 'Live' : `In ${shortSpan(call.start - now)}`}</em>
         </span>
         <span className="live-text">
           <span className="live-kind">Class · Google Meet</span>
-          <b className="live-title">{live.title}</b>
-          <span className="live-since">{since}</span>
+          <b className="live-title">{call.title}</b>
+          <span className="live-since">{line}</span>
         </span>
         <span className="live-actions">
-          <button type="button" className="live-details" onClick={() => onDetails(live.key)}>Details</button>
-          <a className="live-join" href={live.href} target="_blank" rel="noreferrer" onClick={live.demo && !live.canJoin ? (e) => e.preventDefault() : undefined}>Join call</a>
+          <button type="button" className="live-details" onClick={() => onDetails(call.key)}>Details</button>
+          {MEET_LINK && <a className="live-join" href={MEET_LINK} target="_blank" rel="noreferrer">Join call</a>}
         </span>
       </div>
     </section>
@@ -631,7 +652,7 @@ function viewOf(pathname) {
 
 export default function App({ me }) {
   const todayKey = keyOf(new Date());
-  const live = liveSession(me);
+  const call = nextCall(me);
   // The URL is the source of truth. `depth` counts in-app steps, so Back only shows when there is one.
   // Unknown addresses show a 404 page (the user, 2026-12-03) instead of quietly falling back to the overview.
   const [route, setRoute] = useState(() => ({ view: viewOf(location.pathname) || 'notfound', depth: history.state?.depth || 0 }));
@@ -816,7 +837,7 @@ export default function App({ me }) {
   // the pinned files, as their own shelf on the overview (above the shared files)
   const pinnedFiles = RESOURCES.filter((r) => pinned.includes('res:' + r.name));
   const blocks = [
-    ['live', live && <LiveNow live={live} onDetails={showDay} />],
+    ['live', call && <LiveNow call={call} onDetails={showDay} />],
     ['recent', recent.length > 0 && <Recent items={recent} onOpen={reopen} onClear={() => setRecent([])} />],
     ['pinned', pinnedFiles.length > 0 && <FileManager files={pinnedFiles} title="Pinned" label="Pinned" selected={panel?.type === 'resource' ? panel.item.name : null} onSelect={showResource} compact />],
     ['calendar', <Calendar big={view === 'calendar'} todayKey={todayKey} onOpenDay={openDay} selectedKey={panel?.type === 'day' ? panel.key : null} />],
