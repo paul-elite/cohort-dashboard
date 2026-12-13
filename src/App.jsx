@@ -451,10 +451,8 @@ function LiveNow({ live, onDetails }) {
   const since = live.demo ? 'Started at ' + (live.time || '6 PM WAT').replace(/\s*WAT$/, '') : mins < 1 ? 'Just started' : mins < 60 ? `Started ${mins} min ago` : `Started ${Math.floor(mins / 60)} h ${mins % 60} min ago`;
   const art = sessionArt({ date: live.key, title: live.title });
   return (
-    <section className="fm flat live-now" aria-labelledby="live-h">
-      <div className="fm-bar">
-        <div className="fm-loc"><h2 id="live-h" className="fm-title"><i className="live-dot" aria-hidden="true" />Live now</h2></div>
-      </div>
+    // no "Live now" heading above the card (the user, 2026-12-12): the LIVE tag on the picture says it
+    <section className="fm flat live-now" aria-label="Live now">
       <div className="live-call">
         <span className="live-art" aria-hidden="true">
           {art?.type === 'slide' ? <img src={art.src} alt="" /> : <span>{art?.src && <img src={art.src} alt="" />}</span>}
