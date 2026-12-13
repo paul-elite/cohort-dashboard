@@ -1171,26 +1171,28 @@ li[data-open] .rec-icon { background: var(--ws-accent); color: #fff; }
    the artwork, then the name and "Kind · when" centred under it. */
 .recent .recent-clear { height: 28px; padding: 0 8px; border: 0; border-radius: 8px; background: none; font-size: 12px; color: var(--ws-muted); cursor: pointer; }
 .recent .recent-clear:hover { color: var(--ws-value); background: var(--ws-btn); }
-.recent-grid { list-style: none; margin: 16px 0 0; padding: 0 4px; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; }
+.recent-grid { list-style: none; margin: 0; padding: 10px 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 4px; }
 .recent-grid li { min-width: 0; }
 .recent-tile {
-  display: flex; flex-direction: column; align-items: center; width: 100%; padding: 8px 8px 10px; border: 0; border-radius: 12px;
+  display: flex; flex-direction: column; align-items: center; width: 100%; padding: 12px 6px; border: 0; border-radius: 10px;
   background: none; cursor: pointer; text-align: center; font: inherit; transition: background-color 0.15s ease, transform 0.15s ease-out;
 }
 @media (hover: hover) { .recent-tile:hover { background: #f6f7f8; } }
 .recent-tile:active { transform: scale(0.98); }
 .recent-tile:focus-visible { outline: 2px solid rgba(0, 143, 255, 0.45); outline-offset: -2px; }
-.recent-art {
-  position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 16 / 10;
-  border-radius: 8px; overflow: hidden; background: #fff; box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.1);
-}
+/* the same 140px shelf as the file tiles (covers 100 x 139), artwork standing on its bottom edge */
+.recent-art { height: 140px; display: flex; align-items: flex-end; justify-content: center; filter: drop-shadow(0 0.2px 0.3px rgba(0, 0, 0, 0.66)); }
 .recent-art img { display: block; }
-.recent-art[data-type='slide'] img { width: 100%; height: 100%; object-fit: cover; object-position: left center; }
-.recent-art[data-type='cover'] { background: none; box-shadow: none; }
-.recent-art[data-type='cover'] img { height: 100%; width: auto; filter: drop-shadow(0 0.2px 0.3px rgba(0, 0, 0, 0.66)); }
-.recent-art[data-type='logo'] img { width: 38%; height: 38%; object-fit: contain; }
-.recent-art[data-type='icon'] img { width: 34%; height: auto; }
-.recent-art[data-type='mark'] b { display: grid; place-items: center; width: 34%; aspect-ratio: 1; border-radius: 22%; color: #fff; font-size: 22px; font-weight: 600; }
+.recent-art[data-type='cover'] img { width: 100px; height: 139px; }
+/* a slide: landscape, as wide as a cover is tall would be too big, so 140 wide */
+.recent-art[data-type='slide'] img { width: 140px; height: 79px; object-fit: cover; object-position: left center; border-radius: 3px; background: #fff; }
+/* tools and topic icons: a white card the size of a cover, the mark in its middle */
+.recent-art[data-type='logo'] > span, .recent-art[data-type='icon'] > span, .recent-art[data-type='mark'] > span, .recent-art[data-type='none'] > span {
+  display: grid; place-items: center; width: 100px; height: 139px; border-radius: 3px; background: #fff;
+}
+.recent-art[data-type='logo'] img { width: 44px; height: 44px; object-fit: contain; }
+.recent-art[data-type='icon'] img { width: 40px; height: 40px; }
+.recent-art[data-type='mark'] b { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; color: #fff; font-size: 20px; font-weight: 600; }
 .recent-name { max-width: 100%; margin-top: 10px; font-size: 14px; line-height: 18px; color: var(--ws-value); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .recent-meta { margin-top: 3px; font-size: 12px; line-height: 16px; color: var(--ws-label); white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .recent-tile { transition: none; } .recent-tile:active { transform: none; } }

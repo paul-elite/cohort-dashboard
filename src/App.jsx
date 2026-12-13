@@ -22,7 +22,7 @@ import Notes, { NOTES } from './Notes.jsx';
 
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const DOW = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
-const VIEWS = { overview: 'Overview', calendar: 'Calendar', timeline: 'Timeline', recordings: 'Recordings', resources: 'Resources', todos: 'To-dos', tools: 'Tools', elements: 'UI elements', anatomy: 'Type anatomy', inputs: 'Input playground' };
+const VIEWS = { overview: 'Live activities', calendar: 'Calendar', timeline: 'Timeline', recordings: 'Recordings', resources: 'Resources', todos: 'To-dos', tools: 'Tools', elements: 'UI elements', anatomy: 'Type anatomy', inputs: 'Input playground' };
 const pad = (n) => String(n).padStart(2, '0');
 const keyOf = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const fromKey = (k) => new Date(k + 'T12:00:00');
@@ -412,9 +412,12 @@ function recentArt(e) {
   return null;
 }
 function RecentArt({ art }) {
-  if (!art) return <span className="recent-art" data-type="none" aria-hidden="true" />;
-  if (art.type === 'mark') return <span className="recent-art" data-type="mark" aria-hidden="true"><b style={{ background: art.color }}>{art.text}</b></span>;
-  return <span className="recent-art" data-type={art.type} aria-hidden="true"><img src={art.src} alt="" loading="lazy" decoding="async" draggable={false} /></span>;
+  const type = art?.type || 'none';
+  const img = art?.src && <img src={art.src} alt="" loading="lazy" decoding="async" draggable={false} />;
+  // covers and slides stand on the shelf as they are; logos, icons and marks sit on a cover-sized card
+  const inner = type === 'cover' || type === 'slide' ? img
+    : <span>{type === 'mark' ? <b style={{ background: art.color }}>{art.text}</b> : img}</span>;
+  return <span className="recent-art" data-type={type} aria-hidden="true">{inner}</span>;
 }
 // Recent looks like the other file views (the user, 2026-12-12: "i dont want the recent in a div, i want it just like
 // the other instances"): a title bar, then tiles with no card around them or around each item.
@@ -622,7 +625,7 @@ export default function App({ me }) {
   }, [view]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const name = isSession ? SESSIONS[sessionKey]?.title : view === 'notfound' ? 'Page not found' : VIEWS[view];
-    document.title = `${name || 'Overview'} · Cohort | ${BRAND}`;
+    document.title = `${name || 'Live activities'} · Cohort | ${BRAND}`;
   }, [view, isSession, sessionKey]);
 
   const toTop = () => requestAnimationFrame(() => {
@@ -698,7 +701,7 @@ export default function App({ me }) {
 
   /* Left rail: a basic menu, then pinned items. */
   // UI elements, Type anatomy and Input playground left out of the menu (the user, 2026-12-03); their pages still exist
-  const MENU = [['overview', 'Overview'], ['calendar', 'Calendar'], ['timeline', 'Timeline'], ['recordings', 'Recordings'], ['resources', 'Resources']];   // Timeline added 2026-12-03
+  const MENU = [['overview', 'Live activities'], ['calendar', 'Calendar'], ['timeline', 'Timeline'], ['recordings', 'Recordings'], ['resources', 'Resources']];   // Timeline added 2026-12-03
   // To-dos and Tools sit in their own group above Pinned (the user, 2026-12-03)
   const MORE = [['todos', 'To-dos'], ['tools', 'Tools']];
   const menuItem = ([k, label]) => ({ key: k, label, current: view === k, onClick: () => { setPanel(null); go(k); } });
