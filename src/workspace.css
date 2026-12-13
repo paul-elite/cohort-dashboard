@@ -1196,3 +1196,27 @@ li[data-open] .rec-icon { background: var(--ws-accent); color: #fff; }
 .recent-kind { display: block !important; font-size: 11px; letter-spacing: 0.02em; }
 .recent-at { margin-top: auto; }
 @media (prefers-reduced-motion: reduce) { .recent-row:active { transform: none; } }
+
+/* Recent cards carry their artwork (2026-12-12): a picture on top, then kind, name and when */
+.recent-list { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+.recent-row { padding: 6px 6px 12px; gap: 0; text-align: left; }
+.recent-art {
+  position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 16 / 10;
+  border-radius: 8px; overflow: hidden; background: #fff; box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.06);
+}
+.recent-art img { display: block; }
+/* a slide fills the frame */
+.recent-art[data-type='slide'] img { width: 100%; height: 100%; object-fit: cover; object-position: left center; }
+/* a file's book cover stands in the middle, like on a shelf */
+.recent-art[data-type='cover'] img { height: 78%; width: auto; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.12)); }
+/* tool logos and topic icons, large and centred */
+.recent-art[data-type='logo'] img { width: 38%; height: 38%; object-fit: contain; }
+.recent-art[data-type='icon'] img { width: 34%; height: auto; }
+.recent-art[data-type='mark'] b {
+  display: grid; place-items: center; width: 34%; aspect-ratio: 1; border-radius: 22%;
+  color: #fff; font-size: 22px; font-weight: 600;
+}
+.recent-text { display: flex; flex-direction: column; gap: 4px; width: 100%; min-width: 0; padding: 10px 6px 0; }
+.recent-row:hover .recent-art img { transform: scale(1.03); }
+.recent-art img { transition: transform 0.3s ease-out; }
+@media (prefers-reduced-motion: reduce) { .recent-art img { transition: none; } .recent-row:hover .recent-art img { transform: none; } }

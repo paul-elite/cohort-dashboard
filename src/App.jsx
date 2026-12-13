@@ -16,7 +16,8 @@ import TypeAnatomy, { ANATOMY } from './TypeAnatomy.jsx';
 import InputPlayground from './InputPlayground.jsx';
 import { LeftRail, TopBar, SearchOverlay, Inspector, Facts, CardMenu, Block } from './Workspace.jsx';
 import DashTimeline from './timeline/DashTimeline.jsx';
-import FileManager from './FileManager.jsx';
+import FileManager, { artOf } from './FileManager.jsx';
+import { TIMELINE } from './timeline/timeline.js';
 import Notes, { NOTES } from './Notes.jsx';
 
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -384,6 +385,37 @@ const ago = (t) => {
   const d = Math.round(h / 24);
   return d === 1 ? 'Yesterday' : `${d} days ago`;
 };
+/* Recent shows each thing's own artwork, not a grey card (the user, 2026-12-12: "recents should show me the actual
+   artwork and not some grey"): class notes and sessions with notes show the first slide, files their cover, tools their
+   logo, and sessions or recordings without notes the topic's icon from the timeline. */
+const norm = (t) => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const slideOf = (slug) => (NOTES[slug]?.dir ? NOTES[slug].dir + '00.jpg' : null);
+// the session a title or date belongs to, and its class notes if there are any
+function sessionArt({ date, title }) {
+  const t = norm(title);
+  const s = TIMELINE.sessions.find((x) => (date && x.date === date) || (t && (t === norm(x.title) || t.includes(norm(x.title)) || norm(x.title).includes(t))));
+  const notes = s && Object.keys(NOTES).find((k) => norm(NOTES[k].title).includes(norm(s.title)));
+  if (notes) return { type: 'slide', src: slideOf(notes) };
+  return s?.icon ? { type: 'icon', src: s.icon } : null;
+}
+function recentArt(e) {
+  const [kind, ...rest] = String(e.id).split(':'); const key = rest.join(':');
+  if (kind === 'notes') return slideOf(key) ? { type: 'slide', src: slideOf(key) } : null;
+  if (kind === 'session') return sessionArt({ date: key, title: e.label });
+  if (kind === 'rec') return sessionArt({ date: e.date, title: e.label });
+  if (kind === 'res') { const r = RESOURCES.find((x) => x.name === key); return r ? { type: 'cover', src: artOf(r) } : null; }
+  if (kind === 'tool') {
+    const t = TOOLS.find((x) => x.name === key);
+    if (!t) return null;
+    return /^(\/|https?:)/.test(t.mark || '') ? { type: 'logo', src: t.mark } : { type: 'mark', text: t.mark || t.name[0], color: t.color };
+  }
+  return null;
+}
+function RecentArt({ art }) {
+  if (!art) return <span className="recent-art" data-type="none" aria-hidden="true" />;
+  if (art.type === 'mark') return <span className="recent-art" data-type="mark" aria-hidden="true"><b style={{ background: art.color }}>{art.text}</b></span>;
+  return <span className="recent-art" data-type={art.type} aria-hidden="true"><img src={art.src} alt="" loading="lazy" decoding="async" draggable={false} /></span>;
+}
 function Recent({ items, onOpen, onClear }) {
   return (
     <section className="card recent" aria-labelledby="recent-h">
@@ -392,9 +424,12 @@ function Recent({ items, onOpen, onClear }) {
         {items.map((e) => (
           <li key={e.id}>
             <button type="button" className="recent-row" onClick={() => onOpen(e)}>
-              <span className="recent-kind">{e.kind}</span>
-              <span className="recent-label">{e.label}</span>
-              <span className="recent-at">{ago(e.at)}</span>
+              <RecentArt art={recentArt(e)} />
+              <span className="recent-text">
+                <span className="recent-kind">{e.kind}</span>
+                <span className="recent-label">{e.label}</span>
+                <span className="recent-at">{ago(e.at)}</span>
+              </span>
             </button>
           </li>
         ))}
@@ -739,7 +774,7 @@ export default function App({ me }) {
             <SessionPage dayKey={sessionKey} onOpenDay={showDay} onOpenSession={openSession} onBack={() => go('overview')} />
           )}
           {notesSlug && <Notes slug={notesSlug} />}
-          {view === 'recordings' && <Recordings me={me} autoplay={autoplay} onPlay={(r) => track({ id: 'rec:' + r.id, kind: 'Recording', label: r.title })} />}
+          {view === 'recordings' && <Recordings me={me} autoplay={autoplay} onPlay={(r) => track({ id: 'rec:' + r.id, kind: 'Recording', label: r.title, date: r.date })} />}
           {view === 'timeline' && <DashTimeline />}
           {view === 'notfound' && <NotFound path={location.pathname} go={go} />}
           {view === 'elements' && <ElementsPage />}
