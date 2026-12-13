@@ -1266,3 +1266,4 @@ li[data-open] .rec-icon { background: var(--ws-accent); color: #fff; }
 }
 .cal .mode-pill[data-ready] { transition: left 0.45s cubic-bezier(0.34, 1.32, 0.5, 1), width 0.45s cubic-bezier(0.34, 1.32, 0.5, 1); }
 @media (prefers-reduced-motion: reduce) { .cal .mode-pill[data-ready] { transition: none; } }
+.live-now .fm-bar + .live-call { margin-top: 10px; }

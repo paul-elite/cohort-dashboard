@@ -528,15 +528,16 @@ function LiveNow({ call, onDetails }) {
   const art = sessionArt({ date: call.key, title: call.title });
   return (
     // no "Live now" heading above the card (the user, 2026-12-12): the tag on the picture says it
-    <section className="fm flat live-now" aria-label={live ? 'Live now' : 'Next class'} data-phase={live ? 'live' : 'soon'}>
+    <section className="fm flat live-now" aria-label={live ? 'Live now' : undefined} aria-labelledby={live ? undefined : 'soon-h'} data-phase={live ? 'live' : 'soon'}>
+      {/* before the class, a "Coming up" heading outside the card, like Recent's (the user, 2026-12-12); none while live */}
+      {!live && <div className="fm-bar"><div className="fm-loc"><h2 id="soon-h" className="fm-title">Coming up</h2></div></div>}
       <div className="live-call">
         <span className="live-art" aria-hidden="true">
           {art?.type === 'slide' ? <img src={art.src} alt="" /> : <span>{art?.src && <img src={art.src} alt="" />}</span>}
           <em>{live ? 'Live' : `In ${shortSpan(call.start - now)}`}</em>
         </span>
         <span className="live-text">
-          {/* before the class it says what it is: coming up (the user, 2026-12-12) */}
-          <span className="live-kind">{live ? 'Class · Google Meet' : 'Coming up · Google Meet'}</span>
+          <span className="live-kind">Class · Google Meet</span>
           <b className="live-title">{call.title}</b>
           <span className="live-since">{line}</span>
         </span>
