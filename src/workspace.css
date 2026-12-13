@@ -1252,6 +1252,6 @@ li[data-open] .rec-icon { background: var(--ws-accent); color: #fff; }
 }
 /* before the class (from 24 hours out): a calm card with a dark countdown tag; it turns red when the class starts */
 .live-now[data-phase='soon'] .live-call { background: #fff; box-shadow: 0 0 0 0.5px #e6e6e6, 0 1px 3px rgba(0, 0, 0, 0.04); }
-.live-now[data-phase='soon'] .live-art em { background: #e6e6e6; color: #3a3a3a; text-transform: none; letter-spacing: 0; } /* grey tag, dark grey text (the user, 2026-12-12) */
+.live-now[data-phase='soon'] .live-art em { background: #f2f2f2; color: #3a3a3a; text-transform: none; letter-spacing: 0; } /* grey tag, dark grey text (the user, 2026-12-12) */
 .live-now[data-phase='soon'] .live-join { background: #111; }
 @media (hover: hover) { .live-now[data-phase='soon'] .live-join:hover { background: #333; } .live-now[data-phase='soon'] .live-details:hover { background: var(--ws-btn); } }
