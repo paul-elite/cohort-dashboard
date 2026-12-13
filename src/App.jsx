@@ -15,7 +15,6 @@ import ElementsPage from './ElementsPage.jsx';
 import TypeAnatomy, { ANATOMY } from './TypeAnatomy.jsx';
 import InputPlayground from './InputPlayground.jsx';
 import { LeftRail, TopBar, SearchOverlay, Inspector, Facts, CardMenu, Block } from './Workspace.jsx';
-import DashTimeline from './timeline/DashTimeline.jsx';
 import FileManager, { artOf, fileKey, NotesCover } from './FileManager.jsx';
 import { ContextMenuHost, openMenu, copyText } from './ContextMenu.jsx';
 import { TIMELINE } from './timeline/timeline.js';
@@ -23,7 +22,7 @@ import Notes, { NOTES } from './Notes.jsx';
 
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const DOW = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
-const VIEWS = { overview: 'Live activities', calendar: 'Calendar', timeline: 'Timeline', recordings: 'Recordings', resources: 'Resources', todos: 'To-dos', tools: 'Tools', elements: 'UI elements', anatomy: 'Type anatomy', inputs: 'Input playground' };
+const VIEWS = { overview: 'Live activities', calendar: 'Calendar', recordings: 'Recordings', resources: 'Resources', todos: 'To-dos', tools: 'Tools', elements: 'UI elements', anatomy: 'Type anatomy', inputs: 'Input playground' };
 const pad = (n) => String(n).padStart(2, '0');
 const keyOf = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const fromKey = (k) => new Date(k + 'T12:00:00');
@@ -761,7 +760,6 @@ function NotFound({ path, go }) {
         <code className="nf-path">{path}</code>
         <div className="nf-links">
           <button type="button" className="ws-btn primary" onClick={() => go('overview')}>Go to the overview</button>
-          <button type="button" className="ws-btn" onClick={() => go('timeline')}>See the timeline</button>
         </div>
       </div>
     </Block>
@@ -936,7 +934,7 @@ export default function App({ me }) {
 
   /* Left rail: a basic menu, then pinned items. */
   // UI elements, Type anatomy and Input playground left out of the menu (the user, 2026-12-03); their pages still exist
-  const MENU = [['overview', 'Live activities'], ['calendar', 'Calendar'], ['timeline', 'Timeline'], ['recordings', 'Recordings'], ['resources', 'Resources']];   // Timeline added 2026-12-03
+  const MENU = [['overview', 'Live activities'], ['calendar', 'Calendar'], ['recordings', 'Recordings'], ['resources', 'Resources']];   // Timeline removed 2026-12-13
   // To-dos and Tools sit in their own group above Pinned (the user, 2026-12-03)
   const MORE = [['todos', 'To-dos'], ['tools', 'Tools']];
   const menuItem = ([k, label]) => ({ key: k, label, current: view === k, onClick: () => { setPanel(null); go(k); },
@@ -1019,13 +1017,12 @@ export default function App({ me }) {
           )}
           {notesSlug && <Notes slug={notesSlug} />}
           {view === 'recordings' && <Recordings me={me} autoplay={autoplay} onPlay={(r) => track({ id: 'rec:' + r.id, kind: 'Recording', label: r.title, date: r.date })} />}
-          {view === 'timeline' && <DashTimeline />}
           {view === 'notfound' && <NotFound path={location.pathname} go={go} />}
           {view === 'elements' && <ElementsPage />}
           {view === 'anatomy' && <Block id="blk-anatomy" title="Type anatomy" desc="The named parts of a letter, measured from the live font. Pick a term to see it drawn." wide><TypeAnatomy query="" selected={anatomyTerm} onSelect={setAnatomyTerm} /></Block>}
           {view === 'inputs' && <Block id="blk-inputs" title="Input playground" desc="Every input in one place. Change the settings and the preview updates." wide><InputPlayground query="" /></Block>}
           {/* Tools and the lobby are apps, not articles: their panels sit straight in the column. */}
-          {!isSession && !notesSlug && !['elements', 'anatomy', 'inputs', 'recordings', 'timeline', 'notfound'].includes(view) && blocks.filter(([k, node]) => node && visible(k)).map(([k, node]) => (
+          {!isSession && !notesSlug && !['elements', 'anatomy', 'inputs', 'recordings', 'notfound'].includes(view) && blocks.filter(([k, node]) => node && visible(k)).map(([k, node]) => (
             <div key={k} className="ws-app-panel" id={'blk-' + k}>{node}</div>
           ))}
         </div>
