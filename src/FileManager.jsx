@@ -11,12 +11,19 @@ import { COHORT } from './data.js';
 
 // a file can have its own cover, named after its id (public/icons/cover-<id>.svg); the rest use their kind's art
 const COVERS = new Set(['directing-type', 'ai-literacy', 'color', 'motion', 'prompt-engineering', 'design-systems', 'cursors']);
-export const artOf = (f) => (COVERS.has(f.id) ? `/icons/cover-${f.id}.svg?v=13` : ART[f.icon] || ART.zip);
+// class notes show the first slide of their deck (public/guides/<day>/00.jpg), not a book cover
+const slideOf = (f) => { const m = /\/notes\/([a-z0-9-]+)/.exec(f.href || ''); return m ? `/guides/${m[1]}/00.jpg` : null; };
+export const artOf = (f) => (/class notes/i.test(f.kind || '') && slideOf(f)) || artBook(f);
+const artBook = (f) => (COVERS.has(f.id) ? `/icons/cover-${f.id}.svg?v=13` : ART[f.icon] || ART.zip);
 const ART = { recording: '/icons/recording.svg', font: '/icons/font.svg', audio: '/icons/audio.svg', zip: '/icons/zip.svg', book: '/icons/book.svg' };
 const KINDS = [['all', 'All kinds'], ['recording', 'Videos'], ['font', 'Fonts'], ['audio', 'Audio'], ['zip', 'Archives'], ['book', 'Books']];
 const SORTS = { name: 'Name', kind: 'Kind', added: 'Date added' };
 const KIND_LABEL = Object.fromEntries(KINDS);
 const kindOf = (f) => KIND_LABEL[f.icon] || f.kind || 'Other';
+// files are told apart by id, not name: class notes share their topic's name ("AI Literacy") with its handbook
+export const fileKey = (f) => f.id || f.name;
+// class notes are a tag, not part of the name, and a group of their own on Resources (the user, 2026-12-12)
+export const isNotes = (f) => /class notes/i.test(f.kind || '');
 
 /* Date sections, newest first: Today · Yesterday · Earlier this week · Earlier this month · Older. */
 const DAY = 86400000;
@@ -65,8 +72,9 @@ export default function FileManager({ files, selected, onSelect, compact = false
       const c = x < y ? -1 : x > y ? 1 : 0;
       return sort.dir === 'asc' ? c : -c;
     });
-    return list;
-  }, [files, kind, sort, compact]);
+    // on the Resources page the class notes come first, as their own group
+    return flat ? [...list.filter(isNotes), ...list.filter((f) => !isNotes(f))] : list;
+  }, [files, kind, sort, compact, flat]);
 
   // On the Resources page the files are split into sections by the sort: date buckets, kinds,
   // or one "All files" section for A–Z. Sections hold consecutive runs of `shown`, so the DOM
@@ -76,7 +84,7 @@ export default function FileManager({ files, selected, onSelect, compact = false
     const by = sort.key === 'added' ? (f) => dateBucket(f.added) : sort.key === 'kind' ? kindOf : () => 'All files';
     const out = [];
     shown.forEach((f, i) => {
-      const label = by(f);
+      const label = isNotes(f) ? 'Class notes' : by(f);
       const last = out[out.length - 1];
       if (last && last.label === label) last.items.push({ f, i }); else out.push({ label, items: [{ f, i }] });
     });
@@ -87,7 +95,7 @@ export default function FileManager({ files, selected, onSelect, compact = false
 
   // Keyboard: arrows move the selection, Enter opens, Home/End jump.
   const listRef = useRef(null);
-  const selIndex = shown.findIndex((f) => f.name === selected);
+  const selIndex = shown.findIndex((f) => fileKey(f) === selected);
   const focusRow = (i) => { const el = listRef.current?.querySelectorAll('[data-file]')[i]; el?.focus(); };
   const onKey = (e) => {
     const cols = view === 'grid' ? Math.max(1, Math.round((listRef.current?.clientWidth || 600) / 140)) : 1;
@@ -103,8 +111,8 @@ export default function FileManager({ files, selected, onSelect, compact = false
   };
 
   const row = (f, i) => {
-    const on = f.name === selected;
-    const k = f.id || f.name;
+    const on = fileKey(f) === selected;
+    const k = fileKey(f);
     const props = {
       'data-file': true,
       role: 'option',
@@ -118,8 +126,9 @@ export default function FileManager({ files, selected, onSelect, compact = false
     if (view === 'grid') {
       return (
         <li key={k} {...props}>
-          <span className="fm-tile-art"><img src={artOf(f)} width="59" height="82" alt="" /></span>
+          <span className="fm-tile-art" data-notes={isNotes(f) || undefined}><img src={artOf(f)} width="59" height="82" alt="" /></span>
           <span className="fm-tile-name">{f.name}</span>
+          {isNotes(f) && <span className="fm-tag">Class notes</span>}
           <span className="fm-tile-meta">{f.when}</span>
         </li>
       );
@@ -133,7 +142,7 @@ export default function FileManager({ files, selected, onSelect, compact = false
     );
   };
 
-  const sel = shown.find((f) => f.name === selected);
+  const sel = shown.find((f) => fileKey(f) === selected);
   const head = (key, label) => (
     <button type="button" className={'fm-th' + (sort.key === key ? ' on' : '')} onClick={() => setSortKey(key)}
       aria-label={`Sort by ${label}${sort.key === key ? (sort.dir === 'asc' ? ', ascending' : ', descending') : ''}`}>

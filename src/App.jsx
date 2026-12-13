@@ -16,7 +16,7 @@ import TypeAnatomy, { ANATOMY } from './TypeAnatomy.jsx';
 import InputPlayground from './InputPlayground.jsx';
 import { LeftRail, TopBar, SearchOverlay, Inspector, Facts, CardMenu, Block } from './Workspace.jsx';
 import DashTimeline from './timeline/DashTimeline.jsx';
-import FileManager, { artOf } from './FileManager.jsx';
+import FileManager, { artOf, fileKey } from './FileManager.jsx';
 import { TIMELINE } from './timeline/timeline.js';
 import Notes, { NOTES } from './Notes.jsx';
 
@@ -103,6 +103,11 @@ function MeFace({ me }) {
     </span>
   );
 }
+
+// a resource by its id, or by the name older saved entries (Recent, Pinned) used
+// (an old entry's plain name means the handbook: the class notes were named "Day 1 · … · class notes" back then)
+const findRes = (key) => RESOURCES.find((x) => x.id === key)
+  || RESOURCES.find((x) => x.name === key && !/class notes/i.test(x.kind || '')) || RESOURCES.find((x) => x.name === key);
 
 /* ---------- Toasts ----------
    toast({ tone, icon, title, desc, action: { label, onClick | href }, duration }) */
@@ -482,7 +487,7 @@ function recentArt(e) {
   if (kind === 'notes') return slideOf(key) ? { type: 'slide', src: slideOf(key) } : null;
   if (kind === 'session') return sessionArt({ date: key, title: e.label });
   if (kind === 'rec') return sessionArt({ date: e.date, title: e.label });
-  if (kind === 'res') { const r = RESOURCES.find((x) => x.name === key); return r ? { type: 'cover', src: artOf(r) } : null; }
+  if (kind === 'res') { const r = findRes(key); return r ? { type: /class notes/i.test(r.kind || '') ? 'slide' : 'cover', src: artOf(r) } : null; }
   if (kind === 'tool') {
     const t = TOOLS.find((x) => x.name === key);
     if (!t) return null;
@@ -693,7 +698,7 @@ function ResourceDetails({ item, pinned, onTogglePin }) {
   const link = item.href && item.href !== '#' ? item.href : location.origin + '/#' + encodeURIComponent(item.name);
   const ext = { recording: 'mp4', font: 'zip', audio: 'wav', zip: 'zip', book: 'pdf' }[item.icon] || 'zip';
   return (
-    <div className="ws-detail" key={item.name}>
+    <div className="ws-detail" key={fileKey(item)}>
       <Facts rows={[
         ['File', item.name.replace(/\s+/g, '') + '.' + ext],
         ['Type', item.kind],
@@ -767,7 +772,7 @@ export default function App({ me }) {
   const dismiss = useCallback((id) => setToasts((cur) => cur.filter((t) => t.id !== id)), []);
   const toast = useCallback((t) => setToasts((cur) => [...cur.slice(-2), { id: Date.now() + Math.random(), ...t }]), []);
 
-  const [opened, setOpened] = useState(() => load('cohort-opened', []));
+  const [opened, setOpened] = useState(() => load('cohort-opened', []).map((k) => { const r = findRes(k); return r ? fileKey(r) : k; }));
   useEffect(() => save('cohort-opened', opened), [opened]);
   useEffect(() => save('cohort-todos', todos), [todos]);
   useEffect(() => {
@@ -830,8 +835,8 @@ export default function App({ me }) {
     setPanel(null);
     go('session:' + key);
   };
-  const markOpened = (item) => setOpened((cur) => (cur.includes(item.name) ? cur : [...cur, item.name]));
-  const showResource = (item) => { markOpened(item); track({ id: 'res:' + item.name, kind: item.kind || 'File', label: item.name }); setPanel({ type: 'resource', item }); };
+  const markOpened = (item) => setOpened((cur) => (cur.includes(fileKey(item)) ? cur : [...cur, fileKey(item)]));
+  const showResource = (item) => { markOpened(item); track({ id: 'res:' + fileKey(item), kind: item.kind || 'File', label: item.name }); setPanel({ type: 'resource', item }); };
   // reopen something from Recent
   const reopen = (e) => {
     const [kind, ...rest] = e.id.split(':'); const key = rest.join(':');
@@ -839,13 +844,15 @@ export default function App({ me }) {
     else if (kind === 'session') openSession(key);
     else if (kind === 'notes') go('notes:' + key);
     else if (kind === 'rec') { setAutoplay(key); go('recordings'); }
-    else if (kind === 'res') { const r = RESOURCES.find((x) => x.name === key); if (r) showResource(r); }
+    else if (kind === 'res') { const r = findRes(key); if (r) showResource(r); }
     else if (kind === 'tool') { const t = TOOLS.find((x) => x.name === key); if (t) { track(e); window.open(t.href, '_blank', 'noreferrer'); } }
   };
 
   // Pinned replaces Recents (the user, 2026-12-03): the two handbooks start pinned; files are pinned or unpinned
   // from their details panel.
-  const [pinned, setPinned] = useState(() => load('cohort-pinned', ['res:Directing Type', 'res:AI Literacy']));
+  // pins saved by name before files were keyed by id (2026-12-12) are moved over to ids
+  const [pinned, setPinned] = useState(() => load('cohort-pinned', ['res:directing-type', 'res:ai-literacy'])
+    .map((id) => { if (!id.startsWith('res:')) return id; const r = findRes(id.slice(4)); return r ? 'res:' + fileKey(r) : id; }));
   useEffect(() => save('cohort-pinned', pinned), [pinned]);
   const togglePin = useCallback((id) => setPinned((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id])), []);
 
@@ -890,8 +897,8 @@ export default function App({ me }) {
     if (kind === 'session' && SESSIONS[key] && SESSION_PAGES[key]) return { key: id, label: SESSIONS[key].title, count: 'Session', current: view === id, onClick: () => openSession(key) };
     if (kind === 'day' && SESSIONS[key]) return { key: id, label: SESSIONS[key].title, count: shortD(key), current: panel?.type === 'day' && panel.key === key, onClick: () => showDay(key) };
     if (kind === 'res') {
-      const r = RESOURCES.find((x) => x.name === key);
-      if (r) return { key: id, label: r.name, count: 'File', current: panel?.type === 'resource' && panel.item.name === key, onClick: () => showResource(r) };
+      const r = findRes(key);
+      if (r) return { key: id, label: r.name, count: 'File', current: panel?.type === 'resource' && fileKey(panel.item) === fileKey(r), onClick: () => showResource(r) };
     }
     return null;
   }).filter(Boolean);
@@ -920,20 +927,20 @@ export default function App({ me }) {
     ...Object.entries(VIEWS).map(([k, label]) => ({ id: 'view:' + k, group: 'Pages', label, onPick: () => go(k) })),
     ...sessionKeys().map((k) => ({ id: 'session:' + k, group: 'Sessions', label: SESSIONS[k].title, hint: shortD(k),
       keywords: SESSIONS[k].tags.map((t) => t.label).join(' '), onPick: () => openSession(k) })),
-    ...RESOURCES.map((r) => ({ id: 'res:' + r.name, group: 'Resources', label: r.name, hint: r.kind,
+    ...RESOURCES.map((r) => ({ id: 'res:' + fileKey(r), group: 'Resources', label: r.name, hint: r.kind,
       onPick: () => { go('resources'); showResource(r); } })),
     ...todos.map((t) => ({ id: 'todo:' + t.id, group: 'To-dos', label: t.text, hint: t.done ? 'Done' : 'Open', onPick: () => go('todos') })),
     ...TOOLS.map((t) => ({ id: 'tool:' + t.name, group: 'Tools', label: t.name, hint: isFrames(t) ? FRAMES_PERK + ' · opens in a new tab' : 'Opens in a new tab', onPick: () => window.open(t.href, '_blank', 'noreferrer') })),
   ], [todos]);
 
   // the pinned files, as their own shelf on the overview (above the shared files)
-  const pinnedFiles = RESOURCES.filter((r) => pinned.includes('res:' + r.name));
+  const pinnedFiles = RESOURCES.filter((r) => pinned.includes('res:' + fileKey(r)));
   const blocks = [
     ['live', call && <LiveNow call={call} onDetails={showDay} />],
     ['recent', recent.length > 0 && <Recent items={recent} onOpen={reopen} onClear={() => setRecent([])} />],
-    ['pinned', pinnedFiles.length > 0 && <FileManager files={pinnedFiles} title="Pinned" label="Pinned" selected={panel?.type === 'resource' ? panel.item.name : null} onSelect={showResource} compact />],
+    ['pinned', pinnedFiles.length > 0 && <FileManager files={pinnedFiles} title="Pinned" label="Pinned" selected={panel?.type === 'resource' ? fileKey(panel.item) : null} onSelect={showResource} compact />],
     ['calendar', <Calendar big={view === 'calendar'} todayKey={todayKey} onOpenDay={openDay} selectedKey={panel?.type === 'day' ? panel.key : null} />],
-    ['resources', <FileManager files={RESOURCES} selected={panel?.type === 'resource' ? panel.item.name : null} onSelect={showResource} compact={view === 'overview'} flat={view === 'resources'} />],
+    ['resources', <FileManager files={RESOURCES} selected={panel?.type === 'resource' ? fileKey(panel.item) : null} onSelect={showResource} compact={view === 'overview'} flat={view === 'resources'} />],
     ['todos', <Todos todos={todos} setTodos={setTodos} query="" />],
     ['tools', <Tools menu={menuFor('tools')} title={view === 'overview' ? 'External tools' : 'Bookmarked tools'} onOpen={(t) => track({ id: 'tool:' + t.name, kind: 'Tool', label: t.name })} />],
   ];
@@ -974,7 +981,7 @@ export default function App({ me }) {
 
       <Inspector open={inspectorOpen} onClose={() => setPanel(null)} meta={rightMeta}
         label={panel?.type === 'resource' ? 'Resource details' : panel?.type === 'day' ? 'Session details' : 'Details'}>
-        {panel?.type === 'resource' && <ResourceDetails item={panel.item} pinned={pinned.includes('res:' + panel.item.name)} onTogglePin={() => togglePin('res:' + panel.item.name)} />}
+        {panel?.type === 'resource' && <ResourceDetails item={panel.item} pinned={pinned.includes('res:' + fileKey(panel.item))} onTogglePin={() => togglePin('res:' + fileKey(panel.item))} />}
         {panel?.type === 'day' && (
           <DayDetails dayKey={panel.key} onOpenDay={showDay}
             onOpenPage={SESSION_PAGES[panel.key] && view !== 'session:' + panel.key ? () => openSession(panel.key) : null} />
