@@ -416,20 +416,22 @@ function RecentArt({ art }) {
   if (art.type === 'mark') return <span className="recent-art" data-type="mark" aria-hidden="true"><b style={{ background: art.color }}>{art.text}</b></span>;
   return <span className="recent-art" data-type={art.type} aria-hidden="true"><img src={art.src} alt="" loading="lazy" decoding="async" draggable={false} /></span>;
 }
+// Recent looks like the other file views (the user, 2026-12-12: "i dont want the recent in a div, i want it just like
+// the other instances"): a title bar, then tiles with no card around them or around each item.
 function Recent({ items, onOpen, onClear }) {
   return (
-    <section className="card recent" aria-labelledby="recent-h">
-      <div className="card-head"><h2 id="recent-h">Recent</h2><button type="button" className="recent-clear" onClick={onClear}>Clear</button></div>
-      <ul className="recent-list">
+    <section className="fm flat recent" aria-labelledby="recent-h">
+      <div className="fm-bar">
+        <div className="fm-loc"><h2 id="recent-h" className="fm-title">Recent</h2></div>
+        <div className="fm-tools"><button type="button" className="recent-clear" onClick={onClear}>Clear</button></div>
+      </div>
+      <ul className="recent-grid">
         {items.map((e) => (
           <li key={e.id}>
-            <button type="button" className="recent-row" onClick={() => onOpen(e)}>
+            <button type="button" className="recent-tile" onClick={() => onOpen(e)}>
               <RecentArt art={recentArt(e)} />
-              <span className="recent-text">
-                <span className="recent-kind">{e.kind}</span>
-                <span className="recent-label">{e.label}</span>
-                <span className="recent-at">{ago(e.at)}</span>
-              </span>
+              <span className="recent-name">{e.label}</span>
+              <span className="recent-meta">{e.kind} · {ago(e.at)}</span>
             </button>
           </li>
         ))}

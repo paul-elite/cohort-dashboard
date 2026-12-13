@@ -1160,63 +1160,41 @@ li[data-open] .rec-icon { background: var(--ws-accent); color: #fff; }
 .rec-cohort .rec-video { margin: 0; }
 @media (prefers-reduced-motion: reduce) { .rec-cohort .rec-icon { transition: none; } }
 
-/* Overview › Recent (2026-12-12): what this person opened last, newest first */
-.recent .card-head { display: flex; align-items: baseline; justify-content: space-between; }
-.recent-clear { border: 0; background: none; padding: 4px 6px; font-size: 12px; color: var(--ws-muted); cursor: pointer; border-radius: 6px; }
-.recent-clear:hover { color: var(--ws-value); background: var(--ws-btn); }
-.recent-list { list-style: none; margin: 8px 0 0; padding: 0; }
-.recent-row {
-  display: grid; grid-template-columns: 104px minmax(0, 1fr) auto; align-items: baseline; gap: 12px; width: 100%;
-  padding: 11px 8px; border: 0; border-top: 1px solid var(--ws-line, rgba(0, 0, 0, 0.06)); background: none; text-align: left; cursor: pointer; border-radius: 8px;
-  transition: background-color 0.12s ease;
-}
-.recent-list li:first-child .recent-row { border-top: 0; }
-.recent-row:hover { background: var(--ws-btn); }
-.recent-kind { font-size: 12px; color: var(--ws-muted); }
-.recent-label { font-size: 14px; font-weight: 500; color: var(--ws-value); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.recent-at { font-size: 12px; color: var(--ws-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
-@media (max-width: 560px) { .recent-row { grid-template-columns: minmax(0, 1fr) auto; } .recent-kind { display: none; } }
 /* card titles on one line (cut off with an ellipsis; the full name is in the tooltip) */
 .rec-cohort .rec-text { min-width: 0; }
 .rec-cohort .rec-text b, .rec-cohort .rec-text i { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* no divider under each cohort's heading (2026-12-12) */
 .rec-cohort > header { border-bottom: 0; padding-bottom: 0; }
 
-/* Recent as a grid (2026-12-12): a card each, kind on top, name, when */
-.recent-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
-.recent-list li { min-width: 0; }
-.recent-row {
-  display: flex; flex-direction: column; align-items: flex-start; gap: 6px; height: 100%; box-sizing: border-box;
-  padding: 14px; border: 0; border-radius: 12px; background: var(--ws-btn); box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.05);
-}
-.recent-list li:first-child .recent-row { border-top: 0; }
-.recent-row:hover { background: color-mix(in srgb, var(--ws-btn) 80%, #000 4%); }
-.recent-row:active { transform: scale(0.98); }
-.recent-label { width: 100%; }
-.recent-kind { display: block !important; font-size: 11px; letter-spacing: 0.02em; }
-.recent-at { margin-top: auto; }
-@media (prefers-reduced-motion: reduce) { .recent-row:active { transform: none; } }
 
-/* Recent cards carry their artwork (2026-12-12): a picture on top, then kind, name and when */
-.recent-list { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
-.recent-row { padding: 6px 6px 12px; gap: 0; text-align: left; }
+/* Recent (2026-12-12): like the file views, no card around the section or its items. Tiles as in the icon grid:
+   the artwork, then the name and "Kind · when" centred under it. */
+.recent .recent-clear { height: 28px; padding: 0 8px; border: 0; border-radius: 8px; background: none; font-size: 12px; color: var(--ws-muted); cursor: pointer; }
+.recent .recent-clear:hover { color: var(--ws-value); background: var(--ws-btn); }
+.recent-grid { list-style: none; margin: 16px 0 0; padding: 0 4px; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; }
+.recent-grid li { min-width: 0; }
+.recent-tile {
+  display: flex; flex-direction: column; align-items: center; width: 100%; padding: 8px 8px 10px; border: 0; border-radius: 12px;
+  background: none; cursor: pointer; text-align: center; font: inherit; transition: background-color 0.15s ease, transform 0.15s ease-out;
+}
+@media (hover: hover) { .recent-tile:hover { background: #f6f7f8; } }
+.recent-tile:active { transform: scale(0.98); }
+.recent-tile:focus-visible { outline: 2px solid rgba(0, 143, 255, 0.45); outline-offset: -2px; }
 .recent-art {
   position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 16 / 10;
-  border-radius: 8px; overflow: hidden; background: #fff; box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.06);
+  border-radius: 8px; overflow: hidden; background: #fff; box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.1);
 }
 .recent-art img { display: block; }
-/* a slide fills the frame */
 .recent-art[data-type='slide'] img { width: 100%; height: 100%; object-fit: cover; object-position: left center; }
-/* a file's book cover stands in the middle, like on a shelf */
-.recent-art[data-type='cover'] img { height: 78%; width: auto; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.12)); }
-/* tool logos and topic icons, large and centred */
+.recent-art[data-type='cover'] { background: none; box-shadow: none; }
+.recent-art[data-type='cover'] img { height: 100%; width: auto; filter: drop-shadow(0 0.2px 0.3px rgba(0, 0, 0, 0.66)); }
 .recent-art[data-type='logo'] img { width: 38%; height: 38%; object-fit: contain; }
 .recent-art[data-type='icon'] img { width: 34%; height: auto; }
-.recent-art[data-type='mark'] b {
-  display: grid; place-items: center; width: 34%; aspect-ratio: 1; border-radius: 22%;
-  color: #fff; font-size: 22px; font-weight: 600;
-}
-.recent-text { display: flex; flex-direction: column; gap: 4px; width: 100%; min-width: 0; padding: 10px 6px 0; }
-.recent-row:hover .recent-art img { transform: scale(1.03); }
-.recent-art img { transition: transform 0.3s ease-out; }
-@media (prefers-reduced-motion: reduce) { .recent-art img { transition: none; } .recent-row:hover .recent-art img { transform: none; } }
+.recent-art[data-type='mark'] b { display: grid; place-items: center; width: 34%; aspect-ratio: 1; border-radius: 22%; color: #fff; font-size: 22px; font-weight: 600; }
+.recent-name { max-width: 100%; margin-top: 10px; font-size: 14px; line-height: 18px; color: var(--ws-value); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.recent-meta { margin-top: 3px; font-size: 12px; line-height: 16px; color: var(--ws-label); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .recent-tile { transition: none; } .recent-tile:active { transform: none; } }
+
+/* Resources (2026-12-12, the user: "let the resources not be wrapped up in a div"): the date groups lose their white
+   cards; the tiles and rows sit on the page under their label. */
+.fm.flat .fm-group, .fm.flat ul.fm-group.fm-grid, .fm.flat ul.fm-group.fm-list { background: none; box-shadow: none; border-radius: 0; }
