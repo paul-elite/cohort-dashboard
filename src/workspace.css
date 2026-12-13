@@ -1325,3 +1325,6 @@ li[data-open] .rec-icon { background: var(--ws-accent); color: #fff; }
 /* Clear's × sits to the right of the word, on a small round ground (the user, 2026-12-13) */
 .recent-clear-x { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: rgba(0, 0, 0, 0.06); transition: background-color 0.15s ease, color 0.15s ease; }
 @media (hover: hover) { .recent .recent-clear:hover { background: none; } .recent .recent-clear:hover .recent-clear-x { background: rgba(0, 0, 0, 0.12); } }
+/* class notes show their class's picture, on the same 140px shelf as the covers (2026-12-13) */
+.notes-thumb { display: block; width: 128px; height: 119px; object-fit: cover; border-radius: 6px; background: #f6efe2; }
+.fm-tile-art[data-notes] img.notes-thumb { width: 128px; height: 119px; object-fit: cover; border-radius: 6px; }

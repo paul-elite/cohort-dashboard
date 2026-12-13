@@ -16,7 +16,24 @@ const COVERS = new Set(['directing-type', 'ai-literacy', 'color', 'motion', 'pro
 const slideOf = (f) => { const m = /\/notes\/([a-z0-9-]+)/.exec(f.href || ''); return m ? `/guides/${m[1]}/00.jpg` : null; };
 // Class notes are drawn as their class's name on a white card (the user, 2026-12-13: "class notes should just be the
 // class text on a white background"), not a book cover or a slide
+// Then (2026-12-13, "let the class note thumbnail be the class thumbnail"): the class's own picture from the course
+// article (public/article/topic-N.webp), matched by the class's name; the white card stays for a class without one.
+const CLASS_THUMBS = {
+  'prompt engineering': '/article/topic-1.webp',
+  'design systems with ai': '/article/topic-2.webp',
+  'product life cycle': '/article/topic-3.webp',
+  'ai literacy': '/article/topic-4.webp',
+  'ui motion and presenting your work': '/article/topic-5.webp',
+  'design better with ai': '/article/topic-6.webp',
+};
+export const classThumb = (title) => {
+  const t = String(title || '').toLowerCase().replace(/^day \d+\s*·\s*/, '');
+  const k = Object.keys(CLASS_THUMBS).find((n) => t === n || t.startsWith(n));
+  return k ? CLASS_THUMBS[k] : null;
+};
 export function NotesCover({ title }) {
+  const src = classThumb(title);
+  if (src) return <img className="notes-thumb" src={src} alt="" loading="lazy" decoding="async" draggable={false} />;
   return <span className="notes-cover"><b>{title}</b></span>;
 }
 export const artOf = (f) => (/class notes/i.test(f.kind || '') && slideOf(f)) || artBook(f);
@@ -135,7 +152,6 @@ export default function FileManager({ files, selected, onSelect, compact = false
         <li key={k} {...props}>
           <span className="fm-tile-art" data-notes={isNotes(f) || undefined}>{isNotes(f) ? <NotesCover title={f.name} /> : <img src={artOf(f)} width="59" height="82" alt="" />}</span>
           <span className="fm-tile-name">{f.name}</span>
-          {isNotes(f) && <span className="fm-tag">Class notes</span>}
           <span className="fm-tile-meta">{f.when}</span>
         </li>
       );
