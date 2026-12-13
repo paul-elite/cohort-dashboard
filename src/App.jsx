@@ -319,7 +319,7 @@ function Calendar({ big, todayKey, onOpenDay, selectedKey }) {
 const TODO_MAX = 80;
 function Todos({ todos, setTodos, query }) {
   const [editing, setEditing] = useState(false);
-  const [focused, setFocused] = useState(false);
+  const [, setFocused] = useState(false);
   const [draft, setDraft] = useState('');
   const [error, setError] = useState('');
   const [shake, setShake] = useState(0);
@@ -375,7 +375,7 @@ function Todos({ todos, setTodos, query }) {
 
   const fieldState = error ? 'is-error' : draft.trim() ? 'is-filled' : 'is-empty';
   return (
-    <section ref={cardRef} className={'card todos' + (editing && focused ? ' active' : '') + (editing && error ? ' has-error' : '')} aria-labelledby="todo-h">
+    <section ref={cardRef} className="card todos" aria-labelledby="todo-h">
       <div className="card-head">
         <h2 id="todo-h">To-dos</h2>
         <div className="progress" aria-label={done + ' of ' + todos.length + ' done'}>
@@ -419,14 +419,12 @@ function Todos({ todos, setTodos, query }) {
                 onFocus={() => setFocused(true)}
                 onBlur={() => { setFocused(false); if (!draft.trim()) close(); }} />
               {error && <span className="inline-error" id="todo-error" role="alert"><Icon icon={AlertCircleIcon} size={16} />{error}</span>}
-              {focused && (
-                <>
-                  {draft.length > TODO_MAX - 20 && <span className="counter">{draft.length}/{TODO_MAX}</span>}
-                  {fieldState === 'is-empty' && <span className="hint" aria-hidden="true"><kbd>esc</kbd></span>}
-                  <button type="button" className="add-pill" disabled={!draft.trim()} onMouseDown={(e) => e.preventDefault()} onClick={add}>
-                    Add<kbd aria-hidden="true">↵</kbd>
-                  </button>
-                </>
+              {/* streamlined (the user, 2026-12-12): no esc keycap or greyed-out button; Add appears once there's text */}
+              {draft.length > TODO_MAX - 20 && <span className="counter">{draft.length}/{TODO_MAX}</span>}
+              {draft.trim() && !error && (
+                <button type="button" className="add-pill" onMouseDown={(e) => e.preventDefault()} onClick={add}>
+                  Add<kbd aria-hidden="true">↵</kbd>
+                </button>
               )}
             </div>
           </li>
