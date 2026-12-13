@@ -546,7 +546,10 @@ function DayDetails({ dayKey, onOpenDay, onOpenPage }) {
   const s = SESSIONS[dayKey];
   const d = fromKey(dayKey);
   const next = sessionKeys().find((k) => k > dayKey);
-  const isLive = LIVE_SESSION.live && dayKey === LIVE_SESSION.date && dayKey === keyOf(new Date());
+  // live: the admin's switch for today, or the class's own hours (from its start for LIVE_HOURS), as on the Live card
+  const startsAt = s ? startOf(dayKey, s.time) : 0;
+  const isLive = (LIVE_SESSION.live && dayKey === LIVE_SESSION.date && dayKey === keyOf(new Date()))
+    || (!!s && Date.now() >= startsAt && Date.now() < startsAt + LIVE_HOURS * HOUR);
   // Save date sends a calendar invitation to the student's email, so they can say yes in Gmail or their calendar
   // (the user, 2026-12-12). If that fails, the calendar file downloads as before.
   const [sending, setSending] = useState(false);
@@ -584,11 +587,13 @@ function DayDetails({ dayKey, onOpenDay, onOpenPage }) {
         ['Status', isLive ? <span className="ws-live"><span className="pulse" aria-hidden="true" />Live now</span> : dayKey < keyOf(new Date()) ? 'Done' : 'Upcoming'],
       ]} />
       <div className="ws-actions">
-        <button type="button" className="ws-btn" onClick={saveIcs} disabled={sending} aria-busy={sending || undefined} title="Email me a calendar invitation">{sending ? 'Sending…' : 'Save date'}</button>
+        {/* when the class is on, Copy link takes Save date's place (the user, 2026-12-12) */}
+        {isLive && MEET_LINK
+          ? <button type="button" className="ws-btn" onClick={() => copy(MEET_LINK, 'Meet link')}>{copied ? 'Link copied' : 'Copy link'}</button>
+          : <button type="button" className="ws-btn" onClick={saveIcs} disabled={sending} aria-busy={sending || undefined} title="Email me a calendar invitation">{sending ? 'Sending…' : 'Save date'}</button>}
         <a className="ws-btn primary" href={MEET_LINK} target="_blank" rel="noreferrer">Join Meet</a>
       </div>
       <div className="ws-sublinks">
-        <button type="button" className="ws-sublink" onClick={() => copy(MEET_LINK, 'Meet link')}>{copied ? 'Meet link copied' : 'Copy Meet link'}</button>
         {onOpenPage && <button type="button" className="ws-sublink" onClick={onOpenPage}>Read the session page</button>}
       </div>
     </div>
