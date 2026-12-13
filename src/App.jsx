@@ -535,7 +535,8 @@ function LiveNow({ call, onDetails }) {
           <em>{live ? 'Live' : `In ${shortSpan(call.start - now)}`}</em>
         </span>
         <span className="live-text">
-          <span className="live-kind">Class · Google Meet</span>
+          {/* before the class it says what it is: coming up (the user, 2026-12-12) */}
+          <span className="live-kind">{live ? 'Class · Google Meet' : 'Coming up · Google Meet'}</span>
           <b className="live-title">{call.title}</b>
           <span className="live-since">{line}</span>
         </span>
