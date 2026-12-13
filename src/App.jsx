@@ -75,6 +75,35 @@ function downloadIcs(key, s) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+/* The signed-in person's face (the user, 2026-12-12: "let the image avatars be from my avatar component"): their own
+   avatar from the avatar builder (avatars.paulelite.com), seeded by a hash of their email so the address never goes in
+   the URL, and the same person always gets the same face. Until it loads, or if it can't, their initial shows. */
+const AVATARS = 'https://avatars.paulelite.com/a/';
+function useAvatarSeed(email) {
+  const [seed, setSeed] = useState(null);
+  useEffect(() => {
+    let live = true;
+    const key = String(email || '').trim().toLowerCase();
+    if (!key || !crypto?.subtle) return;
+    crypto.subtle.digest('SHA-256', new TextEncoder().encode('designtales:' + key)).then((buf) => {
+      if (live) setSeed('dt_' + [...new Uint8Array(buf)].slice(0, 10).map((b) => b.toString(16).padStart(2, '0')).join(''));
+    });
+    return () => { live = false; };
+  }, [email]);
+  return seed;
+}
+function MeFace({ me }) {
+  const seed = useAvatarSeed(me.email);
+  const [state, setState] = useState('loading');
+  const initial = (me.name || me.email).trim()[0].toUpperCase();
+  return (
+    <span className="ws-me-face" data-state={state} aria-hidden="true">
+      {state !== 'ok' && initial}
+      {seed && state !== 'failed' && <img src={AVATARS + seed + '.svg'} alt="" width="28" height="28" decoding="async" onLoad={() => setState('ok')} onError={() => setState('failed')} />}
+    </span>
+  );
+}
+
 /* ---------- Toasts ----------
    toast({ tone, icon, title, desc, action: { label, onClick | href }, duration }) */
 const ToastCtx = createContext(() => {});
@@ -919,7 +948,7 @@ export default function App({ me }) {
         <a className="ws-me ws-me-in" href="/dashboard?signin=start"><span className="ws-me-face" aria-hidden="true">→</span><span className="ws-me-text"><b>Sign in</b><i>with Google or email</i></span></a>
       ) : (
         <div className="ws-me">
-          <span className="ws-me-face" aria-hidden="true">{(me.name || me.email).trim()[0].toUpperCase()}</span>
+          <MeFace me={me} />
           <span className="ws-me-text"><b>{me.name || me.email.split('@')[0]}</b><i>{me.role === 'admin' ? 'Admin' : me.cohort ? `Cohort ${me.cohort}` : me.email}</i></span>
           <button type="button" className="ws-me-out" onClick={async () => { await fetch(me.role === 'admin' ? '/api/auth/logout' : '/api/me/logout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' }); location.href = '/dashboard'; }}>Sign out</button>
         </div>

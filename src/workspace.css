@@ -1267,3 +1267,9 @@ li[data-open] .rec-icon { background: var(--ws-accent); color: #fff; }
 .cal .mode-pill[data-ready] { transition: left 0.45s cubic-bezier(0.34, 1.32, 0.5, 1), width 0.45s cubic-bezier(0.34, 1.32, 0.5, 1); }
 @media (prefers-reduced-motion: reduce) { .cal .mode-pill[data-ready] { transition: none; } }
 .live-now .fm-bar + .live-call { margin-top: 10px; }
+
+/* the person's own avatar from the avatar builder fills the face circle once it loads (2026-12-12) */
+.ws-me-face { position: relative; overflow: hidden; }
+.ws-me-face img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; opacity: 0; transition: opacity 0.2s ease; }
+.ws-me-face[data-state='ok'] img { opacity: 1; }
+.ws-me-face[data-state='ok'] { background: none; }
