@@ -21,6 +21,14 @@ export const NOTES = {
     dir: '/guides/day-2/',
     slides: 18,
   },
+  'day-3': {
+    title: 'Prompt Engineering',
+    date: 'Sunday 13 December 2026',
+    lead: 'What a good prompt is made of, and the techniques that make answers better: examples, step-by-step reasoning, chaining, exploring options, grounding, tools, and the limits, prompt injection included.',
+    pdf: '/guides/day-3-prompt-engineering-class-notes.pdf',
+    dir: '/guides/day-3/',
+    slides: 16,
+  },
 };
 
 export default function Notes({ slug }) {
