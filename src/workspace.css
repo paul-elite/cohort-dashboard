@@ -1291,3 +1291,11 @@ li[data-open] .rec-icon { background: var(--ws-accent); color: #fff; }
 .ctx-menu button:hover, .ctx-menu button:focus-visible, .ctx-menu button:focus { background: var(--ws-row); outline: none; }
 .ctx-menu button.danger { color: #d93a2b; }
 .ctx-menu .ctx-sep { height: 1px; margin: 4px 6px; background: var(--ws-line, #eee); }
+
+/* Class notes covers (2026-12-13): the class's name on a white card, the shape of a slide */
+.notes-cover {
+  display: flex; align-items: flex-end; width: 140px; height: 79px; padding: 10px 11px; box-sizing: border-box;
+  border-radius: 3px; background: #fff; text-align: left;
+}
+.notes-cover b { font-weight: 500; font-size: 14px; line-height: 1.1; letter-spacing: -0.01em; color: #1a1a1a; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+.notes-chip { flex: none; display: block; width: 22px; height: 14px; margin-top: 4px; border-radius: 2px; background: #fff; box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.25); }

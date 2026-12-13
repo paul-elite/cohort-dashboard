@@ -16,7 +16,7 @@ import TypeAnatomy, { ANATOMY } from './TypeAnatomy.jsx';
 import InputPlayground from './InputPlayground.jsx';
 import { LeftRail, TopBar, SearchOverlay, Inspector, Facts, CardMenu, Block } from './Workspace.jsx';
 import DashTimeline from './timeline/DashTimeline.jsx';
-import FileManager, { artOf, fileKey } from './FileManager.jsx';
+import FileManager, { artOf, fileKey, NotesCover } from './FileManager.jsx';
 import { ContextMenuHost, openMenu, copyText } from './ContextMenu.jsx';
 import { TIMELINE } from './timeline/timeline.js';
 import Notes, { NOTES } from './Notes.jsx';
@@ -517,10 +517,10 @@ function sessionArt({ date, title }) {
 }
 function recentArt(e) {
   const [kind, ...rest] = String(e.id).split(':'); const key = rest.join(':');
-  if (kind === 'notes') return slideOf(key) ? { type: 'slide', src: slideOf(key) } : null;
+  if (kind === 'notes') return { type: 'notes', text: NOTES[key]?.title || e.label };
   if (kind === 'session') return sessionArt({ date: key, title: e.label });
   if (kind === 'rec') return sessionArt({ date: e.date, title: e.label });
-  if (kind === 'res') { const r = findRes(key); return r ? { type: /class notes/i.test(r.kind || '') ? 'slide' : 'cover', src: artOf(r) } : null; }
+  if (kind === 'res') { const r = findRes(key); return r ? (/class notes/i.test(r.kind || '') ? { type: 'notes', text: r.name } : { type: 'cover', src: artOf(r) }) : null; }
   if (kind === 'tool') {
     const t = TOOLS.find((x) => x.name === key);
     if (!t) return null;
@@ -532,7 +532,7 @@ function RecentArt({ art }) {
   const type = art?.type || 'none';
   const img = art?.src && <img src={art.src} alt="" loading="lazy" decoding="async" draggable={false} />;
   // covers and slides stand on the shelf as they are; logos, icons and marks sit on a cover-sized card
-  const inner = type === 'cover' || type === 'slide' ? img
+  const inner = type === 'notes' ? <NotesCover title={art.text} /> : type === 'cover' || type === 'slide' ? img
     : <span>{type === 'mark' ? <b style={{ background: art.color }}>{art.text}</b> : img}</span>;
   return <span className="recent-art" data-type={type} aria-hidden="true">{inner}</span>;
 }

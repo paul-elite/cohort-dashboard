@@ -14,6 +14,11 @@ import { openMenu } from './ContextMenu.jsx';
 const COVERS = new Set(['directing-type', 'ai-literacy', 'color', 'motion', 'prompt-engineering', 'design-systems', 'cursors']);
 // class notes show the first slide of their deck (public/guides/<day>/00.jpg), not a book cover
 const slideOf = (f) => { const m = /\/notes\/([a-z0-9-]+)/.exec(f.href || ''); return m ? `/guides/${m[1]}/00.jpg` : null; };
+// Class notes are drawn as their class's name on a white card (the user, 2026-12-13: "class notes should just be the
+// class text on a white background"), not a book cover or a slide
+export function NotesCover({ title }) {
+  return <span className="notes-cover"><b>{title}</b></span>;
+}
 export const artOf = (f) => (/class notes/i.test(f.kind || '') && slideOf(f)) || artBook(f);
 const artBook = (f) => (COVERS.has(f.id) ? `/icons/cover-${f.id}.svg?v=13` : ART[f.icon] || ART.zip);
 const ART = { recording: '/icons/recording.svg', font: '/icons/font.svg', audio: '/icons/audio.svg', zip: '/icons/zip.svg', book: '/icons/book.svg' };
@@ -128,7 +133,7 @@ export default function FileManager({ files, selected, onSelect, compact = false
     if (view === 'grid') {
       return (
         <li key={k} {...props}>
-          <span className="fm-tile-art" data-notes={isNotes(f) || undefined}><img src={artOf(f)} width="59" height="82" alt="" /></span>
+          <span className="fm-tile-art" data-notes={isNotes(f) || undefined}>{isNotes(f) ? <NotesCover title={f.name} /> : <img src={artOf(f)} width="59" height="82" alt="" />}</span>
           <span className="fm-tile-name">{f.name}</span>
           {isNotes(f) && <span className="fm-tag">Class notes</span>}
           <span className="fm-tile-meta">{f.when}</span>
@@ -137,7 +142,7 @@ export default function FileManager({ files, selected, onSelect, compact = false
     }
     return (
       <li key={k} {...props}>
-        <span className="fm-cell fm-name"><img src={artOf(f)} width="16" height="22" alt="" /><span>{f.name}</span></span>
+        <span className="fm-cell fm-name">{isNotes(f) ? <i className="notes-chip" aria-hidden="true" /> : <img src={artOf(f)} width="16" height="22" alt="" />}<span>{f.name}</span></span>
         <span className="fm-cell fm-kind">{f.kind}</span>
         <span className="fm-cell fm-added" title={fullDate(f.added)}>{f.when}</span>
       </li>
