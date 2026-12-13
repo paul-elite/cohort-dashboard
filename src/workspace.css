@@ -1204,16 +1204,18 @@ li[data-open] .rec-icon { background: var(--ws-accent); color: #fff; }
 /* Live now (2026-12-12): above Recent on the first tab while a class is on. No card around the section, like Recent;
    the call itself is one white row: the session's slide with a Live tag, what it is, and Join. */
 .live-now { width: 100%; align-self: stretch; align-items: stretch; box-sizing: border-box; }
-.live-now .fm-title { display: inline-flex; align-items: center; gap: 8px; }
+.live-now .fm-title { display: inline-flex; align-items: center; gap: 10px; overflow: visible; } /* the ping spreads past the dot */
 .live-dot { position: relative; width: 8px; height: 8px; border-radius: 50%; background: #ef3b2d; }
 .live-dot::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: #ef3b2d; animation: live-ping 1.6s ease-out infinite; }
 @keyframes live-ping { from { transform: scale(1); opacity: 0.6; } to { transform: scale(2.6); opacity: 0; } }
 .live-call {
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 16px;
-  margin: 10px 0 8px; padding: 10px 12px 10px 10px; border-radius: 14px; background: #fff;
-  box-shadow: 0 0 0 0.5px #e6e6e6, 0 1px 3px rgba(0, 0, 0, 0.04);
+  margin: 10px 0 8px; padding: 12px 14px 12px 12px; border-radius: 16px;
+  /* a soft red ground, so the card reads as live at a glance */
+  background: linear-gradient(180deg, #fff1ef 0%, #ffe7e4 100%);
+  box-shadow: inset 0 0 0 0.5px rgba(239, 59, 45, 0.18), 0 1px 3px rgba(239, 59, 45, 0.06);
 }
-.live-art { position: relative; display: block; width: 160px; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; background: #f4f4f5; box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.08); }
+.live-art { position: relative; display: block; width: 160px; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; background: #fff; box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.08); }
 .live-art img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: left center; }
 .live-art > span { display: grid; place-items: center; width: 100%; height: 100%; }
 .live-art > span img { width: 40px; height: 40px; }
@@ -1233,7 +1235,7 @@ li[data-open] .rec-icon { background: var(--ws-accent); color: #fff; }
 }
 .live-details { background: none; color: var(--ws-value); }
 .live-join { background: #ef3b2d; color: #fff; }
-@media (hover: hover) { .live-details:hover { background: var(--ws-btn); } .live-join:hover { background: #d92f22; } }
+@media (hover: hover) { .live-details:hover { background: rgba(239, 59, 45, 0.08); } .live-join:hover { background: #d92f22; } }
 .live-details:active, .live-join:active { transform: scale(0.97); }
 .live-details:focus-visible, .live-join:focus-visible { outline: 2px solid rgba(0, 143, 255, 0.45); outline-offset: 2px; }
 .live-now + .recent { margin-top: 28px; }
