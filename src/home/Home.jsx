@@ -53,7 +53,7 @@ export default function Home() {
           <a href="#guides" className="dt-menu"><Roll>Guides</Roll></a>
           <a href="/cohort" className="dt-menu"><Roll>Cohort</Roll></a>
           <ThemeSwitch />
-          <a href="#newsletter" className="dt-join"><Roll>Subscribe</Roll></a>
+          <a href="/subscribe" className="dt-join"><Roll>Subscribe</Roll></a>
         </nav>
       </div>
 
@@ -92,7 +92,7 @@ export default function Home() {
         </section>
 
         <section id="guides" className="hp-sec" aria-labelledby="guides-h">
-          <div className="hp-sec-head"><h2 id="guides-h">Field guides</h2><p className="hp-sec-note">Free handbooks, written for the cohort and open to everyone.</p></div>
+          <div className="hp-sec-head"><h2 id="guides-h">Field guides</h2><p className="hp-sec-note">The opening chapter of each is free. <a href="/subscribe">Subscribe</a> to read every chapter, from $2.99 a month.</p></div>
           <ul className="hp-guides">
             {GUIDES.map((b, i) => (
               <li key={b.slug}>

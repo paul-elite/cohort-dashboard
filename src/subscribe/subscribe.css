@@ -1,0 +1,48 @@
+/* The paywall and plans (Paywall.jsx). Colours from guide.css, so light and dark both work. */
+.pw { margin: 2.6em 0 1.4em; padding: 24px; border-radius: 16px; background: var(--card); font-family: var(--sans); display: grid; gap: 14px; }
+.pw-title { margin: 0 !important; font: 400 21px/1.2 var(--sans) !important; -webkit-text-stroke: .35px currentColor; color: var(--dark); }
+.pw-lead { margin: 0 !important; color: var(--ink); max-width: 60ch; }
+.pw-plans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.pw-plan { display: grid; gap: 4px; text-align: left; padding: 14px 16px; border: 0; border-radius: 12px; background: var(--a); color: var(--ink); font: inherit; cursor: pointer;
+  box-shadow: inset 0 0 0 1px var(--line); transition: box-shadow 150ms ease, transform 120ms ease-out; }
+.pw-plan:hover { box-shadow: inset 0 0 0 1px var(--dim); }
+.pw-plan:active { transform: scale(.98); }
+.pw-plan[aria-checked="true"] { box-shadow: inset 0 0 0 1.5px #FBA523, 0 0 0 3px rgba(251, 165, 35, .18); }
+.pw-plan:focus-visible { outline: 2px solid #FBA523; outline-offset: 2px; }
+.pw-plan-name { font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); }
+.pw-plan-price { color: var(--ink); }
+.pw-plan-price strong { font-weight: 400; font-size: 24px; color: var(--dark); -webkit-text-stroke: .3px currentColor; font-variant-numeric: tabular-nums; }
+.pw-plan-note { font-size: 13.5px; color: var(--dim); }
+.pw-form { display: grid; gap: 6px; }
+.pw-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.pw-row { display: flex; gap: 8px; }
+.pw-input { flex: 1; min-width: 0; height: 44px; padding: 0 14px; border: 0; border-radius: 999px; background: #fff; color: #2A2927; font: 400 15px/1 var(--sans); box-shadow: inset 0 0 0 1px var(--line); transition: box-shadow 150ms ease; }
+.pw-input:focus { outline: none; box-shadow: inset 0 0 0 1.5px #FBA523, 0 0 0 4px rgba(251, 165, 35, .22); }
+.pw-btn { flex: none; height: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: #111; color: #fff; font: 500 15px/1 var(--sans); cursor: pointer; transition: transform 150ms ease-out, background-color 150ms ease; }
+.pw-btn:hover { background: #000; }
+.pw-btn:active:not(:disabled) { transform: scale(.97); }
+.pw-btn:disabled { opacity: .6; cursor: default; }
+.pw-err { margin: 2px 0 0 !important; font-size: 13px; color: #C2353A; }
+.pw-done { margin: 0 !important; color: var(--dark); }
+.pw-small { margin: 0 !important; font-size: 13px; color: var(--dim); }
+.pw-link { position: relative; padding: 0; border: 0; background: none; font: inherit; color: var(--dark); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line); cursor: pointer; justify-self: start; }
+.pw-link:hover { text-decoration-color: currentColor; }
+@media (max-width: 520px) { .pw-plans { grid-template-columns: 1fr; } .pw-row { flex-direction: column; } }
+@media (prefers-reduced-motion: reduce) { .pw-plan, .pw-btn { transition: none; } }
+
+/* locked chapters in a guide: their titles, quietly, under the paywall */
+.gd-locked h2 { color: var(--dim) !important; display: flex; gap: 10px; align-items: center; }
+.gd-locked h2 svg { flex: none; opacity: .7; }
+.gd-reader { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 6px; font: 13px/1.4 var(--sans); color: var(--dim); }
+.gd-reader button { padding: 0; border: 0; background: none; font: inherit; color: var(--dim); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.gd-reader button:hover { color: var(--dark); }
+
+/* /subscribe */
+.sb-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 1.6em 0 0; }
+.sb-col { padding: 18px 20px; border-radius: 14px; box-shadow: inset 0 0 0 1px var(--line); font-family: var(--sans); }
+.sb-col h3 { margin: 0 0 4px !important; font: 400 17px/1.2 var(--sans) !important; color: var(--dark); }
+.sb-col p { margin: 0 0 10px !important; font-size: 14px; color: var(--dim); }
+.sb-col ul { margin: 0; padding-left: 1.1em; }
+.sb-col li { margin: .3em 0; }
+@media (max-width: 560px) { .sb-cols { grid-template-columns: 1fr; } }
+.ar-article > section.gd-locked { margin-top: 0 !important; padding-top: 0 !important; } .gd-locked h2 { margin: 0 !important; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 15px !important; }

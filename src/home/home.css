@@ -82,3 +82,4 @@ a:hover > .hp-cover img { transform: none; } }
 
 /* the article's header pins its links to its text column; here they sit together beside the switch */
 .hp-nav .dt-menu { position: relative !important; left: auto !important; }
+.hp-sec-note a { color: var(--dark) !important; text-decoration: underline !important; text-underline-offset: 3px; text-decoration-color: var(--line) !important; }

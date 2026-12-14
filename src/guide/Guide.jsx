@@ -1,7 +1,6 @@
+import Paywall from '../subscribe/Paywall.jsx';
 import React, { useEffect, useRef, useState } from 'react';
 import './guide.css';
-import './scrollrail.css';
-import ScrollRail from './ScrollRail.jsx';
 import SiteTop from '../article/SiteTop.jsx';
 import { SiteFooter } from '../newsletter/Signup.jsx';
 
@@ -248,11 +247,12 @@ function Block({ b, left }) {
 /* One page for all six handbooks (2026-11-30): `book` is a handbook's module (GUIDE, CHAPTERS and, where it has
    them, SHEETS and SKILL). */
 export default function Guide({ book, slug }) {
-  const { GUIDE, CHAPTERS, SHEETS, SKILL } = book;
+  const { GUIDE, CHAPTERS, SHEETS, SKILL, locked, reader } = book;
+  // a paid guide read on the free tier (2026-12-14): the opening chapter, the paywall, then the other chapters' titles
+  const open = CHAPTERS.filter((c) => !c.locked), shut = CHAPTERS.filter((c) => c.locked);
+  const signOut = () => fetch('/api/reader/logout', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: '{}' }).then(() => location.reload());
   useEffect(() => { document.title = `${GUIDE.name}: ${GUIDE.kicker}`; }, []);   // light or dark is the reader's choice now (2026-12-06)
 
-  // where the reader is, for the contents: what's been read, where they are, what's still to come
-  const index = [...CHAPTERS.map((c) => ({ id: c.id, label: c.nav })), ...(SHEETS ? [{ id: 'sheets', label: 'Cheat sheets' }] : []), ...(SKILL ? [{ id: 'skill', label: 'The skill' }] : [])];
   const [at, setAt] = useState(-1);
   const frame = useRef(0);
   useEffect(() => {
@@ -282,15 +282,15 @@ export default function Guide({ book, slug }) {
     <main className="ar">
       <SiteTop />
       <div className="ar-wrap">
-        {/* the contents ruler at the left gave way to a scrollbar at the right (2026-11-30, after makingsoftware.com) */}
-        <ScrollRail sections={index} />
+        {/* the scrollbar-style contents rail at the right was taken out (the user, 2026-12-14: "take out the scrollbar by the right") */}
         <article className="ar-article">
           <h1 className="ar-title">{GUIDE.name}</h1>
           <span className="ar-date">{GUIDE.kicker} · by {GUIDE.by}</span>
           <p><mark>{GUIDE.title}</mark></p>
           <p>{GUIDE.lead}</p>
+          {reader?.full && reader.via === 'subscription' && <span className="gd-reader"><span>Subscriber · {reader.email}</span><a href="/subscribe">Account</a><button type="button" onClick={signOut}>Sign out</button></span>}
 
-          {CHAPTERS.map((c) => {
+          {open.map((c) => {
             const left = [...(c.keys || [])];
             return (
               <section key={c.id} id={c.id} className="gd-chapter">
@@ -299,6 +299,13 @@ export default function Guide({ book, slug }) {
               </section>
             );
           })}
+
+          {locked && <Paywall lapsed={reader?.lapsed} next={location.pathname} lead={`Free readers get the opening chapter. Subscribe to read the other ${shut.length} chapters of ${GUIDE.name}, and every other Design Tales field guide.`} />}
+          {shut.map((c) => (
+            <section key={c.id} id={c.id} className="gd-chapter gd-locked">
+              <h2><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.8" /><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" /></svg>{c.title}</h2>
+            </section>
+          ))}
 
           {SHEETS && <section id="sheets">
             <h2>Cheat sheets</h2>

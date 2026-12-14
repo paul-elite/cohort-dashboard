@@ -20,6 +20,7 @@ import WELCOME_HTML from '../emails/welcome.html';
 import WELCOME_TEXT from '../emails/welcome.txt';
 import { makeNewsletter } from './newsletter.js';
 import { makeFreeClass } from './freeclass.js';
+import { makePublication } from './publication.js';
 
 const SITE = 'https://designtales.dev';
 const FROM = { name: 'DesignTales', email: 'signin@mail.paulelite.com' };
@@ -757,6 +758,7 @@ async function bachsHook(req, env) {
   const reference = o.reference || o.metadata?.reference;
   console.log('bachs hook accepted:', e.type || e.event || 'unknown event', '| reference:', reference ? 'present' : 'none');
   if (/^(checkout\.completed|collection\.succeeded)$/.test(e.type || e.event || '') && /^cohort-/.test(reference || '')) await markPaid(env, reference, o.customer_details || o.customer || {});
+  if (/^customer\.subscription\./.test(e.type || e.event || '')) await publication.subscriptionEvent(env, e);   // throws → 500 → Bachs retries
   return json({ received: true });
 }
 
@@ -808,6 +810,8 @@ async function sharePage(req, env, url, s) {
 const newsletter = makeNewsletter({ json, fail, adminEmail, sendMail, randomToken });
 // one free class for past students (worker/freeclass.js)
 const freeClass = makeFreeClass({ json, fail, sendMail, sha256, randomToken, adminEmail, SITE });
+// the publication's paid tier (2026-12-14): guides served from here, subscriptions through Bachs (worker/publication.js)
+const publication = makePublication({ SITE, json, fail, sha256, randomToken, now, cookieOf, sendMail, bachs, cohortsOf, studentEmail, SESSION_DAYS, LINK_MINUTES });
 
 export default {
   async fetch(req, env) {
@@ -830,6 +834,10 @@ export default {
     if (req.method === 'POST' && !(req.headers.get('content-type') || '').includes('application/json')) return fail('Bad request', 'error', 415);
     if (url.pathname === '/api/free-class' || url.pathname.startsWith('/api/free-class/') || url.pathname === '/api/admin/free-class' || url.pathname === '/api/admin/free-class/remove') {
       const r = await freeClass.handle(req, env, url).catch((e) => { console.error('free class', e); return fail('Something went wrong on our side.', 'internal', 500); });
+      if (r) return r;
+    }
+    if (url.pathname === '/api/subscribe' || url.pathname.startsWith('/api/guide/') || url.pathname === '/api/reader' || url.pathname.startsWith('/api/reader/')) {
+      const r = await publication.handle(req, env, url).catch((e) => { console.error('publication', e); return fail('Something went wrong on our side.', 'internal', 500); });
       if (r) return r;
     }
     if (url.pathname.startsWith('/api/admin/upload/') && (req.method === 'PUT' || req.method === 'POST')) return await upload(req, env, url).catch((e) => { console.error(e); return fail('Upload failed', 'error', 500); });
