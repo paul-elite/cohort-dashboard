@@ -35,8 +35,16 @@ export default function Notes({ slug }) {
   const n = NOTES[slug];
   if (!n) return <Block id="blk-notes" title="Class notes" desc="There are no notes at this address. They may have moved." />;
   const pages = Array.from({ length: n.slides }, (_, i) => `${n.dir}${String(i).padStart(2, '0')}.jpg`);
+  const day = /^day-(\d+)$/.exec(slug)?.[1];
+  // the title as the slides' cover sets it (the user, 2026-12-14: "the title of this and every other note should be
+  // in the prominent style and layout"): a small line naming the class, the title large, then what it covers
   return (
-    <Block id="blk-notes" title={n.title} desc={`Class notes · ${n.date}. ${n.lead}`} wide>
+    <section className="ws-block wide notes" aria-labelledby="blk-notes">
+      <header className="notes-head">
+        <p className="notes-kicker">Class notes{day ? ` · Day ${day}` : ''} · {n.date}</p>
+        <h1 id="blk-notes" className="notes-title">{n.title}</h1>
+        <p className="notes-lead">{n.lead}</p>
+      </header>
       <div className="notes-actions">
         <a className="ws-btn primary" href={n.pdf} download>Download PDF</a>
         <a className="ws-btn" href={n.pdf} target="_blank" rel="noreferrer">Open PDF</a>
@@ -49,6 +57,6 @@ export default function Notes({ slug }) {
           </li>
         ))}
       </ol>
-    </Block>
+    </section>
   );
 }

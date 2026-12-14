@@ -1108,7 +1108,12 @@ li[data-open] .rec-icon { background: var(--ws-accent); color: #fff; }
 @media (max-width: 800px) { .ws-col { padding-top: 132px; } .ws-col[data-view="resources"] { padding-top: 160px; } }
 
 /* Class notes page (src/Notes.jsx, 2026-12-09) */
-.notes-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 4px 0 20px; }
+.notes-head { padding: 24px 12px 8px; display: grid; gap: 14px; }
+.notes-kicker { margin: 0; font: 500 12px/1.3 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--ws-muted, #707070); }
+.notes-title { margin: 0; font-size: clamp(40px, 6.4vw, 76px); font-weight: 500; line-height: 1; letter-spacing: -.035em; color: var(--ws-ink); text-wrap: balance; }
+.notes-lead { margin: 4px 0 0; max-width: 60ch; font-size: 17px; line-height: 1.45; color: var(--ws-body); text-wrap: pretty; }
+.notes-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 18px 12px 24px; }
+@media (max-width: 640px) { .notes-head { padding: 12px 4px 4px; } .notes-actions { margin-inline: 4px; } }
 .notes-count { margin-left: 4px; font-size: 13px; color: var(--ws-muted, #707070); font-variant-numeric: tabular-nums; }
 .notes-slides { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
 .notes-slides img { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid #ebebeb; background: #fff; }
