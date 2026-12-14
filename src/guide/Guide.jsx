@@ -284,8 +284,12 @@ export default function Guide({ book, slug }) {
       <div className="ar-wrap">
         {/* the scrollbar-style contents rail at the right was taken out (the user, 2026-12-14: "take out the scrollbar by the right") */}
         <article className="ar-article">
-          <h1 className="ar-title">{GUIDE.name}</h1>
-          <span className="ar-date">{GUIDE.kicker} · by {GUIDE.by}</span>
+          {/* the title large, as on the class notes (the user, 2026-12-14: "do the same for the field guides") */}
+          <header className="gd-head">
+            <p className="gd-kicker">Field guide · by {GUIDE.by}</p>
+            <h1 className="ar-title gd-title">{GUIDE.name}</h1>
+            <p className="gd-dek">{GUIDE.kicker}</p>
+          </header>
           <p><mark>{GUIDE.title}</mark></p>
           <p>{GUIDE.lead}</p>
           {reader?.full && reader.via === 'subscription' && <span className="gd-reader"><span>Subscriber · {reader.email}</span><a href="/subscribe">Account</a><button type="button" onClick={signOut}>Sign out</button></span>}
