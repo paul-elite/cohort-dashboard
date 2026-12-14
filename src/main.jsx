@@ -42,6 +42,8 @@ const join = path === '/join';
 const frames = path === '/frames';
 const newsletter = path === '/newsletter';
 const freeClass = path === '/free-class';
+// the cohort's article moved off the front page to /cohort (2026-12-14): the front page is now the publication (src/home)
+const cohort = path === '/cohort';
 // the old cohort page at /register is retired (the user, 2026-12-04: "forget about that other site totally"):
 // anyone who still has the link lands on the homepage
 // reloading lands you where you were (the user, 2026-12-04): the public pages build after load, too late for the
@@ -65,7 +67,7 @@ function keepScroll() {
 }
 
 if (path === '/register') location.replace('/' + location.search);
-else if (path === '' || guide || letter || letterFor || timeline || join || frames || newsletter || freeClass) {
+else if (path === '' || cohort || guide || letter || letterFor || timeline || join || frames || newsletter || freeClass) {
   keepScroll();
   // a long page that scrolls, unlike the dashboard's window (workspace.css locks html and body to the screen)
   document.documentElement.classList.add('lp-doc');
@@ -89,7 +91,8 @@ else if (path === '' || guide || letter || letterFor || timeline || join || fram
   else if (guide && book.empty) import('./guide/TypePage.jsx').then(({ default: TypePage }) => root.render(<React.StrictMode><TypePage slug={book.slug} /></React.StrictMode>));
   else if (guide) Promise.all([import('./guide/Guide.jsx'), book.load()]).then(([{ default: Guide }, data]) => root.render(<React.StrictMode><Guide book={data} slug={book.slug} /></React.StrictMode>));
   // the front page is the Design Tales article since 2026-12-03 (the user); the cohort's own page stays at /register
-  else if (path === '') import('./article/Article.jsx').then(({ default: Article }) => root.render(<React.StrictMode><Article /></React.StrictMode>));
+  else if (path === '') import('./home/Home.jsx').then(({ default: Home }) => root.render(<React.StrictMode><Home /></React.StrictMode>));
+  else if (cohort) import('./article/Article.jsx').then(({ default: Article }) => root.render(<React.StrictMode><Article /></React.StrictMode>));
   else import('./register/Register.jsx').then(({ default: Register }) => root.render(<React.StrictMode><Register /></React.StrictMode>));
 } else if (path === '/admin' || path.startsWith('/admin/')) {
   import('./admin/Admin.jsx').then(({ default: Admin }) => root.render(<React.StrictMode><Admin /></React.StrictMode>));

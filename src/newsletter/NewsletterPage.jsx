@@ -28,7 +28,7 @@ export default function NewsletterPage() {
             <SignupForm source="newsletter_page" />
           </div>
           <p className="nl-small">By Paul Elite. Every issue has an unsubscribe link at the bottom, and replies come straight to me.</p>
-          <p className="ar-end"><a href="/">Design Tales 3.0</a></p>
+          <p className="ar-end"><a href="/">Design Tales</a></p>
         </article>
       </div>
     </main>

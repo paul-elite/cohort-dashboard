@@ -770,6 +770,13 @@ const SHARE = {
   },
 };
 SHARE['/better-cursors'] = SHARE['/cursors'];
+// the cohort's article moved to /cohort (2026-12-14) and keeps the cohort's share card; the front page is the publication
+SHARE['/cohort'] = {
+  title: 'Design Tales 3.0 · Building Better Software with AI',
+  desc: 'A two-week cohort with Paul Elite, 9 to 20 December 2026: prompting, design systems, shipping, AI literacy, motion and designing better with AI.',
+  image: '/og-image.jpg',
+  alt: 'Design Tales 3.0',
+};
 // Frames × Design Tales (2026-12-07): the Frames icon beside the Design Tales logo, from the cohort Figma file (node 281:306)
 SHARE['/frames'] = {
   title: 'Frames × Design Tales · a month of Pro, free',

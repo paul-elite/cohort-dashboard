@@ -1,0 +1,84 @@
+/* Design Tales front page as a publication (Home.jsx). Colours and type come from guide.css (--dark, --ink, --dim,
+   --line, --card, --a, Hedvig Letters), so light and dark both work. */
+.hp-wrap { max-width: 72rem; margin: 0 auto; padding: clamp(36px, 7vw, 88px) clamp(16px, 4vw, 40px) 40px; font-family: var(--sans); color: var(--ink); }
+.hp a { color: inherit; text-decoration: none; }
+.hp h2, .hp h3 { font-family: var(--sans); font-weight: 400; -webkit-text-stroke: .35px currentColor; color: var(--dark); margin: 0; }
+
+/* masthead */
+.hp-mast { max-width: 52rem; }
+.hp-kicker { margin: 0 0 14px; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); }
+.hp-title { margin: 0; font: 400 clamp(32px, 5.2vw, 64px)/1.02 var(--sans); letter-spacing: -.025em; -webkit-text-stroke: .0125em currentColor; color: var(--dark); text-wrap: balance; }
+.hp-title .dt-w { padding-bottom: .16em; margin-bottom: -.16em; }
+.hp-dek { margin: 22px 0 0; max-width: 58ch; font-size: 17px; line-height: 1.5; color: var(--ink); }
+.hp-dek a { color: var(--dark); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: var(--line); transition: text-decoration-color 150ms ease; }
+.hp-dek a:hover { text-decoration-color: currentColor; }
+
+/* sections */
+.hp-sec { margin-top: clamp(56px, 9vw, 112px); scroll-margin-top: 80px; }
+.hp-sec-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 24px; padding-bottom: 14px; margin-bottom: 26px; border-bottom: 1px solid var(--line); }
+.hp-sec-head h2 { font-size: 21px; letter-spacing: .01em; }
+.hp-sec-note { margin: 0; font-size: 14px; color: var(--dim); }
+.hp-more { font-size: 14px; color: var(--dim) !important; transition: color 150ms ease; }
+.hp-more:hover { color: var(--dark) !important; }
+.hp-meta { display: flex; gap: 10px; font-size: 13px; color: var(--dim); font-variant-numeric: tabular-nums; }
+.hp-topic { color: var(--dark); }
+
+/* covers: the essay's own image, or its title set as a type card */
+.hp-cover { display: block; overflow: hidden; border-radius: 12px; background: var(--card); aspect-ratio: 3 / 2; }
+.hp-cover img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 300ms ease-out; will-change: transform; }
+.hp-cover-type { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; height: 100%; padding: 18px; box-sizing: border-box; font: 400 clamp(20px, 2.2vw, 26px)/1.08 var(--sans); letter-spacing: -.015em; -webkit-text-stroke: .01em currentColor; color: var(--dark); }
+.hp-cover-type img { width: 64px !important; height: auto !important; opacity: .9; }
+.hp-cover-type > span { font-size: clamp(28px, 3vw, 40px); }
+a:hover > .hp-cover img { transform: scale(1.02); }
+
+/* lead essay */
+.hp-lead { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: clamp(20px, 3.5vw, 44px); align-items: center; }
+.hp-lead .hp-cover { aspect-ratio: 16 / 9; }
+.hp-lead-text { display: grid; gap: 12px; }
+.hp-lead-title { font: 400 clamp(26px, 3.2vw, 40px)/1.06 var(--sans); letter-spacing: -.02em; -webkit-text-stroke: .0125em currentColor; color: var(--dark); text-wrap: balance; }
+.hp-lead-dek { font-size: 16px; line-height: 1.5; max-width: 42ch; }
+.hp-read { justify-self: start; margin-top: 6px; font-size: 14px; color: var(--dark); border-bottom: 1px solid var(--line); padding-bottom: 2px; transition: border-color 150ms ease; }
+.hp-lead:hover .hp-read { border-bottom-color: var(--dark); }
+
+/* the other essays */
+.hp-grid { list-style: none; margin: clamp(40px, 6vw, 64px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 44px 28px; }
+.hp-card { display: grid; gap: 10px; align-content: start; }
+.hp-card .hp-cover { margin-bottom: 4px; }
+.hp-card-title { font-size: 18px; line-height: 1.22; color: var(--dark); -webkit-text-stroke: .2px currentColor; text-wrap: balance; }
+.hp-card-dek { font-size: 14.5px; line-height: 1.45; }
+
+/* field guides */
+.hp-guides { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.hp-guide { position: relative; display: grid; gap: 8px; align-content: start; height: 100%; box-sizing: border-box; padding: 18px 18px 22px; border-radius: 12px; background: var(--card); transition: background-color 150ms ease; }
+.hp-guide:hover { background: color-mix(in srgb, var(--card) 80%, var(--g)); }
+.hp-guide:active { transform: scale(.98); transition: transform 120ms ease-out; }
+.hp-glyph { display: grid; place-items: center; width: 40px; height: 40px; margin-bottom: 14px; border-radius: 10px; background: var(--g); color: #1d1b16; font: 500 16px/1 var(--sans); }
+.hp-guide-name { font-size: 16px; color: var(--dark); -webkit-text-stroke: .2px currentColor; }
+.hp-guide-line { font-size: 14px; line-height: 1.4; }
+
+/* the cohort, one section of the publication */
+.hp-cohort { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .8fr); gap: clamp(24px, 4vw, 56px); align-items: center; padding: clamp(24px, 4vw, 48px); border-radius: 18px; background: var(--card); }
+.hp-cohort h2 { font-size: clamp(24px, 2.8vw, 34px); line-height: 1.08; letter-spacing: -.015em; -webkit-text-stroke: .0125em currentColor; text-wrap: balance; }
+.hp-cohort-text > p:not(.hp-kicker) { margin: 14px 0 0; max-width: 52ch; font-size: 15.5px; line-height: 1.5; }
+.hp-cohort-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+.hp-cohort-art { width: 100%; height: auto; display: block; border-radius: 12px; }
+
+.hp-nl { margin-top: clamp(48px, 7vw, 88px); scroll-margin-top: 80px; }
+.hp-nl .nl-block { margin: 0; }
+
+@media (max-width: 960px) {
+  .hp-guides { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 700px) {
+  .hp-lead, .hp-cohort { grid-template-columns: minmax(0, 1fr); }
+  .hp-grid { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+  .hp-cohort-art { order: -1; }
+}
+@media (max-width: 460px) { .hp-guides { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .hp-cover img, .hp-guide { transition: none; } .hp-cover-type img { width: 64px !important; height: auto !important; opacity: .9; }
+.hp-cover-type > span { font-size: clamp(28px, 3vw, 40px); }
+a:hover > .hp-cover img { transform: none; } }
+
+/* the article's header pins its links to its text column; here they sit together beside the switch */
+.hp-nav .dt-menu { position: relative !important; left: auto !important; }

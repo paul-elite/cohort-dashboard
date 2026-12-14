@@ -35,11 +35,11 @@ export default function LetterRead() {
               <p>Cover {name ? `${first}’s` : 'their'} place for {fee}.</p>
               <div className="lr-actions">
                 <a href={SELAR} className="dt-btn"><Roll>{name ? `Pay for ${first}’s place` : 'Pay for the place'}</Roll></a>
-                <a href="/" className="lr-more">See the full programme</a>
+                <a href="/cohort" className="lr-more">See the full programme</a>
               </div>
             </div>
           </div>
-          <p className="ar-end"><a href="/">Design Tales 3.0</a></p>
+          <p className="ar-end"><a href="/cohort">Design Tales 3.0</a></p>
         </article>
       </div>
     </main>

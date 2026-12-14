@@ -79,7 +79,7 @@ export default function Letter() {
             </div>
           </div>
 
-          <p className="ar-end"><a href="/">Design Tales 3.0</a></p>
+          <p className="ar-end"><a href="/cohort">Design Tales 3.0</a></p>
         </article>
       </div>
     </main>
