@@ -1,0 +1,606 @@
+{
+ "foot": "DESIGN TALES · AI FOR DESIGNERS · DAY 4 · PRICING SOFTWARE",
+ "title": {
+  "kicker": "DAY 4 · COMPANION NOTES · PRICING",
+  "big": "Pricing\nSoftware",
+  "lead": "How to put a price on a software product: costs, value, models, free plans, tiers, AI costs, pricing in naira and dollars, the pricing page, and changing prices without losing people.",
+  "pills": [
+   "Value",
+   "Costs",
+   "Models",
+   "Value metric",
+   "Free plans",
+   "Tiers",
+   "AI costs",
+   "Naira & dollars",
+   "Pricing page",
+   "Testing",
+   "Raising prices"
+  ]
+ },
+ "slides": [
+  {
+   "k": "01 · PRICE IS A DESIGN DECISION",
+   "t": "Your price tells people who the product is for",
+   "l": "Price shapes who signs up, what they expect, and whether you can afford to keep building. It deserves the same care as any screen.",
+   "b": [
+    {
+     "t": "row",
+     "kids": [
+      {
+       "t": "card",
+       "title": "Who it's for",
+       "body": "A ₦3,000 app and a ₦300,000 one attract different people, with different needs.",
+       "c": "cream"
+      },
+      {
+       "t": "card",
+       "title": "What they expect",
+       "body": "Higher prices buy patience and demand great support. Low prices bring volume, and people who leave easily.",
+       "c": "pink"
+      },
+      {
+       "t": "card",
+       "title": "Whether it lasts",
+       "body": "Revenue pays for servers, support and your time. A product priced too low dies slowly.",
+       "c": "green"
+      }
+     ]
+    },
+    {
+     "t": "note",
+     "text": "Most first products are priced too low. It feels safe, but it is the hardest mistake to undo: raising a price later is harder than starting at the right one."
+    }
+   ]
+  },
+  {
+   "k": "02 · THREE WAYS TO SET A PRICE",
+   "t": "A floor, a ceiling, and the market between",
+   "l": "Your costs set the least you can charge. The value you create sets the most anyone will pay. Competitors show where people's expectations sit.",
+   "b": [
+    {
+     "t": "flow",
+     "items": [
+      "Your costs",
+      "Competitors",
+      "Value to them"
+     ],
+     "prim": 2
+    },
+    {
+     "t": "row",
+     "kids": [
+      {
+       "t": "card",
+       "title": "Cost-plus",
+       "body": "What it costs you, plus a margin. Simple, but it ignores what the product is worth to the customer.",
+       "c": "peach"
+      },
+      {
+       "t": "card",
+       "title": "Competitor-based",
+       "body": "Close to the alternatives. Safe, but you copy their mistakes and become one of many.",
+       "c": "blue"
+      },
+      {
+       "t": "card",
+       "title": "Value-based",
+       "body": "From what the product saves or earns the customer. Hardest to work out, and the one to aim for.",
+       "c": "green",
+       "fill": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "k": "03 · KNOW YOUR FLOOR",
+   "t": "Know what each customer costs you",
+   "l": "Software looks free to run until it isn't. Before you pick a number, add up what one more customer costs you every month.",
+   "b": [
+    {
+     "t": "row",
+     "gap": 36,
+     "kids": [
+      {
+       "t": "stack",
+       "kids": [
+        {
+         "t": "card",
+         "title": "Hosting and storage",
+         "body": "Servers, database, files, bandwidth. Small per customer, until heavy users arrive.",
+         "c": "cream"
+        },
+        {
+         "t": "card",
+         "title": "AI and other APIs",
+         "body": "Every model call, SMS, email or map lookup is paid per use. These grow with usage.",
+         "c": "pink"
+        },
+        {
+         "t": "card",
+         "title": "Payment fees and support",
+         "body": "Processors keep a slice of every charge, and someone has to answer the messages.",
+         "c": "peach"
+        }
+       ]
+      },
+      {
+       "t": "code",
+       "label": "EXAMPLE · COST PER CUSTOMER, PER MONTH",
+       "dark": true,
+       "text": "Hosting share           ₦400\nAI calls (average)    ₦1,800\nEmail and SMS           ₦300\nPayment fees            ₦250\nSupport time          ₦1,000\n------------------------------\nCost to serve         ₦3,750\n\nSoftware usually aims to keep\n70–80% of each sale. So the\nprice should be at least\n₦12,500–₦18,750 a month."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "k": "04 · FIND THE CEILING",
+   "t": "Charge a share of the value you create",
+   "l": "Ask what the product saves or earns the customer each month. A fair price is a slice of that, small enough that buying is an easy yes.",
+   "b": [
+    {
+     "t": "row",
+     "kids": [
+      {
+       "t": "card",
+       "title": "Time saved",
+       "body": "Hours saved a week, times what an hour is worth to them.",
+       "c": "blue"
+      },
+      {
+       "t": "card",
+       "title": "Money earned or kept",
+       "body": "More sales, fewer no-shows, fewer mistakes, fewer customers lost.",
+       "c": "green"
+      },
+      {
+       "t": "card",
+       "title": "Risk removed",
+       "body": "Fewer lost files, missed payments or tax trouble. Worth more than it looks.",
+       "c": "purple"
+      }
+     ]
+    },
+    {
+     "t": "note",
+     "text": "A common rule of thumb: charge around a tenth of the value you create. If your app saves a salon ₦200,000 a month in no-shows, ₦20,000 a month is easy to justify."
+    }
+   ]
+  },
+  {
+   "k": "05 · PRICING MODELS",
+   "t": "Choose how people pay",
+   "l": "The model matters as much as the number. Match it to how customers actually get value from the product.",
+   "b": [
+    {
+     "t": "row",
+     "kids": [
+      {
+       "t": "card",
+       "title": "One-time",
+       "body": "Pay once, keep it. Good for tools, templates and plugins. Needs a steady flow of new buyers.",
+       "c": "cream"
+      },
+      {
+       "t": "card",
+       "title": "Subscription",
+       "body": "Monthly or yearly. Steady income for products people use often.",
+       "c": "pink"
+      },
+      {
+       "t": "card",
+       "title": "Usage-based",
+       "body": "Pay for what you use: messages, minutes, credits. Fair when use varies a lot.",
+       "c": "peach"
+      }
+     ]
+    },
+    {
+     "t": "row",
+     "kids": [
+      {
+       "t": "card",
+       "title": "Per seat",
+       "body": "Per team member. The bill grows as the customer's team grows.",
+       "c": "green"
+      },
+      {
+       "t": "card",
+       "title": "Freemium",
+       "body": "Free forever up to a limit, and you pay to go past it.",
+       "c": "blue"
+      },
+      {
+       "t": "card",
+       "title": "Hybrid",
+       "body": "A plan, plus usage on top. Very common for AI products.",
+       "c": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "k": "06 · THE VALUE METRIC",
+   "t": "Charge for the thing that grows with value",
+   "l": "Pick one unit that rises as the customer gets more out of the product. Then their bill grows when their business does.",
+   "b": [
+    {
+     "t": "row",
+     "kids": [
+      {
+       "t": "card",
+       "title": "Good units",
+       "body": "Bookings for a salon app, invoices for an accounting tool, active projects for a studio tool, team members for a workspace.",
+       "c": "green",
+       "fill": true
+      },
+      {
+       "t": "card",
+       "title": "Poor units",
+       "body": "Things customers can't predict or control, or that punish healthy use, like logins or page views.",
+       "c": "pink"
+      },
+      {
+       "t": "card",
+       "title": "Easy to predict",
+       "body": "A customer should be able to guess next month's bill before it arrives.",
+       "c": "blue"
+      }
+     ]
+    },
+    {
+     "t": "note",
+     "text": "A quick test: if a customer used your product twice as much, would they agree they got twice the value? If yes, that is your unit."
+    }
+   ]
+  },
+  {
+   "k": "07 · FREE, TRIAL OR NEITHER",
+   "t": "Let people feel the value first",
+   "l": "Most software lets people try before they pay. How you give it away decides who upgrades.",
+   "b": [
+    {
+     "t": "row",
+     "kids": [
+      {
+       "t": "card",
+       "title": "Free plan",
+       "body": "Free forever, with limits. Good for reach, but the limit must sit on the value unit, or nobody upgrades.",
+       "c": "cream"
+      },
+      {
+       "t": "card",
+       "title": "Free trial",
+       "body": "Everything for 7–14 days, then pay. Works when the value shows in the first few days.",
+       "c": "pink"
+      },
+      {
+       "t": "card",
+       "title": "Reverse trial",
+       "body": "Start on the paid plan, then drop to free unless they pay. People miss what they lose.",
+       "c": "purple"
+      }
+     ]
+    },
+    {
+     "t": "row",
+     "kids": [
+      {
+       "t": "card",
+       "title": "Demo or pilot",
+       "body": "For bigger customers: a guided setup, or a short paid pilot, instead of sign-up and go.",
+       "c": "blue"
+      },
+      {
+       "t": "card",
+       "title": "Money-back guarantee",
+       "body": "No free use, but no risk: a refund within 30 days. Good for one-time purchases.",
+       "c": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "k": "08 · TIERS",
+   "t": "Three plans, named for who they're for",
+   "l": "Plans should match real kinds of customer, not a long feature table. People compare two or three; more than that slows the decision.",
+   "b": [
+    {
+     "t": "row",
+     "kids": [
+      {
+       "t": "card",
+       "title": "Starter",
+       "body": "For one person getting going. A low price, the core job, and clear limits.",
+       "c": "cream"
+      },
+      {
+       "t": "card",
+       "title": "Studio · recommended",
+       "body": "For small teams using it every day. Most customers should land here, so make it the obvious choice.",
+       "c": "green",
+       "fill": true
+      },
+      {
+       "t": "card",
+       "title": "Business",
+       "body": "For larger teams: more seats, controls and faster support. Often 'talk to us'.",
+       "c": "blue"
+      }
+     ]
+    },
+    {
+     "t": "note",
+     "text": "The top plan does two jobs: it serves your biggest customers, and it makes the middle plan look reasonable. Offer yearly billing with about two months free."
+    }
+   ]
+  },
+  {
+   "k": "09 · PRICING AI FEATURES",
+   "t": "When every click costs you money",
+   "l": "AI features have a real cost each time they run. Price them so heavy users don't eat the margin that light users create.",
+   "b": [
+    {
+     "t": "row",
+     "gap": 36,
+     "kids": [
+      {
+       "t": "stack",
+       "kids": [
+        {
+         "t": "card",
+         "title": "Credits",
+         "body": "A monthly allowance of AI actions, with top-ups. Clear and fair.",
+         "c": "purple"
+        },
+        {
+         "t": "card",
+         "title": "Fair-use limits",
+         "body": "'Unlimited' plans with a generous cap, written down where people can see it.",
+         "c": "blue"
+        },
+        {
+         "t": "card",
+         "title": "Bring your own key",
+         "body": "Power users connect their own AI account and pay the provider directly.",
+         "c": "cream"
+        }
+       ]
+      },
+      {
+       "t": "code",
+       "label": "EXAMPLE · WORK OUT THE CREDITS",
+       "dark": true,
+       "text": "Cost per AI action          ~₦15\nTypical user: 300 a month  ₦4,500\nHeavy user: 2,000 a month ₦30,000\n\nStudio at ₦15,000 includes 500\ncredits: at most ₦7,500 in cost.\nTop-ups: ₦6,000 for 200 more.\n\nModel prices change. Check the\nsums again every few months."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "k": "10 · NAIRA AND DOLLARS",
+   "t": "Price for the market you're selling in",
+   "l": "The same product can fairly cost different amounts in different places. Price for what customers there can pay, and how they like to pay.",
+   "b": [
+    {
+     "t": "row",
+     "kids": [
+      {
+       "t": "card",
+       "title": "Naira at home",
+       "body": "Nobody here should need a dollar card. Show naira, and take cards, transfers and USSD through a local processor.",
+       "c": "green",
+       "fill": true
+      },
+      {
+       "t": "card",
+       "title": "Dollars abroad",
+       "body": "Customers in the US, UK and Europe expect dollar, pound or euro prices, and can usually pay more.",
+       "c": "blue"
+      },
+      {
+       "t": "card",
+       "title": "Watch the exchange rate",
+       "body": "If your costs are in dollars (AI, hosting), review naira prices regularly and give notice before they change.",
+       "c": "peach"
+      }
+     ]
+    },
+    {
+     "t": "row",
+     "kids": [
+      {
+       "t": "card",
+       "title": "Monthly first",
+       "body": "Many customers here prefer smaller monthly payments to one large yearly one.",
+       "c": "cream"
+      },
+      {
+       "t": "card",
+       "title": "A price, not a discount",
+       "body": "A local price is the right price for that market, not a cut from the 'real' one.",
+       "c": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "k": "11 · THE PRICING PAGE",
+   "t": "Easy to read, easy to trust",
+   "l": "The pricing page is one of the most visited pages on any software site. Design it like a product screen, not a legal notice.",
+   "b": [
+    {
+     "t": "row",
+     "gap": 36,
+     "kids": [
+      {
+       "t": "steps",
+       "items": [
+        "Plan names, each with who it's for",
+        "Monthly and yearly, with the saving shown",
+        "The recommended plan clearly marked",
+        "What happens at the limit, in plain words",
+        "Questions answered: cancelling, refunds, tax"
+       ]
+      },
+      {
+       "t": "stack",
+       "kids": [
+        {
+         "t": "card",
+         "title": "No surprises",
+         "body": "No hidden fees, no pre-ticked extras, no maze to cancel. Trust is part of the price.",
+         "c": "pink",
+         "fill": true
+        },
+        {
+         "t": "card",
+         "title": "Show the number",
+         "body": "Keep 'contact us' for the top plan only. Hidden prices make most people leave.",
+         "c": "blue"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "k": "12 · TEST AND LISTEN",
+   "t": "Find the price by asking and watching",
+   "l": "You won't get it right the first time. Ask good questions before launch, and watch what people do after.",
+   "b": [
+    {
+     "t": "row",
+     "gap": 36,
+     "kids": [
+      {
+       "t": "code",
+       "label": "FOUR QUESTIONS TO ASK CUSTOMERS",
+       "dark": false,
+       "text": "1. At what price is this so cheap\n   you'd doubt the quality?\n2. At what price is it a bargain?\n3. At what price does it feel\n   expensive, but you'd still\n   think about it?\n4. At what price is it too\n   expensive to consider?\n\nThe right price usually sits\nbetween answers 2 and 3."
+      },
+      {
+       "t": "stack",
+       "kids": [
+        {
+         "t": "card",
+         "title": "Watch what people do",
+         "body": "Pricing page visits, upgrades, where trials stall, who cancels and when.",
+         "c": "blue"
+        },
+        {
+         "t": "card",
+         "title": "Ask the people who leave",
+         "body": "One short question when someone cancels is the cheapest research you'll ever do.",
+         "c": "cream"
+        },
+        {
+         "t": "card",
+         "title": "Test on new customers",
+         "body": "Try a new price on new sign-ups, not by changing what current customers pay.",
+         "c": "green"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "k": "13 · CHANGING PRICES",
+   "t": "Raise prices with care, in the open",
+   "l": "Prices should rise as the product gets better. How you raise them decides whether customers stay.",
+   "b": [
+    {
+     "t": "steps",
+     "items": [
+      "Add value first, then raise the price.",
+      "Keep early customers on their price for a while, or for good.",
+      "Give at least 30 days' notice, in plain words, with the reason.",
+      "Apply the new price at renewal, never in the middle of a billing period.",
+      "Never take features away from a plan people already pay for without warning."
+     ]
+    }
+   ]
+  },
+  {
+   "k": "14 · ASK AI TO CHECK IT",
+   "t": "Use AI as a pricing sparring partner",
+   "l": "AI can't tell you what customers will pay, but it can check your sums and find the gaps in your plans.",
+   "b": [
+    {
+     "t": "row",
+     "gap": 36,
+     "kids": [
+      {
+       "t": "code",
+       "label": "PROMPT",
+       "dark": true,
+       "text": "I'm pricing a booking app for salons in\nLagos and Abuja. Each salon costs me\n₦3,750 a month to serve.\n\nPlans: Free (30 bookings a month),\nStudio ₦15,000 (5 staff),\nBusiness ₦35,000 (15 staff).\n\n1. Check my margin on each plan.\n2. Where would a salon feel stuck?\n3. What makes Studio the obvious pick?\n4. Give me five questions for owners.\n\nDon't invent market data. Say when\nyou're guessing."
+      },
+      {
+       "t": "stack",
+       "kids": [
+        {
+         "t": "card",
+         "title": "Check the sums",
+         "body": "Margins, break-even, and what your heaviest users would cost you.",
+         "c": "green"
+        },
+        {
+         "t": "card",
+         "title": "Find the gaps",
+         "body": "Where a customer outgrows one plan but can't justify the next.",
+         "c": "cream"
+        },
+        {
+         "t": "card",
+         "title": "Then ask people",
+         "body": "What AI gives you is a draft. Real customers decide.",
+         "c": "pink",
+         "fill": true
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "k": "15 · BEFORE YOU PUBLISH A PRICE",
+   "t": "A short checklist",
+   "l": "Go through this before a price goes on your site. Every point is cheaper to fix now than after people have paid.",
+   "b": [
+    {
+     "t": "row",
+     "gap": 36,
+     "kids": [
+      {
+       "t": "steps",
+       "items": [
+        "You know what one customer costs you a month.",
+        "The price is a fair slice of the value created.",
+        "The limit sits on a unit customers understand."
+       ]
+      },
+      {
+       "t": "steps",
+       "start": 4,
+       "items": [
+        "Heavy users can't push a plan into a loss.",
+        "Naira at home, dollars abroad.",
+        "You've asked at least five real customers."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

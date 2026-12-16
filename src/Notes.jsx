@@ -37,13 +37,24 @@ export const NOTES = {
     dir: '/guides/day-4/',
     slides: 16,
   },
+  // a companion to Day 4's pricing slide (the user, 2026-12-16: "lets have notes on the figma and on the cohort on how
+  // to price software products"); content in scripts/notes/day-4-pricing.json, shared with the Figma page
+  'day-4-pricing': {
+    day: 4,
+    title: 'Pricing Software',
+    date: 'Wednesday 16 December 2026',
+    lead: 'How to put a price on a software product: what it costs you, what it is worth to them, pricing models, free plans and trials, tiers, AI costs, naira and dollars, the pricing page, and raising prices without losing people.',
+    pdf: '/guides/day-4-pricing-software-class-notes.pdf',
+    dir: '/guides/day-4-pricing/',
+    slides: 16,
+  },
 };
 
 export default function Notes({ slug }) {
   const n = NOTES[slug];
   if (!n) return <Block id="blk-notes" title="Class notes" desc="There are no notes at this address. They may have moved." />;
   const pages = Array.from({ length: n.slides }, (_, i) => `${n.dir}${String(i).padStart(2, '0')}.jpg`);
-  const day = /^day-(\d+)$/.exec(slug)?.[1];
+  const day = n.day ?? /^day-(\d+)$/.exec(slug)?.[1];
   // the title as the slides' cover sets it (the user, 2026-12-14: "the title of this and every other note should be
   // in the prominent style and layout"): a small line naming the class, the title large, then what it covers
   return (
