@@ -167,6 +167,7 @@ export const CHAPTERS = [
       { p: 'Claude Code also runs as a command in VS Code’s built-in terminal. The extension doesn’t add that command, so install it once:' },
       { code: '# Mac or Linux\ncurl -fsSL https://claude.ai/install.sh | bash\n\n# Windows (PowerShell)\nirm https://claude.ai/install.ps1 | iex' },
       { p: 'Then open the terminal in VS Code (Ctrl+`), type claude and press Enter. It connects to the editor by itself, so it can see your open file and show diffs in VS Code. From a terminal outside VS Code, run claude in your project folder and type /ide to connect.' },
+      { p: 'The full walkthrough, with screenshots, is its own guide: Claude Code in the VS Code terminal, at designtales.dev/claude-terminal.' },
     ],
   },
   {

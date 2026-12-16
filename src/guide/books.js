@@ -24,6 +24,8 @@ export const BOOKS = [
   // a free, illustrated setup guide (the user, 2026-12-15: "write a guide on how to set up claude on vscode with
   // screenshots, update this on the cohort"). Free, so its words ship with the page like Directing Type's.
   { slug: 'claude-vscode', paths: ['/claude-vscode', '/claude-in-vscode'], name: 'Claude in VS Code', line: 'Set up Claude Code inside VS Code, step by step, with screenshots.', glyph: '✳', toc: ['Install', 'Trust your folder', 'First request', 'Review the change'], listed: false, load: () => import('./claude-vscode.js') },
+  // its terminal companion (the user, 2026-12-16: "lets have a version for terminal", meaning VS Code's own terminal)
+  { slug: 'claude-terminal', paths: ['/claude-terminal', '/claude-code-terminal'], name: 'Claude Code in the VS Code terminal', line: 'Run Claude Code as a command in VS Code’s terminal, step by step, with real screenshots.', glyph: '✳', toc: ['Install', 'Start it', 'First request', 'Approve the change', 'Commands'], listed: false, load: () => import('./claude-terminal.js') },
   // Better Cursors (2026-12-06): a free shared book, first in the resources; written in full (guide/intros.js cursors)
   { slug: 'cursors', paths: ['/cursors', '/better-cursors'], name: 'Better Cursors', line: 'How cursors should move in demos, and when they should change.', glyph: '↖', toc: [], listed: false, empty: true, load: () => Promise.resolve({}) },
 ];
