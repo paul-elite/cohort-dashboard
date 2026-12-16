@@ -180,17 +180,18 @@ async function sendAnnouncement(req, env) {
     : audience === 'everyone'
       ? (await env.cohort.prepare(`SELECT lower(email) e FROM cohort_students UNION SELECT lower(email) FROM cohort_registrations WHERE paid_at IS NOT NULL`).all()).results.map((r) => r.e).filter((e) => e && e.includes('@'))
       : await cohortEmails(env);
-  let sent = 0, skipped = 0; const failed = [];
+  let sent = 0, skipped = 0; const failed = [], sentTo = [];
   for (const email of rows) {
     const claimed = await env.cohort.prepare('INSERT OR IGNORE INTO announcements (announcement, email, sent_at) VALUES (?, ?, ?) RETURNING email').bind(id, email, new Date().toISOString()).first();
     if (!claimed) { skipped++; continue; }
-    try { await sendMail(env, email, { subject, html, text }, { copy: false, from: CLASS_FROM }); sent++; }
+    try { await sendMail(env, email, { subject, html, text }, { copy: false, from: CLASS_FROM }); sent++; sentTo.push(email); }
     catch (e) {
       console.error('announcement failed', id, String(e && e.message));
       failed.push(email.replace(/^(.).*@/, '$1…@'));
       await env.cohort.prepare('DELETE FROM announcements WHERE announcement = ? AND email = ?').bind(id, email).run();
     }
   }
+  await sendGroupCopy(env, { subject, html, text }, sentTo, 'announcement');
   return json({ data: { eligible: rows.length, sent, skipped, failed }, error: null });
 }
 /* Class-day reminder (2026-12-13): the link and the invitation to everyone who may attend that session — the current
@@ -206,7 +207,7 @@ async function sendReminders(req, env, url) {
     const done = (await env.cohort.prepare('SELECT COUNT(*) n FROM class_reminders WHERE session_date = ?').bind(date).first()).n;
     return json({ data: { eligible: rows.length, alreadySent: done }, error: null });
   }
-  let sent = 0, skipped = 0; const failed = [];
+  let sent = 0, skipped = 0; const failed = [], sentTo = []; let last = null;
   for (const email of rows) {
     const claimed = await env.cohort.prepare('INSERT OR IGNORE INTO class_reminders (email, session_date, sent_at) VALUES (?, ?, ?) RETURNING email').bind(email, date, new Date().toISOString()).first();
     if (!claimed) { skipped++; continue; }
@@ -214,13 +215,14 @@ async function sendReminders(req, env, url) {
       const inv = await classInvite(env, date, email, { reminder: true });
       if (!inv) return fail('No session that day.', 'not_found', 404);
       await sendMail(env, email, { subject: `Today at ${inv.s.time_label || ''}: ${inv.s.title}`, text: inv.text, html: inv.html, attachments: inv.attachments }, { copy: false, from: CLASS_FROM });
-      sent++;
+      sent++; sentTo.push(email); last = inv;
     } catch (e) {
       console.error('reminder failed', String(e && e.message));
       failed.push(email.replace(/^(.).*@/, '$1…@'));
       await env.cohort.prepare('DELETE FROM class_reminders WHERE email = ? AND session_date = ?').bind(email, date).run();
     }
   }
+  if (last) await sendGroupCopy(env, { subject: `Today at ${last.s.time_label || ''}: ${last.s.title}`, html: last.html, text: last.text }, sentTo, 'class reminder, calendar invite left off this copy');
   return json({ data: { eligible: rows.length, sent, skipped, failed }, error: null });
 }
 
@@ -487,6 +489,19 @@ async function db(req, env) {
    links: those carry a one-time token for someone else's account, and a link scanner in a second inbox can spend it
    before the student clicks. Pass { copy: false } for mail like that. */
 const COPY_TO = 'elitethedev@gmail.com';
+/* One copy of a group send to the user (2026-12-16, the user: "why did you stop copying me for emails"). Class emails
+   go out one per person with no per-person copy (39 identical copies would bury the inbox, and an invitation's copy
+   would carry RSVP buttons), so after the batch the user gets ONE copy: who it went to, then the email as they saw it.
+   Calendar attachments are left off the copy. */
+async function sendGroupCopy(env, { subject, html, text }, sentTo, note = '') {
+  if (!sentTo.length) return;
+  const list = sentTo.join(', ');
+  const head = `Sent to ${sentTo.length} ${sentTo.length === 1 ? 'person' : 'people'}${note ? ' · ' + note : ''}: ${list}`;
+  const P = 'font:12px/1.5 -apple-system,Segoe UI,sans-serif;color:#666;margin:0 0 18px;padding:0 0 12px;border-bottom:1px solid #eee';
+  try {
+    await sendMail(env, COPY_TO, { subject: `[Copy · sent to ${sentTo.length}] ${subject}`, html: `<p style="${P}">${head}</p>` + html, text: head + '\n\n' + text }, { copy: false, from: CLASS_FROM });
+  } catch (e) { console.error('group copy', String(e && e.message)); }
+}
 async function sendMail(env, to, { subject, text, html, headers, attachments }, { copy = true, from = null } = {}) {
   const cc = copy && String(to).toLowerCase() !== COPY_TO ? [COPY_TO] : [];
   let first;
@@ -857,6 +872,24 @@ export default {
       if (url.pathname === '/api/invite' && req.method === 'POST') return await sendInvite(req, env);
       if (url.pathname === '/api/admin/announce' && req.method === 'POST') return await sendAnnouncement(req, env);
       if (url.pathname === '/api/admin/remind' && req.method === 'POST') return await sendReminders(req, env, url);
+      if (url.pathname === '/api/admin/copy-sent' && req.method === 'POST') {
+        // a copy, to the user only, of an announcement or class reminder that already went out (no one else is emailed)
+        if (!(await uploader(req, env))) return fail('Admins only.', 'forbidden', 403);
+        const b = await req.json().catch(() => ({}));
+        if (b.announcement) {
+          const to = (await env.cohort.prepare('SELECT email FROM announcements WHERE announcement = ? ORDER BY sent_at').bind(b.announcement).all()).results.map((r) => r.email);
+          if (!b.subject || !b.html || !b.text) return fail('subject, html and text are needed.', 'bad_request', 400);
+          await sendGroupCopy(env, b, to, 'announcement, copy sent afterwards'); return json({ data: { copied: to.length }, error: null });
+        }
+        if (b.reminder) {
+          const to = (await env.cohort.prepare('SELECT email FROM class_reminders WHERE session_date = ? ORDER BY sent_at').bind(b.reminder).all()).results.map((r) => r.email);
+          const inv = to.length ? await classInvite(env, b.reminder, to[0], { reminder: true }) : null;
+          if (!inv) return fail('Nothing sent that day.', 'not_found', 404);
+          await sendGroupCopy(env, { subject: `Today at ${inv.s.time_label || ''}: ${inv.s.title}`, html: inv.html, text: inv.text }, to, 'class reminder, copy sent afterwards; calendar invite left off');
+          return json({ data: { copied: to.length }, error: null });
+        }
+        return fail('Which send?', 'bad_request', 400);
+      }
       if (url.pathname === '/api/recordings' && req.method === 'GET') return await recordingsList(req, env);
       { const m = url.pathname.match(/^\/api\/recordings\/([a-z0-9-]+)\/video$/); if (m && req.method === 'GET') return await recordingVideo(req, env, m[1]); }
       if (url.pathname === '/api/me/logout' && req.method === 'POST') return await studentLogout(req, env);
