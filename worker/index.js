@@ -173,9 +173,13 @@ async function sendAnnouncement(req, env) {
   }
   // audience 'free-upcoming': past students whose free class is still to come (the user, 2026-12-13)
   const today = new Date(Date.now() + 3600e3).toISOString().slice(0, 10); // WAT
+  // audience 'everyone': every person who can open the dashboard, any cohort: students and paid sign-ups (the user,
+  // 2026-12-16: "every single person on the dashboard"); admins are left out
   const rows = audience === 'free-upcoming'
     ? (await env.cohort.prepare('SELECT lower(email) e FROM free_class_picks WHERE session_date >= ?').bind(today).all()).results.map((r) => r.e)
-    : await cohortEmails(env);
+    : audience === 'everyone'
+      ? (await env.cohort.prepare(`SELECT lower(email) e FROM cohort_students UNION SELECT lower(email) FROM cohort_registrations WHERE paid_at IS NOT NULL`).all()).results.map((r) => r.e).filter((e) => e && e.includes('@'))
+      : await cohortEmails(env);
   let sent = 0, skipped = 0; const failed = [];
   for (const email of rows) {
     const claimed = await env.cohort.prepare('INSERT OR IGNORE INTO announcements (announcement, email, sent_at) VALUES (?, ?, ?) RETURNING email').bind(id, email, new Date().toISOString()).first();
