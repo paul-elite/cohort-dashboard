@@ -21,6 +21,9 @@ export const BOOKS = [
   // written in full from the Day 3 class on 2026-12-14 (src/guide/prompt-engineering.js). A Prompt Engineering file beside Design Systems (the user, 2026-12-06: "add the other two topics that are not yet
   // present" to the resources), empty for now like Color and Motion
   { slug: 'prompt-engineering', paths: ['/prompt-engineering'], name: 'Prompt Engineering', line: 'How to ask a model for exactly what you need, technique by technique.', glyph: '>_', toc: ['What it is', 'Anatomy', 'Techniques', 'Limits'], listed: false, load: remote('prompt-engineering') },
+  // a free, illustrated setup guide (the user, 2026-12-15: "write a guide on how to set up claude on vscode with
+  // screenshots, update this on the cohort"). Free, so its words ship with the page like Directing Type's.
+  { slug: 'claude-vscode', paths: ['/claude-vscode', '/claude-in-vscode'], name: 'Claude in VS Code', line: 'Set up Claude Code inside VS Code, step by step, with screenshots.', glyph: '✳', toc: ['Install', 'Trust your folder', 'First request', 'Review the change'], listed: false, load: () => import('./claude-vscode.js') },
   // Better Cursors (2026-12-06): a free shared book, first in the resources; written in full (guide/intros.js cursors)
   { slug: 'cursors', paths: ['/cursors', '/better-cursors'], name: 'Better Cursors', line: 'How cursors should move in demos, and when they should change.', glyph: '↖', toc: [], listed: false, empty: true, load: () => Promise.resolve({}) },
 ];

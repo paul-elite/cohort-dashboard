@@ -232,6 +232,13 @@ function Block({ b, left }) {
       </div>
     );
   }
+  // a real screenshot (2026-12-15, Claude in VS Code): sized by its file, lazy, with a caption
+  if (b.img) return (
+    <figure className="gd-fig gd-shot">
+      <img src={b.img} alt={b.alt || ''} loading="lazy" decoding="async" />
+      {b.caption && <figcaption>{b.caption}</figcaption>}
+    </figure>
+  );
   if (b.fig) {
     const S = SPECIMENS[b.fig];
     return (
