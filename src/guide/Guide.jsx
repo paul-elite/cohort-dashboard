@@ -254,7 +254,24 @@ function Block({ b, left }) {
 /* One page for all six handbooks (2026-11-30): `book` is a handbook's module (GUIDE, CHAPTERS and, where it has
    them, SHEETS and SKILL). */
 export default function Guide({ book, slug }) {
-  const { GUIDE, CHAPTERS, SHEETS, SKILL, locked, reader } = book;
+  const { GUIDE, SHEETS, SKILL, MODES, locked, reader } = book;
+  // a guide with two ways in (2026-12-16, Claude Code in VS Code: chat panel or terminal): a switch picks the chapters,
+  // and the address follows, so each mode keeps its own link
+  const [mode, setMode] = useState(() => {
+    if (!MODES) return 0;
+    const q = new URLSearchParams(location.search).get('mode');
+    const i = MODES.findIndex((m) => m.id === q || m.path === location.pathname);
+    return i < 0 ? 0 : i;
+  });
+  const CHAPTERS = MODES ? MODES[mode].chapters : book.CHAPTERS;
+  const chaptersRef = useRef(CHAPTERS); chaptersRef.current = CHAPTERS;
+  const pick = (i) => {
+    if (i === mode) return;
+    setMode(i);
+    try { history.replaceState(null, '', MODES[i].path + location.search.replace(/([?&])mode=[^&]*&?/, '$1').replace(/[?&]$/, '')); } catch { /* old browsers */ }
+    // keep the switch where the reader's eye is: bring the top of the chapters back under it
+    requestAnimationFrame(() => { const el = document.querySelector('.gd-modes'); if (el && el.getBoundingClientRect().top < 0) el.scrollIntoView({ block: 'start' }); });
+  };
   // a paid guide read on the free tier (2026-12-14): the opening chapter, the paywall, then the other chapters' titles
   const open = CHAPTERS.filter((c) => !c.locked), shut = CHAPTERS.filter((c) => c.locked);
   const signOut = () => fetch('/api/reader/logout', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: '{}' }).then(() => location.reload());
@@ -273,7 +290,7 @@ export default function Guide({ book, slug }) {
         try {
           const seen = new Set(JSON.parse(localStorage.getItem('cohort-read') || '[]'));
           const before = seen.size;
-          CHAPTERS.slice(0, now + 1).forEach((c) => seen.add(`${slug}#${c.id}`));
+          chaptersRef.current.slice(0, now + 1).forEach((c) => seen.add(`${slug}#${c.id}`));
           if (seen.size !== before) localStorage.setItem('cohort-read', JSON.stringify([...seen]));
         } catch { /* storage unavailable */ }
       }
@@ -299,12 +316,27 @@ export default function Guide({ book, slug }) {
           </header>
           <p><mark>{GUIDE.title}</mark></p>
           <p>{GUIDE.lead}</p>
+          {MODES && (
+            <>
+              <div className="gd-modes">
+                <div className="gd-modes-track" role="tablist" aria-label="How you use Claude Code">
+                  {MODES.map((m, i) => (
+                    <button key={m.id} type="button" role="tab" aria-selected={i === mode} aria-controls="gd-mode-body" className={i === mode ? 'on' : ''} onClick={() => pick(i)}>
+                      {m.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <p className="gd-modes-note">{MODES[mode].note}</p>
+            </>
+          )}
           {reader?.full && reader.via === 'subscription' && <span className="gd-reader"><span>Subscriber · {reader.email}</span><a href="/subscribe">Account</a><button type="button" onClick={signOut}>Sign out</button></span>}
 
+          {MODES && <span id="gd-mode-body" hidden />}
           {open.map((c) => {
             const left = [...(c.keys || [])];
             return (
-              <section key={c.id} id={c.id} className="gd-chapter">
+              <section key={(MODES ? MODES[mode].id + ':' : '') + c.id} id={c.id} className="gd-chapter">
                 <h2>{c.title}</h2>
                 {c.blocks.map((b, k) => <Block key={k} b={b} left={left} />)}
               </section>

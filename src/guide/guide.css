@@ -971,3 +971,17 @@ html[data-tone="neutral"] .ar .col-th { border-bottom-color: rgba(255, 255, 255,
   box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.14), 0 2px 12px rgba(0, 0, 0, 0.06);
   background: #fff;
 }
+
+/* the two-ways switch (2026-12-16, Claude Code in VS Code): a segmented control that stays under the top bar while reading */
+.ar .gd-modes { position: sticky; top: 70px; z-index: 11; margin: 28px 0 0; padding: 8px 0; background: var(--a, #fefcf5); }
+.ar .gd-modes-track { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: color-mix(in srgb, var(--dark, #111) 7%, transparent); }
+.ar .gd-modes button { position: relative; border: 0; border-radius: 999px; padding: 9px 18px; background: transparent; color: var(--dim, #666);
+  font: 500 15px/1 var(--sans); cursor: pointer; transition: transform 150ms ease-out, background-color 150ms ease, color 150ms ease; }
+.ar .gd-modes button::before { content: ""; position: absolute; inset: -4px 0; }   /* 44px tall target */
+.ar .gd-modes button:hover { color: var(--dark, #111); }
+.ar .gd-modes button.on { background: var(--dark, #111); color: var(--a, #fff); }
+.ar .gd-modes button:active { transform: scale(.97); }
+.ar .gd-modes button:focus-visible { outline: 2px solid var(--dark, #111); outline-offset: 2px; }
+.ar .gd-modes-note { margin: 4px 0 8px !important; font-size: 15px !important; line-height: 1.45 !important; color: var(--dim, #666) !important; max-width: 52ch; }
+@media (max-width: 860px) { .ar .gd-modes { top: 68px; } }
+@media (prefers-reduced-motion: reduce) { .ar .gd-modes button { transition: none; } }

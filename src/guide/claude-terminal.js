@@ -24,7 +24,7 @@ export const CHAPTERS = [
     title: 'Before you start',
     blocks: [
       { p: 'Claude Code is Anthropic’s coding agent. This guide runs it as a command in the terminal that’s built into VS Code: the panel along the bottom of the window. You type what you want, it reads your project, proposes changes, and asks before it touches anything.' },
-      { p: 'Prefer buttons and a chat panel? That’s the Claude Code extension, in its own guide: Claude in VS Code. Both use the same Claude underneath. Many people use the terminal because it’s quicker once you know a few keys.' },
+      { p: 'Prefer buttons and a chat panel? Switch to Chat panel at the top of this page. Both use the same Claude underneath.' },
       { p: 'You need three things:' },
       { list: [
         'VS Code. Download it free at code.visualstudio.com if you don’t have it.',
@@ -55,7 +55,7 @@ export const CHAPTERS = [
     keys: ['/ide'],
     title: 'Let it talk to the editor',
     blocks: [
-      { p: 'Claude in the terminal works on its own, but it’s much nicer when it can talk to VS Code. For that, install the Claude Code extension once: open the Extensions view (Cmd+Shift+X on a Mac, Ctrl+Shift+X on Windows), search Claude Code, and install the one by Anthropic with the blue tick. The Claude in VS Code guide shows this step with pictures.' },
+      { p: 'Claude in the terminal works on its own, but it’s much nicer when it can talk to VS Code. For that, install the Claude Code extension once: open the Extensions view (Cmd+Shift+X on a Mac, Ctrl+Shift+X on Windows), search Claude Code, and install the one by Anthropic with the blue tick. The Chat panel side of this page shows this step with pictures.' },
       { p: 'With the extension installed, running claude in VS Code’s terminal connects by itself. Then:' },
       { list: [
         'Proposed changes open as a side-by-side diff in the editor, not only as text in the terminal.',
