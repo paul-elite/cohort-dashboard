@@ -29,6 +29,14 @@ export const NOTES = {
     dir: '/guides/day-3/',
     slides: 16,
   },
+  'day-4': {
+    title: 'Product Life Cycle: Build What Ships',
+    date: 'Wednesday 16 December 2026',
+    lead: 'Telling what is good and building around feedback, shipping small, Git and deployments, integrations, data, the numbers worth watching, pricing, and the steady work that keeps a product alive after launch.',
+    pdf: '/guides/day-4-product-life-cycle-class-notes.pdf',
+    dir: '/guides/day-4/',
+    slides: 16,
+  },
 };
 
 export default function Notes({ slug }) {
