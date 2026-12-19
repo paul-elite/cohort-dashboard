@@ -1346,3 +1346,28 @@ li[data-open] .rec-icon { background: var(--ws-accent); color: #fff; }
 .join-step span { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #FBA523; color: #111; font-size: 12px; font-weight: 600; }
 .join-body { margin: 0 0 14px; font-size: 14px; line-height: 21px; color: var(--ws-label); max-width: 560px; }
 .join-guide img { display: block; width: 100%; height: auto; border-radius: 12px; box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.1), 0 2px 8px rgba(0, 0, 0, 0.04); }
+
+/* Profile (2026-12-19): the student's own account page. One white card like the others on the dashboard. */
+.ws-me-open { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; margin: -4px; padding: 4px; border: 0; border-radius: 10px; background: none; cursor: pointer; text-align: left; font: inherit; color: inherit; transition: background-color 0.15s ease; }
+.ws-me-open:hover, .ws-me-open[aria-current='page'] { background: var(--ws-btn); }
+.ws-me-open:focus-visible { outline: 2px solid var(--ws-accent); outline-offset: 1px; }
+.pf-card { display: flex; flex-direction: column; gap: 20px; padding: 20px; border-radius: 16px; background: #fff; box-shadow: var(--ws-card-shadow); }
+.pf-photo { display: flex; align-items: center; gap: 14px; }
+.pf-photo .ws-me-face { width: 64px; height: 64px; font-size: 26px; }
+.pf-photo-text { display: grid; gap: 2px; min-width: 0; flex: 1; }
+.pf-photo-text b { font-size: 14px; font-weight: 500; color: var(--ws-value); }
+.pf-photo-text span { font-size: 12px; color: var(--ws-label); }
+.pf-photo-actions { display: flex; gap: 8px; }
+.pf-photo-actions .ws-btn { flex: none; }
+.pf-err { margin: -8px 0 0; font-size: 12px; color: #d4183d; }
+.pf-name { display: grid; gap: 8px; }
+.pf-name label { font-size: 12px; color: var(--ws-label); padding: 0 4px; }
+.pf-name-row { display: flex; gap: 8px; }
+.pf-name-row .ws-btn { flex: none; min-width: 72px; }
+.pf-input { flex: 1; min-width: 0; height: 32px; padding: 0 10px; border: 0; border-radius: 10px; background: var(--ws-btn); font: 13px/1 -apple-system, BlinkMacSystemFont, 'Inter', system-ui, sans-serif; color: var(--ws-value); transition: box-shadow 0.15s ease; }
+.pf-input::placeholder { color: var(--ws-hint); }
+.pf-input:focus { outline: none; box-shadow: 0 0 0 2px var(--ws-accent); background: #fff; }
+.pf-facts { border-top: 1px solid var(--ws-line); padding-top: 8px; }
+.pf-foot { display: flex; justify-content: flex-start; }
+.pf-foot .ws-btn { flex: none; }
+@media (prefers-reduced-motion: reduce) { .ws-me-open, .pf-input { transition: none; } }

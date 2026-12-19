@@ -10,6 +10,7 @@
    /api/auth/callback  the link: swaps it for a session cookie and goes to /admin
    /api/auth/google    signs in with Google instead (?as=student for the dashboard; see below)
    /api/me             the signed-in student (or admin) the dashboard is for; /api/me/logout signs a student out
+   /api/profile        the signed-in student's own profile: name, photo (PUT/DELETE /api/profile/photo), cohort, free class, subscription
    /api/auth/session   who is signed in
    /api/auth/logout    signs out
 
@@ -231,7 +232,8 @@ async function me(req, env) {
   if (!email) return json({ data: null, error: null });
   const s = await standing(env, email.toLowerCase());
   if (!s.ok) return json({ data: null, error: null });
-  return json({ data: { email, role: s.role, name: s.name || null, cohort: s.cohort || null, liveTest: LIVE_TESTERS.has(email.toLowerCase()), telegram: env.TELEGRAM_LINK || null }, error: null });
+  const prof = await profileRow(env, email.toLowerCase()).catch(() => null);
+  return json({ data: { email, role: s.role, name: prof?.name || s.name || null, photo: photoUrl(prof), cohort: s.cohort || null, liveTest: LIVE_TESTERS.has(email.toLowerCase()), telegram: env.TELEGRAM_LINK || null }, error: null });
 }
 // Accounts that always see the dashboard's Live now card with the next session, to test it outside class
 // (the user, 2026-12-12). Kept here so the addresses never reach the page's code.
@@ -240,6 +242,88 @@ async function studentLogout(req, env) {
   const id = cookieOf(req, STUDENT_COOKIE);
   if (id) await env.cohort.prepare('DELETE FROM student_sessions WHERE id_hash = ?').bind(await sha256(id)).run();
   return json({ data: null, error: null }, 200, { 'set-cookie': `${STUDENT_COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0` });
+}
+/* ---- Profile (2026-12-19, the user: "lets have a profile page on Design Tales") ----
+   The signed-in student's own account: the name they choose, a photo (R2, profiles/<hash>.<ext>, 2 MB, images
+   only), and read-only facts (email, cohort, free class, reading subscription). Only the signed-in person can read
+   or change their own; the photo is served to them and to admins. */
+const PHOTO_TYPES = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif' };
+const PHOTO_MAX = 2 * 1024 * 1024;
+const photoHash = async (email) => (await sha256('profile:' + email)).slice(0, 24);
+async function profileRow(env, email) {
+  return env.cohort.prepare('SELECT name, photo_key, updated_at FROM student_profiles WHERE email = ?').bind(email).first();
+}
+// a student's own email, if they may use the dashboard; null otherwise
+async function profileOwner(req, env) {
+  const email = (await studentEmail(req, env))?.toLowerCase();
+  if (!email) return null;
+  const s = await standing(env, email);
+  return s.ok ? { email, s } : null;
+}
+const photoUrl = (row) => (row?.photo_key ? `/api/profile/photo/${row.photo_key.split('/').pop().split('.')[0]}?v=${encodeURIComponent(row.updated_at || '')}` : null);
+async function profile(req, env, url) {
+  const p = url.pathname;
+  if (p.startsWith('/api/profile/photo/') && req.method === 'GET') {
+    const who = await profileOwner(req, env);
+    if (!who) return fail('Sign in first.', 'unauthorized', 401);
+    const hash = p.slice('/api/profile/photo/'.length);
+    if (!/^[0-9a-f]{24}$/.test(hash)) return fail('Not found', 'not_found', 404);
+    if (who.s.role !== 'admin' && hash !== (await photoHash(who.email))) return fail('Not found', 'not_found', 404);
+    const row = await env.cohort.prepare('SELECT photo_key FROM student_profiles WHERE photo_key LIKE ?').bind(`profiles/${hash}.%`).first();
+    const obj = row && (await env.RECORDINGS.get(row.photo_key));
+    if (!obj) return fail('Not found', 'not_found', 404);
+    return new Response(obj.body, { headers: { 'content-type': obj.httpMetadata?.contentType || 'image/png', 'cache-control': 'private, max-age=86400', 'x-content-type-options': 'nosniff' } });
+  }
+  const who = await profileOwner(req, env);
+  if (!who) return fail('Sign in first.', 'unauthorized', 401);
+  const { email, s } = who;
+  if (p === '/api/profile' && req.method === 'GET') {
+    const row = await profileRow(env, email);
+    const pick = await env.cohort.prepare('SELECT f.session_date, s.title, s.time_label FROM free_class_picks f LEFT JOIN sessions s ON s.date = f.session_date WHERE lower(f.email) = ?').bind(email).first();
+    const sub = await env.cohort.prepare('SELECT plan, status, current_period_end, cancel_at_period_end FROM publication_subs WHERE lower(email) = ?').bind(email).first();
+    return json({ data: {
+      email, role: s.role, cohort: s.cohort || null,
+      name: row?.name || s.name || null, registeredName: s.name || null,
+      photo: photoUrl(row),
+      freeClass: pick ? { date: pick.session_date, title: pick.title || null, time: pick.time_label || null } : null,
+      subscription: sub ? { plan: sub.plan, status: sub.status, renews: sub.current_period_end, cancelling: !!sub.cancel_at_period_end } : null,
+    }, error: null });
+  }
+  if (p === '/api/profile' && req.method === 'POST') {
+    const b = await req.json().catch(() => ({}));
+    const name = String(b.name ?? '').replace(/\s+/g, ' ').trim();
+    if (name.length > 80) return fail('Keep your name under 80 characters.', 'bad_request', 400);
+    await env.cohort.prepare(`INSERT INTO student_profiles (email, name, updated_at) VALUES (?1, ?2, ?3)
+      ON CONFLICT(email) DO UPDATE SET name = ?2, updated_at = ?3`).bind(email, name || null, new Date().toISOString()).run();
+    return json({ data: { name: name || s.name || null }, error: null });
+  }
+  if (p === '/api/profile/photo' && req.method === 'PUT') {
+    // PUT with an image type can't be sent by another site without CORS asking first, so no JSON-only rule here
+    const type = (req.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+    const ext = PHOTO_TYPES[type];
+    if (!ext) return fail('Use a PNG, JPG, WebP or GIF image.', 'bad_request', 415);
+    const len = Number(req.headers.get('content-length') || 0);
+    if (len > PHOTO_MAX) return fail('Choose an image under 2 MB.', 'too_large', 413);
+    const buf = await req.arrayBuffer();
+    if (!buf.byteLength) return fail('That file is empty.', 'bad_request', 400);
+    if (buf.byteLength > PHOTO_MAX) return fail('Choose an image under 2 MB.', 'too_large', 413);
+    const hash = await photoHash(email);
+    const key = `profiles/${hash}.${ext}`;
+    const old = await profileRow(env, email);
+    await env.RECORDINGS.put(key, buf, { httpMetadata: { contentType: type } });
+    if (old?.photo_key && old.photo_key !== key) await env.RECORDINGS.delete(old.photo_key);
+    const at = new Date().toISOString();
+    await env.cohort.prepare(`INSERT INTO student_profiles (email, photo_key, updated_at) VALUES (?1, ?2, ?3)
+      ON CONFLICT(email) DO UPDATE SET photo_key = ?2, updated_at = ?3`).bind(email, key, at).run();
+    return json({ data: { photo: photoUrl({ photo_key: key, updated_at: at }) }, error: null });
+  }
+  if (p === '/api/profile/photo' && req.method === 'DELETE') {
+    const old = await profileRow(env, email);
+    if (old?.photo_key) await env.RECORDINGS.delete(old.photo_key);
+    await env.cohort.prepare('UPDATE student_profiles SET photo_key = NULL, updated_at = ? WHERE email = ?').bind(new Date().toISOString(), email).run();
+    return json({ data: { photo: null }, error: null });
+  }
+  return null;
 }
 /* A personal link from a cohort email (table email_passes, d1/0009): signs that student in and opens `next`.
    Reusable until it expires; a bad or old link falls back to the normal sign-in. `next` must be a dashboard path. */
@@ -846,6 +930,8 @@ export default {
     if (share && req.method === 'GET') return sharePage(req, env, url, share);
     if (url.pathname === '/join/66' && req.method === 'GET') { try { return await join(req, env, url, { product: env.BACHS_OFFER66_PRODUCT_ID, currency: 'NGN', name: '66k' }); } catch (e) { console.error(e); return Response.redirect(`${url.origin}/join?pay=failed`, 302); } }
     if (url.pathname === '/join' && req.method === 'GET') { try { return await join(req, env, url); } catch (e) { console.error(e); return Response.redirect(`${url.origin}/join?pay=failed`, 302); } }
+    // the profile's short address (2026-12-19)
+    if (/^\/profile\/?$/.test(url.pathname) && (req.method === 'GET' || req.method === 'HEAD')) return Response.redirect(`${url.origin}/dashboard/profile`, 302);
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(req);
     // the unsubscribe page and its form, and mail apps' one-click unsubscribe, which posts a form rather than JSON
     if (url.pathname === '/api/newsletter/unsubscribe' && (req.method === 'GET' || req.method === 'POST')) return await newsletter.unsubscribe(req, env, url).catch((e) => { console.error(e); return fail('Something went wrong on our side.', 'internal', 500); });
@@ -857,6 +943,10 @@ export default {
     }
     if (url.pathname === '/api/subscribe' || url.pathname.startsWith('/api/guide/') || url.pathname === '/api/reader' || url.pathname.startsWith('/api/reader/')) {
       const r = await publication.handle(req, env, url).catch((e) => { console.error('publication', e); return fail('Something went wrong on our side.', 'internal', 500); });
+      if (r) return r;
+    }
+    if (url.pathname === '/api/profile' || url.pathname.startsWith('/api/profile/')) {
+      const r = await profile(req, env, url).catch((e) => { console.error('profile', e); return fail('Something went wrong on our side.', 'internal', 500); });
       if (r) return r;
     }
     if (url.pathname.startsWith('/api/admin/upload/') && (req.method === 'PUT' || req.method === 'POST')) return await upload(req, env, url).catch((e) => { console.error(e); return fail('Upload failed', 'error', 500); });

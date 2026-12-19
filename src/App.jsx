@@ -1,4 +1,5 @@
 import Recordings from './Recordings.jsx';
+import Profile from './Profile.jsx';
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import {
@@ -22,7 +23,7 @@ import Notes, { NOTES } from './Notes.jsx';
 
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const DOW = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
-const VIEWS = { overview: 'Live activities', calendar: 'Calendar', recordings: 'Recordings', resources: 'Resources', todos: 'To-dos', tools: 'Tools', joining: 'Joining class', elements: 'UI elements', anatomy: 'Type anatomy', inputs: 'Input playground' };
+const VIEWS = { overview: 'Live activities', calendar: 'Calendar', recordings: 'Recordings', resources: 'Resources', todos: 'To-dos', tools: 'Tools', joining: 'Joining class', elements: 'UI elements', anatomy: 'Type anatomy', inputs: 'Input playground', profile: 'Profile' };
 const pad = (n) => String(n).padStart(2, '0');
 const keyOf = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const fromKey = (k) => new Date(k + 'T12:00:00');
@@ -92,14 +93,17 @@ function useAvatarSeed(email) {
   }, [email]);
   return seed;
 }
-function MeFace({ me }) {
+// the student's own photo when they've added one on Profile (2026-12-19), else their generated avatar, else an initial
+function MeFace({ me, size = 28 }) {
   const seed = useAvatarSeed(me.email);
-  const [state, setState] = useState('loading');
+  const src = me.photo || (seed ? AVATARS + seed + '.svg' : null);
+  const [state, setState] = useState({ src: null, v: 'loading' });
+  const shown = state.src === src ? state.v : 'loading';
   const initial = (me.name || me.email).trim()[0].toUpperCase();
   return (
-    <span className="ws-me-face" data-state={state} aria-hidden="true">
-      {state !== 'ok' && initial}
-      {seed && state !== 'failed' && <img src={AVATARS + seed + '.svg'} alt="" width="28" height="28" decoding="async" onLoad={() => setState('ok')} onError={() => setState('failed')} />}
+    <span className="ws-me-face" data-state={shown} data-photo={me.photo ? '' : undefined} aria-hidden="true" style={size !== 28 ? { width: size, height: size, fontSize: Math.round(size * 0.43) } : undefined}>
+      {shown !== 'ok' && initial}
+      {src && shown !== 'failed' && <img src={src} alt="" width={size} height={size} decoding="async" onLoad={() => setState({ src, v: 'ok' })} onError={() => setState({ src, v: 'failed' })} />}
     </span>
   );
 }
@@ -819,7 +823,15 @@ function viewOf(pathname) {
   return VIEWS[k] && k !== 'overview' ? k : null;
 }
 
-export default function App({ me }) {
+export default function App({ me: meProp }) {
+  // the profile page changes the name and photo; the sidebar follows without a reload
+  const [me, setMe] = useState(meProp);
+  useEffect(() => setMe(meProp), [meProp]);
+  useEffect(() => {
+    const on = (e) => setMe((cur) => (cur ? { ...cur, ...e.detail } : cur));
+    window.addEventListener('dt-profile', on);
+    return () => window.removeEventListener('dt-profile', on);
+  }, []);
   const todayKey = keyOf(new Date());
   const call = nextCall(me);
   // The URL is the source of truth. `depth` counts in-app steps, so Back only shows when there is one.
@@ -1043,8 +1055,10 @@ export default function App({ me }) {
         <a className="ws-me ws-me-in" href="/dashboard?signin=start"><span className="ws-me-face" aria-hidden="true">→</span><span className="ws-me-text"><b>Sign in</b><i>with Google or email</i></span></a>
       ) : (
         <div className="ws-me">
-          <MeFace me={me} />
-          <span className="ws-me-text"><b>{me.name || me.email.split('@')[0]}</b><i>{me.role === 'admin' ? 'Admin' : me.cohort ? `Cohort ${me.cohort}` : me.email}</i></span>
+          <button type="button" className="ws-me-open" aria-current={view === 'profile' ? 'page' : undefined} onClick={() => { setRailOpen(false); setPanel(null); go('profile'); }} title="Your profile">
+            <MeFace me={me} />
+            <span className="ws-me-text"><b>{me.name || me.email.split('@')[0]}</b><i>{me.role === 'admin' ? 'Admin' : me.cohort ? `Cohort ${me.cohort}` : me.email}</i></span>
+          </button>
           <button type="button" className="ws-me-out" onClick={async () => { await fetch(me.role === 'admin' ? '/api/auth/logout' : '/api/me/logout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' }); location.href = '/dashboard'; }}>Sign out</button>
         </div>
       )} />
@@ -1057,13 +1071,14 @@ export default function App({ me }) {
           )}
           {notesSlug && <Notes slug={notesSlug} />}
           {view === 'recordings' && <Recordings me={me} autoplay={autoplay} onPlay={(r) => track({ id: 'rec:' + r.id, kind: 'Recording', label: r.title, date: r.date })} />}
+          {view === 'profile' && (me ? <Profile me={me} Face={MeFace} /> : <NotFound path={location.pathname} go={go} />)}
           {view === 'notfound' && <NotFound path={location.pathname} go={go} />}
           {view === 'joining' && <JoiningGuide go={go} />}
           {view === 'elements' && <ElementsPage />}
           {view === 'anatomy' && <Block id="blk-anatomy" title="Type anatomy" desc="The named parts of a letter, measured from the live font. Pick a term to see it drawn." wide><TypeAnatomy query="" selected={anatomyTerm} onSelect={setAnatomyTerm} /></Block>}
           {view === 'inputs' && <Block id="blk-inputs" title="Input playground" desc="Every input in one place. Change the settings and the preview updates." wide><InputPlayground query="" /></Block>}
           {/* Tools and the lobby are apps, not articles: their panels sit straight in the column. */}
-          {!isSession && !notesSlug && !['elements', 'anatomy', 'inputs', 'recordings', 'joining', 'notfound'].includes(view) && blocks.filter(([k, node]) => node && visible(k)).map(([k, node]) => (
+          {!isSession && !notesSlug && !['elements', 'anatomy', 'inputs', 'recordings', 'joining', 'profile', 'notfound'].includes(view) && blocks.filter(([k, node]) => node && visible(k)).map(([k, node]) => (
             <div key={k} className="ws-app-panel" id={'blk-' + k}>{node}</div>
           ))}
         </div>
