@@ -23,7 +23,7 @@ import Notes, { NOTES } from './Notes.jsx';
 
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const DOW = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
-const VIEWS = { overview: 'Live activities', calendar: 'Calendar', recordings: 'Recordings', resources: 'Resources', todos: 'To-dos', tools: 'Tools', joining: 'Joining class', elements: 'UI elements', anatomy: 'Type anatomy', inputs: 'Input playground', profile: 'Profile' };
+const VIEWS = { overview: 'Live activities', calendar: 'Calendar', recordings: 'Recordings', resources: 'Resources', todos: 'To-dos', tools: 'Tools', joining: 'Joining class', elements: 'UI elements', anatomy: 'Type anatomy', inputs: 'Input playground', profile: 'Profile', 'profile/billing': 'Billing' };
 const pad = (n) => String(n).padStart(2, '0');
 const keyOf = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const fromKey = (k) => new Date(k + 'T12:00:00');
@@ -1055,7 +1055,7 @@ export default function App({ me: meProp }) {
         <a className="ws-me ws-me-in" href="/dashboard?signin=start"><span className="ws-me-face" aria-hidden="true">→</span><span className="ws-me-text"><b>Sign in</b><i>with Google or email</i></span></a>
       ) : (
         <div className="ws-me">
-          <button type="button" className="ws-me-open" aria-current={view === 'profile' ? 'page' : undefined} onClick={() => { setRailOpen(false); setPanel(null); go('profile'); }} title="Your profile">
+          <button type="button" className="ws-me-open" aria-current={view === 'profile' || view === 'profile/billing' ? 'page' : undefined} onClick={() => { setRailOpen(false); setPanel(null); go('profile'); }} title="Your profile">
             <MeFace me={me} />
             <span className="ws-me-text"><b>{me.name || me.email.split('@')[0]}</b><i>{me.role === 'admin' ? 'Admin' : me.cohort ? `Cohort ${me.cohort}` : me.email}</i></span>
           </button>
@@ -1071,14 +1071,14 @@ export default function App({ me: meProp }) {
           )}
           {notesSlug && <Notes slug={notesSlug} />}
           {view === 'recordings' && <Recordings me={me} autoplay={autoplay} onPlay={(r) => track({ id: 'rec:' + r.id, kind: 'Recording', label: r.title, date: r.date })} />}
-          {view === 'profile' && (me ? <Profile me={me} Face={MeFace} /> : <NotFound path={location.pathname} go={go} />)}
+          {(view === 'profile' || view === 'profile/billing') && (me ? <Profile me={me} Face={MeFace} tab={view} onTab={(k) => go(k)} /> : <NotFound path={location.pathname} go={go} />)}
           {view === 'notfound' && <NotFound path={location.pathname} go={go} />}
           {view === 'joining' && <JoiningGuide go={go} />}
           {view === 'elements' && <ElementsPage />}
           {view === 'anatomy' && <Block id="blk-anatomy" title="Type anatomy" desc="The named parts of a letter, measured from the live font. Pick a term to see it drawn." wide><TypeAnatomy query="" selected={anatomyTerm} onSelect={setAnatomyTerm} /></Block>}
           {view === 'inputs' && <Block id="blk-inputs" title="Input playground" desc="Every input in one place. Change the settings and the preview updates." wide><InputPlayground query="" /></Block>}
           {/* Tools and the lobby are apps, not articles: their panels sit straight in the column. */}
-          {!isSession && !notesSlug && !['elements', 'anatomy', 'inputs', 'recordings', 'joining', 'profile', 'notfound'].includes(view) && blocks.filter(([k, node]) => node && visible(k)).map(([k, node]) => (
+          {!isSession && !notesSlug && !['elements', 'anatomy', 'inputs', 'recordings', 'joining', 'profile', 'profile/billing', 'notfound'].includes(view) && blocks.filter(([k, node]) => node && visible(k)).map(([k, node]) => (
             <div key={k} className="ws-app-panel" id={'blk-' + k}>{node}</div>
           ))}
         </div>

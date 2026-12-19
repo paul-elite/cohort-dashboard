@@ -289,6 +289,37 @@ async function profile(req, env, url) {
       subscription: sub ? { plan: sub.plan, status: sub.status, renews: sub.current_period_end, cancelling: !!sub.cancel_at_period_end } : null,
     }, error: null });
   }
+  /* Billing (2026-12-19, the user: "a billing tab ... showing them all the money they have paid so far, under profile").
+     Only this person's rows. Bachs payments get their amount from Bachs (nothing local stores it); payments taken
+     on Selar before Bachs came back are listed by their Selar code with no amount, since none was recorded. */
+  if (p === '/api/profile/billing' && req.method === 'GET') {
+    const items = [];
+    const pays = (await env.cohort.prepare("SELECT reference, cohort_number, checkout_id, paid_at FROM cohort_payments WHERE lower(email) = ? AND status = 'paid' ORDER BY paid_at").bind(email).all()).results;
+    for (const r of pays) {
+      let amount = null, currency = null;
+      if (r.checkout_id && env.BACHS_API_KEY) {
+        const b = await bachs(env, `/v1/checkout-sessions/${encodeURIComponent(r.checkout_id)}`).catch(() => null);
+        const c = b?.ok ? (b.body.charge || b.body) : null;
+        const a = c && (c.amount ?? c.amount_total ?? c.total ?? b.body.amount_total);
+        if (a != null && !Number.isNaN(Number(a))) { amount = String(a); currency = String(c.currency || b.body.currency || '').toUpperCase() || null; }
+      }
+      items.push({ date: r.paid_at, for: `Design Tales ${r.cohort_number}.0 cohort`, via: 'Bachs', ref: r.reference.slice(-8).toUpperCase(), amount, currency, status: 'Paid' });
+    }
+    const regs = (await env.cohort.prepare('SELECT cohort_number, paid_at, payment_ref FROM cohort_registrations WHERE lower(email) = ? AND paid_at IS NOT NULL ORDER BY paid_at').bind(email).all()).results;
+    for (const r of regs) {
+      if (!r.payment_ref || pays.some((x) => x.reference === r.payment_ref)) continue;
+      const selar = /^selar:/i.test(r.payment_ref);
+      items.push({ date: r.paid_at, for: `Design Tales ${r.cohort_number}.0 cohort`, via: selar ? 'Selar' : 'Card', ref: selar ? r.payment_ref.slice(6) : null, amount: null, currency: null, status: 'Paid' });
+    }
+    const sub = await env.cohort.prepare('SELECT plan, status, current_period_end, cancel_at_period_end, created_at FROM publication_subs WHERE lower(email) = ?').bind(email).first();
+    const subscription = sub ? { plan: sub.plan, status: sub.status, since: sub.created_at, renews: sub.current_period_end, cancelling: !!sub.cancel_at_period_end,
+      price: sub.plan === 'yearly' ? { amount: '19.99', currency: 'USD', per: 'year' } : sub.plan === 'monthly' ? { amount: '2.99', currency: 'USD', per: 'month' } : null } : null;
+    items.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+    const totals = {};
+    for (const i of items) if (i.amount != null && i.currency) totals[i.currency] = (totals[i.currency] || 0) + Number(i.amount);
+    const added = !items.length && !!(await env.cohort.prepare('SELECT 1 FROM cohort_students WHERE lower(email) = ?').bind(email).first());
+    return json({ data: { items, totals: Object.entries(totals).map(([currency, amount]) => ({ currency, amount: amount.toFixed(2) })), unrecorded: items.filter((i) => i.amount == null).length, subscription, added, role: s.role }, error: null });
+  }
   if (p === '/api/profile' && req.method === 'POST') {
     const b = await req.json().catch(() => ({}));
     const name = String(b.name ?? '').replace(/\s+/g, ' ').trim();

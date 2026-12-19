@@ -17,7 +17,67 @@ function subLine(sub) {
   return `${plan} · ${sub.status}`;
 }
 
-export default function Profile({ me, Face }) {
+const money = (amount, currency) => {
+  try { return new Intl.NumberFormat('en-GB', { style: 'currency', currency, currencyDisplay: 'narrowSymbol', minimumFractionDigits: Number(amount) % 1 ? 2 : 0, maximumFractionDigits: 2 }).format(Number(amount)); }
+  catch { return `${currency} ${amount}`; }
+};
+const short = (k) => (k ? new Date(k).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '');
+
+function Tabs({ tab, onTab }) {
+  return (
+    <div className="mode pf-tabs" role="tablist" aria-label="Profile sections">
+      {[['profile', 'Profile'], ['profile/billing', 'Billing']].map(([k, label]) => (
+        <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => onTab(k)}>{label}</button>
+      ))}
+    </div>
+  );
+}
+
+/* Billing (2026-12-19): every payment this student has made, newest first, with a total per currency. */
+function Billing() {
+  const [b, setB] = useState(null);
+  const [err, setErr] = useState('');
+  useEffect(() => {
+    fetch('/api/profile/billing', { credentials: 'same-origin' }).then((r) => r.json()).then((j) => (j.data ? setB(j.data) : setErr(j.error?.message || 'Sign in to see your billing.')))
+      .catch(() => setErr('Couldn’t load your billing. Check your connection and try again.'));
+  }, []);
+  if (err) return <p className="pf-note">{err}</p>;
+  if (!b) return <p className="pf-note">Loading…</p>;
+  const none = !b.items.length && !b.subscription;
+  return (
+    <div className="pf-card">
+      {none ? (
+        <p className="pf-note">{b.role === 'admin' ? 'No payments. You run the cohort.' : b.added ? 'No payments. You were added to the cohort directly.' : 'No payments yet.'}</p>
+      ) : (
+        <>
+          <div className="pf-total">
+            <span>Paid so far</span>
+            <b>{b.totals.length ? b.totals.map((t) => money(t.amount, t.currency)).join(' + ') : '—'}</b>
+            {b.unrecorded > 0 && <i>{b.unrecorded === 1 ? 'One payment' : `${b.unrecorded} payments`} made through Selar {b.unrecorded === 1 ? 'has' : 'have'} no amount on record here.</i>}
+          </div>
+          {b.items.length > 0 && (
+            <ol className="pf-pays">
+              {b.items.map((i, n) => (
+                <li key={n}>
+                  <div className="pf-pay-main"><b>{i.for}</b><span>{short(i.date)} · {i.via}{i.ref ? ` · ${i.ref}` : ''}</span></div>
+                  <div className="pf-pay-side"><b>{i.amount != null ? money(i.amount, i.currency) : 'Amount not recorded'}</b><span>{i.status}</span></div>
+                </li>
+              ))}
+            </ol>
+          )}
+          {b.subscription && (
+            <dl className="ws-facts pf-facts">
+              <div className="ws-fact"><dt>Reading</dt><dd>{b.subscription.plan ? b.subscription.plan[0].toUpperCase() + b.subscription.plan.slice(1) : 'Subscription'}{b.subscription.price ? ` · ${money(b.subscription.price.amount, b.subscription.price.currency)} a ${b.subscription.price.per}` : ''} · {b.subscription.status}</dd></div>
+              {b.subscription.renews && <div className="ws-fact"><dt>{b.subscription.cancelling ? 'Ends' : 'Renews'}</dt><dd>{short(b.subscription.renews)}</dd></div>}
+            </dl>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+export default function Profile({ me, Face, tab = 'profile', onTab = () => {} }) {
   const [p, setP] = useState(null);
   const [err, setErr] = useState('');
   const [name, setName] = useState('');
@@ -83,8 +143,9 @@ export default function Profile({ me, Face }) {
   const view = { ...me, name: p.name, photo: p.photo };
 
   return (
-    <Block id="blk-profile" title="Profile" desc="How you appear on the dashboard, and what your account includes.">
-      <div className="pf-card">
+    <Block id="blk-profile" title={tab === 'profile/billing' ? 'Billing' : 'Profile'} desc={tab === 'profile/billing' ? 'Everything you’ve paid for Design Tales so far.' : 'How you appear on the dashboard, and what your account includes.'}>
+      <Tabs tab={tab} onTab={onTab} />
+      {tab === 'profile/billing' ? <Billing /> : <div className="pf-card">
         <div className="pf-photo">
           <Face me={view} size={64} />
           <div className="pf-photo-text">
@@ -118,7 +179,7 @@ export default function Profile({ me, Face }) {
         <div className="pf-foot">
           <button type="button" className="ws-btn" onClick={signOut}>Sign out</button>
         </div>
-      </div>
+      </div>}
     </Block>
   );
 }
