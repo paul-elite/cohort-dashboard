@@ -199,9 +199,6 @@ export default function Home() {
         <h1 aria-label="Stories about design, and building software with it."><span aria-hidden="true"><Words text="Stories about design, and building software with it." /></span></h1>
         <p className="hx-dek">A design publication by <a href="https://x.com/elitethedev">Paul Elite</a>: essays, field guides for building with AI, and live classes for designers.</p>
         <HeroSignup />
-        <div className="hx-cta">
-          <a href={SUB + ESSAYS[0].slug} className="dt-btn ghost"><Roll>Read the latest essay</Roll></a>
-        </div>
       </header>
 
       <div className="hx-strip">
