@@ -190,7 +190,7 @@ export default function Home() {
           <a href="#guides" className="dt-menu"><Roll>Guides</Roll></a>
           <a href="#cohort" className="dt-menu"><Roll>Cohort</Roll></a>
           <ThemeSwitch />
-          <a href="/subscribe" className="dt-join"><Roll>Subscribe</Roll></a>
+          <a href="/dashboard" className="dt-join"><Roll>Log in</Roll></a>
         </nav>
       </div>
 
