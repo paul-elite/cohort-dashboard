@@ -118,7 +118,7 @@ const NAV = [
   { group: 'Site', items: [['settings', 'Settings']] },
   { group: 'Content', items: [['sessions', 'Sessions'], ['resources', 'Resources'], ['tools', 'Tools'], ['starter_todos', 'Starter to-dos']] },
   { group: 'Past cohorts', items: [['recordings', 'Recordings'], ['students', 'Past students']] },
-  { group: 'People', items: [['registrations', 'Registrations'], ['newsletter', 'Newsletter'], ['free-class', 'Free class']] },
+  { group: 'People', items: [['registrations', 'Registrations'], ['signups', 'Newsletter signups'], ['newsletter', 'Newsletter'], ['free-class', 'Free class']] },
   { group: 'Access', items: [['admins', 'Admins']] },
 ];
 
@@ -503,6 +503,69 @@ function Registrations({ toast }) {
   );
 }
 
+/* ---------- Newsletter signups (2026-12-20, the user: "lets also have an admin page for the newsletter signups") ----------
+   Everyone who signed up: when, where on the site, and whether they're still subscribed. Reads the same list as the
+   Newsletter page (GET /api/admin/newsletter); nothing here changes anyone's subscription. */
+const SOURCE_LABEL = { home_hero: 'Homepage (top)', home: 'Homepage (bottom)', article: 'Cohort article', newsletter_page: 'Newsletter page', subscribe: 'Subscribe page', footer: 'Page footer', owner: 'Added by you' };
+const sourceLabel = (s) => SOURCE_LABEL[s] || (s ? s.replace(/_/g, ' ') : 'Unknown');
+function Signups({ toast }) {
+  const [subs, setSubs] = useState(null);
+  const [q, setQ] = useState('');
+  const [src, setSrc] = useState('all');
+  const [status, setStatus] = useState('active');
+  useEffect(() => { nlApi('').then((d) => setSubs(d.subscribers || [])).catch((e) => toast({ tone: 'error', text: e.message })); }, [toast]);
+  const day = (d) => (d ? new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '');
+  const all = subs || [];
+  const active = all.filter((s) => s.status === 'active');
+  const week = active.filter((s) => Date.now() - new Date(s.created_at).getTime() < 7 * 864e5).length;
+  const sources = [...new Set(all.map((s) => s.source || ''))].map((k) => [k, active.filter((s) => (s.source || '') === k).length]).sort((a, b) => b[1] - a[1]);
+  const shown = all.filter((s) => (status === 'all' || (status === 'active') === (s.status === 'active'))
+    && (src === 'all' || (s.source || '') === src) && (!q.trim() || s.email.toLowerCase().includes(q.trim().toLowerCase())));
+  const csv = () => {
+    const c = (x) => '"' + String(x ?? '').replace(/"/g, '""') + '"';
+    const text = ['email,status,signed up at,signed up on,unsubscribed', ...shown.map((s) => [s.email, s.status, sourceLabel(s.source), s.created_at, s.unsubscribed_at].map(c).join(','))].join('\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv' })); a.download = 'newsletter-signups.csv'; a.click(); URL.revokeObjectURL(a.href);
+  };
+  return (
+    <section className="ws-block" aria-labelledby="su-h">
+      <div className="ws-block-head">
+        <h2 id="su-h">Newsletter signups</h2>
+        <p>Everyone who signed up for the Design Tales newsletter, newest first. Write and send issues on the Newsletter page.</p>
+      </div>
+      <div className="adm-su-stats">
+        <div className="card adm-su-stat"><span>Subscribed</span><strong>{subs ? active.length : '…'}</strong></div>
+        <div className="card adm-su-stat"><span>New in the last 7 days</span><strong>{subs ? week : '…'}</strong></div>
+        <div className="card adm-su-stat"><span>Unsubscribed</span><strong>{subs ? all.length - active.length : '…'}</strong></div>
+      </div>
+      <div className="card adm-card">
+        <div className="card-head adm-su-head">
+          <input className="adm-input adm-su-search" type="search" placeholder="Search by email" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search by email" />
+          <select className="adm-input adm-su-select" value={src} onChange={(e) => setSrc(e.target.value)} aria-label="Where they signed up">
+            <option value="all">Everywhere</option>
+            {sources.map(([k, n]) => <option key={k} value={k}>{sourceLabel(k)} ({n})</option>)}
+          </select>
+          <select className="adm-input adm-su-select" value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Status">
+            <option value="active">Subscribed</option><option value="gone">Unsubscribed</option><option value="all">Everyone</option>
+          </select>
+          <button type="button" className="ws-btn" onClick={csv} disabled={!shown.length}>Download CSV</button>
+        </div>
+        {!subs ? <p className="adm-su-empty">Loading…</p> : !shown.length ? <p className="adm-su-empty">{all.length ? 'Nobody matches that.' : 'No signups yet.'}</p> : (
+          <table className="adm-su-table">
+            <thead><tr><th>Email</th><th>Signed up</th><th>Where</th><th>Status</th></tr></thead>
+            <tbody>{shown.map((s) => (
+              <tr key={s.email}>
+                <td className="adm-su-email">{s.email}</td>
+                <td>{day(s.created_at)}</td>
+                <td>{sourceLabel(s.source)}</td>
+                <td><span className={'adm-su-badge ' + (s.status === 'active' ? 'on' : 'off')}>{s.status === 'active' ? 'Subscribed' : 'Unsubscribed ' + day(s.unsubscribed_at)}</span></td>
+              </tr>))}</tbody>
+          </table>
+        )}
+      </div>
+    </section>
+  );
+}
+
 /* ---------- Newsletter (2026-12-09) ----------
    The Design Tales newsletter: who's subscribed, and issues written, previewed, tested and sent from here.
    The Worker does the work (worker/newsletter.js); sending goes in batches, so this calls it until none remain. */
@@ -819,7 +882,7 @@ export default function Admin() {
   const [isAdmin, setIsAdmin] = useState(null);
   const [view, setView] = useState(() => {
     const h = location.hash.slice(1);
-    return h === 'settings' || h === 'admins' || h === 'registrations' || h === 'newsletter' || h === 'free-class' || COLLECTIONS[h] ? h : 'sessions';
+    return h === 'settings' || h === 'admins' || h === 'registrations' || h === 'newsletter' || h === 'signups' || h === 'free-class' || COLLECTIONS[h] ? h : 'sessions';
   });
   const [inspector, setInspector] = useState(null);
   const [railOpen, setRailOpen] = useState(false);
@@ -884,7 +947,7 @@ export default function Admin() {
         <header className="ws-top">
           <div className="ws-top-left">
             <button type="button" className="ws-menu" aria-label="Open navigation" onClick={() => setRailOpen(true)}><WsIcon name="square-equal" /></button>
-            <ol className="ws-crumbs" aria-label="Breadcrumb"><li><span>Admin</span></li><li><span className="ws-sep" aria-hidden="true">/</span><span aria-current="page">{cfg ? cfg.label : view === 'settings' ? 'Settings' : view === 'registrations' ? 'Registrations' : view === 'newsletter' ? 'Newsletter' : view === 'free-class' ? 'Free class' : 'Admins'}</span></li></ol>
+            <ol className="ws-crumbs" aria-label="Breadcrumb"><li><span>Admin</span></li><li><span className="ws-sep" aria-hidden="true">/</span><span aria-current="page">{cfg ? cfg.label : view === 'settings' ? 'Settings' : view === 'registrations' ? 'Registrations' : view === 'newsletter' ? 'Newsletter' : view === 'signups' ? 'Newsletter signups' : view === 'free-class' ? 'Free class' : 'Admins'}</span></li></ol>
           </div>
         </header>
         <div className="ws-col">
@@ -892,6 +955,7 @@ export default function Admin() {
           {view === 'admins' && <Admins toast={toast} me={email} />}
           {view === 'registrations' && <Registrations toast={toast} />}
           {view === 'newsletter' && <Newsletter toast={toast} />}
+          {view === 'signups' && <Signups toast={toast} />}
           {view === 'free-class' && <FreeClassAdmin toast={toast} />}
           {cfg && <Collection key={view} cfg={cfg} toast={toast} setInspector={setInspector} />}
         </div>

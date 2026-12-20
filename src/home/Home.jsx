@@ -1,16 +1,19 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import '../guide/guide.css';
 import '../article/article.css';
 import './home.css';
 import ThemeSwitch from '../article/ThemeSwitch.jsx';
 import { BOOKS } from '../guide/books.js';
+import { TIMELINE } from '../timeline/timeline.js';
 import { NewsletterBlock, SiteFooter } from '../newsletter/Signup.jsx';
 
-/* The front page as a design publication (the user, 2026-12-14: "let the design tales homepage not be all about the
-   cohort, we are starting a design publication"). Essays first, then field guides, then the cohort as one section.
-   Everything listed is real: the essays are the user's own Substack posts (elitethedev.substack.com, covers saved in
-   public/essays), the guides are the handbooks in guide/books.js. The cohort's article moved to /cohort. */
-// the article's rolling button label and word-by-word title entrance (copied, so this page doesn't load the article's figures)
+/* The front page (2026-12-20, the user: "lets build the homepage of designtales based on transitions.dev"). The
+   layout follows that site: a centred two-line hero with an interactive box, a quiet strip under it, then sections
+   whose heading is a bold word and a muted line, each with a row of cards that runs to the edge of the screen, every
+   card a small stage over a title and a line. The content is Design Tales' own and all real: the user's Substack
+   essays (covers in public/essays), the handbooks in guide/books.js, and the cohort in timeline/timeline.js. The hero
+   box searches and filters both rows. Earlier publication layout: git history of this file (2026-12-14). */
+
 const Roll = ({ children }) => <span className="dt-roll"><span>{children}</span><span aria-hidden="true">{children}</span></span>;
 const Words = ({ text }) => text.split(' ').map((w, k) => (
   <React.Fragment key={k}>{k > 0 && ' '}<span className="dt-w"><span style={{ '--i': k }}>{w}</span></span></React.Fragment>
@@ -27,98 +30,245 @@ const ESSAYS = [
   { slug: 'what-everyday-object-teach-us-about', title: 'What everyday objects teach us about human behaviour', dek: 'Some of the best-designed things are the ones we use so often we hardly notice they exist.', date: '4 Sep 2025', topic: 'Behaviour' },
   { slug: 'the-death-of-struggle-if-ai-makes', title: 'The death of struggle: if AI makes everything easy, what’s the point?', dek: 'How effort shapes meaning in the age of automation.', date: '30 Jan 2025', topic: 'AI', img: true },
 ];
-const [LEAD, ...REST] = ESSAYS;
 
 // the handbooks that have words in them, plus Better Cursors (written in full); empty ones stay off the front page
 const GUIDES = BOOKS.filter((b) => b.slug === 'typography' || b.slug === 'cursors' || !b.empty);
 // the wordmark's order: yellow, pink, orange, green, blue (never blue first)
 const INK = ['#FBA523', '#FF4D8C', '#FE5722', '#00AC3A', '#008FFF'];
+const SESSIONS = (TIMELINE.sessions || []).filter((s) => s.date);
 
-const Cover = ({ e, eager }) => (
-  <span className="hp-cover">
-    {e.img
-      ? <img src={`/essays/${e.slug}.jpg`} alt="" loading={eager ? 'eager' : 'lazy'} decoding="async" />
-      : <span className="hp-cover-type" aria-hidden="true"><span>{e.topic}</span><img src="/brand/designtales.svg" alt="" /></span>}
-  </span>
+/* ---------- the guide cards' stages: one small live demo per handbook, replayed with Play ---------- */
+function Demo({ slug, glyph, tint }) {
+  switch (slug) {
+    case 'typography':
+      return <div className="dm dm-type" aria-hidden="true"><span>Aa</span><span>Aa</span><span>Aa</span></div>;
+    case 'design-systems':
+      return (
+        <div className="dm dm-tokens" aria-hidden="true">
+          <div className="dm-swatches">{INK.slice(0, 4).map((c) => <b key={c} style={{ background: c }} />)}</div>
+          <span className="dm-btn">Button</span>
+          <code>--radius: 12px</code>
+        </div>
+      );
+    case 'designing-with-ai':
+    case 'prompt-engineering':
+      return (
+        <div className="dm dm-prompt" aria-hidden="true">
+          <div className="dm-field"><span className="dm-typed">A calmer checkout, three directions</span></div>
+          <div className="dm-dirs"><b /><b /><b /></div>
+        </div>
+      );
+    case 'figma-to-live':
+      return (
+        <div className="dm dm-ship" aria-hidden="true">
+          <div className="dm-frame"><i /><i /><i /></div>
+          <span className="dm-arrow">→</span>
+          <div className="dm-browser"><s /><i /><i /><i /></div>
+        </div>
+      );
+    case 'automations':
+      return <div className="dm dm-flow" aria-hidden="true"><b>Brief</b><b>Agent</b><b>Review</b><span className="dm-dot" /></div>;
+    case 'getting-paid':
+      return (
+        <div className="dm dm-invoice" aria-hidden="true">
+          <i /><i /><div><span>Total</span><strong>₦450,000</strong></div><em>Paid</em>
+        </div>
+      );
+    case 'cursors':
+      return (
+        <div className="dm dm-cursor" aria-hidden="true">
+          <span className="dm-target">Save</span>
+          <svg className="dm-arrowhead" viewBox="0 0 16 16"><path d="M2 1.5 13.5 8 8 9.2 5.4 14.5z" /></svg>
+        </div>
+      );
+    case 'claude-code':
+      return (
+        <div className="dm dm-term" aria-hidden="true">
+          <div><span>&gt;</span> <span className="dm-typed">add a dark mode toggle</span></div>
+          <div className="dm-lines"><i /><i /><i /></div>
+        </div>
+      );
+    default:
+      return <div className="dm dm-glyph" aria-hidden="true" style={{ '--g': tint }}><span>{glyph}</span></div>;
+  }
+}
+
+function GuideCard({ b, tint }) {
+  const [run, setRun] = useState(0);
+  return (
+    <li className="hc hc-guide" style={{ '--g': tint }}>
+      <div className="hc-stage">
+        <div className="hc-demo" key={run}><Demo slug={b.slug} glyph={b.glyph} tint={tint} /></div>
+        <button type="button" className="hc-play" onClick={() => setRun((n) => n + 1)} aria-label={`Play the ${b.name} demo`}>Play</button>
+      </div>
+      <a className="hc-foot" href={b.paths[0]}>
+        <span className="hc-glyph" aria-hidden="true">{b.glyph}</span>
+        <span className="hc-title">{b.name}</span>
+        <span className="hc-line">{b.line}</span>
+      </a>
+    </li>
+  );
+}
+
+function EssayCard({ e }) {
+  return (
+    <li className="hc hc-essay">
+      <a className="hc-link" href={SUB + e.slug}>
+        <span className="hc-stage hc-cover">
+          {e.img
+            ? <img src={`/essays/${e.slug}.jpg`} alt="" loading="lazy" decoding="async" />
+            : <span className="hc-type" aria-hidden="true"><span>{e.topic}</span><img src="/brand/designtales.svg" alt="" /></span>}
+        </span>
+        <span className="hc-meta"><span className="hc-topic">{e.topic}</span><span>{e.date}</span></span>
+        <span className="hc-title">{e.title}</span>
+        <span className="hc-line">{e.dek}</span>
+      </a>
+    </li>
+  );
+}
+
+// a section heading in the reference's manner: the first words strong, the rest muted
+const Head = ({ id, strong, rest, more }) => (
+  <div className="hs-head">
+    <h2 id={id}><strong>{strong}</strong> {rest}</h2>
+    {more}
+  </div>
 );
+
+/* The hero's box is the newsletter sign-up itself (2026-12-20, the user: "the CTA should be subscribe to our newsletter",
+   then "remake the input to fit that"). Same endpoint and spam trap as newsletter/Signup.jsx; source home_hero. */
+function HeroSignup() {
+  const [email, setEmail] = useState('');
+  const [website, setWebsite] = useState('');
+  const [state, setState] = useState({ s: 'idle' });
+  const submit = async (ev) => {
+    ev.preventDefault();
+    setState({ s: 'busy' });
+    try {
+      const r = await fetch('/api/newsletter/subscribe', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, source: 'home_hero', website }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || j.error) throw new Error(j.error?.message || 'Couldn’t subscribe just now. Try again in a minute.');
+      setState({ s: 'done' });
+    } catch (err) { setState({ s: 'error', msg: err.message }); }
+  };
+  if (state.s === 'done') return (
+    <div className="hx-box hx-done" role="status">
+      <span className="hx-done-mark" aria-hidden="true">✓</span>
+      <p>You’re subscribed. The next issue goes to <strong>{email.trim().toLowerCase()}</strong>.</p>
+    </div>
+  );
+  return (
+    <form className="hx-box" onSubmit={submit}>
+      <div className="nl-hp" aria-hidden="true"><label>Website<input tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} /></label></div>
+      <label htmlFor="hx-email" className="hx-sr">Email address</label>
+      <input id="hx-email" type="email" required autoComplete="email" placeholder="Your email address" value={email}
+        onChange={(e) => { setEmail(e.target.value); if (state.s === 'error') setState({ s: 'idle' }); }}
+        aria-invalid={state.s === 'error' || undefined} aria-describedby="hx-note" />
+      <div className="hx-box-row">
+        <p id="hx-note" className={'hx-note' + (state.s === 'error' ? ' err' : '')} role={state.s === 'error' ? 'alert' : undefined}>
+          {state.s === 'error' ? state.msg : 'New essays, field guides and news of the next cohort. Unsubscribe in one click.'}
+        </p>
+        <button type="submit" className="dt-btn hx-submit" disabled={state.s === 'busy'}><Roll>{state.s === 'busy' ? 'Subscribing…' : 'Subscribe to our newsletter'}</Roll></button>
+      </div>
+    </form>
+  );
+}
 
 export default function Home() {
   useEffect(() => { document.title = 'Design Tales · A design publication by Paul Elite'; }, []);
+  const essays = ESSAYS, guides = GUIDES;
+
   return (
-    <main className="ar dt hp">
+    <main className="ar dt hp hx">
       <div className="ar-topbar dt-top">
         <a href="/" className="dt-brand" aria-label="Design Tales, home"><img src="/brand/designtales.svg" alt="" width="901" height="508" /></a>
         <nav className="dt-nav hp-nav">
           <a href="#essays" className="dt-menu"><Roll>Essays</Roll></a>
           <a href="#guides" className="dt-menu"><Roll>Guides</Roll></a>
-          <a href="/cohort" className="dt-menu"><Roll>Cohort</Roll></a>
+          <a href="#cohort" className="dt-menu"><Roll>Cohort</Roll></a>
           <ThemeSwitch />
           <a href="/subscribe" className="dt-join"><Roll>Subscribe</Roll></a>
         </nav>
       </div>
 
-      <div className="hp-wrap">
-        <header className="hp-mast">
-          <p className="hp-kicker">Design Tales</p>
-          <h1 className="hp-title" aria-label="Stories about design, and about building software with it."><span aria-hidden="true"><Words text="Stories about design, and about building software with it." /></span></h1>
-          <p className="hp-dek">A design publication by <a href="https://x.com/elitethedev">Paul Elite</a>. Essays, field guides and live classes for designers, developers and everyone who works on the interface.</p>
-        </header>
+      <header className="hx-hero">
+        <p className="hx-kicker">Design Tales</p>
+        <h1 aria-label="Stories about design, and building software with it."><span aria-hidden="true"><Words text="Stories about design, and building software with it." /></span></h1>
+        <p className="hx-dek">A design publication by <a href="https://x.com/elitethedev">Paul Elite</a>: essays, field guides for building with AI, and live classes for designers.</p>
+        <HeroSignup />
+        <div className="hx-cta">
+          <a href={SUB + ESSAYS[0].slug} className="dt-btn ghost"><Roll>Read the latest essay</Roll></a>
+        </div>
+      </header>
 
-        <section id="essays" className="hp-sec" aria-labelledby="essays-h">
-          <div className="hp-sec-head"><h2 id="essays-h">Essays</h2><a href="https://elitethedev.substack.com/archive" className="hp-more">All essays on Substack</a></div>
+      <div className="hx-strip">
+        <p>Written by Paul Elite, product designer</p>
+        <ul>
+          <li><strong>{ESSAYS.length}</strong> essays</li>
+          <li><strong>{GUIDES.length}</strong> field guides</li>
+          <li><strong>{SESSIONS.length}</strong> live sessions in Design Tales 3.0</li>
+        </ul>
+      </div>
 
-          <a className="hp-lead" href={SUB + LEAD.slug}>
-            <Cover e={LEAD} eager />
-            <span className="hp-lead-text">
-              <span className="hp-meta"><span className="hp-topic">{LEAD.topic}</span><span>{LEAD.date}</span></span>
-              <span className="hp-lead-title">{LEAD.title}</span>
-              <span className="hp-lead-dek">{LEAD.dek}</span>
-              <span className="hp-read">Read the essay</span>
-            </span>
-          </a>
+      <section id="essays" className="hs" aria-labelledby="essays-h">
+        <Head id="essays-h" strong="Essays" rest={<>on design, craft and the<br />people who make software.</>}
+          more={<a className="hs-more" href="https://elitethedev.substack.com/archive">All essays</a>} />
+        {essays.length
+          ? <ul className="hs-row">{essays.map((e) => <EssayCard key={e.slug} e={e} />)}</ul>
+          : <p className="hs-empty">No essays match that yet.</p>}
+      </section>
 
-          <ul className="hp-grid">
-            {REST.map((e) => (
-              <li key={e.slug}>
-                <a className="hp-card" href={SUB + e.slug}>
-                  <Cover e={e} />
-                  <span className="hp-meta"><span className="hp-topic">{e.topic}</span><span>{e.date}</span></span>
-                  <span className="hp-card-title">{e.title}</span>
-                  <span className="hp-card-dek">{e.dek}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
+      <section id="guides" className="hs" aria-labelledby="guides-h">
+        <Head id="guides-h" strong="Field guides" rest={<>for building with AI,<br />the first chapter of each free.</>}
+          more={<a className="hs-more" href="/subscribe">Read every chapter</a>} />
+        {guides.length
+          ? <ul className="hs-row">{guides.map((b) => <GuideCard key={b.slug} b={b} tint={INK[GUIDES.indexOf(b) % INK.length]} />)}</ul>
+          : <p className="hs-empty">No guides match that yet.</p>}
+      </section>
 
-        <section id="guides" className="hp-sec" aria-labelledby="guides-h">
-          <div className="hp-sec-head"><h2 id="guides-h">Field guides</h2><p className="hp-sec-note">The opening chapter of each is free. <a href="/subscribe">Subscribe</a> to read every chapter, from $2.99 a month.</p></div>
-          <ul className="hp-guides">
-            {GUIDES.map((b, i) => (
-              <li key={b.slug}>
-                <a className="hp-guide" href={b.paths[0]} style={{ '--g': INK[i % INK.length] }}>
-                  <span className="hp-glyph" aria-hidden="true">{b.glyph}</span>
-                  <span className="hp-guide-name">{b.name}</span>
-                  <span className="hp-guide-line">{b.line}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section id="cohort" className="hp-sec hp-cohort" aria-labelledby="cohort-h">
-          <div className="hp-cohort-text">
-            <p className="hp-kicker">The cohort · in session now</p>
-            <h2 id="cohort-h">Design Tales 3.0: Building Better Software with AI</h2>
-            <p>Six live sessions over two weeks, 9 to 20 December 2026: prompting, AI-first design systems, shipping, AI literacy, motion, and designing better with AI.</p>
-            <div className="hp-cohort-cta">
-              <a href="/cohort" className="dt-btn"><Roll>About the cohort</Roll></a>
-              <a href="/free-class" className="dt-btn ghost"><Roll>Past student? Pick a free class</Roll></a>
+      <section id="cohort" className="hs" aria-labelledby="cohort-h">
+        <Head id="cohort-h" strong="The cohort" rest={<>teaches it live: six sessions<br />over two weeks, on Google Meet.</>}
+          more={<a className="hs-more" href="/cohort">About the cohort</a>} />
+        <div className="hk">
+          <article className="hk-card">
+            <div className="hk-stage">
+              <ol className="hk-sessions">
+                {SESSIONS.map((s) => (
+                  <li key={s.date}>
+                    <span className="hk-date">{new Date(s.date + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</span>
+                    <span className="hk-name">{s.title}</span>
+                    <span className={'hk-tag ' + (s.type === 'Class' ? 'class' : 'build')}>{s.type}</span>
+                  </li>
+                ))}
+              </ol>
             </div>
-          </div>
-          <img className="hp-cohort-art" src="/article/topic-2.webp?v=2" alt="" width="1600" height="1492" loading="lazy" decoding="async" />
-        </section>
+            <h3>Design Tales 3.0, 9 to 20 December</h3>
+            <p>Building Better Software with AI: four practicals and two classes.</p>
+          </article>
+          <article className="hk-card">
+            <div className="hk-stage hk-player" aria-hidden="true">
+              <div className="hk-screen"><span className="hk-playbtn">▶</span></div>
+              <div className="hk-bar"><i /></div>
+              <div className="hk-notes"><b /><b /><b /></div>
+            </div>
+            <h3>Every class is recorded</h3>
+            <p>Students get the recordings, the class notes and the handbooks on their own dashboard.</p>
+          </article>
+          <article className="hk-card">
+            <div className="hk-stage hk-passwrap" aria-hidden="true">
+              <div className="hk-pass">
+                <span className="hk-pass-k">Free class pass</span>
+                <span className="hk-pass-t">One class, on us</span>
+                <span className="hk-pass-b">Choose your class</span>
+              </div>
+            </div>
+            <h3>In an earlier cohort?</h3>
+            <p>Past students can pick one class of the current cohort and attend it free. <a href="/free-class">Pick a free class</a></p>
+          </article>
+        </div>
+      </section>
 
+      <div className="hx-tail">
         <div id="newsletter" className="hp-nl"><NewsletterBlock source="home" /></div>
         <SiteFooter form={false} />
       </div>
