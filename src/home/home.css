@@ -195,20 +195,20 @@
   .hx *, .hx *::before, .hx *::after { animation: none !important; transition: none !important; }
 }
 
-/* the hero box as the newsletter sign-up (2026-12-20) */
-.hx-box input[type="email"] { padding: 12px 12px 14px; }
-.hx-box .hx-box-row { align-items: center; gap: 12px; padding: 0 0 0 12px; }
-.hx-note { flex: 1; min-width: 0; margin: 0; font-size: 13px; line-height: 1.4; color: var(--dim); }
-.hx-note.err { color: #C2410C; }
-.hx-submit { flex: none; border: 0; cursor: pointer; height: 40px; padding: 0 16px; font-size: 14px; }
+/* the hero's newsletter sign-up: one long field with the button inside it (2026-12-20) */
+.hx-sub { width: min(100%, 40rem); margin-top: 32px; animation: hx-rise 600ms cubic-bezier(.16, 1, .3, 1) 280ms both; }
+.hx-sub-row { display: flex; align-items: center; gap: 8px; padding: 5px; border-radius: 999px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); transition: box-shadow 150ms ease; }
+.hx-sub-row:focus-within { box-shadow: inset 0 0 0 1px var(--dark); }
+.hx-sub-row:has(input[aria-invalid="true"]) { box-shadow: inset 0 0 0 1px #C2410C; }
+.hx-sub input[type="email"] { flex: 1; min-width: 0; height: 44px; padding: 0 8px 0 18px; box-sizing: border-box; border: 0; background: transparent; outline: 0; font: 400 16px/1 var(--sans); color: var(--dark); }
+.hx-sub input[type="email"]::placeholder { color: var(--dim); }
+.hx-submit { flex: none; height: 44px; border: 0; cursor: pointer; }
 .hx-submit:disabled { opacity: .7; cursor: default; }
-.hx-done { display: flex; align-items: center; gap: 12px; padding: 18px 20px; animation: hx-rise 400ms cubic-bezier(.16, 1, .3, 1) both; }
+.hx-short { display: none; }
+@media (max-width: 480px) { .hx-long { display: none; } .hx-short { display: inline; } .hx-sub input[type="email"] { padding-left: 14px; } }
+.hx-err { margin: 10px 0 0; font-size: 13px; color: #C2410C; text-align: left; padding-left: 18px; }
+.hx-done { display: flex; align-items: center; justify-content: center; gap: 10px; }
 .hx-done p { margin: 0; font-size: 15px; line-height: 1.45; color: var(--ink); }
 .hx-done strong { font-weight: 400; color: var(--dark); -webkit-text-stroke: .2px currentColor; }
-.hx-done-mark { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #00AC3A; color: #fff; font-size: 14px; }
+.hx-done-mark { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #00AC3A; color: #fff; font-size: 13px; }
 .hx-cta { margin-top: 18px; }
-@media (max-width: 560px) {
-  .hx-box .hx-box-row { flex-direction: column; align-items: stretch; padding: 0; }
-  .hx-note { padding: 0 12px; }
-  .hx-submit { justify-content: center; }
-}

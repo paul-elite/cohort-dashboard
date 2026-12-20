@@ -152,24 +152,22 @@ function HeroSignup() {
     } catch (err) { setState({ s: 'error', msg: err.message }); }
   };
   if (state.s === 'done') return (
-    <div className="hx-box hx-done" role="status">
+    <div className="hx-sub hx-done" role="status">
       <span className="hx-done-mark" aria-hidden="true">✓</span>
       <p>You’re subscribed. The next issue goes to <strong>{email.trim().toLowerCase()}</strong>.</p>
     </div>
   );
   return (
-    <form className="hx-box" onSubmit={submit}>
+    <form className="hx-sub" onSubmit={submit}>
       <div className="nl-hp" aria-hidden="true"><label>Website<input tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} /></label></div>
-      <label htmlFor="hx-email" className="hx-sr">Email address</label>
-      <input id="hx-email" type="email" required autoComplete="email" placeholder="Your email address" value={email}
-        onChange={(e) => { setEmail(e.target.value); if (state.s === 'error') setState({ s: 'idle' }); }}
-        aria-invalid={state.s === 'error' || undefined} aria-describedby="hx-note" />
-      <div className="hx-box-row">
-        <p id="hx-note" className={'hx-note' + (state.s === 'error' ? ' err' : '')} role={state.s === 'error' ? 'alert' : undefined}>
-          {state.s === 'error' ? state.msg : 'New essays, field guides and news of the next cohort. Unsubscribe in one click.'}
-        </p>
-        <button type="submit" className="dt-btn hx-submit" disabled={state.s === 'busy'}><Roll>{state.s === 'busy' ? 'Subscribing…' : 'Subscribe to our newsletter'}</Roll></button>
+      <div className="hx-sub-row">
+        <label htmlFor="hx-email" className="hx-sr">Email address</label>
+        <input id="hx-email" type="email" required autoComplete="email" placeholder="Your email address" value={email}
+          onChange={(e) => { setEmail(e.target.value); if (state.s === 'error') setState({ s: 'idle' }); }}
+          aria-invalid={state.s === 'error' || undefined} aria-describedby={state.s === 'error' ? 'hx-err' : undefined} />
+        <button type="submit" className="dt-btn hx-submit" disabled={state.s === 'busy'}><Roll>{state.s === 'busy' ? 'Subscribing…' : <><span className="hx-long">Subscribe to our newsletter</span><span className="hx-short">Subscribe</span></>}</Roll></button>
       </div>
+      {state.s === 'error' && <p id="hx-err" className="hx-err" role="alert">{state.msg}</p>}
     </form>
   );
 }
