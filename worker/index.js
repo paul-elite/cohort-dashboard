@@ -974,7 +974,7 @@ export default {
       for (let i = 0; same && i < want.length; i++) if (key.charCodeAt(i) !== want.charCodeAt(i)) same = false;
       if (!same) return new Response('Not found', { status: 404 });
       const rows = (await env.cohort.prepare('SELECT email, status, source, created_at, unsubscribed_at FROM newsletter_subscribers ORDER BY created_at DESC').all()).results;
-      const where = { cohort_3: 'Cohort 3 students', home_hero: 'Homepage (top)', home: 'Homepage (bottom)', article: 'Cohort article', newsletter_page: 'Newsletter page', subscribe: 'Subscribe page', footer: 'Page footer', owner: 'Added by Paul' };
+      const where = { cohort_3: 'Cohort 3 students', past_students: 'Past students', home_hero: 'Homepage (top)', home: 'Homepage (bottom)', article: 'Cohort article', newsletter_page: 'Newsletter page', subscribe: 'Subscribe page', footer: 'Page footer', owner: 'Added by Paul' };
       const day = (d) => (d ? d.slice(0, 10) : '');
       const q = (x) => '"' + String(x ?? '').replace(/"/g, '""') + '"';
       const csv = [['Email', 'Status', 'Signed up', 'Where', 'Unsubscribed'].map(q).join(','),

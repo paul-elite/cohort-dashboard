@@ -506,7 +506,7 @@ function Registrations({ toast }) {
 /* ---------- Newsletter signups (2026-12-20, the user: "lets also have an admin page for the newsletter signups") ----------
    Everyone who signed up: when, where on the site, and whether they're still subscribed. Reads the same list as the
    Newsletter page (GET /api/admin/newsletter); nothing here changes anyone's subscription. */
-const SOURCE_LABEL = { cohort_3: 'Cohort 3 students', home_hero: 'Homepage (top)', home: 'Homepage (bottom)', article: 'Cohort article', newsletter_page: 'Newsletter page', subscribe: 'Subscribe page', footer: 'Page footer', owner: 'Added by you' };
+const SOURCE_LABEL = { cohort_3: 'Cohort 3 students', past_students: 'Past students', home_hero: 'Homepage (top)', home: 'Homepage (bottom)', article: 'Cohort article', newsletter_page: 'Newsletter page', subscribe: 'Subscribe page', footer: 'Page footer', owner: 'Added by you' };
 const sourceLabel = (s) => SOURCE_LABEL[s] || (s ? s.replace(/_/g, ' ') : 'Unknown');
 function Signups({ toast }) {
   const [subs, setSubs] = useState(null);
