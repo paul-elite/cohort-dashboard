@@ -221,10 +221,12 @@ export function SearchOverlay({ open, onClose, index, onPick }) {
   const trigger = () => document.querySelector('.ws-search-trigger');
   const reduce = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const EASE = 'cubic-bezier(0.2, 0.9, 0.3, 1)';
-  const FIELD_ON = { backgroundColor: 'rgb(255, 255, 255)', boxShadow: '0 0 0 0.5px rgb(0, 143, 255), 0 1px 4px 1px rgba(0, 143, 255, 0.15)' };
-  const FIELD_OFF = { backgroundColor: 'rgba(255, 255, 255, 0)', boxShadow: '0 0 0 0.5px rgba(0, 143, 255, 0), 0 1px 4px 1px rgba(0, 143, 255, 0)' };
-  const LAYER_ON = { backgroundColor: 'rgba(241, 242, 243, 0.66)', backdropFilter: 'blur(5px)' };
-  const LAYER_OFF = { backgroundColor: 'rgba(241, 242, 243, 0)', backdropFilter: 'blur(0px)' };
+  // the field's and layer's colours come from the page's own styles at the moment of animating, so dark mode animates
+  // dark (2026-12-20: fixed white/grey keyframes flashed bright over the dark theme)
+  const clear = (c) => { const m = (c || '').match(/[\d.]+/g); return m ? `rgba(${m[0]}, ${m[1]}, ${m[2]}, 0)` : 'transparent'; };
+  const RING = '0 0 0 0.5px rgb(0, 143, 255), 0 1px 4px 1px rgba(0, 143, 255, 0.15)', RING_OFF = '0 0 0 0.5px rgba(0, 143, 255, 0), 0 1px 4px 1px rgba(0, 143, 255, 0)';
+  const fieldFrames = () => { const bg = fieldRef.current ? getComputedStyle(fieldRef.current).backgroundColor : 'rgb(255, 255, 255)'; return [{ backgroundColor: clear(bg), boxShadow: RING_OFF }, { backgroundColor: bg, boxShadow: RING }]; };
+  const layerFrames = () => { const bg = layerRef.current ? getComputedStyle(layerRef.current).backgroundColor : 'rgba(241, 242, 243, 0.66)'; return [{ backgroundColor: clear(bg), backdropFilter: 'blur(0px)' }, { backgroundColor: bg, backdropFilter: 'blur(5px)' }]; };
 
   const offset = () => {
     const from = trigger()?.querySelector('.ws-ic')?.getBoundingClientRect();
@@ -244,9 +246,9 @@ export function SearchOverlay({ open, onClose, index, onPick }) {
       if (reduce()) return;
       const o = { duration: 320, easing: EASE };
       moveRef.current?.animate([{ transform: offset() }, { transform: 'none' }], o);
-      fieldRef.current?.animate([FIELD_OFF, FIELD_ON], { duration: 240, easing: 'ease-out' });
+      fieldRef.current?.animate(fieldFrames(), { duration: 240, easing: 'ease-out' });
       fieldRef.current?.querySelector('kbd')?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay: 140, fill: 'backwards' });
-      layerRef.current?.animate([LAYER_OFF, LAYER_ON], { duration: 260, easing: 'ease-out' });
+      layerRef.current?.animate(layerFrames(), { duration: 260, easing: 'ease-out' });
       listRef.current?.animate([{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 1, transform: 'none' }], { duration: 240, delay: 90, easing: EASE, fill: 'backwards' });
       return;
     }
@@ -263,8 +265,8 @@ export function SearchOverlay({ open, onClose, index, onPick }) {
     fieldRef.current?.querySelector('kbd')?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 100, fill: 'forwards' });
     if (!inputRef.current?.value) moveRef.current?.animate([{ transform: 'none' }, { transform: offset() }], o);
     else moveRef.current?.animate([{ opacity: 1 }, { opacity: 0 }], o);
-    fieldRef.current?.animate([FIELD_ON, FIELD_OFF], o);
-    layerRef.current?.animate([LAYER_ON, LAYER_OFF], o);
+    fieldRef.current?.animate(fieldFrames().reverse(), o);
+    layerRef.current?.animate(layerFrames().reverse(), o);
     closingRef.current = setTimeout(done, 210);
   }, [mounted, open]); // eslint-disable-line react-hooks/exhaustive-deps
 

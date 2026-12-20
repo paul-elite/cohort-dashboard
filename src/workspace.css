@@ -1397,3 +1397,7 @@ li[data-open] .rec-icon { background: var(--ws-accent); color: #fff; }
 .ws-theme-ic.is-dark { transform: rotate(90deg); }
 @media (prefers-reduced-motion: reduce) { .ws-theme-ic { transition: none; } }
 @media (max-width: 800px) { .ws-top { padding-right: 56px; } .ws-top-right { top: 16px; right: 16px; } }
+
+/* search carries the app's control radius (2026-12-20, the user: "search should carry the border radius of the entire
+   app"): the trigger and the open field use the buttons' 10px, not a pill; result panels keep the cards' 16px */
+.ws-search-trigger, .ws-search-trigger:hover, .ws-search-field { border-radius: 10px; }
