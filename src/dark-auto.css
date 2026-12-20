@@ -161,6 +161,7 @@ html[data-tone="neutral"]:not(.lp-doc) .join-step span { color: #e1ded6; }
 html[data-tone="neutral"]:not(.lp-doc) .join-guide img { box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.15), 0 2px 8px rgba(255, 255, 255, 0.06); }
 html[data-tone="neutral"]:not(.lp-doc) .pf-card { background: #23211d; }
 html[data-tone="neutral"]:not(.lp-doc) .pf-input:focus { background: #23211d; }
+html[data-tone="neutral"]:not(.lp-doc) .pf-sample { background: #37352f; }
 
 /* ---- src/styles.css ---- */
 html[data-tone="neutral"]:not(.lp-doc) { --text-1: #dad7ce; --text-2: #bab6ad; --text-3: #9e9a90; --page: #191815; --card: #23211d; --fill: #37352f; --line: rgba(255, 255, 255, 0.129); --line-2: rgba(255, 255, 255, 0.145); --rule: #A9D9F7; --margin: #FF8F85; }

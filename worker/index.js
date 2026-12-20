@@ -293,6 +293,19 @@ async function profile(req, env, url) {
      Only this person's rows. Bachs payments get their amount from Bachs (nothing local stores it); payments taken
      on Selar before Bachs came back are listed by their Selar code with no amount, since none was recorded. */
   if (p === '/api/profile/billing' && req.method === 'GET') {
+    // ?sample=1, admins only (2026-12-20, the user: "add some payments for my account so i can see how it looks"):
+    // made-up payments to preview the Billing tab, never written anywhere, so no real totals or lists change.
+    if (url.searchParams.get('sample') && s.role === 'admin') {
+      const ago = (d) => new Date(Date.now() - d * 864e5).toISOString();
+      const sampleItems = [
+        { date: ago(12), for: 'Design Tales 3.0 cohort', via: 'Bachs', ref: 'SAMPLE01', amount: '100000', currency: 'NGN', status: 'Paid' },
+        { date: ago(30), for: 'Reading · Monthly', via: 'Bachs', ref: 'SAMPLE02', amount: '2.99', currency: 'USD', status: 'Paid' },
+        { date: ago(280), for: 'Design Tales 1.0 cohort', via: 'Selar', ref: 'SAMPLE03', amount: null, currency: null, status: 'Paid' },
+      ];
+      return json({ data: { sample: true, items: sampleItems, totals: [{ currency: 'NGN', amount: '100000.00' }, { currency: 'USD', amount: '2.99' }], unrecorded: 1,
+        subscription: { plan: 'monthly', status: 'active', since: ago(30), renews: new Date(Date.now() + 864e5 * 1).toISOString(), cancelling: false, price: { amount: '2.99', currency: 'USD', per: 'month' } },
+        added: false, role: s.role }, error: null });
+    }
     const items = [];
     const pays = (await env.cohort.prepare("SELECT reference, cohort_number, checkout_id, paid_at FROM cohort_payments WHERE lower(email) = ? AND status = 'paid' ORDER BY paid_at").bind(email).all()).results;
     for (const r of pays) {

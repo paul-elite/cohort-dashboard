@@ -1447,3 +1447,4 @@ li[data-open] .rec-icon { background: var(--ws-accent); color: #111; }
   .pf-row-value { text-align: left; }
   .pf-row .pf-input { width: auto; flex: 1; }
 }
+.pf-sample { margin: 12px 0 0; padding: 8px 12px; border-radius: 10px; background: #F7F1E1; color: #9A6200; font-size: 12px; }

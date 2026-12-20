@@ -38,7 +38,7 @@ function Billing() {
   const [b, setB] = useState(null);
   const [err, setErr] = useState('');
   useEffect(() => {
-    fetch('/api/profile/billing', { credentials: 'same-origin' }).then((r) => r.json()).then((j) => (j.data ? setB(j.data) : setErr(j.error?.message || 'Sign in to see your billing.')))
+    fetch('/api/profile/billing' + (new URLSearchParams(location.search).get('sample') ? '?sample=1' : ''), { credentials: 'same-origin' }).then((r) => r.json()).then((j) => (j.data ? setB(j.data) : setErr(j.error?.message || 'Sign in to see your billing.')))
       .catch(() => setErr('Couldn’t load your billing. Check your connection and try again.'));
   }, []);
   if (err) return <p className="pf-note">{err}</p>;
@@ -46,6 +46,7 @@ function Billing() {
   const none = !b.items.length && !b.subscription;
   return (
     <div className="pf-card">
+      {b.sample && <p className="pf-sample">Sample payments, only for previewing this page. Nothing here is real or saved.</p>}
       {none ? (
         <p className="pf-note">{b.role === 'admin' ? 'No payments. You run the cohort.' : b.added ? 'No payments. You were added to the cohort directly.' : 'No payments yet.'}</p>
       ) : (
