@@ -202,10 +202,18 @@
 .hx-sub-row:has(input[aria-invalid="true"]) { box-shadow: inset 0 0 0 1px #C2410C; }
 .hx-sub input[type="email"] { flex: 1; min-width: 0; height: 44px; padding: 0 8px 0 18px; box-sizing: border-box; border: 0; background: transparent; outline: 0; font: 400 16px/1 var(--sans); color: var(--dark); }
 .hx-sub input[type="email"]::placeholder { color: var(--dim); }
-.hx-submit { flex: none; height: 44px; border: 0; cursor: pointer; }
-.hx-submit:disabled { opacity: .7; cursor: default; }
-.hx-short { display: none; }
-@media (max-width: 480px) { .hx-long { display: none; } .hx-short { display: inline; } .hx-sub input[type="email"] { padding-left: 14px; } }
+/* the button in our yellow, built like animations.dev's (gradient, faint inner highlight, thin darker edge,
+   black label with a soft white shadow, a little brighter on hover) */
+.hx-submit { flex: none; display: inline-flex; align-items: center; justify-content: center; height: 44px; padding: 0 22px; border: 0; border-radius: 999px; cursor: pointer;
+  background: linear-gradient(#FFC766 0%, #FBA523 100%);
+  box-shadow: inset 0 0 1px 1px rgb(255 255 255 / .22), 0 0 0 1px rgb(0 0 0 / .08), 0 2px 2px 0 rgb(0 0 0 / .05), 0 0 0 1px #F0960F;
+  transition: filter 200ms ease, transform 150ms ease-out; }
+.hx-submit span { color: #111; font: 500 15px/1 var(--sans); text-shadow: 0 .5px 0 rgb(255 255 255 / .48); white-space: nowrap; }
+.hx-submit:hover:not(:disabled) { filter: brightness(105%); }
+.hx-submit:active:not(:disabled) { transform: scale(.97); }
+.hx-submit:focus-visible { outline: 2px solid var(--dark); outline-offset: 2px; }
+.hx-submit:disabled { opacity: .75; cursor: default; }
+@media (max-width: 480px) { .hx-sub input[type="email"] { padding-left: 14px; } }
 .hx-err { margin: 10px 0 0; font-size: 13px; color: #C2410C; text-align: left; padding-left: 18px; }
 .hx-done { display: flex; align-items: center; justify-content: center; gap: 10px; }
 .hx-done p { margin: 0; font-size: 15px; line-height: 1.45; color: var(--ink); }
