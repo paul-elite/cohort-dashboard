@@ -25,7 +25,7 @@ const short = (k) => (k ? new Date(k).toLocaleDateString('en-GB', { day: 'numeri
 
 function Tabs({ tab, onTab }) {
   return (
-    <div className="mode pf-tabs" role="tablist" aria-label="Profile sections">
+    <div className="pf-tabs" role="tablist" aria-label="Account sections">
       {[['profile', 'Profile'], ['profile/billing', 'Billing']].map(([k, label]) => (
         <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => onTab(k)}>{label}</button>
       ))}
@@ -142,43 +142,49 @@ export default function Profile({ me, Face, tab = 'profile', onTab = () => {} })
   };
   const view = { ...me, name: p.name, photo: p.photo };
 
+  // Laid out after Mobbin references (2026-12-20, the user: "take references for our account page"): Coinbase's
+  // identity header, Tally's underline tabs, Relume's titled sections in one card, rows with the label on the left
+  // and the value or action on the right.
+  const Row = ({ label, hint, children }) => (
+    <div className="pf-row"><div className="pf-row-label"><b>{label}</b>{hint && <span>{hint}</span>}</div><div className="pf-row-value">{children}</div></div>
+  );
   return (
-    <Block id="blk-profile" title={tab === 'profile/billing' ? 'Billing' : 'Profile'} desc={tab === 'profile/billing' ? 'Everything you’ve paid for Design Tales so far.' : 'How you appear on the dashboard, and what your account includes.'}>
+    <Block id="blk-profile" title="Account" desc={tab === 'profile/billing' ? 'Everything you’ve paid for Design Tales so far.' : 'How you appear on the dashboard, and what your account includes.'}>
+      <div className="pf-id">
+        <Face me={view} size={72} />
+        <div className="pf-id-text"><b>{p.name || p.registeredName || p.email.split('@')[0]}</b><span>{p.email}</span></div>
+        <div className="pf-id-actions">
+          <input ref={file} type="file" accept={TYPES.join(',')} hidden onChange={(e) => upload(e.target.files?.[0])} />
+          <button type="button" className="ws-btn" onClick={() => file.current?.click()} disabled={busy} aria-busy={busy || undefined}>{busy ? 'Saving…' : p.photo ? 'Change photo' : 'Add a photo'}</button>
+          {p.photo && <button type="button" className="pf-quiet" onClick={removePhoto} disabled={busy}>Remove</button>}
+        </div>
+      </div>
+      {photoErr && <p className="pf-err" role="alert">{photoErr}</p>}
       <Tabs tab={tab} onTab={onTab} />
       {tab === 'profile/billing' ? <Billing /> : <div className="pf-card">
-        <div className="pf-photo">
-          <Face me={view} size={64} />
-          <div className="pf-photo-text">
-            <b>Photo</b>
-            <span>PNG, JPG, WebP or GIF, up to 2 MB.</span>
-          </div>
-          <div className="pf-photo-actions">
-            <input ref={file} type="file" accept={TYPES.join(',')} hidden onChange={(e) => upload(e.target.files?.[0])} />
-            <button type="button" className="ws-btn" onClick={() => file.current?.click()} disabled={busy} aria-busy={busy || undefined}>{busy ? 'Saving…' : p.photo ? 'Change' : 'Upload'}</button>
-            {p.photo && <button type="button" className="ws-btn" onClick={removePhoto} disabled={busy}>Remove</button>}
-          </div>
-        </div>
-        {photoErr && <p className="pf-err" role="alert">{photoErr}</p>}
-
-        <form className="pf-name" onSubmit={saveName}>
-          <label htmlFor="pf-name">Name</label>
-          <div className="pf-name-row">
-            <input id="pf-name" className="pf-input" value={name} maxLength={80} autoComplete="name"
-              placeholder={p.registeredName || 'Your name'} onChange={(e) => { setName(e.target.value); setSaved(false); }} />
-            <button type="submit" className="ws-btn primary" disabled={!dirty || saving} aria-busy={saving || undefined}>{saving ? 'Saving…' : saved && !dirty ? 'Saved' : 'Save'}</button>
-          </div>
-        </form>
-
-        <dl className="ws-facts pf-facts">
-          <div className="ws-fact"><dt>Email</dt><dd>{p.email}</dd></div>
-          <div className="ws-fact"><dt>Cohort</dt><dd>{p.role === 'admin' ? 'Admin' : p.cohort ? `Cohort ${p.cohort}` : '—'}</dd></div>
-          <div className="ws-fact"><dt>Free class</dt><dd>{p.freeClass ? `${p.freeClass.title || 'Class'} · ${day(p.freeClass.date)}${p.freeClass.time ? ', ' + p.freeClass.time : ''}` : 'None picked'}</dd></div>
-          <div className="ws-fact"><dt>Reading</dt><dd>{p.role === 'admin' || p.cohort ? 'Every guide included with the cohort' : subLine(p.subscription)}{p.subscription && (p.role === 'admin' || p.cohort) ? ` · ${subLine(p.subscription)}` : ''}</dd></div>
-        </dl>
-
-        <div className="pf-foot">
-          <button type="button" className="ws-btn" onClick={signOut}>Sign out</button>
-        </div>
+        <section className="pf-sec" aria-labelledby="pf-sec-profile">
+          <h3 id="pf-sec-profile">Profile</h3>
+          <Row label="Name" hint="Shown on the dashboard and in class.">
+            <form className="pf-name-row" onSubmit={saveName}>
+              <label htmlFor="pf-name" className="pf-sr">Name</label>
+              <input id="pf-name" className="pf-input" value={name} maxLength={80} autoComplete="name"
+                placeholder={p.registeredName || 'Your name'} onChange={(e) => { setName(e.target.value); setSaved(false); }} />
+              <button type="submit" className="ws-btn primary" disabled={!dirty || saving} aria-busy={saving || undefined}>{saving ? 'Saving…' : saved && !dirty ? 'Saved' : 'Save'}</button>
+            </form>
+          </Row>
+          <Row label="Email" hint="You sign in with this.">{p.email}</Row>
+          <Row label="Photo" hint="PNG, JPG, WebP or GIF, up to 2 MB.">{p.photo ? 'Added' : 'None yet'}</Row>
+        </section>
+        <section className="pf-sec" aria-labelledby="pf-sec-member">
+          <h3 id="pf-sec-member">Membership</h3>
+          <Row label="Cohort">{p.role === 'admin' ? 'Admin' : p.cohort ? `Cohort ${p.cohort}` : '—'}</Row>
+          <Row label="Free class">{p.freeClass ? `${p.freeClass.title || 'Class'} · ${day(p.freeClass.date)}${p.freeClass.time ? ', ' + p.freeClass.time : ''}` : 'None picked'}</Row>
+          <Row label="Reading">{p.role === 'admin' || p.cohort ? 'Every guide included with the cohort' : subLine(p.subscription)}{p.subscription && (p.role === 'admin' || p.cohort) ? ` · ${subLine(p.subscription)}` : ''}</Row>
+        </section>
+        <section className="pf-sec" aria-labelledby="pf-sec-session">
+          <h3 id="pf-sec-session" className="pf-sr">Session</h3>
+          <Row label="Sign out" hint="On this device only."><button type="button" className="ws-btn" onClick={signOut}>Sign out</button></Row>
+        </section>
       </div>}
     </Block>
   );

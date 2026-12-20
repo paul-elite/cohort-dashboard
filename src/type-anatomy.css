@@ -19,7 +19,7 @@
 .ta-select-row { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 12px; align-items: center; margin-bottom: 10px; }
 .ta-select-row label, .ta-details dt { color: var(--text-3); font-size: 13px; }
 .ta-select-row select { min-width: 0; width: 100%; padding: 9px 28px 9px 10px; border: 1px solid var(--line-2); border-radius: 8px; background: var(--card); color: var(--text-1); font: inherit; cursor: pointer; }
-.ta-select-row select:focus-visible { outline: 3px solid #0a84ff55; outline-offset: 2px; }
+.ta-select-row select:focus-visible { outline: 3px solid #FBA52355; outline-offset: 2px; }
 .ta-details { margin: 20px 0 0; padding-top: 18px; border-top: 1px solid var(--line-2); display: grid; gap: 12px; }
 .ta-details > div { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 12px; }
 .ta-details dd { margin: 0; overflow-wrap: anywhere; font-size: 13px; }
