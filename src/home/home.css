@@ -236,3 +236,11 @@ html[data-tone="neutral"] .hx-sub-row:focus-within { box-shadow: 0 0 0 .5px #FBA
 
 @media (max-width: 960px) { .hs-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 600px) { .hs-row { grid-template-columns: minmax(0, 1fr); gap: 36px; } }
+
+/* SectionIntro (2026-12-20): every content section opens with a byline and counts on a rule, then its heading */
+.si { width: var(--col); margin: 0 auto 26px; }
+.si-strip { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 10px 24px; padding-top: 22px; margin-bottom: 28px; border-top: 1px solid var(--line); }
+.si-strip p { margin: 0; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); }
+.si-strip ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 28px; font-size: 15px; color: var(--ink); }
+.si-strip strong { font-weight: 400; color: var(--dark); -webkit-text-stroke: .2px currentColor; font-variant-numeric: tabular-nums; }
+.si .hs-head { width: auto; margin: 0; }

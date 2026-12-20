@@ -127,13 +127,46 @@ function EssayCard({ e }) {
   );
 }
 
-// a section heading in the reference's manner: the first words strong, the rest muted
-const Head = ({ id, strong, rest, more }) => (
-  <div className="hs-head">
-    <h2 id={id}><strong>{strong}</strong> {rest}</h2>
-    {more}
-  </div>
-);
+/* Every content section opens the same way (2026-12-20, the user: "structure each content like this where the
+   structures that change are all in a predefined control component"): a byline, a row of counts, then a heading
+   whose first words are strong and the rest muted, with a link at its end. What changes per section lives ONLY in
+   SECTION_INTRO below; SectionIntro draws it. Counts are worked out from the content itself, never typed. */
+const topicsOf = (list) => new Set(list.map((e) => e.topic)).size;
+const SECTION_INTRO = {
+  essays: {
+    byline: 'Written by Paul Elite, product designer',
+    stats: () => [[ESSAYS.length, 'essays'], [topicsOf(ESSAYS), 'topics']],
+    strong: 'Essays', rest: ['on design, craft and the', 'people who make software.'],
+    more: { label: 'All essays', href: 'https://elitethedev.substack.com/archive' },
+  },
+  guides: {
+    byline: 'Written by Paul Elite, product designer',
+    stats: () => [[GUIDES.length, 'field guides']], // not a chapter count: some guides' chapter lists are still plans
+    strong: 'Field guides', rest: ['for building with AI,', 'the first chapter of each free.'],
+    more: { label: 'Read every chapter', href: '/subscribe' },
+  },
+  cohort: {
+    byline: 'Taught live by Paul Elite',
+    stats: () => [[SESSIONS.length, 'live sessions'], [SESSIONS.filter((x) => x.type === 'Class').length, 'classes'], [SESSIONS.filter((x) => x.type !== 'Class').length, 'practicals']],
+    strong: 'The cohort', rest: ['teaches it live: six sessions', 'over two weeks, on Google Meet.'],
+    more: { label: 'About the cohort', href: '/cohort' },
+  },
+};
+function SectionIntro({ id }) {
+  const c = SECTION_INTRO[id];
+  return (
+    <div className="si">
+      <div className="si-strip">
+        <p>{c.byline}</p>
+        <ul>{c.stats().map(([n, label]) => <li key={label}><strong>{n}</strong> {label}</li>)}</ul>
+      </div>
+      <div className="hs-head">
+        <h2 id={id + '-h'}><strong>{c.strong}</strong> {c.rest.map((line, k) => <React.Fragment key={k}>{k > 0 && <br />}{line}</React.Fragment>)}</h2>
+        {c.more && <a className="hs-more" href={c.more.href}>{c.more.label}</a>}
+      </div>
+    </div>
+  );
+}
 
 /* The hero's box is the newsletter sign-up itself (2026-12-20, the user: "the CTA should be subscribe to our newsletter",
    then "remake the input to fit that"). Same endpoint and spam trap as newsletter/Signup.jsx; source home_hero. */
@@ -205,23 +238,22 @@ export default function Home() {
         <HeroSignup />
       </header>
 
-      <section id="essays" className="hs" aria-label="Essays">
+      <section id="essays" className="hs" aria-labelledby="essays-h">
+        <SectionIntro id="essays" />
         {essays.length
           ? <ul className="hs-row">{essays.map((e) => <EssayCard key={e.slug} e={e} />)}</ul>
           : <p className="hs-empty">No essays match that yet.</p>}
       </section>
 
       <section id="guides" className="hs" aria-labelledby="guides-h">
-        <Head id="guides-h" strong="Field guides" rest={<>for building with AI,<br />the first chapter of each free.</>}
-          more={<a className="hs-more" href="/subscribe">Read every chapter</a>} />
+        <SectionIntro id="guides" />
         {guides.length
           ? <ul className="hs-row">{guides.map((b) => <GuideCard key={b.slug} b={b} tint={INK[GUIDES.indexOf(b) % INK.length]} />)}</ul>
           : <p className="hs-empty">No guides match that yet.</p>}
       </section>
 
       <section id="cohort" className="hs" aria-labelledby="cohort-h">
-        <Head id="cohort-h" strong="The cohort" rest={<>teaches it live: six sessions<br />over two weeks, on Google Meet.</>}
-          more={<a className="hs-more" href="/cohort">About the cohort</a>} />
+        <SectionIntro id="cohort" />
         <div className="hk">
           <article className="hk-card">
             <div className="hk-stage">
