@@ -201,15 +201,6 @@ export default function Home() {
         <HeroSignup />
       </header>
 
-      <div className="hx-strip">
-        <p>Written by Paul Elite, product designer</p>
-        <ul>
-          <li><strong>{ESSAYS.length}</strong> essays</li>
-          <li><strong>{GUIDES.length}</strong> field guides</li>
-          <li><strong>{SESSIONS.length}</strong> live sessions in Design Tales 3.0</li>
-        </ul>
-      </div>
-
       <section id="essays" className="hs" aria-labelledby="essays-h">
         <Head id="essays-h" strong="Essays" rest={<>on design, craft and the<br />people who make software.</>}
           more={<a className="hs-more" href="https://elitethedev.substack.com/archive">All essays</a>} />
