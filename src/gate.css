@@ -10,7 +10,7 @@ html[data-tone="neutral"] .sg { --page: #191815; --dark: #EDEAE2; --ink: #CFCBC0
 .sg a { color: inherit; }
 .sg-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-.sg-top { padding: 20px clamp(16px, 4vw, 40px); }
+.sg-top { padding: 20px clamp(16px, 4vw, 40px); text-align: center; } /* logo centred (user, 2026-12-20) */
 .sg-brand { display: inline-block; }
 .sg-brand img { display: block; width: 76px; height: auto; }
 
