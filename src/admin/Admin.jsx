@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from '../supabase.js';
-import { WsIcon, RailTheme } from '../Workspace.jsx';
+import { WsIcon, TopRight } from '../Workspace.jsx';
 import '../styles.css';
 import '../workspace.css';
 import './admin.css';
@@ -935,7 +935,6 @@ export default function Admin() {
           </div>
         </div>
         <div className="ws-rail-foot">
-          <RailTheme />
           <ul className="ws-meta"><li><WsIcon name="type" /><span title={email}>{email}</span></li></ul>
           <div className="adm-foot">
             <a className="adm-link" href="/" target="_blank" rel="noreferrer">View site</a>
@@ -950,6 +949,7 @@ export default function Admin() {
             <button type="button" className="ws-menu" aria-label="Open navigation" onClick={() => setRailOpen(true)}><WsIcon name="square-equal" /></button>
             <ol className="ws-crumbs" aria-label="Breadcrumb"><li><span>Admin</span></li><li><span className="ws-sep" aria-hidden="true">/</span><span aria-current="page">{cfg ? cfg.label : view === 'settings' ? 'Settings' : view === 'registrations' ? 'Registrations' : view === 'newsletter' ? 'Newsletter' : view === 'signups' ? 'Newsletter signups' : view === 'free-class' ? 'Free class' : 'Admins'}</span></li></ol>
           </div>
+          <TopRight />
         </header>
         <div className="ws-col">
           {view === 'settings' && <Settings toast={toast} />}

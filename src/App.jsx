@@ -15,7 +15,7 @@ import SessionPage from './SessionPage.jsx';
 import ElementsPage from './ElementsPage.jsx';
 import TypeAnatomy, { ANATOMY } from './TypeAnatomy.jsx';
 import InputPlayground from './InputPlayground.jsx';
-import { LeftRail, TopBar, SearchOverlay, Inspector, Facts, CardMenu, Block, RailTheme } from './Workspace.jsx';
+import { LeftRail, TopBar, SearchOverlay, Inspector, Facts, CardMenu, Block } from './Workspace.jsx';
 import FileManager, { artOf, fileKey, NotesCover, classThumb } from './FileManager.jsx';
 import { ContextMenuHost, openMenu, copyText } from './ContextMenu.jsx';
 import { TIMELINE } from './timeline/timeline.js';
@@ -1052,7 +1052,7 @@ export default function App({ me: meProp }) {
   return (
     <ToastCtx.Provider value={toast}>
     <div className="ws-app">
-      <LeftRail groups={groups} open={railOpen} onClose={() => setRailOpen(false)} foot={<><RailTheme />{!me ? (
+      <LeftRail groups={groups} open={railOpen} onClose={() => setRailOpen(false)} foot={!me ? (
         <a className="ws-me ws-me-in" href="/dashboard?signin=start"><span className="ws-me-face" aria-hidden="true">→</span><span className="ws-me-text"><b>Sign in</b><i>with Google or email</i></span></a>
       ) : (
         <div className="ws-me">
@@ -1062,7 +1062,7 @@ export default function App({ me: meProp }) {
           </button>
           <button type="button" className="ws-me-out" onClick={async () => { await fetch(me.role === 'admin' ? '/api/auth/logout' : '/api/me/logout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' }); location.href = '/dashboard'; }}>Sign out</button>
         </div>
-      )}</>} />
+      )} />
 
       <main className="ws-center main">
         <TopBar canBack={route.depth > 0 && view !== 'overview'} onBack={back} crumbs={crumbs} onSearch={() => setSearchOpen(true)} onMenu={() => setRailOpen(true)} />
