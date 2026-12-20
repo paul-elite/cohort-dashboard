@@ -26,6 +26,13 @@ export default function StudentGate() {
   const [msg, setMsg] = useState(WHY[first] || '');
   // Coming from the homepage's Log in, the logo starts where it was there and glides to the centre (2026-12-20)
   const logo = useRef(null);
+  // decided before the first paint, so the form can wait for the logo to land
+  const [glide] = useState(() => {
+    try {
+      const f = JSON.parse(sessionStorage.getItem('dt-logo-from') || 'null');
+      return !!f && Date.now() - f.t < 10000 && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    } catch { return false; }
+  });
   useLayoutEffect(() => {
     let from = null;
     try { from = JSON.parse(sessionStorage.getItem('dt-logo-from') || 'null'); sessionStorage.removeItem('dt-logo-from'); } catch {}
@@ -50,7 +57,7 @@ export default function StudentGate() {
   };
 
   const shell = (body) => (
-    <main className="sg">
+    <main className={'sg' + (glide ? ' sg-glide' : '')}>
       <header className="sg-top">
         <a href="/" className="sg-brand" aria-label="Design Tales, home"><img ref={logo} src="/brand/designtales.svg" alt="" width="901" height="508" /></a>
       </header>
