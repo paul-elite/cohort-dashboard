@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from '../supabase.js';
-import { WsIcon } from '../Workspace.jsx';
+import { WsIcon, RailTheme } from '../Workspace.jsx';
 import '../styles.css';
 import '../workspace.css';
 import './admin.css';
@@ -935,6 +935,7 @@ export default function Admin() {
           </div>
         </div>
         <div className="ws-rail-foot">
+          <RailTheme />
           <ul className="ws-meta"><li><WsIcon name="type" /><span title={email}>{email}</span></li></ul>
           <div className="adm-foot">
             <a className="adm-link" href="/" target="_blank" rel="noreferrer">View site</a>

@@ -421,3 +421,27 @@ export function Block({ id, title, desc, children, wide }) {
     </section>
   );
 }
+
+/* Light or dark from the dashboard and admin sidebars (2026-12-20, the user: "add the theme switch to the dashboard sidebar", then "to the admin sidebar too").
+   The same choice as the public pages' switch (localStorage 'cohort-theme', html data-tone), so it holds everywhere.
+   The half-filled circle is the site's switch icon; it turns half a revolution when the mode changes. */
+export function RailTheme() {
+  const read = () => document.documentElement.dataset.tone === 'neutral';
+  const [dark, setDark] = useState(read);
+  const flip = () => {
+    const d = !read();
+    document.documentElement.dataset.tone = d ? 'neutral' : 'tint';
+    try { localStorage.setItem('cohort-theme', d ? 'dark' : 'light'); } catch { /* storage off */ }
+    setDark(d);
+  };
+  return (
+    <button type="button" className="ws-theme" onClick={flip} aria-pressed={dark} aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}>
+      <svg className={'ws-theme-ic' + (dark ? ' is-dark' : '')} viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
+        <defs><clipPath id="ws-theme-clip"><circle cx="12" cy="12" r="8.2" /></clipPath></defs>
+        <path d="M2 2L2 12L22 12L22 2Z" fill="currentColor" clipPath="url(#ws-theme-clip)" />
+        <circle cx="12" cy="12" r="8.2" stroke="currentColor" strokeWidth="1.6" />
+      </svg>
+      <span>{dark ? 'Dark mode' : 'Light mode'}</span>
+    </button>
+  );
+}

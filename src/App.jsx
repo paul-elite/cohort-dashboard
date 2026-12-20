@@ -15,7 +15,7 @@ import SessionPage from './SessionPage.jsx';
 import ElementsPage from './ElementsPage.jsx';
 import TypeAnatomy, { ANATOMY } from './TypeAnatomy.jsx';
 import InputPlayground from './InputPlayground.jsx';
-import { LeftRail, TopBar, SearchOverlay, Inspector, Facts, CardMenu, Block } from './Workspace.jsx';
+import { LeftRail, TopBar, SearchOverlay, Inspector, Facts, CardMenu, Block, RailTheme } from './Workspace.jsx';
 import FileManager, { artOf, fileKey, NotesCover, classThumb } from './FileManager.jsx';
 import { ContextMenuHost, openMenu, copyText } from './ContextMenu.jsx';
 import { TIMELINE } from './timeline/timeline.js';
@@ -808,29 +808,6 @@ function NotFound({ path, go }) {
 }
 
 /* ---------- App ---------- */
-/* Light or dark from the dashboard sidebar (2026-12-20, the user: "add the theme switch to the dashboard sidebar").
-   The same choice as the public pages' switch (localStorage 'cohort-theme', html data-tone), so it holds everywhere.
-   The half-filled circle is the site's switch icon; it turns half a revolution when the mode changes. */
-function RailTheme() {
-  const read = () => document.documentElement.dataset.tone === 'neutral';
-  const [dark, setDark] = useState(read);
-  const flip = () => {
-    const d = !read();
-    document.documentElement.dataset.tone = d ? 'neutral' : 'tint';
-    try { localStorage.setItem('cohort-theme', d ? 'dark' : 'light'); } catch { /* storage off */ }
-    setDark(d);
-  };
-  return (
-    <button type="button" className="ws-theme" onClick={flip} aria-pressed={dark} aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}>
-      <svg className={'ws-theme-ic' + (dark ? ' is-dark' : '')} viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
-        <defs><clipPath id="ws-theme-clip"><circle cx="12" cy="12" r="8.2" /></clipPath></defs>
-        <path d="M2 2L2 12L22 12L22 2Z" fill="currentColor" clipPath="url(#ws-theme-clip)" />
-        <circle cx="12" cy="12" r="8.2" stroke="currentColor" strokeWidth="1.6" />
-      </svg>
-      <span>{dark ? 'Dark mode' : 'Light mode'}</span>
-    </button>
-  );
-}
 
 /* ---------- Routes: every page has its own address, so a refresh stays put ---------- */
 // The cohort space lives under /dashboard since 2026-11-27 (the front page is the public landing page)
