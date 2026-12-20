@@ -190,7 +190,11 @@ export default function Home() {
           <a href="#guides" className="dt-menu"><Roll>Guides</Roll></a>
           <a href="#cohort" className="dt-menu"><Roll>Cohort</Roll></a>
           <ThemeSwitch />
-          <a href="/dashboard" className="dt-join"><Roll>Log in</Roll></a>
+          <a href="/dashboard" className="dt-join" onClick={() => {
+            // the login page glides its logo from here to its centre (only when you come from this page)
+            const r = document.querySelector('.dt-brand img')?.getBoundingClientRect();
+            if (r) try { sessionStorage.setItem('dt-logo-from', JSON.stringify({ x: r.left, y: r.top, w: r.width, t: Date.now() })); } catch {}
+          }}><Roll>Log in</Roll></a>
         </nav>
       </div>
 

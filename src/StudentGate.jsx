@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import './gate.css';
 
 /* The door to the cohort space (2026-11-30: "let students sign in with google too"). A student signs in with
@@ -24,6 +24,19 @@ export default function StudentGate() {
   const [email, setEmail] = useState('');
   const [state, setState] = useState(WHY[first] ? 'error' : 'idle'); // idle | sending | sent | error
   const [msg, setMsg] = useState(WHY[first] || '');
+  // Coming from the homepage's Log in, the logo starts where it was there and glides to the centre (2026-12-20)
+  const logo = useRef(null);
+  useLayoutEffect(() => {
+    let from = null;
+    try { from = JSON.parse(sessionStorage.getItem('dt-logo-from') || 'null'); sessionStorage.removeItem('dt-logo-from'); } catch {}
+    const el = logo.current;
+    if (!from || !el || Date.now() - from.t > 10000 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const r = el.getBoundingClientRect();
+    if (!r.width) return;
+    const s = from.w / r.width;
+    el.animate([{ transform: `translate(${from.x - r.left}px, ${from.y - r.top}px) scale(${s})` }, { transform: 'none' }],
+      { duration: 650, easing: 'cubic-bezier(.65, 0, .35, 1)', fill: 'backwards' });
+  }, []);
   const send = async (e) => {
     e.preventDefault();
     const v = email.trim().toLowerCase();
@@ -39,7 +52,7 @@ export default function StudentGate() {
   const shell = (body) => (
     <main className="sg">
       <header className="sg-top">
-        <a href="/" className="sg-brand" aria-label="Design Tales, home"><img src="/brand/designtales.svg" alt="" width="901" height="508" /></a>
+        <a href="/" className="sg-brand" aria-label="Design Tales, home"><img ref={logo} src="/brand/designtales.svg" alt="" width="901" height="508" /></a>
       </header>
       <div className="sg-body">{body}</div>
       <footer className="sg-foot"><a href="/">Back to Design Tales</a></footer>
