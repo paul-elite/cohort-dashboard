@@ -808,6 +808,30 @@ function NotFound({ path, go }) {
 }
 
 /* ---------- App ---------- */
+/* Light or dark from the dashboard sidebar (2026-12-20, the user: "add the theme switch to the dashboard sidebar").
+   The same choice as the public pages' switch (localStorage 'cohort-theme', html data-tone), so it holds everywhere.
+   The half-filled circle is the site's switch icon; it turns half a revolution when the mode changes. */
+function RailTheme() {
+  const read = () => document.documentElement.dataset.tone === 'neutral';
+  const [dark, setDark] = useState(read);
+  const flip = () => {
+    const d = !read();
+    document.documentElement.dataset.tone = d ? 'neutral' : 'tint';
+    try { localStorage.setItem('cohort-theme', d ? 'dark' : 'light'); } catch { /* storage off */ }
+    setDark(d);
+  };
+  return (
+    <button type="button" className="ws-theme" onClick={flip} aria-pressed={dark} aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}>
+      <svg className={'ws-theme-ic' + (dark ? ' is-dark' : '')} viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
+        <defs><clipPath id="ws-theme-clip"><circle cx="12" cy="12" r="8.2" /></clipPath></defs>
+        <path d="M2 2L2 12L22 12L22 2Z" fill="currentColor" clipPath="url(#ws-theme-clip)" />
+        <circle cx="12" cy="12" r="8.2" stroke="currentColor" strokeWidth="1.6" />
+      </svg>
+      <span>{dark ? 'Dark mode' : 'Light mode'}</span>
+    </button>
+  );
+}
+
 /* ---------- Routes: every page has its own address, so a refresh stays put ---------- */
 // The cohort space lives under /dashboard since 2026-11-27 (the front page is the public landing page)
 const BASE = '/dashboard';
@@ -1051,7 +1075,7 @@ export default function App({ me: meProp }) {
   return (
     <ToastCtx.Provider value={toast}>
     <div className="ws-app">
-      <LeftRail groups={groups} open={railOpen} onClose={() => setRailOpen(false)} foot={!me ? (
+      <LeftRail groups={groups} open={railOpen} onClose={() => setRailOpen(false)} foot={<><RailTheme />{!me ? (
         <a className="ws-me ws-me-in" href="/dashboard?signin=start"><span className="ws-me-face" aria-hidden="true">→</span><span className="ws-me-text"><b>Sign in</b><i>with Google or email</i></span></a>
       ) : (
         <div className="ws-me">
@@ -1061,7 +1085,7 @@ export default function App({ me: meProp }) {
           </button>
           <button type="button" className="ws-me-out" onClick={async () => { await fetch(me.role === 'admin' ? '/api/auth/logout' : '/api/me/logout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' }); location.href = '/dashboard'; }}>Sign out</button>
         </div>
-      )} />
+      )}</>} />
 
       <main className="ws-center main">
         <TopBar canBack={route.depth > 0 && view !== 'overview'} onBack={back} crumbs={crumbs} onSearch={() => setSearchOpen(true)} onMenu={() => setRailOpen(true)} />
