@@ -1060,7 +1060,6 @@ export default function App({ me: meProp }) {
             <MeFace me={me} />
             <span className="ws-me-text"><b>{me.name || me.email.split('@')[0]}</b><i>{me.role === 'admin' ? 'Admin' : me.cohort ? `Cohort ${me.cohort}` : me.email}</i></span>
           </button>
-          <button type="button" className="ws-me-out" onClick={async () => { await fetch(me.role === 'admin' ? '/api/auth/logout' : '/api/me/logout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' }); location.href = '/dashboard'; }}>Sign out</button>
         </div>
       )} />
 
