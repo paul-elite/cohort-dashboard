@@ -201,9 +201,7 @@ export default function Home() {
         <HeroSignup />
       </header>
 
-      <section id="essays" className="hs" aria-labelledby="essays-h">
-        <Head id="essays-h" strong="Essays" rest={<>on design, craft and the<br />people who make software.</>}
-          more={<a className="hs-more" href="https://elitethedev.substack.com/archive">All essays</a>} />
+      <section id="essays" className="hs" aria-label="Essays">
         {essays.length
           ? <ul className="hs-row">{essays.map((e) => <EssayCard key={e.slug} e={e} />)}</ul>
           : <p className="hs-empty">No essays match that yet.</p>}
