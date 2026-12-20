@@ -48,11 +48,12 @@
 .hs-more:hover { color: var(--dark) !important; }
 .hs-empty { width: var(--col); margin: 0 auto; font-size: 14px; color: var(--dim); }
 
-.hs-row { list-style: none; margin: 0; padding: 0 var(--gut) 12px; display: flex; gap: 28px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gut); scrollbar-width: none; }
+/* the rows stay inside the column, every card whole (user, 2026-12-20: keep the middle pane and the others in view) */
+.hs-row { list-style: none; width: var(--col); margin: 0 auto; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 28px; }
 .hs-row::-webkit-scrollbar { display: none; }
 
 /* cards: every card a stage over its words */
-.hc { flex: none; width: 300px; scroll-snap-align: start; display: flex; flex-direction: column; }
+.hc { min-width: 0; display: flex; flex-direction: column; }
 .hc-link { display: grid; gap: 10px; align-content: start; }
 .hc-stage { position: relative; display: block; overflow: hidden; }
 /* an essay: the old front page's card (cover, topic and date, title, line) */
@@ -188,7 +189,6 @@
   .hs-head { align-items: flex-start; flex-direction: column; }
 }
 @media (max-width: 520px) {
-  .hc { width: 240px; }
   .hx-strip ul { gap: 6px 20px; font-size: 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -233,3 +233,6 @@ html[data-tone="neutral"] .hx-sub-row { background: #0F0F0E; box-shadow: 0 0 0 1
 html[data-tone="neutral"] .hx-sub-row:focus-within { box-shadow: 0 0 0 .5px #FBA523; }
 /* button labels a step heavier (Hedvig has one weight, so the site thickens type with a thin stroke, like its headings) */
 .hx .dt-join, .hx .dt-btn, .hx .hx-submit span, .hx .hc-play, .hx .nl-btn { -webkit-text-stroke: .35px currentColor; }
+
+@media (max-width: 960px) { .hs-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .hs-row { grid-template-columns: minmax(0, 1fr); gap: 36px; } }
