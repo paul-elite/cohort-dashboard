@@ -175,6 +175,11 @@ function HeroSignup() {
 export default function Home() {
   useEffect(() => { document.title = 'Design Tales · A design publication by Paul Elite'; }, []);
   const essays = ESSAYS, guides = GUIDES;
+  // the label above the title: how many members Design Tales has (students, paid sign-ups, subscribers), read live
+  const [members, setMembers] = useState(null);
+  useEffect(() => {
+    fetch('/api/members').then((r) => r.json()).then((j) => { if (j?.data?.count > 0) setMembers(j.data.count); }).catch(() => {});
+  }, []);
 
   return (
     <main className="ar dt hp hx">
@@ -190,7 +195,7 @@ export default function Home() {
       </div>
 
       <header className="hx-hero">
-        <p className="hx-kicker">Design Tales</p>
+        <p className="hx-kicker">{members ? `${members.toLocaleString("en-GB")} members` : 'Design Tales'}</p>
         <h1 aria-label="Stories about design, and building software with it."><span aria-hidden="true"><Words text="Stories about design, and building software with it." /></span></h1>
         <p className="hx-dek">A design publication by <a href="https://x.com/elitethedev">Paul Elite</a>: essays, field guides for building with AI, and live classes for designers.</p>
         <HeroSignup />

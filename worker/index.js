@@ -964,6 +964,17 @@ export default {
     // the profile's short address (2026-12-19)
     if (/^\/profile\/?$/.test(url.pathname) && (req.method === 'GET' || req.method === 'HEAD')) return Response.redirect(`${url.origin}/dashboard/profile`, 302);
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(req);
+    // the homepage label (2026-12-20, the user: "let the design tales label be the number of members we have"): everyone
+    // the site knows of, counted once: students of every cohort, paid sign-ups, newsletter subscribers and free-class
+    // pickers. Only the number leaves; cached for five minutes.
+    if (url.pathname === '/api/members' && req.method === 'GET') {
+      const row = await env.cohort.prepare(`SELECT COUNT(*) n FROM (SELECT lower(email) e FROM cohort_students
+        UNION SELECT lower(email) FROM cohort_registrations WHERE paid_at IS NOT NULL
+        UNION SELECT lower(email) FROM newsletter_subscribers WHERE status = 'active'
+        UNION SELECT lower(email) FROM free_class_picks)`).first().catch(() => null);
+      if (!row) return fail('Something went wrong on our side.', 'internal', 500);
+      return new Response(JSON.stringify({ data: { count: row.n }, error: null }), { headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=300' } });
+    }
     // the unsubscribe page and its form, and mail apps' one-click unsubscribe, which posts a form rather than JSON
     if (url.pathname === '/api/newsletter/unsubscribe' && (req.method === 'GET' || req.method === 'POST')) return await newsletter.unsubscribe(req, env, url).catch((e) => { console.error(e); return fail('Something went wrong on our side.', 'internal', 500); });
     // writes only as JSON from this site: a form on another site can't send that without asking first

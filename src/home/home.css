@@ -197,14 +197,15 @@
 
 /* the hero's newsletter sign-up: one long field with the button inside it (2026-12-20) */
 .hx-sub { width: min(100%, 40rem); margin-top: 32px; animation: hx-rise 600ms cubic-bezier(.16, 1, .3, 1) 280ms both; }
-.hx-sub-row { display: flex; align-items: center; gap: 8px; padding: 5px; border-radius: 999px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); transition: box-shadow 150ms ease; }
+/* concentric: the field's radius is the button's plus the 5px between them */
+.hx-sub-row { --r: 12px; --pad: 5px; display: flex; align-items: center; gap: 8px; padding: var(--pad); border-radius: calc(var(--r) + var(--pad)); background: color-mix(in srgb, var(--a) 91%, #2a1e00); /* darker than the page in both themes, kept warm */ box-shadow: inset 0 0 0 1px var(--line); transition: box-shadow 150ms ease; }
 .hx-sub-row:focus-within { box-shadow: inset 0 0 0 1px var(--dark); }
 .hx-sub-row:has(input[aria-invalid="true"]) { box-shadow: inset 0 0 0 1px #C2410C; }
 .hx-sub input[type="email"] { flex: 1; min-width: 0; height: 44px; padding: 0 8px 0 18px; box-sizing: border-box; border: 0; background: transparent; outline: 0; font: 400 16px/1 var(--sans); color: var(--dark); }
 .hx-sub input[type="email"]::placeholder { color: var(--dim); }
-/* the button in our yellow, built like animations.dev's (gradient, faint inner highlight, thin darker edge,
+/* the button in our yellow, built like animations.dev's (its usual rounded-square corners, gradient, faint inner highlight, thin darker edge,
    black label with a soft white shadow, a little brighter on hover) */
-.hx-submit { flex: none; display: inline-flex; align-items: center; justify-content: center; height: 44px; padding: 0 22px; border: 0; border-radius: 999px; cursor: pointer;
+.hx-submit { flex: none; display: inline-flex; align-items: center; justify-content: center; height: 44px; padding: 0 22px; border: 0; border-radius: var(--r); cursor: pointer;
   background: linear-gradient(#FFC766 0%, #FBA523 100%);
   box-shadow: inset 0 0 1px 1px rgb(255 255 255 / .22), 0 0 0 1px rgb(0 0 0 / .08), 0 2px 2px 0 rgb(0 0 0 / .05), 0 0 0 1px #F0960F;
   transition: filter 200ms ease, transform 150ms ease-out; }
