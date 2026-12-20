@@ -5,23 +5,25 @@
    the file's greys fall under 4.5:1 for small text.
    ========================================================================== */
 :root {
+  /* Chebu's neutral greys (2026-12-20, the user: "lets use chebus greys"): canvas/raised #fff, page #fafafa,
+     fills #f0f0f0/#f4f4f4/#f6f6f6, ink #1c1c1c, mute #6b6b6b, hairlines 8% black. */
   --ws-bg: #fafafa;
   --ws-rail: #ffffff;
-  --ws-line: #eeeeee;
+  --ws-line: rgba(0, 0, 0, 0.08);
 
-  --ws-ink: #18191b;        /* section headings */
-  --ws-ink-2: #242424;      /* brand, current rail link */
-  --ws-body: #4f5359;       /* reading text */
-  --ws-value: #2e3238;      /* facts, file names */
-  --ws-muted: #767676;      /* rail links, meta (file: #858585) */
-  --ws-label: #737a84;      /* fact labels, timestamps (file: #a0a7b1) */
-  --ws-hint: #a0a7b1;       /* placeholders only */
-  --ws-card-title: #737d8c;
+  --ws-ink: #1c1c1c;        /* section headings */
+  --ws-ink-2: #1c1c1c;      /* brand, current rail link */
+  --ws-body: #4a4a4a;       /* reading text */
+  --ws-value: #2b2b2b;      /* facts, file names */
+  --ws-muted: #6b6b6b;      /* rail links, meta (file: #858585) */
+  --ws-label: #6b6b6b;      /* fact labels, timestamps (file: #a0a7b1) */
+  --ws-hint: #9a9a9a;       /* placeholders only */
+  --ws-card-title: #6b6b6b;
   --ws-accent: #E39A12;
   --ws-accent-ink: #9A6200; /* accent as text: yellow itself is too light to read on white */
   --ws-pink: #ff4d8c;
-  --ws-btn: #f2f2f3;
-  --ws-row: #f9fafa;
+  --ws-btn: #f0f0f0;
+  --ws-row: #f6f6f6;
 
   --ws-card-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.1), 2px 2px 0 0 rgba(0, 0, 0, 0.03);
   --ws-pop-shadow: 0 0 0 0.5px rgba(69, 99, 139, 0.15), 0 1px 2px 0.5px rgba(130, 138, 147, 0.1);
