@@ -360,7 +360,7 @@ function Editor({ cfg, row, isNew, toast, onClose, onSaved, onDeleted, nextPosit
       ))}
       <div className="ws-actions adm-actions">
         <button type="button" className="ws-btn" onClick={onClose} disabled={busy}>Cancel</button>
-        <button type="submit" className="ws-btn primary" disabled={busy || (!dirty && !isNew)}>{busy ? 'Saving…' : isNew ? 'Add' : 'Save'}</button>
+        <button type="submit" className="ws-btn primary" disabled={busy || (!dirty && !isNew)} aria-busy={(busy) || undefined}>{busy ? 'Saving…' : isNew ? 'Add' : 'Save'}</button>
       </div>
       {!isNew && (
         <div className="adm-danger">
@@ -443,7 +443,7 @@ function Settings({ toast }) {
         </div>
         <div className="ws-actions adm-actions">
           <button type="button" className="ws-btn" disabled={!dirty || busy} onClick={() => setDraft(row)}>Discard</button>
-          <button type="submit" className="ws-btn primary" disabled={!dirty || busy}>{busy ? 'Saving…' : 'Save settings'}</button>
+          <button type="submit" className="ws-btn primary" disabled={!dirty || busy} aria-busy={(busy) || undefined}>{busy ? 'Saving…' : 'Save settings'}</button>
         </div>
       </form>
     </section>

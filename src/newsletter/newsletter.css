@@ -23,7 +23,9 @@
 }
 .nl-btn:hover { background: #000; }
 .nl-btn:active:not(:disabled) { transform: scale(.97); }
-.nl-btn:disabled { opacity: .6; cursor: default; }
+.nl-btn[aria-busy="true"] { cursor: progress; animation: btn-busy 1.1s ease-in-out infinite; }
+@keyframes btn-busy { 50% { opacity: .72; } }
+@media (prefers-reduced-motion: reduce) { .nl-btn[aria-busy="true"] { animation: none; opacity: .8; } }
 .nl-err { margin: 2px 0 0 !important; font-size: 13px; color: #C2353A; }
 .nl-done { margin: 8px 0 0 !important; color: var(--dark); }
 .nl-done.inline { margin: 0 !important; font-size: 14px; }

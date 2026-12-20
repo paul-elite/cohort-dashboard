@@ -98,7 +98,7 @@ export default function StudentGate() {
         {state === 'error' && (
           <p id="sg-err" className="sg-err" role="alert">{msg}{(first === 'not_registered' || first === 'unpaid') && <> <a href="/join">{first === 'unpaid' ? 'Pay for your place' : 'Join the cohort'}</a></>}</p>
         )}
-        <button type="submit" className="sg-go" disabled={state === 'sending'}><span>{state === 'sending' ? 'Sending…' : 'Email me a sign-in link'}</span></button>
+        <button type="submit" className="sg-go" disabled={state === 'sending'} aria-busy={state === 'sending' || undefined}><span>{state === 'sending' ? 'Sending…' : 'Email me a sign-in link'}</span></button>
       </form>
 
       <p className="sg-note">No place yet? <a href="/join">Join the cohort</a></p>

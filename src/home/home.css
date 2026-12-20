@@ -219,7 +219,9 @@ html[data-tone="neutral"] .hx-submit { background: linear-gradient(#FFD98A 0%, #
 .hx-submit:hover:not(:disabled) { filter: brightness(105%); }
 .hx-submit:active:not(:disabled) { transform: scale(.97); }
 .hx-submit:focus-visible { outline: 2px solid var(--dark); outline-offset: 2px; }
-.hx-submit:disabled { opacity: .75; cursor: default; }
+.hx-submit[aria-busy="true"] { cursor: progress; animation: btn-busy 1.1s ease-in-out infinite; }
+@keyframes btn-busy { 50% { opacity: .72; } }
+@media (prefers-reduced-motion: reduce) { .hx-submit[aria-busy="true"] { animation: none; opacity: .8; } }
 @media (max-width: 480px) { .hx-sub input[type="email"] { padding-left: 14px; } }
 .hx-err { margin: 10px 0 0; font-size: 13px; color: #C2410C; text-align: left; padding-left: 18px; }
 .hx-done { display: flex; align-items: center; justify-content: center; gap: 10px; }

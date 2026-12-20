@@ -30,7 +30,7 @@ export function SignupForm({ source, inline = false }) {
         <input id={id} className="nl-input" type="email" required autoComplete="email" placeholder="you@example.com" value={email}
           onChange={(e) => { setEmail(e.target.value); if (state.s === 'error') setState({ s: 'idle' }); }}
           aria-invalid={state.s === 'error' || undefined} aria-describedby={state.s === 'error' ? id + '-err' : undefined} />
-        <button type="submit" className="nl-btn" disabled={state.s === 'busy'}>{state.s === 'busy' ? 'Subscribing…' : 'Subscribe'}</button>
+        <button type="submit" className="nl-btn" disabled={state.s === 'busy'} aria-busy={state.s === 'busy' || undefined}>{state.s === 'busy' ? 'Subscribing…' : 'Subscribe'}</button>
       </div>
       {state.s === 'error' && <p id={id + '-err'} className="nl-err" role="alert">{state.msg}</p>}
     </form>

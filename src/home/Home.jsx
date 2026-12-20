@@ -198,7 +198,7 @@ function HeroSignup() {
         <input id="hx-email" type="email" required autoComplete="email" placeholder="Your email address" value={email}
           onChange={(e) => { setEmail(e.target.value); if (state.s === 'error') setState({ s: 'idle' }); }}
           aria-invalid={state.s === 'error' || undefined} aria-describedby={state.s === 'error' ? 'hx-err' : undefined} />
-        <button type="submit" className="hx-submit" disabled={state.s === 'busy'}><Roll>{state.s === 'busy' ? 'Subscribing…' : 'Subscribe'}</Roll></button>
+        <button type="submit" className="hx-submit" disabled={state.s === 'busy'} aria-busy={state.s === 'busy' || undefined}><Roll>{state.s === 'busy' ? 'Subscribing…' : 'Subscribe'}</Roll></button>
       </div>
       {state.s === 'error' && <p id="hx-err" className="hx-err" role="alert">{state.msg}</p>}
     </form>
