@@ -1450,3 +1450,10 @@ li[data-open] .rec-icon { background: var(--ws-accent); color: #111; }
   .pf-row .pf-input { width: auto; flex: 1; }
 }
 .pf-sample { margin: 12px 0 0; padding: 8px 12px; border-radius: 10px; background: #F7F1E1; color: #9A6200; font-size: 12px; }
+
+/* a real frame from each open recording, fading in over its colour tile once it has loaded (2026-12-20) */
+.rec-preview { position: absolute; inset: 0; opacity: 0; transition: opacity 500ms ease-out; pointer-events: none; }
+.rec-preview.on { opacity: 1; }
+.rec-preview video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.rec-thumb .rec-icon { position: relative; z-index: 1; }
+@media (prefers-reduced-motion: reduce) { .rec-preview { transition: none; } }

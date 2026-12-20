@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Block } from './Workspace.jsx';
 import { COHORT } from './data.js';
 import { TIMELINE } from './timeline/timeline.js';
@@ -9,6 +9,42 @@ import { TIMELINE } from './timeline/timeline.js';
    every byte of video, so hiding the player here is a courtesy, not the lock. */
 // each card's tile, in turn from the Design Tales logo's colours (2026-12-12: the recordings on a grid)
 const TILES = ['#3B82F6', '#EC4899', '#F59E0B', '#10B981', '#8B5CF6', '#EF4444'];
+/* Video previews (2026-12-20, the user: "let the preview of the videos load up with time"): each open recording's tile
+   fetches one real frame, a fifth of the way in (past the setup), once the tile nears the screen. Two load at a time,
+   so they arrive one after another; each fades in over its colour tile, which stays if a frame can't load. The Worker
+   serves byte ranges, so only the start of the file and the bytes around that frame are fetched. */
+const previewQueue = []; let previewsLoading = 0;
+const nextPreview = () => { while (previewsLoading < 2 && previewQueue.length) { previewsLoading++; previewQueue.shift()(); } };
+function RecPreview({ id, duration }) {
+  const box = useRef(null);
+  const [src, setSrc] = useState(null);
+  const [ready, setReady] = useState(false);
+  const finished = useRef(false);
+  const finish = () => { if (!finished.current) { finished.current = true; previewsLoading--; nextPreview(); } };
+  useEffect(() => {
+    const el = box.current; if (!el) return undefined;
+    let queued = null, timer = 0;
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      queued = () => {
+        const t = duration ? Math.max(60, Math.round(duration * 0.2)) : 480;
+        setSrc(`/api/recordings/${id}/video#t=${t}`);
+        timer = setTimeout(finish, 20000);   // never hold the queue for a slow file
+      };
+      previewQueue.push(queued); nextPreview();
+    }, { rootMargin: '200px' });
+    io.observe(el);
+    return () => { io.disconnect(); clearTimeout(timer); const i = previewQueue.indexOf(queued); if (i >= 0) previewQueue.splice(i, 1); else if (queued) finish(); };
+  }, [id, duration]);
+  return (
+    <span ref={box} className={'rec-preview' + (ready ? ' on' : '')} aria-hidden="true">
+      {src && <video src={src} muted playsInline preload="metadata" tabIndex={-1}
+        onLoadedData={() => { setReady(true); finish(); }} onSeeked={() => { setReady(true); finish(); }} onError={finish} />}
+    </span>
+  );
+}
+
 const mins = (s) => (s ? `${Math.floor(s / 3600) ? `${Math.floor(s / 3600)}h ` : ''}${Math.round((s % 3600) / 60)}m` : '');
 const day = (k) => (k ? new Date(k + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : '');
 
@@ -63,7 +99,7 @@ export default function Recordings({ me, onPlay, autoplay }) {
                     <Player id={r.id} viewer={data.viewer} />
                   ) : (
                     <button type="button" className="rec-row" disabled={!r.open} onClick={() => { setPlaying(r.id); if (onPlay) onPlay(r); }} aria-label={r.open ? `Play ${r.title}` : `A cohort ${c} class, for its students`}>
-                      <span className="rec-thumb" aria-hidden="true"><span className="rec-icon">{r.open ? '▶' : '🔒'}</span></span>
+                      <span className="rec-thumb" aria-hidden="true">{r.open && <RecPreview id={r.id} duration={r.duration} />}<span className="rec-icon">{r.open ? '▶' : '🔒'}</span></span>
                       {r.open
                         ? <span className="rec-text"><b title={r.title}>{r.title}</b><i>{[day(r.date), mins(r.duration)].filter(Boolean).join(' · ')}</i></span>
                         /* locked: the Worker already sent noise in place of the title (see recordingsList) */
