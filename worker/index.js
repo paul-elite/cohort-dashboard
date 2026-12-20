@@ -964,6 +964,23 @@ export default {
     // the profile's short address (2026-12-19)
     if (/^\/profile\/?$/.test(url.pathname) && (req.method === 'GET' || req.method === 'HEAD')) return Response.redirect(`${url.origin}/dashboard/profile`, 302);
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(req);
+    // The newsletter list as CSV for the user's Google Sheet (2026-12-20, the user: "i want the newsletter list to be
+    // connected to the docs"; chose a Google Sheet). The sheet's A1 is =IMPORTDATA(this URL with ?key=…), so Google
+    // refreshes it by itself. Only with the secret key (Worker secret NEWSLETTER_SHEET_KEY); nothing is cached.
+    if (url.pathname === '/api/newsletter/sheet.csv' && req.method === 'GET') {
+      const key = url.searchParams.get('key') || '';
+      const want = env.NEWSLETTER_SHEET_KEY || '';
+      let same = !!want && key.length === want.length;
+      for (let i = 0; same && i < want.length; i++) if (key.charCodeAt(i) !== want.charCodeAt(i)) same = false;
+      if (!same) return new Response('Not found', { status: 404 });
+      const rows = (await env.cohort.prepare('SELECT email, status, source, created_at, unsubscribed_at FROM newsletter_subscribers ORDER BY created_at DESC').all()).results;
+      const where = { home_hero: 'Homepage (top)', home: 'Homepage (bottom)', article: 'Cohort article', newsletter_page: 'Newsletter page', subscribe: 'Subscribe page', footer: 'Page footer', owner: 'Added by Paul' };
+      const day = (d) => (d ? d.slice(0, 10) : '');
+      const q = (x) => '"' + String(x ?? '').replace(/"/g, '""') + '"';
+      const csv = [['Email', 'Status', 'Signed up', 'Where', 'Unsubscribed'].map(q).join(','),
+        ...rows.map((r) => [r.email, r.status === 'active' ? 'Subscribed' : 'Unsubscribed', day(r.created_at), where[r.source] || r.source || '', day(r.unsubscribed_at)].map(q).join(','))].join('\n');
+      return new Response(csv, { headers: { 'content-type': 'text/csv; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
+    }
     // the homepage label (2026-12-20, the user: "let the design tales label be the number of members we have"): everyone
     // the site knows of, counted once: students of every cohort, paid sign-ups, newsletter subscribers and free-class
     // pickers. Only the number leaves; cached for five minutes.
