@@ -198,7 +198,7 @@
 /* the hero's newsletter sign-up: one long field with the button inside it (2026-12-20) */
 .hx-sub { width: min(100%, 40rem); margin-top: 32px; animation: hx-rise 600ms cubic-bezier(.16, 1, .3, 1) 280ms both; }
 /* concentric: the field's radius is the button's plus the 5px between them */
-.hx-sub-row { --r: 12px; --pad: 5px; display: flex; align-items: center; gap: 8px; padding: var(--pad); border-radius: calc(var(--r) + var(--pad)); background: color-mix(in srgb, var(--a) 84%, #2A2927); /* darker than the page in both themes, near-neutral (the brown mix was too saturated) */ box-shadow: inset 0 0 0 1px var(--line); transition: box-shadow 150ms ease; }
+.hx-sub-row { --r: 12px; --pad: 5px; display: flex; align-items: center; gap: 8px; padding: var(--pad); border-radius: calc(var(--r) + var(--pad)); background: #D3D2CF; /* darker than the page and nearly colourless (user: darker, less saturated) */ box-shadow: inset 0 0 0 1px var(--line); transition: box-shadow 150ms ease; }
 .hx-sub-row:focus-within { box-shadow: inset 0 0 0 1px var(--dark); }
 .hx-sub-row:has(input[aria-invalid="true"]) { box-shadow: inset 0 0 0 1px #C2410C; }
 .hx-sub input[type="email"] { flex: 1; min-width: 0; height: 44px; padding: 0 8px 0 18px; box-sizing: border-box; border: 0; background: transparent; outline: 0; font: 400 16px/1 var(--sans); color: var(--dark); }
@@ -227,3 +227,8 @@ html[data-tone="neutral"] .hx-submit { background: linear-gradient(#FFD98A 0%, #
 .hx-done strong { font-weight: 400; color: var(--dark); -webkit-text-stroke: .2px currentColor; }
 .hx-done-mark { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #00AC3A; color: #fff; font-size: 13px; }
 .hx-cta { margin-top: 18px; }
+
+/* dark mode: the email field darker than the near-black page, and neutral */
+html[data-tone="neutral"] .hx-sub-row { background: #0F0F0E; }
+/* button labels a step heavier (Hedvig has one weight, so the site thickens type with a thin stroke, like its headings) */
+.hx .dt-join, .hx .dt-btn, .hx .hx-submit span, .hx .hc-play, .hx .nl-btn { -webkit-text-stroke: .35px currentColor; }
