@@ -7,7 +7,7 @@
 :root {
   /* Chebu's neutral greys (2026-12-20, the user: "lets use chebus greys"): canvas/raised #fff, page #fafafa,
      fills #f0f0f0/#f4f4f4/#f6f6f6, ink #1c1c1c, mute #6b6b6b, hairlines 8% black. */
-  --ws-bg: #fafafa;
+  --ws-bg: #f5f5f5; /* 2% darker than the cards on it (the user, 2026-12-21) */
   --ws-rail: #ffffff;
   --ws-line: rgba(0, 0, 0, 0.08);
 
@@ -27,7 +27,7 @@
   --ws-tint: #ececec;        /* soft selected and hover grounds */
   --ws-accent-ink: #1c1c1c; /* accent as text */
   --ws-pink: #1c1c1c;
-  --ws-btn: #f0f0f0;
+  --ws-btn: #ebebeb;
   --ws-row: #f6f6f6;
 
   --ws-card-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.1), 2px 2px 0 0 rgba(0, 0, 0, 0.03);
@@ -139,7 +139,7 @@ body { background: var(--ws-bg); color: var(--ws-ink); }
   position: sticky; top: 0; z-index: 20; height: var(--ws-top-h);
   display: grid; grid-template-columns: minmax(0, 1fr) min(var(--ws-col), calc(100% - 32px)) minmax(0, 1fr);
   align-items: start; padding-top: 20px;
-  background: linear-gradient(180deg, rgba(250, 250, 250, 0.92) 0%, rgba(250, 250, 250, 0.72) 62%, rgba(250, 250, 250, 0) 100%);
+  background: linear-gradient(180deg, rgba(245, 245, 245, 0.92) 0%, rgba(245, 245, 245, 0.72) 62%, rgba(245, 245, 245, 0) 100%);
   -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
   -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent);
           mask-image: linear-gradient(180deg, #000 70%, transparent);
@@ -962,8 +962,8 @@ body { background: var(--ws-bg); color: var(--ws-ink); }
 .rec-none { margin-top: 12px; font-size: 13px; color: var(--ws-muted); }
 /* Larger book covers and labels in the icon view (the user, 2026-12-03). */
 /* Search bar (the user, 2026-12-03): left-aligned, on a grey a little darker than the page (#fafafa). */
-.ws-search-trigger { justify-content: flex-start; background: #f0f0f0; box-shadow: none; }
-.ws-search-trigger:hover { background: #ebebeb; box-shadow: none; justify-content: flex-start; } /* stays left on hover, no jump to the centre (the user, 2026-12-12) */
+.ws-search-trigger { justify-content: flex-start; background: #ebebeb; box-shadow: none; }
+.ws-search-trigger:hover { background: #e6e6e6; box-shadow: none; justify-content: flex-start; } /* stays left on hover, no jump to the centre (the user, 2026-12-12) */
 .ws-search-trigger kbd { box-shadow: 0 0 0 0.5px #dcdcdc; }
 /* Selected book (the user, 2026-12-03): a white tile on the grey page, its name in very dark text. */
 /* Details panel slides in from the right on desktop too (the user, 2026-12-03), as it already did on smaller screens. */
@@ -1090,8 +1090,10 @@ body { background: var(--ws-bg); color: var(--ws-ink); }
 .ws-goo-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 .ws-groups { position: relative; }
 /* wider than the menu by the rail's own padding, so Safari doesn't cut the shadow at its sides */
-.ws-goo { position: absolute; inset: -16px -26px; pointer-events: none; filter: url(#ws-goo) drop-shadow(var(--ws-selected-shadow)); z-index: 0; }
-.ws-goo i { position: absolute; left: 26px; top: 16px; border-radius: 8px; background: #efefef; will-change: transform; }
+.ws-goo { position: absolute; inset: -16px -26px; pointer-events: none; z-index: 0; }
+.ws-goo[data-moving] { filter: url(#ws-goo) drop-shadow(var(--ws-selected-shadow)); }
+.ws-goo:not([data-moving]) .ws-goo-a { box-shadow: var(--ws-selected-shadow); }
+.ws-goo i { position: absolute; left: 26px; top: 16px; border-radius: 10px; background: #efefef; will-change: transform; }
 /* no start delay (the user, 2026-12-12: "take out the delay"): the pill leaves the moment you click and lands fast;
    the blob trails it only by running a little longer, which keeps a short goo stretch */
 .ws-goo-a { transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), width 0.18s, height 0.18s; }
@@ -1430,3 +1432,35 @@ html:not(.lp-doc) .adm-toast.error { color: #ff9a9a; }
 .recent .recent-clear:focus-visible { outline: 2px solid var(--ws-accent); outline-offset: 2px; }
 .recent-clear-x { display: grid; place-items: center; }
 @media (prefers-reduced-motion: reduce) { .recent .recent-clear:active { transform: none; } }
+
+/* Sidebar icons, and folding it down to them (the user, 2026-12-21) */
+.ws-left .ws-link { justify-content: flex-start; gap: 10px; }
+.ws-left .ws-link-text { flex: 1; }
+.ws-link-ic { flex: none; }
+.ws-rail-head { display: flex; align-items: center; justify-content: space-between; min-height: 28px; margin: -6px 0; }
+.ws-fold { position: relative; flex: none; display: grid; place-items: center; width: 28px; height: 28px; margin-right: -6px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--ws-muted); cursor: pointer; transition: background-color 150ms ease, color 150ms ease; }
+.ws-fold::before { content: ""; position: absolute; inset: -8px; }
+.ws-fold:hover { background: var(--ws-btn); color: var(--ws-ink); }
+.ws-fold:active svg { transform: scale(0.94); }
+.ws-fold:focus-visible { outline: 2px solid var(--ws-accent); outline-offset: 1px; }
+@media (max-width: 800px) { .ws-fold { display: none; } }
+@media (min-width: 801px) {
+  .ws-app { transition: grid-template-columns 220ms ease-in-out; }
+  .ws-center { transition: padding-left 220ms ease-in-out; }
+  .ws-left { overflow-x: hidden; }
+  .ws-app[data-slim] { --ws-rail-w: 68px; }
+  [data-slim] .ws-left .ws-rail-top { padding: 24px 14px; }
+  [data-slim] .ws-rail-head { flex-direction: column; gap: 16px; }
+  [data-slim] .ws-rail-head .ws-brand { height: 28px; }
+  [data-slim] .ws-rail-head .ws-brand img { width: 40px !important; height: auto !important; }
+  [data-slim] .ws-fold { margin: 0; width: 40px; height: 36px; }
+  [data-slim] .ws-groups { margin-top: 24px; gap: 13px; }
+  [data-slim] .ws-group + .ws-group { padding-top: 12px; border-top: 1px solid var(--ws-line); }
+  [data-slim] .ws-group-label, [data-slim] .ws-group-empty, [data-slim] .ws-count, [data-slim] .ws-left .ws-me-text { display: none; }
+  [data-slim] .ws-left .ws-link { justify-content: center; width: 40px; margin: 0; padding: 0; }
+  [data-slim] .ws-left .ws-link-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  [data-slim] .ws-goo { inset: -16px -14px; }
+  [data-slim] .ws-goo i { left: 14px; }
+  [data-slim] .ws-left .ws-me-open, [data-slim] .ws-left .ws-me-in { justify-content: center; min-height: 40px; padding: 6px; }
+}
+@media (prefers-reduced-motion: reduce) { .ws-app, .ws-center { transition: none; } .ws-fold:active svg { transform: none; } }

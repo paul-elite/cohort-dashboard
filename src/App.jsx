@@ -8,7 +8,7 @@ import {
   FileVideoIcon, FileZipIcon, Folder01Icon, GridViewIcon, Link04Icon, ListViewIcon, MinusSignSquareIcon, Mortarboard01Icon,
   PlusSignIcon, AlertCircleIcon, SparklesIcon, PlusSignSquareIcon, Search01Icon, Sun03Icon, TextFontIcon, Tick02Icon,
   UserAdd01Icon, UserMultiple02Icon,
-  Video01Icon, Wrench01Icon, Delete02Icon, ArrowTurnBackwardIcon, InformationCircleIcon, PartyIcon,
+  Mail01Icon, TelegramIcon, Note01Icon, Video01Icon, Wrench01Icon, Delete02Icon, ArrowTurnBackwardIcon, InformationCircleIcon, PartyIcon,
 } from '@hugeicons/core-free-icons';
 import { BRAND, COHORT, MEET_LINK, LIVE_SESSION, SESSIONS, RESOURCES, DEFAULT_TODOS, TOOLS, SESSION_PAGES } from './data.js';
 import SessionPage from './SessionPage.jsx';
@@ -22,10 +22,11 @@ import FileManager, { artOf, fileKey, NotesCover, classThumb, setOf } from './Fi
 import { ContextMenuHost, openMenu, copyText } from './ContextMenu.jsx';
 import { TIMELINE } from './timeline/timeline.js';
 import Notes, { NOTES } from './Notes.jsx';
+import { ESSAYS, SUB } from './essays.js';
 
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const DOW = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
-const VIEWS = { overview: 'Overview', calendar: 'Calendar', recordings: 'Recordings', resources: 'Resources', todos: 'To-dos', tools: 'Tools', joining: 'Joining class', elements: 'UI elements', anatomy: 'Type anatomy', inputs: 'Input playground', profile: 'Profile', 'profile/billing': 'Billing' };
+const VIEWS = { overview: 'Overview', calendar: 'Calendar', recordings: 'Recordings', resources: 'Resources', letters: 'Letters', todos: 'To-dos', tools: 'Tools', joining: 'Joining class', elements: 'UI elements', anatomy: 'Type anatomy', inputs: 'Input playground', profile: 'Profile', 'profile/billing': 'Billing' };
 const pad = (n) => String(n).padStart(2, '0');
 const keyOf = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const fromKey = (k) => new Date(k + 'T12:00:00');
@@ -53,7 +54,7 @@ function save(key, value) {
 function Icon({ icon, size = 20, bold = false, ...rest }) {
   return <HugeiconsIcon icon={icon} size={size} color="currentColor" strokeWidth={bold ? 2 : 1} absoluteStrokeWidth={!bold} aria-hidden="true" focusable="false" {...rest} />;
 }
-const NAV_ICONS = { overview: DashboardSquare01Icon, calendar: Calendar03Icon, resources: Folder01Icon, todos: CheckmarkCircle02Icon, tools: Wrench01Icon, elements: GridViewIcon };
+const NAV_ICONS = { overview: DashboardSquare01Icon, calendar: Calendar03Icon, recordings: Video01Icon, resources: Folder01Icon, letters: Mail01Icon, todos: CheckmarkCircle02Icon, tools: Wrench01Icon, joining: Mortarboard01Icon, elements: GridViewIcon };
 const KIND_ICONS = { recording: FileVideoIcon, font: TextFontIcon, audio: FileAudioIcon, zip: FileZipIcon, book: Book02Icon };
 
 const icsStamp = (t) => t.toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
@@ -492,6 +493,21 @@ function Tools({ menu, title = 'Bookmarked tools', onOpen }) {
   );
 }
 
+/* Letters (the user, 2026-12-21): the articles, newest first. They open on Substack, where they're published. */
+function Letters({ onOpen }) {
+  const toast = useToast();
+  return (
+    <Block id="blk-letters" title="Letters" desc="Essays on design, craft and building with AI, newest first." wide>
+      <CardSet full label="Letters" items={ESSAYS} render={(e) => (
+        <ItemCard key={e.slug} name={e.title} meta={e.date} href={SUB + e.slug} onOpen={() => onOpen(e)} thumb={<ItemArt art={letterArt(e)} />} menu={[
+          { label: 'Read', onSelect: () => { onOpen(e); window.open(SUB + e.slug, '_blank', 'noreferrer'); } },
+          { label: 'Copy link', onSelect: () => copyText(SUB + e.slug, toast) },
+        ]} />
+      )} />
+    </Block>
+  );
+}
+
 const ago = (t) => {
   const m = Math.round((Date.now() - t) / 60000);
   if (m < 1) return 'Just now';
@@ -514,6 +530,8 @@ function sessionArt({ date, title }) {
   if (notes) return { type: 'slide', src: slideOf(notes) };
   return s?.icon ? { type: 'icon', src: s.icon } : null;
 }
+// a letter's artwork: its cover, or its title on white
+const letterArt = (e) => (e.img ? { type: 'slide', src: `/essays/${e.slug}.jpg` } : { type: 'text', text: e.title });
 // the class notes that belong to a class, by its title
 const notesSlugFor = (title) => { const t = norm(title); return t ? Object.keys(NOTES).find((k) => { const n = norm(NOTES[k].title); return n === t || t.startsWith(n) || n.startsWith(t); }) : null; };
 function recentArt(e) {
@@ -524,6 +542,7 @@ function recentArt(e) {
   if (kind === 'session') return sessionArt({ date: key, title: e.label });
   if (kind === 'rec') return sessionArt({ date: e.date, title: e.label });
   if (kind === 'res') { const r = findRes(key); return r ? (/class notes/i.test(r.kind || '') ? { type: 'notes', text: r.name } : { type: 'cover', src: artOf(r) }) : null; }
+  if (kind === 'letter') { const l = ESSAYS.find((x) => x.slug === key); return l ? letterArt(l) : null; }
   if (kind === 'tool') {
     const t = TOOLS.find((x) => x.name === key);
     return t ? toolArt(t) : null;
@@ -860,6 +879,9 @@ export default function App({ me: meProp }) {
   const [panel, setPanel] = useState(null); // null | { type: 'resource', item } | { type: 'day', key }
   const [searchOpen, setSearchOpen] = useState(false);
   const [railOpen, setRailOpen] = useState(false);
+  // the sidebar folds down to its icons, and stays as it was left (the user, 2026-12-21)
+  const [slim, setSlim] = useState(() => load('cohort-rail-slim', false));
+  useEffect(() => save('cohort-rail-slim', slim), [slim]);
   const [toasts, setToasts] = useState([]);
   const dismiss = useCallback((id) => setToasts((cur) => cur.filter((t) => t.id !== id)), []);
   const toast = useCallback((t) => setToasts((cur) => [...cur.slice(-2), { id: Date.now() + Math.random(), ...t }]), []);
@@ -937,6 +959,7 @@ export default function App({ me: meProp }) {
   const showResource = (item) => { markOpened(item); track({ id: 'res:' + fileKey(item), kind: item.kind || 'File', label: item.name }); setPanel({ type: 'resource', item }); };
   // a file opened straight from its picture: noted, without its details
   const openedFile = (item) => { markOpened(item); track({ id: 'res:' + fileKey(item), kind: item.kind || 'File', label: item.name }); };
+  const openedLetter = (e) => track({ id: 'letter:' + e.slug, kind: 'Letter', label: e.title });
   // reopen something from Recent
   const reopen = (e) => {
     const [kind, ...rest] = e.id.split(':'); const key = rest.join(':');
@@ -945,6 +968,7 @@ export default function App({ me: meProp }) {
     else if (kind === 'notes') go('notes:' + key);
     else if (kind === 'rec') { setAutoplay(key); go('recordings'); }
     else if (kind === 'res') { const r = findRes(key); if (r) showResource(r); }
+    else if (kind === 'letter') { track(e); window.open(SUB + key, '_blank', 'noreferrer'); }
     else if (kind === 'tool') { const t = TOOLS.find((x) => x.name === key); if (t) { track(e); window.open(t.href, '_blank', 'noreferrer'); } }
   };
 
@@ -999,21 +1023,21 @@ export default function App({ me: meProp }) {
 
   /* Left rail: a basic menu, then pinned items. */
   // UI elements, Type anatomy and Input playground left out of the menu (the user, 2026-12-03); their pages still exist
-  const MENU = [['overview', 'Overview'], ['calendar', 'Calendar'], ['recordings', 'Recordings'], ['resources', 'Resources']];   // Timeline removed 2026-12-13
+  const MENU = [['overview', 'Overview'], ['calendar', 'Calendar'], ['recordings', 'Recordings'], ['resources', 'Resources'], ['letters', 'Letters']];   // Timeline removed 2026-12-13
   // To-dos and Tools sit in their own group above Pinned (the user, 2026-12-03)
   const MORE = [['todos', 'To-dos'], ['tools', 'Tools'], ['joining', 'Joining class']];
-  const menuItem = ([k, label]) => ({ key: k, label, current: view === k || (k === 'resources' && !!resSet), onClick: () => { setPanel(null); go(k); },
+  const menuItem = ([k, label]) => ({ key: k, label, icon: NAV_ICONS[k], current: view === k || (k === 'resources' && !!resSet), onClick: () => { setPanel(null); go(k); },
     menu: [{ label: 'Open', onSelect: () => { setPanel(null); go(k); } }, { label: 'Open in new tab', onSelect: () => window.open(pathOf(k), '_blank') },
       { label: 'Copy link', onSelect: () => copyText(location.origin + pathOf(k), toast) }] });
   const unpinMenu = (id, open) => [{ label: 'Open', onSelect: open }, '-', { label: 'Unpin', onSelect: () => togglePin(id) }];
   const pinnedItems = pinned.map((id) => {
     const i = id.indexOf(':'); const kind = id.slice(0, i); const key = id.slice(i + 1);
-    if (kind === 'view' && VIEWS[key]) return { key: id, label: VIEWS[key], count: 'Page', current: view === key, onClick: () => { setPanel(null); go(key); }, menu: unpinMenu(id, () => { setPanel(null); go(key); }) };
-    if (kind === 'session' && SESSIONS[key] && SESSION_PAGES[key]) return { key: id, label: SESSIONS[key].title, count: 'Session', current: view === id, onClick: () => openSession(key), menu: unpinMenu(id, () => openSession(key)) };
-    if (kind === 'day' && SESSIONS[key]) return { key: id, label: SESSIONS[key].title, count: shortD(key), current: panel?.type === 'day' && panel.key === key, onClick: () => showDay(key), menu: unpinMenu(id, () => showDay(key)) };
+    if (kind === 'view' && VIEWS[key]) return { key: id, label: VIEWS[key], icon: NAV_ICONS[key], current: view === key, onClick: () => { setPanel(null); go(key); }, menu: unpinMenu(id, () => { setPanel(null); go(key); }) };
+    if (kind === 'session' && SESSIONS[key] && SESSION_PAGES[key]) return { key: id, label: SESSIONS[key].title, icon: Mortarboard01Icon, current: view === id, onClick: () => openSession(key), menu: unpinMenu(id, () => openSession(key)) };
+    if (kind === 'day' && SESSIONS[key]) return { key: id, label: SESSIONS[key].title, icon: Calendar03Icon, count: shortD(key), current: panel?.type === 'day' && panel.key === key, onClick: () => showDay(key), menu: unpinMenu(id, () => showDay(key)) };
     if (kind === 'res') {
       const r = findRes(key);
-      if (r) return { key: id, label: r.name, count: 'File', current: panel?.type === 'resource' && fileKey(panel.item) === fileKey(r), onClick: () => showResource(r), menu: fileMenu(r) };
+      if (r) return { key: id, label: r.name, icon: /class notes/i.test(r.kind || '') ? Note01Icon : KIND_ICONS[r.icon] || Book02Icon, current: panel?.type === 'resource' && fileKey(panel.item) === fileKey(r), onClick: () => showResource(r), menu: fileMenu(r) };
     }
     return null;
   }).filter(Boolean);
@@ -1021,7 +1045,7 @@ export default function App({ me: meProp }) {
     { label: 'Menu', items: MENU.map(menuItem) },
     { label: 'Workspace', showLabel: true, items: [...MORE.map(menuItem),
       // the class Telegram group (the user, 2026-12-13); the link comes only to signed-in students, from /api/me
-      ...(me?.telegram ? [{ key: 'telegram', label: 'Telegram group', current: false, onClick: () => window.open(me.telegram, '_blank', 'noreferrer'),
+      ...(me?.telegram ? [{ key: 'telegram', label: 'Telegram group', icon: TelegramIcon, current: false, onClick: () => window.open(me.telegram, '_blank', 'noreferrer'),
         menu: [{ label: 'Open Telegram group', onSelect: () => window.open(me.telegram, '_blank', 'noreferrer') }, { label: 'Copy invite link', onSelect: () => copyText(me.telegram, toast, 'Invite link') }] }] : [])] },
     { label: 'Pinned', showLabel: true, items: pinnedItems, empty: 'Pin a file from its details to keep it here.' },
   ];
@@ -1048,6 +1072,8 @@ export default function App({ me: meProp }) {
       keywords: SESSIONS[k].tags.map((t) => t.label).join(' '), onPick: () => openSession(k) })),
     ...RESOURCES.map((r) => ({ id: 'res:' + fileKey(r), group: 'Resources', label: r.name, hint: r.kind, art: <SearchArt id={'res:' + fileKey(r)} label={r.name} />,
       onPick: () => { go('resources'); showResource(r); } })),
+    ...ESSAYS.map((e) => ({ id: 'letter:' + e.slug, group: 'Letters', label: e.title, hint: e.date, art: <SearchArt id={'letter:' + e.slug} label={e.title} />, keywords: e.dek + ' ' + e.topic,
+      onPick: () => { openedLetter(e); window.open(SUB + e.slug, '_blank', 'noreferrer'); } })),
     ...todos.map((t) => ({ id: 'todo:' + t.id, group: 'To-dos', label: t.text, hint: t.done ? 'Done' : 'Open', onPick: () => go('todos') })),
     ...TOOLS.map((t) => ({ id: 'tool:' + t.name, group: 'Tools', label: t.name, art: <SearchArt id={'tool:' + t.name} label={t.name} />, hint: isFrames(t) ? FRAMES_PERK + ' · opens in a new tab' : 'Opens in a new tab', onPick: () => window.open(t.href, '_blank', 'noreferrer') })),
   ], [todos]);
@@ -1067,8 +1093,8 @@ export default function App({ me: meProp }) {
   const inspectorOpen = !!panel;
   return (
     <ToastCtx.Provider value={toast}>
-    <div className="ws-app">
-      <LeftRail groups={groups} open={railOpen} onClose={() => setRailOpen(false)} foot={!me ? (
+    <div className="ws-app" data-slim={slim || undefined}>
+      <LeftRail groups={groups} slim={slim} onSlim={() => setSlim((v) => !v)} open={railOpen} onClose={() => setRailOpen(false)} foot={!me ? (
         <a className="ws-me ws-me-in" href="/dashboard?signin=start"><span className="ws-me-face" aria-hidden="true">→</span><span className="ws-me-text"><b>Sign in</b><i>with Google or email</i></span></a>
       ) : (
         <div className="ws-me">
@@ -1095,12 +1121,13 @@ export default function App({ me: meProp }) {
                 selected={panel?.type === 'resource' ? fileKey(panel.item) : null} onSelect={showResource} />
             </div>
           )}
+          {view === 'letters' && <Letters onOpen={openedLetter} />}
           {view === 'joining' && <JoiningGuide go={go} />}
           {view === 'elements' && <ElementsPage />}
           {view === 'anatomy' && <Block id="blk-anatomy" title="Type anatomy" desc="The named parts of a letter, measured from the live font. Pick a term to see it drawn." wide><TypeAnatomy query="" selected={anatomyTerm} onSelect={setAnatomyTerm} /></Block>}
           {view === 'inputs' && <Block id="blk-inputs" title="Input playground" desc="Every input in one place. Change the settings and the preview updates." wide><InputPlayground query="" /></Block>}
           {/* Tools and the lobby are apps, not articles: their panels sit straight in the column. */}
-          {!isSession && !notesSlug && !['elements', 'anatomy', 'inputs', 'recordings', 'joining', 'profile', 'profile/billing', 'notfound'].includes(view) && blocks.filter(([k, node]) => node && visible(k)).map(([k, node]) => (
+          {!isSession && !notesSlug && !['elements', 'anatomy', 'inputs', 'recordings', 'letters', 'joining', 'profile', 'profile/billing', 'notfound'].includes(view) && blocks.filter(([k, node]) => node && visible(k)).map(([k, node]) => (
             <div key={k} className="ws-app-panel" id={'blk-' + k}>{node}</div>
           ))}
         </div>

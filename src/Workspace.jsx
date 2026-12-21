@@ -2,6 +2,8 @@ import Logo from './Logo.jsx';
 import { openMenu } from './ContextMenu.jsx';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { SidebarLeftIcon } from '@hugeicons/core-free-icons';
 import { WORKSPACE } from './data.js';
 
 /* ==========================================================================
@@ -60,7 +62,7 @@ export function Meta({ rows }) {
 }
 
 /* ---------- Left rail ---------- */
-export function LeftRail({ groups, meta, prefs, foot, open, onClose }) {
+export function LeftRail({ groups, meta, prefs, foot, open, onClose, slim, onSlim }) {
   const [prefsOpen, setPrefsOpen] = useState(false);
   const prefsRef = useRef(null);
   useDismiss(prefsOpen, prefsRef, () => setPrefsOpen(false));
@@ -73,6 +75,17 @@ export function LeftRail({ groups, meta, prefs, foot, open, onClose }) {
   const groupsRef = useRef(null);
   const [goo, setGoo] = useState(null);
   const currentKey = groups.flatMap((g) => g.items).find((it) => it.current)?.key ?? null;
+  // the goo filter blurs before it sharpens, so it runs only while the pill travels; at rest the pill is drawn crisp
+  // (the user, 2026-12-21: "why does the selected component blur")
+  const [moving, setMoving] = useState(false);
+  const lastKey = useRef(currentKey);
+  useLayoutEffect(() => {
+    if (lastKey.current === currentKey) return undefined;
+    lastKey.current = currentKey;
+    setMoving(true);
+    const t = setTimeout(() => setMoving(false), 300);
+    return () => clearTimeout(t);
+  }, [currentKey]);
   useLayoutEffect(() => {
     const box = groupsRef.current; if (!box) return;
     const place = () => {
@@ -90,9 +103,16 @@ export function LeftRail({ groups, meta, prefs, foot, open, onClose }) {
     <nav className={'ws-rail ws-left' + (open ? ' open' : '') + (goo ? ' has-goo' : '')} aria-label="Workspace">
       <svg className="ws-goo-defs" aria-hidden="true" width="0" height="0"><defs><filter id="ws-goo"><feGaussianBlur in="SourceGraphic" stdDeviation="6.5" result="b" /><feColorMatrix in="b" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9" result="g" /><feComposite in="SourceGraphic" in2="g" operator="atop" /></filter></defs></svg>
       <div className="ws-rail-top">
-        <Brand />
+        <div className="ws-rail-head">
+          <Brand />
+          {onSlim && (
+            <button type="button" className="ws-fold" aria-expanded={!slim} aria-label={slim ? 'Expand the sidebar' : 'Collapse the sidebar'} title={slim ? 'Expand' : 'Collapse'} onClick={onSlim}>
+              <HugeiconsIcon icon={SidebarLeftIcon} size={18} color="currentColor" strokeWidth={1.5} aria-hidden="true" focusable="false" />
+            </button>
+          )}
+        </div>
         <div className="ws-groups" ref={groupsRef}>
-          {goo && <div className="ws-goo" aria-hidden="true">
+          {goo && <div className="ws-goo" data-moving={moving || undefined} aria-hidden="true">
             <i className="ws-goo-a" style={{ width: goo.w, height: goo.h, transform: `translate(${goo.x}px, ${goo.y}px)` }} />
             <i className="ws-goo-b" style={{ width: goo.w, height: goo.h, transform: `translate(${goo.x}px, ${goo.y}px)` }} />
           </div>}
@@ -110,6 +130,7 @@ export function LeftRail({ groups, meta, prefs, foot, open, onClose }) {
                   onContextMenu={it.menu ? (e) => openMenu(e, it.menu.map((m) => (m === '-' ? m : { ...m, onSelect: () => { m.onSelect(); onClose?.(); } }))) : undefined}
                   title={it.label}
                 >
+                  {it.icon && <HugeiconsIcon className="ws-link-ic" icon={it.icon} size={18} color="currentColor" strokeWidth={1.5} aria-hidden="true" focusable="false" />}
                   <span className="ws-link-text">{it.label}</span>
                   {it.count !== undefined && <span className="ws-count">{it.count}</span>}
                 </button>

@@ -1,0 +1,14 @@
+/* The user's Substack articles: the homepage's essays, and Letters on the dashboard. Add a new one at the top;
+   its cover goes in public/essays/<slug>.jpg. */
+export const SUB = 'https://elitethedev.substack.com/p/';
+
+// newest first; `img` only where the post has its own cover (two use the Substack avatar, so they get a type card)
+export const ESSAYS = [
+  { slug: 'what-does-it-even-mean-to-be-a-designer', title: 'What does it even mean to be a designer anymore?', dek: 'AI is not replacing designers. But it is gradually changing what it means to be one.', date: '17 Oct 2026', topic: 'Craft', img: true },
+  { slug: 'pixel-the-universal-unit-for-digital', title: 'Pixel: the universal unit for digital craft', dek: 'The common language of designers and engineers.', date: '2 Oct 2025', topic: 'Foundations', img: true },
+  { slug: 'the-designers-dilemma-more-users', title: 'The designer’s dilemma: more users or better users?', dek: 'How the 80/20 rule reshapes growth, retention and design priorities.', date: '23 Sep 2025', topic: 'Product', img: true },
+  { slug: 'no-caption', title: 'No caption', dek: 'Reminiscing on 2016, the year I found Photoshop.', date: '22 Sep 2025', topic: 'Notes' },
+  { slug: 'binary-shape-operators-for-designers', title: 'Binary shape operators for designers', dek: 'The secret geometry behind your favourite icons: shape operators and pathfinders.', date: '11 Sep 2025', topic: 'Foundations', img: true },
+  { slug: 'what-everyday-object-teach-us-about', title: 'What everyday objects teach us about human behaviour', dek: 'Some of the best-designed things are the ones we use so often we hardly notice they exist.', date: '4 Sep 2025', topic: 'Behaviour' },
+  { slug: 'the-death-of-struggle-if-ai-makes', title: 'The death of struggle: if AI makes everything easy, what’s the point?', dek: 'How effort shapes meaning in the age of automation.', date: '30 Jan 2025', topic: 'AI', img: true },
+];

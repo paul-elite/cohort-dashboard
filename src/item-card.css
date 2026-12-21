@@ -4,11 +4,12 @@
 
 .ic {
   --ic-bg: #fafafa; --ic-inner: inset 0 0 0 1.5px #fff; /* a white inner shadow just inside the outline (the user, 2026-12-21) */
-  --ic-line: #ececec; --ic-edge: rgba(0, 0, 0, 0.17); --ic-edge-hover: rgba(0, 0, 0, 0.32); --ic-lift: rgba(0, 0, 0, 0.04);
+  --ic-line: #ececec; --ic-edge: rgba(0, 0, 0, 0.17); --ic-art-edge: rgba(0, 0, 0, 0.22); --ic-edge-hover: rgba(0, 0, 0, 0.32); --ic-lift: rgba(0, 0, 0, 0.04);
   position: relative; min-width: 0; padding: 6px 6px 12px; border-radius: 12px; list-style: none; user-select: none;
   background: var(--ic-bg); box-shadow: 0 0 0 0.5px var(--ic-edge), var(--ic-inner); transition: box-shadow 150ms ease;
 }
 .ic:not(.is-off):hover { box-shadow: 0 0 0 0.5px var(--ic-edge-hover), 0 1px 3px var(--ic-lift), var(--ic-inner); }
+.ic.on { --ic-bg: #fff; } /* selected: white, a step up from the page (the user, 2026-12-21) */
 .ic.on, .ic.on:hover { box-shadow: 0 0 0 0.5px color-mix(in srgb, var(--ws-selected) 66%, transparent), var(--ws-selected-shadow), var(--ic-inner); }
 .ic:not(.is-off, .is-static) { cursor: pointer; }
 .ic:focus-visible { outline: 2px solid var(--ws-accent); outline-offset: 2px; }
@@ -33,7 +34,10 @@
 .ic-thumb[data-fit="whole"] { filter: drop-shadow(0 0.2px 0.3px rgba(0, 0, 0, 0.5)); }
 .ic-thumb[data-fit="whole"] img { display: block; height: 100%; width: auto; }
 .ic-thumb[data-fit="cover"] > img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 8px; }
-.ic-thumb .notes-cover { width: 100%; height: 100%; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--ic-line); }
+.ic-thumb .notes-cover { width: 100%; height: 100%; border-radius: 8px; }
+/* a hairline round the artwork itself (the user, 2026-12-21): books on the book, pictures on their frame; logos have none */
+.ic-thumb[data-fit="whole"] img { border-radius: 2px; outline: 0.5px solid var(--ic-art-edge); outline-offset: -0.5px; }
+.ic-thumb[data-fit="cover"]::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: 8px; box-shadow: inset 0 0 0 0.5px var(--ic-art-edge); pointer-events: none; }
 .ic-thumb[data-fit="mark"] img, .ic-thumb[data-fit="mark"] b { width: 48px; height: 48px; border-radius: 11px; object-fit: contain; }
 .ic-thumb[data-fit="mark"] b { display: grid; place-items: center; color: #fff; font-size: 20px; font-weight: 500; }
 
@@ -70,6 +74,7 @@
 @media (prefers-reduced-motion: reduce) { .ic-btn:active, .ic-more :is(button, a):active span { transform: none; } }
 
 /* dark */
-html[data-tone="neutral"]:not(.lp-doc) .ic { --ic-bg: #1a1a1a; --ic-inner: inset 0 0 0 1.5px rgba(255, 255, 255, 0.04); --ic-line: rgba(255, 255, 255, 0.07); --ic-edge: rgba(255, 255, 255, 0.17); --ic-edge-hover: rgba(255, 255, 255, 0.34); --ic-lift: transparent; }
+html[data-tone="neutral"]:not(.lp-doc) .ic { --ic-bg: #1a1a1a; --ic-inner: inset 0 0 0 1.5px rgba(255, 255, 255, 0.04); --ic-line: rgba(255, 255, 255, 0.07); --ic-edge: rgba(255, 255, 255, 0.17); --ic-art-edge: rgba(255, 255, 255, 0.24); --ic-edge-hover: rgba(255, 255, 255, 0.34); --ic-lift: transparent; }
 html[data-tone="neutral"]:not(.lp-doc) .ic-btn:not(.ic-star) { color: #777; }
 html[data-tone="neutral"]:not(.lp-doc) .ic-btn:not(.ic-star):hover { background: rgba(255, 255, 255, 0.07); color: #ddd; }
+html[data-tone="neutral"]:not(.lp-doc) .ic.on { --ic-bg: #242424; }
