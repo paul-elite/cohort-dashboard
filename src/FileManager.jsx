@@ -232,9 +232,18 @@ export default function FileManager({ files, selected, onSelect, compact = false
         </a>
       ) : <button type="button" aria-expanded={g.isOpen} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') e.stopPropagation(); }}
         onClick={(e) => {
+          // The set only ever grows downwards (the user, 2026-12-21): the page keeps its place, and focus moves without
+          // scrolling (focusing a row near the top used to pull the page back up).
           const ul = e.currentTarget.closest('ul');
+          const panes = [ul.closest('.ws-center'), document.scrollingElement].filter(Boolean).map((el) => [el, el.scrollTop]);
           setOpened((cur) => (g.isOpen ? cur.filter((x) => x !== g.id) : [...cur, g.id]));
-          requestAnimationFrame(() => (g.isOpen ? ul.querySelector('.fm-more button') : ul.querySelectorAll('[data-file]')[SET_MAX - 1])?.focus());
+          requestAnimationFrame(() => {
+            const next = g.isOpen ? ul.querySelector('.fm-more button') : ul.querySelectorAll('[data-file]')[SET_MAX - 1];
+            next?.focus({ preventScroll: true });
+            panes.forEach(([el, top]) => { el.scrollTop = top; });
+            // closing a long set can leave its end above the screen: bring it back into view, no further than needed
+            if (g.isOpen && next && next.getBoundingClientRect().top < 0) next.scrollIntoView({ block: 'center' });
+          });
         }}>
         <span>{g.isOpen ? 'Show less' : 'Show more'}</span>
         {!g.isOpen && <span className="fm-tile-meta">{g.hidden} more</span>}
