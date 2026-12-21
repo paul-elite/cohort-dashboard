@@ -8,7 +8,7 @@ import ItemCard, { ItemThumb, MoreCard, cutSet } from './ItemCard.jsx';
 /* ==========================================================================
    Resources as a file manager: toolbar (kind filter, sort, view), a sortable
    list or an icon grid, keyboard selection and a status bar. Selecting a file
-   opens it in the details rail; double-click or Enter opens the file itself.
+   opens it in the details rail; a click on its picture, a double-click or Enter opens the file itself.
    ========================================================================== */
 
 // a file can have its own cover, named after its id (public/icons/cover-<id>.svg); the rest use their kind's art
@@ -99,7 +99,7 @@ const gridCols = (el) => { const g = el?.matches('.ic-grid') ? el : el?.querySel
 const ROW_ICONS = { recording: Video01Icon, font: TextFontIcon, audio: MusicNote01Icon, zip: Zip01Icon, book: Book02Icon };
 const rowIcon = (f) => (isNotes(f) ? Note01Icon : ROW_ICONS[f.icon] || File01Icon);
 
-export default function FileManager({ files, selected, onSelect, compact = false, flat = false, title, label = 'Resources', menuFor, pinned = [], onPin, full = false, setHref, onShowAll }) {
+export default function FileManager({ files, selected, onSelect, compact = false, flat = false, title, label = 'Resources', menuFor, pinned = [], onPin, full = false, setHref, onShowAll, onOpenFile }) {
   const [savedView, setView] = useState(() => load('cohort-fm-view-v2', 'grid'));
   // the Overview always shows icons, with no list/icon switch (the user, 2026-12-03)
   const view = compact ? 'grid' : savedView;
@@ -184,16 +184,15 @@ export default function FileManager({ files, selected, onSelect, compact = false
       tabIndex: on || (selIndex < 0 && i === 0) ? 0 : -1,
       onClick: () => onSelect(f),
       onDoubleClick: () => openFile(f),
-      title: f.href && f.href !== '#' ? 'Double-click to open' : undefined,
     };
     if (view === 'grid') {
       return (
-        <ItemCard key={k} {...props} name={f.name} meta={f.when} selected={on} menu={menuFor?.(f)}
+        <ItemCard key={k} {...props} artHref={f.href && f.href !== '#' ? f.href : undefined} onArtOpen={() => onOpenFile?.(f)} name={f.name} meta={f.when} selected={on} menu={menuFor?.(f)}
           pinned={pinned.includes('res:' + k)} onUnpin={onPin ? () => onPin(f) : undefined} thumb={<FileThumb file={f} />} />
       );
     }
     return (
-      <li key={k} {...props} className={'fm-row' + (on ? ' on' : '')} onContextMenu={menuFor ? (e) => openMenu(e, menuFor(f)) : undefined}>
+      <li key={k} {...props} title={f.href && f.href !== '#' ? 'Double-click to open' : undefined} className={'fm-row' + (on ? ' on' : '')} onContextMenu={menuFor ? (e) => openMenu(e, menuFor(f)) : undefined}>
         <span className="fm-cell fm-name"><Icon icon={rowIcon(f)} /><span>{f.name}</span></span>
         <span className="fm-cell fm-kind">{f.kind}</span>
         <span className="fm-cell fm-added" title={fullDate(f.added)}>{f.when}</span>

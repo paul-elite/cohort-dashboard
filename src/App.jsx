@@ -630,7 +630,7 @@ function LiveNow({ call, onDetails }) {
 
 // Recent looks like the other file views (the user, 2026-12-12: "i dont want the recent in a div, i want it just like
 // the other instances"): a title bar, then tiles with no card around them or around each item.
-function Recent({ items, onOpen, onClear, onRemove, pinned = [], onUnpin }) {
+function Recent({ items, onOpen, onClear, onRemove, onOpenFile, selected, pinned = [], onUnpin }) {
   return (
     <section className="fm flat recent" aria-labelledby="recent-h">
       <div className="fm-bar">
@@ -640,8 +640,9 @@ function Recent({ items, onOpen, onClear, onRemove, pinned = [], onUnpin }) {
       <CardSet label="Recent" items={items} render={(e) => {
         // notes opened before 2026-12-13 were saved as "Day 1 · …": no day in titles now
         const name = String(e.label).replace(/^Day \d+\s*·\s*/, '');
+        const file = String(e.id).startsWith('res:') ? findRes(e.id.slice(4)) : null;
         return (
-          <ItemCard key={e.id} name={name} meta={`${e.kind} · ${ago(e.at)}`} thumb={<ItemArt art={recentArt(e)} />} onOpen={() => onOpen(e)}
+          <ItemCard key={e.id} artHref={file?.href && file.href !== '#' ? file.href : undefined} onArtOpen={() => onOpenFile(file)} selected={!!selected && e.id === selected} name={name} meta={`${e.kind} · ${ago(e.at)}`} thumb={<ItemArt art={recentArt(e)} />} onOpen={() => onOpen(e)}
             pinned={pinned.includes(e.id)} onUnpin={() => onUnpin(e.id)} menu={[
               { label: 'Open', onSelect: () => onOpen(e) },
               { label: 'Remove from Recent', onSelect: () => onRemove(e.id) },
@@ -934,6 +935,8 @@ export default function App({ me: meProp }) {
   };
   const markOpened = (item) => setOpened((cur) => (cur.includes(fileKey(item)) ? cur : [...cur, fileKey(item)]));
   const showResource = (item) => { markOpened(item); track({ id: 'res:' + fileKey(item), kind: item.kind || 'File', label: item.name }); setPanel({ type: 'resource', item }); };
+  // a file opened straight from its picture: noted, without its details
+  const openedFile = (item) => { markOpened(item); track({ id: 'res:' + fileKey(item), kind: item.kind || 'File', label: item.name }); };
   // reopen something from Recent
   const reopen = (e) => {
     const [kind, ...rest] = e.id.split(':'); const key = rest.join(':');
@@ -1053,10 +1056,10 @@ export default function App({ me: meProp }) {
   const pinnedFiles = RESOURCES.filter((r) => pinned.includes('res:' + fileKey(r)));
   const blocks = [
     ['live', call && <LiveNow call={call} onDetails={showDay} />],
-    ['recent', shelf.length > 0 && <Recent items={shelf} pinned={pinned} onUnpin={togglePin} onOpen={reopen} onClear={() => editRecent(() => [])} onRemove={(id) => editRecent((cur) => cur.filter((x) => x.id !== id))} />],
-    ['pinned', pinnedFiles.length > 0 && <FileManager menuFor={fileMenu} pinned={pinned} onPin={(f) => togglePin('res:' + fileKey(f))} files={pinnedFiles} title="Pinned" label="Pinned" selected={panel?.type === 'resource' ? fileKey(panel.item) : null} onSelect={showResource} compact />],
+    ['recent', shelf.length > 0 && <Recent items={shelf} onOpenFile={openedFile} selected={panel?.type === 'resource' ? 'res:' + fileKey(panel.item) : panel?.type === 'day' ? 'session:' + panel.key : null} pinned={pinned} onUnpin={togglePin} onOpen={reopen} onClear={() => editRecent(() => [])} onRemove={(id) => editRecent((cur) => cur.filter((x) => x.id !== id))} />],
+    ['pinned', pinnedFiles.length > 0 && <FileManager menuFor={fileMenu} onOpenFile={openedFile} pinned={pinned} onPin={(f) => togglePin('res:' + fileKey(f))} files={pinnedFiles} title="Pinned" label="Pinned" selected={panel?.type === 'resource' ? fileKey(panel.item) : null} onSelect={showResource} compact />],
     ['calendar', <Calendar big={view === 'calendar'} todayKey={todayKey} onOpenDay={openDay} selectedKey={panel?.type === 'day' ? panel.key : null} />],
-    ['resources', <FileManager menuFor={fileMenu} pinned={pinned} onPin={(f) => togglePin('res:' + fileKey(f))} files={RESOURCES} selected={panel?.type === 'resource' ? fileKey(panel.item) : null} onSelect={showResource} compact={view === 'overview'} flat={view === 'resources'} setHref={setHref} onShowAll={(s) => go('resources/' + s)} />],
+    ['resources', <FileManager menuFor={fileMenu} onOpenFile={openedFile} pinned={pinned} onPin={(f) => togglePin('res:' + fileKey(f))} files={RESOURCES} selected={panel?.type === 'resource' ? fileKey(panel.item) : null} onSelect={showResource} compact={view === 'overview'} flat={view === 'resources'} setHref={setHref} onShowAll={(s) => go('resources/' + s)} />],
     ['todos', <Todos todos={todos} setTodos={setTodos} query="" />],
     ['tools', <Tools menu={menuFor('tools')} title={view === 'overview' ? 'External tools' : 'Bookmarked tools'} onOpen={(t) => track({ id: 'tool:' + t.name, kind: 'Tool', label: t.name })} />],
   ];
@@ -1088,7 +1091,7 @@ export default function App({ me: meProp }) {
           {view === 'notfound' && <NotFound path={location.pathname} go={go} />}
           {resSet && (
             <div key={view} className="ws-app-panel" id="blk-resource-set">
-              <FileManager full title={resSet.title} label={resSet.title} menuFor={fileMenu} pinned={pinned} onPin={(f) => togglePin('res:' + fileKey(f))} files={resSet.files}
+              <FileManager full title={resSet.title} label={resSet.title} menuFor={fileMenu} onOpenFile={openedFile} pinned={pinned} onPin={(f) => togglePin('res:' + fileKey(f))} files={resSet.files}
                 selected={panel?.type === 'resource' ? fileKey(panel.item) : null} onSelect={showResource} />
             </div>
           )}

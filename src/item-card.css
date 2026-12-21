@@ -36,6 +36,12 @@
 .ic-thumb[data-fit="mark"] img, .ic-thumb[data-fit="mark"] b { width: 48px; height: 48px; border-radius: 11px; object-fit: contain; }
 .ic-thumb[data-fit="mark"] b { display: grid; place-items: center; color: #fff; font-size: 20px; font-weight: 500; }
 
+/* a picture that opens its file: only the artwork itself takes the click, the space around it still belongs to the card */
+.ic-art { position: relative; z-index: 1; display: flex; flex-direction: column; color: inherit; text-decoration: none; pointer-events: none; outline: none; }
+.ic-art .ic-thumb > * { pointer-events: auto; cursor: pointer; transition: filter 150ms ease; }
+@media (hover: hover) { .ic-art:hover .ic-thumb > * { filter: brightness(0.96); } }
+.ic-art:focus-visible .ic-thumb { outline: 2px solid var(--ws-accent); outline-offset: 2px; }
+
 /* Hedvig has a single weight: a hairline in the text's own colour makes the name one step heavier */
 .ic-name { display: block; padding: 0 6px; font-size: 12px; line-height: 16px; font-weight: 400; letter-spacing: 0.03em; -webkit-text-stroke: 0.02em currentColor; color: var(--ws-value); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* while a long name scrolls (readName in ItemCard.jsx): cut clean at the edges, no … */

@@ -70,9 +70,10 @@ export function ItemThumb({ fit = 'whole', className = '', children }) {
     pinned, onUnpin a solid star, which unpins; badge puts something else in that corner
     selected        the yellow ring, while its details are open
     wrap            lets the words run onto more lines (email addresses, which are no use cut off)
+    artHref         a file's address: clicking the picture itself opens it, while the rest of the card does onOpen (selects it)
     onOpen / href   what a click does. Leave both out when the parent handles clicks itself (a listbox): the rest of
                     the props go on the <li>. */
-export default function ItemCard({ name, meta, thumb, menu, pinned, onUnpin, badge, selected, onOpen, href, disabled, label, hiddenText, wrap, className = '', ...li }) {
+export default function ItemCard({ name, meta, thumb, menu, pinned, onUnpin, badge, selected, onOpen, href, artHref, onArtOpen, disabled, label, hiddenText, wrap, className = '', ...li }) {
   const has = menu && menu.length > 0;
   const text = (
     <>
@@ -80,7 +81,12 @@ export default function ItemCard({ name, meta, thumb, menu, pinned, onUnpin, bad
       {meta && <span className="ic-meta">{wrap ? atBreaks(meta) : meta}</span>}
     </>
   );
-  const body = <>{thumb}{text}</>;
+  // the picture as its own link, outside the card's button (one can't sit inside the other)
+  const art = artHref && (
+    <a className="ic-art" href={artHref} target="_blank" rel="noreferrer" aria-label={`Open ${name}`} tabIndex={li.role === 'option' ? -1 : undefined} draggable={false}
+      onClick={(e) => { stop(e); onArtOpen?.(); }} onDoubleClick={stop}>{thumb}</a>
+  );
+  const body = <>{!art && thumb}{text}</>;
   const tip = hiddenText ? undefined : name;
   return (
     <li data-item="" title={tip} {...li} className={'ic' + (selected ? ' on' : '') + (disabled ? ' is-off' : '') + (wrap ? ' is-wrap' : '') + (!onOpen && !href && !li.role ? ' is-static' : '') + (className ? ' ' + className : '')}
@@ -95,6 +101,7 @@ export default function ItemCard({ name, meta, thumb, menu, pinned, onUnpin, bad
           : badge || <span />}
         {has && <button type="button" className="ic-btn" tabIndex={li.role === 'option' ? -1 : 0} aria-label={`More for ${name}`} title="More" onClick={(e) => openMenu(e, menu)} onDoubleClick={stop}><Icon icon={MoreVerticalIcon} /></button>}
       </span>
+      {art}
       {href ? <a className="ic-hit" href={href} target="_blank" rel="noreferrer" aria-label={label} onClick={onOpen}>{body}</a>
         : onOpen ? <button type="button" className="ic-hit" disabled={disabled} aria-label={label} aria-pressed={selected === undefined ? undefined : !!selected} onClick={onOpen}>{body}</button>
           : <span className="ic-hit">{body}</span>}
