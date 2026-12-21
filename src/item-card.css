@@ -37,7 +37,7 @@
 .ic-thumb[data-fit="mark"] b { display: grid; place-items: center; color: #fff; font-size: 20px; font-weight: 500; }
 
 /* Hedvig has a single weight: a hairline in the text's own colour makes the name one step heavier */
-.ic-name { display: block; padding: 0 6px; font-size: 12px; line-height: 16px; font-weight: 400; letter-spacing: 0.02em; -webkit-text-stroke: 0.02em currentColor; color: var(--ws-value); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ic-name { display: block; padding: 0 6px; font-size: 12px; line-height: 16px; font-weight: 400; letter-spacing: 0.03em; -webkit-text-stroke: 0.02em currentColor; color: var(--ws-value); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ic-name.is-scrambled { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.04em; color: var(--ws-muted); filter: blur(1.5px); }
 .ic-meta { display: block; margin-top: 2px; padding: 0 6px; font-size: 12px; line-height: 16px; color: var(--ws-label); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
