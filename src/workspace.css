@@ -1059,7 +1059,7 @@ body { background: var(--ws-bg); color: var(--ws-ink); }
 /* calendar date selectors: rounded squares, not circles (user, 2026-12-03) */
 .day .n { border-radius: 10px !important; }
 /* the selected sidebar item sits on a soft background (user, 2026-12-03) */
-.ws-link.on { background: #efefef; color: var(--ws-ink); }
+.ws-link.on { background: #efefef; color: var(--ws-ink); box-shadow: var(--ws-selected-shadow); }
 .ws-link.on:hover { background: #ebebeb; }
 
 /* Hedvig Letters Sans across the dashboard, for now (user, 2026-12-03: "use hedvig sans on the dashboard for a
@@ -1089,14 +1089,15 @@ body { background: var(--ws-bg); color: var(--ws-ink); }
    joins them while they're close, so a move reads as one liquid stretch. Links sit above the layer, unfiltered. */
 .ws-goo-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 .ws-groups { position: relative; }
-.ws-goo { position: absolute; inset: 0; pointer-events: none; filter: url(#ws-goo); z-index: 0; }
-.ws-goo i { position: absolute; left: 0; top: 0; border-radius: 8px; background: #efefef; will-change: transform; }
+/* wider than the menu by the rail's own padding, so Safari doesn't cut the shadow at its sides */
+.ws-goo { position: absolute; inset: -16px -26px; pointer-events: none; filter: url(#ws-goo) drop-shadow(var(--ws-selected-shadow)); z-index: 0; }
+.ws-goo i { position: absolute; left: 26px; top: 16px; border-radius: 8px; background: #efefef; will-change: transform; }
 /* no start delay (the user, 2026-12-12: "take out the delay"): the pill leaves the moment you click and lands fast;
    the blob trails it only by running a little longer, which keeps a short goo stretch */
 .ws-goo-a { transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), width 0.18s, height 0.18s; }
 .ws-goo-b { transition: transform 0.26s cubic-bezier(0.2, 0.8, 0.2, 1), width 0.18s, height 0.18s; }
 .ws-group { position: relative; z-index: 1; }
-.has-goo .ws-link.on, .has-goo .ws-link.on:hover { background: transparent; }
+.has-goo .ws-link.on, .has-goo .ws-link.on:hover { background: transparent; box-shadow: none; } /* the layer behind carries both */
 @media (prefers-reduced-motion: reduce) { .ws-goo i { transition: none; } }
 
 /* the recordings player: the viewer's email drifts faintly over the picture (a screen recording shows whose it was) */
@@ -1424,4 +1425,4 @@ html:not(.lp-doc) .adm-toast.error { color: #ff9a9a; }
 .ws-left .ws-me-open { margin: 0; }
 .ws-left .ws-me-open, .ws-left .ws-me-in { min-height: 48px; padding: 8px 12px 8px 10px; border-radius: 12px; }
 .ws-left .ws-me-open:hover, .ws-left .ws-me-in:hover { background: #ebebeb; }
-.ws-left .ws-me-open[aria-current='page'] { background: #e6e6e6; }
+.ws-left .ws-me-open[aria-current='page'] { background: #e6e6e6; box-shadow: var(--ws-selected-shadow); }

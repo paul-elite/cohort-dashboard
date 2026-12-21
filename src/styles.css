@@ -513,8 +513,8 @@ kbd { font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11px; line-
 .day.has .n { color: var(--text-1); font-weight: 500; }
 .day.out .n { color: var(--text-4); }
 .day.today .n { background: var(--blue); color: var(--ws-on-accent); font-weight: 500; }
-.day.selected .n { box-shadow: 0 0 0 1px var(--hair-focus); }
-.day.today.selected .n { box-shadow: 0 0 0 2px #fff, 0 0 0 3px var(--blue); }
+.day.selected .n { box-shadow: 0 0 0 1px var(--hair-focus), var(--ws-selected-shadow); }
+.day.today.selected .n { box-shadow: 0 0 0 2px #fff, 0 0 0 3px var(--blue), var(--ws-selected-shadow); }
 .week .day .n { width: 40px; height: 40px; }
 .big .day .n { width: 44px; height: 44px; }
 .big .days { row-gap: 8px; }
