@@ -282,3 +282,5 @@ html[data-tone="neutral"]:not(.lp-doc) .rec-thumb.is-shut { background: rgba(255
 html[data-tone="neutral"]:not(.lp-doc) .fm.flat .fm-status { background: none; }
 /* toasts in dark: a hairline edge only, no light glow (the user, 2026-12-21) */
 html[data-tone="neutral"]:not(.lp-doc) :is(.toast, .adm-toast) { box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.12); }
+/* the main button on a dark toast: bright yellow words (the light one's dark yellow is hard to read here) */
+html[data-tone="neutral"]:not(.lp-doc) .toast:not(.tone-live) .toast-action:not(.quiet), html[data-tone="neutral"]:not(.lp-doc) .toast:not(.tone-live) .toast-action:not(.quiet):hover { color: #FFC766; }
