@@ -138,6 +138,8 @@ const findRes = (key) => RESOURCES.find((x) => x.id === key)
 const ToastCtx = createContext(() => {});
 const useToast = () => useContext(ToastCtx);
 
+// phones: any toast with a button wraps its buttons onto a row of their own
+const narrow = () => typeof window !== 'undefined' && window.matchMedia('(max-width: 560px)').matches;
 function ToastItem({ t, onDismiss }) {
   const timer = useRef(null);
   const start = () => { if (t.duration !== Infinity) timer.current = setTimeout(() => onDismiss(t.id), t.duration || 4000); };
@@ -145,7 +147,7 @@ function ToastItem({ t, onDismiss }) {
   useEffect(() => { start(); return stop; }, []);
   const act = t.action;
   return (
-    <li className={'toast tone-' + (t.tone || 'info')} onMouseEnter={stop} onMouseLeave={start} onFocus={stop} onBlur={start}>
+    <li className={'toast tone-' + (t.tone || 'info') + (t.secondary || (act && narrow()) ? ' wraps' : '')} onMouseEnter={stop} onMouseLeave={start} onFocus={stop} onBlur={start}>
       <span className="toast-icon"><Icon icon={t.icon || InformationCircleIcon} size={18} bold /></span>
       <div className="toast-text">
         <p className="toast-title">{t.title}</p>

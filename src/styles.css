@@ -1080,3 +1080,13 @@ html.lp-doc::-webkit-scrollbar-corner { background: transparent; }
 :where(img, svg, canvas) { -webkit-user-drag: none; }
 :where([aria-hidden="true"], canvas, img[alt=""]) { -webkit-user-select: none; user-select: none; }
 :where(input, textarea, [contenteditable]) { -webkit-user-select: text; user-select: text; }
+
+/* Toasts with buttons (2026-12-20, the user: "fix the frames popup on mobile"): wrap instead of squeezing. Icon, text
+   and close share the first row, the note shown in full (no hover on a phone); the buttons get their own row below,
+   splitting the width. Phones: any toast with a button. Wider screens: toasts with two buttons, which squeeze there too. */
+.toast.wraps { flex-wrap: wrap; align-items: flex-start; row-gap: 10px; padding: 12px 10px 12px 12px; }
+.toast.wraps .toast-text { flex: 1 1 calc(100% - 36px - 28px - 24px); align-self: center; }
+.toast.wraps .toast-desc { white-space: normal; overflow: hidden; text-overflow: clip; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+.toast.wraps .toast-close { margin: -2px -2px 0 0; }
+.toast.wraps .toast-action { order: 3; flex: 1 1 0; justify-content: center; height: 36px; }
+@media (min-width: 561px) { .toast.wraps .toast-action { flex: 0 0 auto; } .toast.wraps .toast-text + .toast-action { margin-left: 48px; } }
