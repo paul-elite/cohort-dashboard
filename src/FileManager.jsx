@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { ArrowDown01Icon, ArrowUp01Icon, Book02Icon, File01Icon, GridViewIcon, ListViewIcon, MoreVerticalIcon, MusicNote01Icon, Note01Icon, StarIcon, TextFontIcon, Video01Icon, Zip01Icon } from '@hugeicons/core-free-icons';
+import { ArrowDown01Icon, ArrowUp01Icon, Book02Icon, File01Icon, GridViewIcon, ListViewIcon, MusicNote01Icon, Note01Icon, TextFontIcon, Video01Icon, Zip01Icon } from '@hugeicons/core-free-icons';
 import { COHORT } from './data.js';
 import { openMenu } from './ContextMenu.jsx';
+import ItemCard, { ItemThumb, MoreCard, cutSet } from './ItemCard.jsx';
 
 /* ==========================================================================
    Resources as a file manager: toolbar (kind filter, sort, view), a sortable
@@ -35,6 +36,10 @@ export function NotesCover({ title }) {
   const src = classThumb(title);
   if (src) return <img className="notes-thumb" src={src} alt="" loading="lazy" decoding="async" draggable={false} />;
   return <span className="notes-cover"><b>{title}</b></span>;
+}
+/** A file's picture in a card: its class's picture for class notes, else its cover. */
+export function FileThumb({ file }) {
+  return isNotes(file) ? <ItemThumb fit="cover"><NotesCover title={file.name} /></ItemThumb> : <ItemThumb><img src={artOf(file)} width="59" height="82" alt="" /></ItemThumb>;
 }
 export const artOf = (f) => (/class notes/i.test(f.kind || '') && slideOf(f)) || artBook(f);
 const artBook = (f) => (COVERS.has(f.id) ? `/icons/cover-${f.id}.svg?v=13` : ART[f.icon] || ART.zip);
@@ -75,9 +80,6 @@ function save(key, value) {
 const fullDate = (iso) => (iso ? new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '');
 const openFile = (f) => { if (f.href && f.href !== '#') window.open(f.href, '_blank', 'noreferrer'); };
 
-// places in a set, its last card included: six at first, twelve once opened; from twelve on, the last one goes to the set's page
-const SET_MAX = 6;
-const SET_OPEN_MAX = 12;
 const slugOf = (label) => (label ? label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') : 'all');
 /** The set behind /dashboard/resources/<slug>: its title and files, or null when there is no such set. */
 export function setOf(slug, files) {
@@ -91,7 +93,7 @@ export function setOf(slug, files) {
   return ofKind.length ? { title: kindOf(ofKind[0]), files: ofKind } : null;
 }
 // how many cards the grid is really laying out across, for the up and down keys
-const gridCols = (el) => { const g = el?.matches('.fm-grid') ? el : el?.querySelector('.fm-grid'); return g ? getComputedStyle(g).gridTemplateColumns.split(' ').length : 1; };
+const gridCols = (el) => { const g = el?.matches('.ic-grid') ? el : el?.querySelector('.ic-grid'); return g ? getComputedStyle(g).gridTemplateColumns.split(' ').length : 1; };
 
 // the list view names each type with a plain line icon, not its cover (the user, 2026-12-21)
 const ROW_ICONS = { recording: Video01Icon, font: TextFontIcon, audio: MusicNote01Icon, zip: Zip01Icon, book: Book02Icon };
@@ -145,12 +147,10 @@ export default function FileManager({ files, selected, onSelect, compact = false
     const vis = [];
     const gs = allGroups.map((g) => {
       const id = g.label || 'all';
-      const total = g.items.length;
-      const long = !full && total > SET_MAX;
       const isOpen = opened.includes(id);
-      const toPage = isOpen && !!setHref && total >= SET_OPEN_MAX;
-      const items = (long && !isOpen ? g.items.slice(0, SET_MAX - 1) : long && toPage ? g.items.slice(0, SET_OPEN_MAX - 1) : g.items).map(({ f }) => { vis.push(f); return { f, i: vis.length - 1 }; });
-      return { id, label: g.label, items, long, isOpen, toPage, total, hidden: total - items.length };
+      const { shown: kept, long, toPage, hidden } = cutSet(g.items, { isOpen, hasPage: !!setHref, full });
+      const items = kept.map(({ f }) => { vis.push(f); return { f, i: vis.length - 1 }; });
+      return { id, label: g.label, items, long, isOpen, toPage, total: g.items.length, hidden };
     });
     return { groups: gs, visible: vis };
   }, [allGroups, opened, full, setHref]);
@@ -182,38 +182,18 @@ export default function FileManager({ files, selected, onSelect, compact = false
       role: 'option',
       'aria-selected': on,
       tabIndex: on || (selIndex < 0 && i === 0) ? 0 : -1,
-      className: (view === 'grid' ? 'fm-tile' : 'fm-row') + (on ? ' on' : ''),
       onClick: () => onSelect(f),
       onDoubleClick: () => openFile(f),
-      onContextMenu: menuFor ? (e) => openMenu(e, menuFor(f)) : undefined,
       title: f.href && f.href !== '#' ? 'Double-click to open' : undefined,
     };
     if (view === 'grid') {
-      // Each resource is its own small card (the user, 2026-12-20, from a file-manager reference): a top row with a
-      // star (when it's pinned to the sidebar) and a ⋮ menu, the picture in a fixed rounded box, then the name and when it came.
-      const isPinned = pinned.includes('res:' + k);
-      const stop = (e) => e.stopPropagation();
       return (
-        <li key={k} {...props} className={props.className + ' fm-card'}>
-          <span className="fm-card-top">
-            {/* only a pinned card has a star, solid yellow; pinning is in the ⋮ menu (the user, 2026-12-21) */}
-            {onPin && isPinned ? (
-              <button type="button" className="fm-card-btn fm-card-star on" tabIndex={-1} aria-label={`Unpin ${f.name}`} title="Unpin"
-                onClick={(e) => { stop(e); onPin(f); }} onDoubleClick={stop}><Icon icon={StarIcon} size={14} /></button>
-            ) : <span />}
-            {menuFor && (
-              <button type="button" className="fm-card-btn" tabIndex={-1} aria-label={`More for ${f.name}`} title="More"
-                onClick={(e) => openMenu(e, menuFor(f))} onDoubleClick={stop}><Icon icon={MoreVerticalIcon} size={14} /></button>
-            )}
-          </span>
-          <span className="fm-card-thumb" data-notes={isNotes(f) || undefined}>{isNotes(f) ? <NotesCover title={f.name} /> : <img src={artOf(f)} width="59" height="82" alt="" />}</span>
-          <span className="fm-tile-name">{f.name}</span>
-          <span className="fm-tile-meta">{f.when}</span>
-        </li>
+        <ItemCard key={k} {...props} name={f.name} meta={f.when} selected={on} menu={menuFor?.(f)}
+          pinned={pinned.includes('res:' + k)} onUnpin={onPin ? () => onPin(f) : undefined} thumb={<FileThumb file={f} />} />
       );
     }
     return (
-      <li key={k} {...props}>
+      <li key={k} {...props} className={'fm-row' + (on ? ' on' : '')} onContextMenu={menuFor ? (e) => openMenu(e, menuFor(f)) : undefined}>
         <span className="fm-cell fm-name"><Icon icon={rowIcon(f)} /><span>{f.name}</span></span>
         <span className="fm-cell fm-kind">{f.kind}</span>
         <span className="fm-cell fm-added" title={fullDate(f.added)}>{f.when}</span>
@@ -221,34 +201,10 @@ export default function FileManager({ files, selected, onSelect, compact = false
     );
   };
 
-  // The last place of a long set. Opening moves focus to the first card it revealed, so the keyboard carries on from there.
   const more = (g) => g.long && (
-    <li key="more" role="presentation" className={view === 'grid' ? 'fm-more' : 'fm-more fm-more-row'}>
-      {g.toPage ? (
-        <a href={setHref(slugOf(g.label))} onKeyDown={(e) => { if (e.key === 'Enter') e.stopPropagation(); }}
-          onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); onShowAll(slugOf(g.label)); }}>
-          <span>Show all</span>
-          <span className="fm-tile-meta">{g.total} resources</span>
-        </a>
-      ) : <button type="button" aria-expanded={g.isOpen} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') e.stopPropagation(); }}
-        onClick={(e) => {
-          // The set only ever grows downwards (the user, 2026-12-21): the page keeps its place, and focus moves without
-          // scrolling (focusing a row near the top used to pull the page back up).
-          const ul = e.currentTarget.closest('ul');
-          const panes = [ul.closest('.ws-center'), document.scrollingElement].filter(Boolean).map((el) => [el, el.scrollTop]);
-          setOpened((cur) => (g.isOpen ? cur.filter((x) => x !== g.id) : [...cur, g.id]));
-          requestAnimationFrame(() => {
-            const next = g.isOpen ? ul.querySelector('.fm-more button') : ul.querySelectorAll('[data-file]')[SET_MAX - 1];
-            next?.focus({ preventScroll: true });
-            panes.forEach(([el, top]) => { el.scrollTop = top; });
-            // closing a long set can leave its end above the screen: bring it back into view, no further than needed
-            if (g.isOpen && next && next.getBoundingClientRect().top < 0) next.scrollIntoView({ block: 'center' });
-          });
-        }}>
-        <span>{g.isOpen ? 'Show less' : 'Show more'}</span>
-        {!g.isOpen && <span className="fm-tile-meta">{g.hidden} more</span>}
-      </button>}
-    </li>
+    <MoreCard key="more" row={view !== 'grid'} isOpen={g.isOpen} hidden={g.hidden} total={g.total} noun="resources"
+      href={g.toPage ? setHref(slugOf(g.label)) : undefined} onShowAll={() => onShowAll(slugOf(g.label))}
+      onToggle={() => setOpened((cur) => (g.isOpen ? cur.filter((x) => x !== g.id) : [...cur, g.id]))} />
   );
 
   const sel = shown.find((f) => fileKey(f) === selected);
@@ -294,7 +250,7 @@ export default function FileManager({ files, selected, onSelect, compact = false
         </div>
       )}
       {shown.length > 0 && !flat && (
-        <ul ref={listRef} className={view === 'grid' ? 'fm-grid' : 'fm-list'} role="listbox" aria-label="Files" onKeyDown={onKey}>
+        <ul ref={listRef} className={view === 'grid' ? 'ic-grid' : 'fm-list'} role="listbox" aria-label="Files" onKeyDown={onKey}>
           {groups[0].items.map(({ f, i }) => row(f, i))}
           {more(groups[0])}
         </ul>
@@ -304,7 +260,7 @@ export default function FileManager({ files, selected, onSelect, compact = false
           {groups.map((g) => (
             <section className="fm-section" key={g.label} role="group" aria-label={g.label}>
               <p className="fm-section-label">{g.label}</p>
-              <ul className={'fm-group ' + (view === 'grid' ? 'fm-grid' : 'fm-list')}>
+              <ul className={'fm-group ' + (view === 'grid' ? 'ic-grid' : 'fm-list')}>
                 {g.items.map(({ f, i }) => row(f, i))}
                 {more(g)}
               </ul>

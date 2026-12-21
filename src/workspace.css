@@ -213,10 +213,8 @@ body { background: var(--ws-bg); color: var(--ws-ink); }
 /* Calendar, to-dos, tools: soften the older chrome */
 .ws-col .cal { padding-bottom: 12px; }
 .ws-col .days { padding: 0 4px; }
-.ws-col .agenda { margin: 12px 4px 0; }
 .ws-col .todos { padding-bottom: 0; }
 .ws-col .tools { padding-bottom: 16px; }
-.ws-col .tool-grid { padding: 0 4px; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
 .ws-col .glass { background: #fff; border: 0; box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.1); }
 .ws-col a.glass:hover { background: #fcfcfc; box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.16), 0 1px 2px rgba(0, 0, 0, 0.04); }
 
@@ -404,11 +402,10 @@ body { background: var(--ws-bg); color: var(--ws-ink); }
 }
 
 /* Labels: the file never shouts. */
-.eyebrow, .sp-eyebrow, .sp-anatomy-fig, .sp-next-label, .els-eyebrow, .el-sub, .el-stage-tag,
-.agenda .ag-head, .week .dow, .sess-tag, .sp-rhythm-col h3, .el-kind, .el-compare-tag, .sess-art.demo .stub {
+.eyebrow, .sp-eyebrow, .sp-anatomy-fig, .sp-next-label, .els-eyebrow, .el-sub, .el-stage-tag, .week .dow, .sess-tag, .sp-rhythm-col h3, .el-kind, .el-compare-tag, .sess-art.demo .stub {
   text-transform: none; letter-spacing: 0;
 }
-.eyebrow, .sp-eyebrow, .els-eyebrow, .el-sub, .sp-next-label, .agenda .ag-head { font-size: 12px; font-weight: 400; color: var(--ws-label); }
+.eyebrow, .sp-eyebrow, .els-eyebrow, .el-sub, .sp-next-label { font-size: 12px; font-weight: 400; color: var(--ws-label); }
 .sess-tag { font-size: 11px; font-weight: 400; color: var(--ws-label); }
 
 /* Figures and stages */
@@ -530,12 +527,6 @@ body { background: var(--ws-bg); color: var(--ws-ink); }
 .ws-col .day.has .n { color: var(--ws-ink); }
 .ws-col .day.out .n { color: var(--text-4); }
 .ws-col .day:hover .n { background: var(--ws-row); }
-.ws-col .agenda { border-top-color: var(--ws-line); }
-.ws-col .ag:hover { background: var(--ws-row); }
-.ws-col .ag.selected { background: #F7F1E1; }
-.ws-col .ag-title { font-size: 13px; color: var(--ws-value); }
-.ws-col .ag-meta, .ws-col .ag-date { color: var(--ws-label); }
-.ws-col .ag-date b { color: var(--ws-value); }
 .ws-col .today-link { color: var(--ws-accent-ink); }
 .ws-col .today-link:hover { background: #F7F1E1; }
 .ws-col .ghost-ic:hover { background: var(--ws-row); }
@@ -864,7 +855,7 @@ body { background: var(--ws-bg); color: var(--ws-ink); }
 .fm-th { display: inline-flex; align-items: center; gap: 4px; height: 100%; padding: 0; border: 0; background: none; cursor: pointer; font: inherit; font-size: 11px; font-weight: 500; color: var(--ws-label); text-align: left; }
 .fm-th:hover, .fm-th.on { color: var(--ws-value); }
 .fm-th:last-child { justify-self: start; }
-.fm-list, .fm-grid { list-style: none; margin: 0; padding: 4px; outline: none; }
+.fm-list { list-style: none; margin: 0; padding: 4px; outline: none; }
 .fm-row { height: 34px; padding: 0 12px; border-radius: 6px; cursor: default; user-select: none; }
 .fm-row:nth-child(even) { background: #fafafa; }
 .fm-row:hover { background: #f3f4f6; }
@@ -875,16 +866,6 @@ body { background: var(--ws-bg); color: var(--ws-ink); }
 .fm-name { display: flex; align-items: center; gap: 10px; color: var(--ws-value); }
 .fm-name svg { flex: none; color: var(--ws-label); }
 .fm-name span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-
-.fm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 4px; padding: 10px; }
-.fm-tile { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 6px 10px; border-radius: 10px; cursor: default; user-select: none; text-align: center; }
-.fm-tile:hover { background: #f6f7f8; }
-.fm-tile-art { height: 82px; display: flex; align-items: flex-end; filter: drop-shadow(0 0.2px 0.3px rgba(0, 0, 0, 0.66)); }
-.fm-tile-name { max-width: 100%; padding: 1px 6px; border-radius: 5px; font-size: 12px; color: var(--ws-value); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.fm-tile-meta { font-size: 10.5px; color: var(--ws-label); }
-.fm-tile.on { background: #F7F1E1; }
-.fm-tile.on .fm-tile-name { background: var(--ws-accent); color: #111; }
-.fm-tile:focus-visible { outline: 2px solid rgba(251, 165, 35, 0.45); outline-offset: -2px; }
 
 .fm-empty { padding: 28px 16px; font-size: 13px; color: var(--ws-muted); text-align: center; }
 .fm-status { display: flex; justify-content: space-between; gap: 12px; height: 28px; align-items: center; padding: 0 16px; border-top: 1px solid var(--ws-line); background: #fcfcfc; font-size: 11px; color: var(--ws-label); }
@@ -905,11 +886,9 @@ body { background: var(--ws-bg); color: var(--ws-ink); }
 .fm.flat .fm-title { font-size: 18px; }
 .fm.flat .fm-head { padding: 0 12px; background: transparent; }
 .fm.flat .fm-list { padding: 4px 0; }
-.fm.flat .fm-grid { padding: 10px 0; }
 .fm.flat .fm-row:nth-child(even) { background: rgba(0, 0, 0, 0.018); }
 .fm.flat .fm-row:hover { background: rgba(0, 0, 0, 0.04); }
 .fm.flat .fm-row.on, .fm.flat .fm-row.on:nth-child(even) { background: var(--ws-accent); }
-.fm.flat .fm-tile:hover { background: rgba(0, 0, 0, 0.035); }
 .fm.flat .fm-status { padding: 0 12px; background: transparent; }
 .is-wide .fm.flat .fm-list { min-height: 0; }
 /* No borders on the page version: spacing separates the toolbar, headers, list and status. */
@@ -920,9 +899,6 @@ body { background: var(--ws-bg); color: var(--ws-ink); }
 .ws-crumbs, .ws-crumbs button { font-size: 12px; }
 .ws-sep { font-size: 13px; }
 /* File tiles: icon → name is 3× name → date (6px : 2px). */
-.fm-tile { gap: 0; }
-.fm-tile-name { margin-top: 6px; line-height: 16px; }
-.fm-tile-meta { margin-top: 2px; line-height: 14px; }
 
 /* 600px column everywhere: text is inset 12px; only cards (and controls that act like them)
    run to the column edge, so their contents line up with the text. */
@@ -931,7 +907,6 @@ body { background: var(--ws-bg); color: var(--ws-ink); }
 /* Resources page: title, column headers, file icons and status share one left edge (12px in);
    only the row highlights run to the column edge. */
 .fm.flat .fm-bar { padding-left: 12px; padding-right: 4px; }
-.fm.flat .fm-grid { padding-left: 0; padding-right: 0; }
 
 /* Resources page: files in white section cards (by date, kind, or A–Z), stacked.
    Card edge = column edge; icons, names and the column headers stay on the 12px text line. */
@@ -945,7 +920,6 @@ body { background: var(--ws-bg); color: var(--ws-ink); }
 .fm.flat .fm-group .fm-row:nth-child(even) { background: #fafafa; }
 .fm.flat .fm-group .fm-row:hover { background: #f3f4f6; }
 .fm.flat .fm-group .fm-row.on, .fm.flat .fm-group .fm-row.on:nth-child(even) { background: var(--ws-accent); }
-.fm.flat .fm-group .fm-grid { padding: 2px 0 4px; }
 .fm.flat .fm-head { margin-bottom: 4px; }
 .fm.flat .fm-status { margin-top: 8px; }
 /* Section label sits above its card, in paragraph style; no counts. */
@@ -953,12 +927,9 @@ body { background: var(--ws-bg); color: var(--ws-ink); }
 .fm-section { display: flex; flex-direction: column; gap: 8px; }
 .fm-section-label { padding: 0 12px; font-size: 15px; line-height: 1.4; color: var(--ws-body); }
 .fm.flat ul.fm-group.fm-list { padding: 4px; }
-.fm.flat ul.fm-group.fm-grid { padding: 8px 4px; }
 /* Section cards: equal inset on every side. List rows are 34px with a 22px icon (6px above/below),
    so 6px of card padding top/bottom + 4px left/right + the row's 8px puts content 12px from every edge. */
 .fm.flat ul.fm-group.fm-list { padding: 6px 4px; }
-.fm.flat ul.fm-group.fm-grid { padding: 4px; }
-.fm.flat .fm-group .fm-tile { padding: 12px 6px; }
 /* Group rhythm: 28px between groups, twice that (56px) between the header and the first group. */
 .fm-groups { gap: 28px; margin-top: 56px; }
 .fm.flat .fm-head { margin-bottom: 0; }
@@ -980,34 +951,16 @@ body { background: var(--ws-bg); color: var(--ws-ink); }
 .rec-cohort > header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--ws-line, rgba(0,0,0,.08)); }
 .rec-cohort h3 { font-size: 15px; font-weight: 500; color: var(--ws-value); }
 .rec-cohort > header span { font-size: 12px; color: var(--ws-muted); }
-.rec-cohort ol { list-style: none; margin: 0; padding: 0; }
-.rec-cohort li { border-bottom: 1px solid var(--ws-line, rgba(0,0,0,.06)); }
-.rec-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 4px; border: 0; background: none; text-align: left; cursor: pointer; border-radius: 10px; }
-.rec-row:hover:not(:disabled) { background: var(--ws-btn); }
-.rec-row:disabled { cursor: default; opacity: 0.6; }
 .rec-icon { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--ws-btn); font-size: 12px; }
-li[data-open] .rec-icon { background: var(--ws-accent); color: #111; }
-.rec-text { display: grid; gap: 2px; }
-.rec-text b { font-size: 14px; font-weight: 500; color: var(--ws-value); }
-.rec-text i { font-size: 12px; font-style: normal; color: var(--ws-muted); }
 .rec-video { display: block; width: 100%; margin: 8px 0 12px; border-radius: 12px; background: #000; aspect-ratio: 16 / 9; }
 /* a recording this person can't watch: scrambled title, slightly smeared (2026-12-09) */
-.rec-scrambled b { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; letter-spacing: 0.04em; color: var(--ws-muted); filter: blur(1.5px); user-select: none; }
 .rec-none { margin-top: 12px; font-size: 13px; color: var(--ws-muted); }
 /* Larger book covers and labels in the icon view (the user, 2026-12-03). */
-.fm-tile-art { height: 140px; }
-.fm-tile-art img { width: 100px; height: 139px; }
-.fm-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
-.fm-tile-name { margin-top: 10px; font-size: 14px; line-height: 18px; }
-.fm-tile-meta { margin-top: 3px; font-size: 12px; line-height: 16px; }
 /* Search bar (the user, 2026-12-03): left-aligned, on a grey a little darker than the page (#fafafa). */
 .ws-search-trigger { justify-content: flex-start; background: #f0f0f0; box-shadow: none; }
 .ws-search-trigger:hover { background: #ebebeb; box-shadow: none; justify-content: flex-start; } /* stays left on hover, no jump to the centre (the user, 2026-12-12) */
 .ws-search-trigger kbd { box-shadow: 0 0 0 0.5px #dcdcdc; }
 /* Selected book (the user, 2026-12-03): a white tile on the grey page, its name in very dark text. */
-.fm-tile.on, .fm.flat .fm-tile.on { background: #fff; box-shadow: 0 0 0 0.5px #e6e6e6, 0 1px 3px rgba(0, 0, 0, 0.04); }
-.fm-tile.on .fm-tile-name { background: none; color: #111; }
-.fm-tile.on .fm-tile-meta { color: #444; }
 /* Details panel slides in from the right on desktop too (the user, 2026-12-03), as it already did on smaller screens. */
 @media (min-width: 1281px) {
   .ws-app { overflow-x: clip; }
@@ -1092,8 +1045,6 @@ li[data-open] .rec-icon { background: var(--ws-accent); color: #111; }
 @media (prefers-reduced-motion: reduce) { .dtx * { transition: none !important; } }
 
 /* Recordings: sessions still to come in the current cohort (2026-12-03) */
-.rec-soon .rec-row { cursor: default; opacity: .7; }
-.rec-soon .rec-row:hover { background: none; }
 .rec-cohort h3 { font-size: 18px !important; }
 .ws-brand { text-decoration: none; display: inline-flex; align-items: center; }
 
@@ -1158,29 +1109,14 @@ li[data-open] .rec-icon { background: var(--ws-accent); color: #111; }
 @media (prefers-reduced-motion: reduce) { .rec-mark { transition: none; } }
 
 /* Recordings on a grid (2026-12-12): each class a card (16:9 tile, title, date and length); the one playing spans the row */
-.rec-cohort ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 16px 14px; margin-top: 14px; }
-.rec-cohort li { border-bottom: 0; min-width: 0; }
-.rec-cohort li.rec-playing { grid-column: 1 / -1; }
-.rec-cohort .rec-row { flex-direction: column; align-items: stretch; gap: 10px; padding: 0; border-radius: 12px; }
-.rec-cohort .rec-row:hover:not(:disabled) { background: none; }
 .rec-thumb {
-  position: relative; display: grid; place-items: center; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden;
   background: linear-gradient(135deg, color-mix(in srgb, var(--tile, #888) 22%, #fff), color-mix(in srgb, var(--tile, #888) 48%, #fff));
 }
 .rec-cohort .rec-icon { width: 40px; height: 40px; font-size: 13px; background: rgba(255, 255, 255, 0.85); color: #1f1f1f; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06); transition: transform 0.15s ease-out; }
-.rec-cohort li[data-open] .rec-icon { background: #fff; color: color-mix(in srgb, var(--tile, #333) 80%, #000); }
-.rec-cohort li[data-open] .rec-row:hover .rec-icon { transform: scale(1.06); }
-.rec-cohort li[data-open] .rec-row:active .rec-icon { transform: scale(0.97); }
-.rec-cohort .rec-text { padding: 0 2px; }
-.rec-cohort .rec-text b { line-height: 1.35; }
-.rec-cohort li:not([data-open]):not(.rec-soon) .rec-thumb { background: rgba(0, 0, 0, 0.05); }
-.rec-soon .rec-thumb { background: rgba(0, 0, 0, 0.035); }
 .rec-cohort .rec-video { margin: 0; }
 @media (prefers-reduced-motion: reduce) { .rec-cohort .rec-icon { transition: none; } }
 
 /* card titles on one line (cut off with an ellipsis; the full name is in the tooltip) */
-.rec-cohort .rec-text { min-width: 0; }
-.rec-cohort .rec-text b, .rec-cohort .rec-text i { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* no divider under each cohort's heading (2026-12-12) */
 .rec-cohort > header { border-bottom: 0; padding-bottom: 0; }
 
@@ -1189,35 +1125,13 @@ li[data-open] .rec-icon { background: var(--ws-accent); color: #111; }
    the artwork, then the name and "Kind · when" centred under it. */
 .recent .recent-clear { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 4px 0 8px; border: 0; border-radius: 8px; background: none; font-size: 12px; color: var(--ws-muted); cursor: pointer; }
 .recent .recent-clear:hover { color: var(--ws-value); background: var(--ws-btn); }
-.recent-grid { list-style: none; margin: 0; padding: 10px 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 4px; }
-.recent-grid li { min-width: 0; }
-.recent-tile {
-  display: flex; flex-direction: column; align-items: center; width: 100%; padding: 12px 6px; border: 0; border-radius: 10px;
-  background: none; cursor: pointer; text-align: center; font: inherit; transition: background-color 0.15s ease, transform 0.15s ease-out;
-}
-@media (hover: hover) { .recent-tile:hover { background: #f6f7f8; } }
-.recent-tile:active { transform: scale(0.98); }
-.recent-tile:focus-visible { outline: 2px solid rgba(251, 165, 35, 0.45); outline-offset: -2px; }
 /* the same 140px shelf as the file tiles (covers 100 x 139), artwork standing on its bottom edge */
-.recent-art { height: 140px; display: flex; align-items: flex-end; justify-content: center; filter: drop-shadow(0 0.2px 0.3px rgba(0, 0, 0, 0.66)); }
-.recent-art img { display: block; }
-.recent-art[data-type='cover'] img { width: 100px; height: 139px; }
 /* a slide: landscape, as wide as a cover is tall would be too big, so 140 wide */
-.recent-art[data-type='slide'] img { width: 140px; height: 79px; object-fit: cover; object-position: left center; border-radius: 3px; background: #fff; }
 /* tools and topic icons: a white card the size of a cover, the mark in its middle */
-.recent-art[data-type='logo'] > span, .recent-art[data-type='icon'] > span, .recent-art[data-type='mark'] > span, .recent-art[data-type='none'] > span {
-  display: grid; place-items: center; width: 100px; height: 139px; border-radius: 3px; background: #fff;
-}
-.recent-art[data-type='logo'] img { width: 44px; height: 44px; object-fit: contain; }
-.recent-art[data-type='icon'] img { width: 40px; height: 40px; }
-.recent-art[data-type='mark'] b { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; color: #fff; font-size: 20px; font-weight: 600; }
-.recent-name { max-width: 100%; margin-top: 10px; font-size: 14px; line-height: 18px; color: var(--ws-value); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.recent-meta { margin-top: 3px; font-size: 12px; line-height: 16px; color: var(--ws-label); white-space: nowrap; }
-@media (prefers-reduced-motion: reduce) { .recent-tile { transition: none; } .recent-tile:active { transform: none; } }
 
 /* Resources (2026-12-12, the user: "let the resources not be wrapped up in a div"): the date groups lose their white
    cards; the tiles and rows sit on the page under their label. */
-.fm.flat .fm-group, .fm.flat ul.fm-group.fm-grid, .fm.flat ul.fm-group.fm-list { background: none; box-shadow: none; border-radius: 0; }
+.fm.flat .fm-group, .fm.flat ul.fm-group.fm-list { background: none; box-shadow: none; border-radius: 0; }
 
 /* Live now (2026-12-12): above Recent on the first tab while a class is on. No card around the section, like Recent;
    the call itself is one white row: the session's slide with a Live tag, what it is, and Join. */
@@ -1293,9 +1207,7 @@ li[data-open] .rec-icon { background: var(--ws-accent); color: #111; }
 .ws-me-face[data-state='ok'] { background: none; }
 
 /* the Class notes tag on a file tile (2026-12-12): class notes are a tag, not part of the name */
-.fm-tag { margin-top: 4px; padding: 1px 7px; border-radius: 999px; background: #F7F1E1; color: #9A6200; font-size: 11px; line-height: 16px; font-weight: 500; white-space: nowrap; }
 /* class notes on the shelf: their first slide, landscape, standing on the same line as the book covers */
-.fm-tile-art[data-notes] img { width: 140px; height: 79px; object-fit: cover; object-position: left center; border-radius: 3px; background: #fff; }
 
 /* Two-finger click menus (src/ContextMenu.jsx, 2026-12-13): the card-menu look, at the pointer */
 .ctx-menu { position: fixed; z-index: 200; min-width: 184px; transform-origin: top left; }
@@ -1316,23 +1228,14 @@ li[data-open] .rec-icon { background: var(--ws-accent); color: #111; }
 
 /* Hover feedback on cards (the user, 2026-12-13): the artwork lifts a little with a deeper shadow; the class card and
    tools rise a touch. Pointer devices only; nothing moves for people who ask for reduced motion. */
-.fm-tile-art, .recent-art { transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.2s ease; }
 .live-call { transition: box-shadow 0.2s ease; } /* cards don't lift; only books and resources do (the user, 2026-12-13) */
-.ws-col .tool { transition: box-shadow 0.2s ease, background-color 0.2s ease; }
 @media (hover: hover) {
-  .fm-tile:hover .fm-tile-art, .recent-tile:hover .recent-art {
-    transform: translateY(-3px);
-    filter: drop-shadow(0 0.2px 0.3px rgba(0, 0, 0, 0.6)) drop-shadow(0 6px 10px rgba(0, 0, 0, 0.08));
-  }
-  .fm-tile { cursor: pointer; }
   /* hover: the ground 1% darker (a wide inset wash, so it fades and works over the red gradient too) and a faint 0.5px-spread shadow (the user, 2026-12-13) */
   .live-now[data-phase='soon'] .live-call:hover { box-shadow: inset 0 0 0 999px rgba(0, 0, 0, 0.01), 0 0 0 0.5px #e6e6e6, 0 1px 3px 0.5px rgba(0, 0, 0, 0.04); }
   .live-now[data-phase='live'] .live-call:hover { box-shadow: inset 0 0 0 999px rgba(0, 0, 0, 0.01), inset 0 0 0 0.5px rgba(239, 59, 45, 0.18), 0 1px 3px 0.5px rgba(0, 0, 0, 0.04); }
 }
-.fm-tile:active .fm-tile-art, .recent-tile:active .recent-art { transform: translateY(-1px) scale(0.98); }
 @media (prefers-reduced-motion: reduce) {
-  .fm-tile:hover .fm-tile-art, .recent-tile:hover .recent-art, .live-call:hover, .ws-col .tool:hover,
-  .fm-tile:active .fm-tile-art, .recent-tile:active .recent-art { transform: none; }
+  .live-call:hover { transform: none; }
 }
 
 /* Clear's × sits to the right of the word, on a small round ground (the user, 2026-12-13) */
@@ -1340,7 +1243,6 @@ li[data-open] .rec-icon { background: var(--ws-accent); color: #111; }
 @media (hover: hover) { .recent .recent-clear:hover { background: none; } .recent .recent-clear:hover .recent-clear-x { background: rgba(0, 0, 0, 0.12); } }
 /* class notes show their class's picture, on the same 140px shelf as the covers (2026-12-13) */
 .notes-thumb { display: block; width: 128px; height: 119px; object-fit: cover; border-radius: 6px; background: #f6efe2; }
-.fm-tile-art[data-notes] img.notes-thumb { width: 128px; height: 119px; object-fit: cover; border-radius: 6px; }
 
 /* Search suggestions: the item's own artwork, whole, in a small square (the user, 2026-12-13) */
 .ws-row-art { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; overflow: hidden; background: #fff; box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.1); }
@@ -1472,44 +1374,19 @@ li[data-open] .rec-icon { background: var(--ws-accent); color: #111; }
 .res-inline:hover { color: var(--ws-accent-ink); }
 .res-detail.ws-detail { margin-top: 40px; }
 
-/* ---------- Resource cards (2026-12-20, from the user's file-manager reference) ----------
-   Each resource sits on its own bordered card: star + ⋯ on top, the picture in a fixed rounded box, name, when. */
-.fm .fm-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; } /* three across (the user, 2026-12-20: "3 per row and not 4") */
-.fm .fm-tile.fm-card, .fm.flat .fm-tile.fm-card {
-  position: relative; align-items: stretch; gap: 0; padding: 6px 6px 12px; border-radius: 12px;
-  background: #fff; box-shadow: 0 0 0 1px #ececec; transition: box-shadow 150ms ease;
-}
-.fm .fm-tile.fm-card:hover, .fm.flat .fm-tile.fm-card:hover { background: #fff; box-shadow: 0 0 0 1px #dcdcdc, 0 1px 3px rgba(0, 0, 0, 0.04); }
-.fm .fm-tile.fm-card.on, .fm.flat .fm-tile.fm-card.on { background: #fff; box-shadow: 0 0 0 1.5px var(--ws-accent), 0 1px 3px rgba(0, 0, 0, 0.05); }
-.fm-card-top { display: flex; align-items: center; justify-content: space-between; height: 22px; }
-.fm-card-btn { position: relative; display: grid; place-items: center; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 6px; background: none; color: #a3a3a3; cursor: pointer; transition: background 150ms ease, color 150ms ease; }
-.fm-card-btn::before { content: ""; position: absolute; inset: -6px; } /* a bigger target than the 22px it shows */
-.fm-card-btn:hover { background: rgba(0, 0, 0, 0.05); color: #333; }
-.fm-card-btn:active { transform: scale(0.94); }
-.fm-card-star.on { color: #FBA523; }
-.fm-card-star.on svg path { fill: currentColor; }
-.fm-card-thumb {
-  display: flex; align-items: center; justify-content: center; aspect-ratio: 16 / 10; margin: 6px 6px 10px; border-radius: 8px; overflow: hidden;
-  filter: drop-shadow(0 0.2px 0.3px rgba(0, 0, 0, 0.5));
-}
-.fm-card-thumb[data-notes] { filter: none; }
-.fm-card-thumb[data-notes] img.notes-thumb { width: 100%; height: 100%; object-fit: cover; border-radius: 8px; }
-.fm-card-thumb .notes-cover { width: 100%; height: 100%; border-radius: 8px; box-shadow: inset 0 0 0 1px #eee; }
-.fm-card-thumb img:not(.notes-thumb) { height: 78%; width: auto; }
-.fm .fm-tile.fm-card .fm-tile-name { padding: 0 6px; font-size: 12px; font-weight: 500; text-align: center; background: none; color: var(--ws-value); }
-.fm .fm-tile.fm-card .fm-tile-meta { margin-top: 2px; text-align: center; }
-@media (max-width: 560px) { .fm .fm-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-
-/* the sixth place of a long set: Show more / Show less */
-.fm-more { list-style: none; display: flex; }
-.fm-more :is(button, a) { flex: 1; min-width: 0; min-height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 12px; border: 0; border-radius: 12px; background: var(--ws-btn); color: var(--ws-value); font: inherit; font-size: 12px; text-decoration: none; font-weight: 500; cursor: pointer; transition: box-shadow 150ms ease; }
-.fm-more :is(button, a):hover { box-shadow: inset 0 0 0 1px var(--ws-line); }
-.fm-more :is(button, a):active span { transform: scale(0.97); }
-.fm-more :is(button, a):focus-visible { outline: 2px solid var(--ws-accent); outline-offset: 2px; }
-.fm-more-row :is(button, a) { flex-direction: row; gap: 8px; margin-top: 4px; }
-
 /* Resource titles, one step heavier (the user, 2026-12-21). Hedvig has a single weight, so a hairline in the text's own
    colour thickens it, as on the portfolio's headings; a heavier font-weight would only get the browser's fake bold. */
-.fm .fm-tile.fm-card .fm-tile-name, .fm-row .fm-name > span { font-weight: 400; -webkit-text-stroke: 0.02em currentColor; }
-/* the browser must not hold the Show more card still by pushing the page up */
-.fm-more { overflow-anchor: none; }
+.fm-row .fm-name > span { font-weight: 400; -webkit-text-stroke: 0.02em currentColor; }
+
+/* What the shared cards (src/ItemCard.jsx) carry on particular pages */
+.rec-cohort .ic-grid, .cal-sessions .ic-grid { margin-top: 10px; }
+.rec-cohort .rec-icon { width: 32px; height: 32px; font-size: 11px; }
+.rec-cohort .rec-thumb:not(.is-shut) .rec-icon { background: #fff; color: color-mix(in srgb, var(--tile, #333) 80%, #000); }
+.rec-thumb.is-shut { background: rgba(0, 0, 0, 0.05); }
+.rec-playing { grid-column: 1 / -1; list-style: none; }
+.cal-sessions { margin-top: 28px; }
+.cal-sessions .fm-section-label { padding: 0 4px; }
+.cal-sessions .ic-grid + .fm-section-label { margin-top: 24px; }
+.res-preview[data-notes] img.notes-thumb { max-height: none; filter: none; }
+/* the open details panel covers the light/dark switch, so its Close button stays clear */
+@media (min-width: 1281px) { .ws-right.open { z-index: 40; } }

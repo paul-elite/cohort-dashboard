@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Block } from './Workspace.jsx';
+import ItemCard, { CardSet, ItemThumb } from './ItemCard.jsx';
 import { COHORT } from './data.js';
 import { TIMELINE } from './timeline/timeline.js';
 
@@ -46,7 +47,7 @@ function RecPreview({ id, duration }) {
 }
 
 const mins = (s) => (s ? `${Math.floor(s / 3600) ? `${Math.floor(s / 3600)}h ` : ''}${Math.round((s % 3600) / 60)}m` : '');
-const day = (k) => (k ? new Date(k + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : '');
+const day = (k) => (k ? new Date(k + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '');
 
 /* The player (2026-12-12, "make it impossible for anyone to download the videos"): no download, casting or
    picture-in-picture in the controls, no right-click menu, and the viewer's email drifting faintly over the picture,
@@ -64,7 +65,7 @@ function Player({ id, viewer }) {
   );
 }
 
-export default function Recordings({ me, onPlay, autoplay }) {
+export default function Recordings({ me, onPlay, autoplay, notesFor }) {
   const [data, setData] = useState(null);
   const [err, setErr] = useState(false);
   // opened from Recent: start that recording
@@ -92,31 +93,22 @@ export default function Recordings({ me, onPlay, autoplay }) {
         return (
           <section key={c} className="rec-cohort" aria-label={`Cohort ${c}`}>
             <header><h3>Cohort {c}</h3><span>{rows.length ? `${rows.length} ${rows.length === 1 ? 'class' : 'classes'} recorded${!open ? ' · for its students' : ''}` : 'Recordings appear after each class'}</span></header>
-            <ol>
-              {rows.map((r, i) => (
-                <li key={r.id} data-open={r.open || undefined} className={playing === r.id ? 'rec-playing' : undefined} style={{ '--tile': TILES[i % TILES.length] }}>
-                  {playing === r.id ? (
-                    <Player id={r.id} viewer={data.viewer} />
-                  ) : (
-                    <button type="button" className="rec-row" disabled={!r.open} onClick={() => { setPlaying(r.id); if (onPlay) onPlay(r); }} aria-label={r.open ? `Play ${r.title}` : `A cohort ${c} class, for its students`}>
-                      <span className="rec-thumb" aria-hidden="true">{r.open && <RecPreview id={r.id} duration={r.duration} />}<span className="rec-icon">{r.open ? '▶' : '🔒'}</span></span>
-                      {r.open
-                        ? <span className="rec-text"><b title={r.title}>{r.title}</b><i>{[day(r.date), mins(r.duration)].filter(Boolean).join(' · ')}</i></span>
-                        /* locked: the Worker already sent noise in place of the title (see recordingsList) */
-                        : <span className="rec-text rec-scrambled" aria-hidden="true"><b>{r.title}</b><i>Cohort {c} students only</i></span>}
-                    </button>
-                  )}
-                </li>
-              ))}
-              {coming.map((t) => (
-                <li key={'soon-' + t.title} className="rec-soon">
-                  <div className="rec-row" aria-disabled="true">
-                    <span className="rec-thumb" aria-hidden="true"><span className="rec-icon">◷</span></span>
-                    <span className="rec-text"><b title={t.title}>{t.title}</b><i>{[day(t.date), 'Recording after the class'].filter(Boolean).join(' · ')}</i></span>
-                  </div>
-                </li>
-              ))}
-            </ol>
+            <CardSet label={`Cohort ${c} recordings`} startOpen={rows.findIndex((r) => r.id === autoplay) > 4}
+              items={[...rows, ...coming.map((t) => ({ ...t, soon: true }))]} render={(r, i) => {
+                const tile = { '--tile': TILES[i % TILES.length] };
+                if (r.soon) return <ItemCard key={'soon-' + r.title} name={r.title} meta={r.date ? day(r.date) : 'After the class'} disabled thumb={<ItemThumb fit="cover" className="rec-thumb is-shut"><span className="rec-icon">◷</span></ItemThumb>} />;
+                if (playing === r.id) return <li key={r.id} data-item="" className="rec-playing"><Player id={r.id} viewer={data.viewer} /></li>;
+                const play = () => { setPlaying(r.id); if (onPlay) onPlay(r); };
+                const notes = r.open && notesFor?.(r);
+                // locked: the Worker already sent noise in place of the title (see recordingsList)
+                return (
+                  <ItemCard key={r.id} style={tile} name={r.title} hiddenText={!r.open} disabled={!r.open} onOpen={play}
+                    label={r.open ? `Play ${r.title}` : `A cohort ${c} class, for its students`}
+                    meta={r.open ? [day(r.date), mins(r.duration)].filter(Boolean).join(' · ') : `Cohort ${c} students only`}
+                    menu={r.open ? [{ label: 'Play', onSelect: play }, { label: 'Open class notes', hidden: !notes, onSelect: notes || undefined }] : undefined}
+                    thumb={<ItemThumb fit="cover" className={'rec-thumb' + (r.open ? '' : ' is-shut')}>{r.open && <RecPreview id={r.id} duration={r.duration} />}<span className="rec-icon">{r.open ? '▶' : '🔒'}</span></ItemThumb>} />
+                );
+              }} />
           </section>
         );
       })}

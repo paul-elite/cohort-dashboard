@@ -16,6 +16,7 @@ import ElementsPage from './ElementsPage.jsx';
 import TypeAnatomy, { ANATOMY } from './TypeAnatomy.jsx';
 import InputPlayground from './InputPlayground.jsx';
 import { LeftRail, TopBar, SearchOverlay, Inspector, Facts, CardMenu, Block } from './Workspace.jsx';
+import ItemCard, { CardSet, ItemThumb } from './ItemCard.jsx';
 import FileManager, { artOf, fileKey, NotesCover, classThumb, setOf } from './FileManager.jsx';
 import { ContextMenuHost, openMenu, copyText } from './ContextMenu.jsx';
 import { TIMELINE } from './timeline/timeline.js';
@@ -187,23 +188,16 @@ function Rings({ n = 14 }) {
   return <div className="rings" aria-hidden="true">{Array.from({ length: n }, (_, i) => <span key={i} />)}</div>;
 }
 
-function AgendaRow({ k, todayKey, selected, onOpen }) {
+// a class as a card: its picture, its title, the day and time; a click opens its details
+function SessionCard({ k, todayKey, selected, onOpen }) {
   const toast = useToast();
   const s = SESSIONS[k];
-  const d = fromKey(k);
   const isToday = k === todayKey;
+  const live = isToday && LIVE_SESSION.live && LIVE_SESSION.date === k;
   return (
-    <li>
-      <button type="button" className={'ag' + (selected ? ' selected' : '') + (isToday ? ' today' : '')} onClick={() => onOpen(k)} onContextMenu={(e) => openMenu(e, sessionMenu(k, onOpen, toast))}>
-        <span className="bar" style={{ background: s.tags[0].color }} aria-hidden="true" />
-        <span className="ag-date"><b>{d.getDate()}</b>{d.toLocaleDateString('en-US', { month: 'short' })}</span>
-        <span className="ag-text">
-          <span className="ag-title">{s.title}</span>
-          <span className="ag-meta">{[isToday ? 'Today' : DOW[d.getDay()].charAt(0) + DOW[d.getDay()].slice(1).toLowerCase(), s.time, s.tags?.[0]?.label].filter(Boolean).join(' · ')}</span>
-        </span>
-        {isToday && LIVE_SESSION.live && LIVE_SESSION.date === k && <span className="pulse" aria-label="Live now" />}
-      </button>
-    </li>
+    <ItemCard name={s.title} selected={!!selected} onOpen={() => onOpen(k)} menu={sessionMenu(k, onOpen, toast)}
+      meta={[isToday ? 'Today' : fromKey(k).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }), s.time].filter(Boolean).join(' · ')}
+      badge={live ? <span className="ic-badge">Live</span> : undefined} thumb={<ItemArt art={{ type: 'notes', text: s.title }} />} />
   );
 }
 
@@ -298,7 +292,9 @@ function Calendar({ big, todayKey, onOpenDay, selectedKey }) {
   const away = mode === 'week' ? !days.some((d) => keyOf(d) === todayKey)
     : anchor.getMonth() !== today.getMonth() || anchor.getFullYear() !== today.getFullYear();
 
+  const cards = (keys, label) => <CardSet key={label + title} full label={label} items={keys} render={(k) => <SessionCard key={k} k={k} todayKey={todayKey} selected={selectedKey === k} onOpen={onOpenDay} />} />;
   return (
+    <>
     <section className={'card cal ' + mode + (big ? ' big' : '')} aria-labelledby="cal-h">
       <div className="card-head">
         <h2 id="cal-h">{title} <span className="year">{anchor.getFullYear()}</span></h2>
@@ -337,13 +333,14 @@ function Calendar({ big, todayKey, onOpenDay, selectedKey }) {
         })}
       </div>
 
-      <ul className="agenda" aria-label={'Sessions this ' + unit}>
-        {listed.length === 0 && <li className="none">No sessions this {unit}.</li>}
-        {listed.map((k) => <AgendaRow key={k} k={k} todayKey={todayKey} selected={selectedKey === k} onOpen={onOpenDay} />)}
-        {later.length > 0 && <li className="ag-head">Up next</li>}
-        {later.map((k) => <AgendaRow key={k} k={k} todayKey={todayKey} selected={selectedKey === k} onOpen={onOpenDay} />)}
-      </ul>
     </section>
+    {/* the classes sit on the page under the calendar, as cards, like the files */}
+    <div className="cal-sessions">
+      <p className="fm-section-label">{listed.length ? `Classes this ${unit}` : `No classes this ${unit}.`}</p>
+      {listed.length > 0 && cards(listed, `Classes this ${unit}`)}
+      {later.length > 0 && <><p className="fm-section-label">Up next</p>{cards(later, 'Up next')}</>}
+    </div>
+    </>
   );
 }
 
@@ -481,19 +478,15 @@ const FRAMES_PERK = 'A month of Pro, free';
 function Tools({ menu, title = 'Bookmarked tools', onOpen }) {
   const toast = useToast();
   return (
-    <section className="card tools" aria-labelledby="tools-h">
-      <div className="card-head"><h2 id="tools-h">{title}</h2>{menu}</div>
-      <div className="tool-grid">
-        {TOOLS.map((t) => (
-          <a key={t.name} className={'glass tool' + (isFrames(t) ? ' has-perk' : '')} href={t.href} target="_blank" rel="noreferrer" onClick={() => onOpen && onOpen(t)} onContextMenu={(e) => openMenu(e, [
+    <section className="fm flat tools" aria-labelledby="tools-h">
+      <div className="fm-bar"><div className="fm-loc"><h2 id="tools-h" className="fm-title">{title}</h2></div>{menu}</div>
+      <CardSet label={title} items={TOOLS} render={(t) => (
+        <ItemCard key={t.name} name={t.name} meta={isFrames(t) ? FRAMES_PERK : 'Opens in a new tab'} href={t.href} onOpen={() => onOpen && onOpen(t)}
+          thumb={<ItemArt art={toolArt(t)} />} menu={[
             { label: 'Open ' + t.name, onSelect: () => { onOpen && onOpen(t); window.open(t.href, '_blank', 'noreferrer'); } },
             { label: 'Copy link', onSelect: () => copyText(t.href, toast) },
-          ])}>
-            {/^(\/|https?:)/.test(t.mark || '') ? <span className="logo"><img src={t.mark} alt="" /></span> : <span style={{ background: t.color }}>{t.mark}</span>}
-            {isFrames(t) ? <b className="tool-name">{t.name}<small>{FRAMES_PERK}</small></b> : t.name}
-          </a>
-        ))}
-      </div>
+          ]} />
+      )} />
     </section>
   );
 }
@@ -520,26 +513,33 @@ function sessionArt({ date, title }) {
   if (notes) return { type: 'slide', src: slideOf(notes) };
   return s?.icon ? { type: 'icon', src: s.icon } : null;
 }
+const toolArt = (t) => (/^(\/|https?:)/.test(t.mark || '') ? { type: 'logo', src: t.mark } : { type: 'mark', text: t.mark || t.name[0], color: t.color });
+// the class notes that belong to a class, by its title
+const notesSlugFor = (title) => { const t = norm(title); return t ? Object.keys(NOTES).find((k) => { const n = norm(NOTES[k].title); return n === t || t.startsWith(n) || n.startsWith(t); }) : null; };
 function recentArt(e) {
   const [kind, ...rest] = String(e.id).split(':'); const key = rest.join(':');
   if (kind === 'notes') return { type: 'notes', text: NOTES[key]?.title || e.label };
+  // a class looks the same wherever it shows: its own picture, else its slide or topic icon
+  if ((kind === 'session' || kind === 'rec') && classThumb(e.label)) return { type: 'notes', text: e.label };
   if (kind === 'session') return sessionArt({ date: key, title: e.label });
   if (kind === 'rec') return sessionArt({ date: e.date, title: e.label });
   if (kind === 'res') { const r = findRes(key); return r ? (/class notes/i.test(r.kind || '') ? { type: 'notes', text: r.name } : { type: 'cover', src: artOf(r) }) : null; }
   if (kind === 'tool') {
     const t = TOOLS.find((x) => x.name === key);
-    if (!t) return null;
-    return /^(\/|https?:)/.test(t.mark || '') ? { type: 'logo', src: t.mark } : { type: 'mark', text: t.mark || t.name[0], color: t.color };
+    return t ? toolArt(t) : null;
   }
   return null;
 }
-function RecentArt({ art }) {
-  const type = art?.type || 'none';
+/** Any artwork in a card's picture box: class pictures and slides fill it, covers stand in it, logos and marks sit in the middle. */
+function ItemArt({ art }) {
+  const type = art?.type;
+  if (type === 'notes') return <ItemThumb fit="cover"><NotesCover title={art.text} /></ItemThumb>;
   const img = art?.src && <img src={art.src} alt="" loading="lazy" decoding="async" draggable={false} />;
-  // covers and slides stand on the shelf as they are; logos, icons and marks sit on a cover-sized card
-  const inner = type === 'notes' ? <NotesCover title={art.text} /> : type === 'cover' || type === 'slide' ? img
-    : <span>{type === 'mark' ? <b style={{ background: art.color }}>{art.text}</b> : img}</span>;
-  return <span className="recent-art" data-type={type} aria-hidden="true">{inner}</span>;
+  return (
+    <ItemThumb fit={type === 'slide' ? 'cover' : type === 'cover' ? 'whole' : 'mark'}>
+      {type === 'mark' ? <b style={{ background: art.color }}>{art.text}</b> : img}
+    </ItemThumb>
+  );
 }
 /* Search suggestions show the item's own artwork, whole (the user, 2026-12-13: "the search suggestions should be the
    complete icon"): a session's topic icon, a file's cover, a tool's logo, a class's picture, scaled to fit, never cropped. */
@@ -641,49 +641,27 @@ function LiveNow({ call, onDetails }) {
 
 // Recent looks like the other file views (the user, 2026-12-12: "i dont want the recent in a div, i want it just like
 // the other instances"): a title bar, then tiles with no card around them or around each item.
-function Recent({ items, onOpen, onClear, onRemove }) {
+function Recent({ items, onOpen, onClear, onRemove, pinned = [], onUnpin }) {
   return (
     <section className="fm flat recent" aria-labelledby="recent-h">
       <div className="fm-bar">
         <div className="fm-loc"><h2 id="recent-h" className="fm-title">Recent</h2></div>
         <div className="fm-tools"><button type="button" className="recent-clear" onClick={onClear}>Clear<span className="recent-clear-x" aria-hidden="true"><Icon icon={Cancel01Icon} size={10} /></span></button></div>
       </div>
-      <ul className="recent-grid">
-        {items.map((e) => (
-          <li key={e.id}>
-            <button type="button" className="recent-tile" onClick={() => onOpen(e)} onContextMenu={(ev) => openMenu(ev, [
+      <CardSet label="Recent" items={items} render={(e) => {
+        // notes opened before 2026-12-13 were saved as "Day 1 · …": no day in titles now
+        const name = String(e.label).replace(/^Day \d+\s*·\s*/, '');
+        return (
+          <ItemCard key={e.id} name={name} meta={`${e.kind} · ${ago(e.at)}`} thumb={<ItemArt art={recentArt(e)} />} onOpen={() => onOpen(e)}
+            pinned={pinned.includes(e.id)} onUnpin={() => onUnpin(e.id)} menu={[
               { label: 'Open', onSelect: () => onOpen(e) },
               { label: 'Remove from Recent', onSelect: () => onRemove(e.id) },
               '-',
               { label: 'Clear Recent', danger: true, onSelect: onClear },
-            ])}>
-              <RecentArt art={recentArt(e)} />
-              {/* notes opened before 2026-12-13 were saved as "Day 1 · …": no day in titles now */}
-              <span className="recent-name">{String(e.label).replace(/^Day \d+\s*·\s*/, '')}</span>
-              <span className="recent-meta">{e.kind} · {ago(e.at)}</span>
-            </button>
-          </li>
-        ))}
-      </ul>
+            ]} />
+        );
+      }} />
     </section>
-  );
-}
-
-function SessionList({ title, exclude, onOpenDay }) {
-  const keys = Object.keys(SESSIONS).sort().filter((k) => k !== exclude);
-  if (!keys.length) return null;
-  return (
-    <div className="coming">
-      <h3 className="eyebrow">{title}</h3>
-      {keys.map((k) => (
-        <button type="button" key={k} onClick={() => onOpenDay(k)}>
-          <i style={{ background: SESSIONS[k].tags[0].color }} />
-          <span className="l">{SESSIONS[k].title}</span>
-          <span className="d mono">{fromKey(k).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
-          <Icon icon={ArrowRight01Icon} size={16} className="go" />
-        </button>
-      ))}
-    </div>
   );
 }
 
@@ -691,6 +669,20 @@ function SessionList({ title, exclude, onOpenDay }) {
 const sessionKeys = () => Object.keys(SESSIONS).sort();
 
 /* ---------- Inspector content ---------- */
+// the top of every details panel: the picture, what it is, its title, a line about it
+function DetailsHead({ thumb, cover, kind, title, lead }) {
+  return (
+    <>
+      <div className="res-preview" data-notes={cover || undefined} aria-hidden="true">{thumb}</div>
+      <div className="res-head">
+        <p className="res-kind">{kind}</p>
+        <h2 className="res-title">{title}</h2>
+        {lead && <p className="res-lead">{lead}</p>}
+      </div>
+    </>
+  );
+}
+
 /* Day details: shown in the inspector when a calendar day or session is picked */
 function DayDetails({ dayKey, onOpenDay, onOpenPage }) {
   const toast = useToast();
@@ -722,9 +714,9 @@ function DayDetails({ dayKey, onOpenDay, onOpenPage }) {
     );
   }
   return (
-    <div className="ws-detail" key={dayKey}>
+    <div className="ws-detail res-detail" key={dayKey}>
+      <DetailsHead kind="Class" title={s.title} cover thumb={<NotesCover title={s.title} />} />
       <Facts rows={[
-        ['Session', s.title],
         ['Date', d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })],
         ['Time', s.time],
         ['Topics', s.tags.map((t) => t.label).join(', ')],
@@ -767,14 +759,8 @@ function ResourceDetails({ item, pinned, onTogglePin, onOpenDay }) {
   const addedLabel = added && !isNaN(added) ? added.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : item.when;
   return (
     <div className="ws-detail res-detail" key={fileKey(item)}>
-      <div className="res-preview" data-notes={isClassNotes || undefined} aria-hidden="true">
-        {isClassNotes ? <NotesCover title={item.name} /> : <img src={artOf(item)} alt="" draggable={false} />}
-      </div>
-      <div className="res-head">
-        <p className="res-kind">{item.kind || 'Resource'}</p>
-        <h2 className="res-title">{item.name}</h2>
-        {note?.lead && <p className="res-lead">{note.lead}</p>}
-      </div>
+      <DetailsHead kind={item.kind || 'Resource'} title={item.name} lead={note?.lead} cover={isClassNotes}
+        thumb={isClassNotes ? <NotesCover title={item.name} /> : <img src={artOf(item)} alt="" draggable={false} />} />
       <Facts rows={[
         ['Format', FORMAT_OF(item.href)],
         note?.slides ? ['Slides', String(note.slides)] : null,
@@ -1073,7 +1059,7 @@ export default function App({ me: meProp }) {
   const pinnedFiles = RESOURCES.filter((r) => pinned.includes('res:' + fileKey(r)));
   const blocks = [
     ['live', call && <LiveNow call={call} onDetails={showDay} />],
-    ['recent', recent.length > 0 && <Recent items={recent} onOpen={reopen} onClear={() => setRecent([])} onRemove={(id) => setRecent((cur) => cur.filter((x) => x.id !== id))} />],
+    ['recent', recent.length > 0 && <Recent items={recent} pinned={pinned} onUnpin={togglePin} onOpen={reopen} onClear={() => setRecent([])} onRemove={(id) => setRecent((cur) => cur.filter((x) => x.id !== id))} />],
     ['pinned', pinnedFiles.length > 0 && <FileManager menuFor={fileMenu} pinned={pinned} onPin={(f) => togglePin('res:' + fileKey(f))} files={pinnedFiles} title="Pinned" label="Pinned" selected={panel?.type === 'resource' ? fileKey(panel.item) : null} onSelect={showResource} compact />],
     ['calendar', <Calendar big={view === 'calendar'} todayKey={todayKey} onOpenDay={openDay} selectedKey={panel?.type === 'day' ? panel.key : null} />],
     ['resources', <FileManager menuFor={fileMenu} pinned={pinned} onPin={(f) => togglePin('res:' + fileKey(f))} files={RESOURCES} selected={panel?.type === 'resource' ? fileKey(panel.item) : null} onSelect={showResource} compact={view === 'overview'} flat={view === 'resources'} setHref={setHref} onShowAll={(s) => go('resources/' + s)} />],
@@ -1103,7 +1089,7 @@ export default function App({ me: meProp }) {
             <SessionPage dayKey={sessionKey} onOpenDay={showDay} onOpenSession={openSession} onBack={() => go('overview')} />
           )}
           {notesSlug && <Notes slug={notesSlug} />}
-          {view === 'recordings' && <Recordings me={me} autoplay={autoplay} onPlay={(r) => track({ id: 'rec:' + r.id, kind: 'Recording', label: r.title, date: r.date })} />}
+          {view === 'recordings' && <Recordings me={me} autoplay={autoplay} notesFor={(r) => { const s = notesSlugFor(r.title); return s ? () => go('notes:' + s) : null; }} onPlay={(r) => track({ id: 'rec:' + r.id, kind: 'Recording', label: r.title, date: r.date })} />}
           {(view === 'profile' || view === 'profile/billing') && (me ? <Profile me={me} Face={MeFace} tab={view} onTab={(k) => go(k)} /> : <NotFound path={location.pathname} go={go} />)}
           {view === 'notfound' && <NotFound path={location.pathname} go={go} />}
           {resSet && (

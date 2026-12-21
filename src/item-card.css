@@ -1,0 +1,58 @@
+/* The dashboard's card (src/ItemCard.jsx): one look for files, classes, recordings, tools and Recent. */
+.ic-grid { list-style: none; margin: 0; padding: 4px 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; outline: none; }
+@media (max-width: 560px) { .ic-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.ic {
+  --ic-bg: #fff; --ic-line: #ececec; --ic-line-hover: #dcdcdc; --ic-lift: rgba(0, 0, 0, 0.04);
+  position: relative; min-width: 0; padding: 6px 6px 12px; border-radius: 12px; list-style: none; user-select: none;
+  background: var(--ic-bg); box-shadow: 0 0 0 1px var(--ic-line); transition: box-shadow 150ms ease;
+}
+.ic:not(.is-off):hover { box-shadow: 0 0 0 1px var(--ic-line-hover), 0 1px 3px var(--ic-lift); }
+.ic.on, .ic.on:hover { box-shadow: 0 0 0 1.5px var(--ws-accent), 0 1px 3px var(--ic-lift); }
+.ic:not(.is-off) { cursor: pointer; }
+.ic:focus-visible { outline: 2px solid var(--ws-accent); outline-offset: 2px; }
+.ic.is-off .ic-name, .ic.is-off .ic-thumb { opacity: 0.65; }
+
+.ic-top { display: flex; align-items: center; justify-content: space-between; height: 22px; }
+.ic-btn { position: relative; z-index: 2; display: grid; place-items: center; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 6px; background: none; color: #a3a3a3; cursor: pointer; transition: background 150ms ease, color 150ms ease; }
+.ic-btn::before { content: ""; position: absolute; inset: -6px; } /* a bigger target than the 22px it shows */
+.ic-btn:hover { background: rgba(0, 0, 0, 0.05); color: #333; }
+.ic-btn:active { transform: scale(0.94); }
+.ic-btn:focus-visible { outline: 2px solid var(--ws-accent); outline-offset: 1px; }
+.ic-star, .ic-star:hover { color: #FBA523; }
+.ic-star svg path { fill: currentColor; }
+.ic-badge { padding: 0 7px; margin-left: 2px; border-radius: 999px; background: #ef3b2d; color: #fff; font-size: 11px; line-height: 18px; }
+
+/* the picture and the words: one button or link that covers the whole card, under the ⋮ and the star */
+.ic-hit { display: flex; flex-direction: column; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: center; text-decoration: none; cursor: inherit; outline: none; }
+.ic-hit::after { content: ""; position: absolute; inset: 0; border-radius: 12px; }
+.ic-hit:focus-visible::after { outline: 2px solid var(--ws-accent); outline-offset: 2px; }
+
+.ic-thumb { position: relative; display: flex; align-items: center; justify-content: center; align-self: center; width: calc(100% - 12px); aspect-ratio: 16 / 10; margin: 6px 0 10px; border-radius: 8px; overflow: hidden; }
+.ic-thumb[data-fit="whole"] { filter: drop-shadow(0 0.2px 0.3px rgba(0, 0, 0, 0.5)); }
+.ic-thumb[data-fit="whole"] img { display: block; height: 78%; width: auto; }
+.ic-thumb[data-fit="cover"] > img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 8px; }
+.ic-thumb .notes-cover { width: 100%; height: 100%; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--ic-line); }
+.ic-thumb[data-fit="mark"] img, .ic-thumb[data-fit="mark"] b { width: 48px; height: 48px; border-radius: 11px; object-fit: contain; }
+.ic-thumb[data-fit="mark"] b { display: grid; place-items: center; color: #fff; font-size: 20px; font-weight: 500; }
+
+/* Hedvig has a single weight: a hairline in the text's own colour makes the name one step heavier */
+.ic-name { display: block; padding: 0 6px; font-size: 12px; line-height: 16px; font-weight: 400; -webkit-text-stroke: 0.02em currentColor; color: var(--ws-value); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ic-name.is-scrambled { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.04em; color: var(--ws-muted); filter: blur(1.5px); }
+.ic-meta { display: block; margin-top: 2px; padding: 0 6px; font-size: 12px; line-height: 16px; color: var(--ws-label); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* the last place of a long set: Show more / Show less / Show all */
+.ic-more { list-style: none; display: flex; overflow-anchor: none; } /* the browser must not hold it still by pushing the page up */
+.ic-more :is(button, a) { flex: 1; min-width: 0; min-height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 12px; border: 0; border-radius: 12px; background: var(--ws-btn); color: var(--ws-value); font: inherit; font-size: 12px; font-weight: 500; text-decoration: none; cursor: pointer; transition: box-shadow 150ms ease; }
+.ic-more :is(button, a):hover { box-shadow: inset 0 0 0 1px var(--ws-line); }
+.ic-more :is(button, a):active span { transform: scale(0.97); }
+.ic-more :is(button, a):focus-visible { outline: 2px solid var(--ws-accent); outline-offset: 2px; }
+.ic-more-row :is(button, a) { flex-direction: row; gap: 8px; margin-top: 4px; }
+.ic-more-row .ic-meta { margin: 0; padding: 0; }
+
+@media (prefers-reduced-motion: reduce) { .ic-btn:active, .ic-more :is(button, a):active span { transform: none; } }
+
+/* dark */
+html[data-tone="neutral"]:not(.lp-doc) .ic { --ic-bg: #1b1b1b; --ic-line: rgba(255, 255, 255, 0.07); --ic-line-hover: rgba(255, 255, 255, 0.14); --ic-lift: transparent; }
+html[data-tone="neutral"]:not(.lp-doc) .ic-btn:not(.ic-star) { color: #777; }
+html[data-tone="neutral"]:not(.lp-doc) .ic-btn:not(.ic-star):hover { background: rgba(255, 255, 255, 0.07); color: #ddd; }

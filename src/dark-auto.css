@@ -54,7 +54,6 @@ html[data-tone="neutral"]:not(.lp-doc) .ws-col :is(.sess-issue, html[data-tone="
 html[data-tone="neutral"]:not(.lp-doc) .ws-col .els-index a:hover { box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.22), 0 1px 2px rgba(255, 255, 255, 0.075); }
 html[data-tone="neutral"]:not(.lp-doc) .ws-col .el-kind { background: #1e1e1e; }
 html[data-tone="neutral"]:not(.lp-doc) .ws-col .session-card:hover .sess-cover { box-shadow: 0 8px 32px rgba(255, 255, 255, 0.075), 0 0 0 0.5px rgba(255, 255, 255, 0.21); }
-html[data-tone="neutral"]:not(.lp-doc) .ws-col .ag.selected { background: #2b2b2b; }
 html[data-tone="neutral"]:not(.lp-doc) .ws-col .today-link:hover { background: #2b2b2b; }
 html[data-tone="neutral"]:not(.lp-doc) .ws-col .el-part-visual { background: #1e1e1e; box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.09); }
 html[data-tone="neutral"]:not(.lp-doc) .toast { box-shadow: var(--ws-lift-shadow); }
@@ -101,52 +100,34 @@ html[data-tone="neutral"]:not(.lp-doc) .fm-seg button[aria-pressed="true"] { bac
 html[data-tone="neutral"]:not(.lp-doc) .fm-head { background: #272727; }
 html[data-tone="neutral"]:not(.lp-doc) .fm-row:nth-child(even) { background: #282828; }
 html[data-tone="neutral"]:not(.lp-doc) .fm-row:hover { background: #2a2a2a; }
-html[data-tone="neutral"]:not(.lp-doc) .fm-tile:hover { background: #292929; }
-html[data-tone="neutral"]:not(.lp-doc) .fm-tile.on { background: #2b2b2b; }
-html[data-tone="neutral"]:not(.lp-doc) .fm-tile.on .fm-tile-name { color: #e4e4e4; }
 html[data-tone="neutral"]:not(.lp-doc) .fm-status { background: #272727; }
 html[data-tone="neutral"]:not(.lp-doc) .ws-col :is(.sp-saccade, html[data-tone="neutral"]:not(.lp-doc) .sp-lab-page, html[data-tone="neutral"]:not(.lp-doc) .sp-specimen, html[data-tone="neutral"]:not(.lp-doc) .sp-anatomy, html[data-tone="neutral"]:not(.lp-doc) .sp-justify, html[data-tone="neutral"]:not(.lp-doc) .sp-scale, html[data-tone="neutral"]:not(.lp-doc) .sp-plate) { background: #1e1e1e; }
 html[data-tone="neutral"]:not(.lp-doc) .fm.flat .fm-row:nth-child(even) { background: rgba(255, 255, 255, 0.018); }
 html[data-tone="neutral"]:not(.lp-doc) .fm.flat .fm-row:hover { background: rgba(255, 255, 255, 0.04); }
-html[data-tone="neutral"]:not(.lp-doc) .fm.flat .fm-tile:hover { background: rgba(255, 255, 255, 0.035); }
 html[data-tone="neutral"]:not(.lp-doc) .fm-group { background: #1e1e1e; }
 html[data-tone="neutral"]:not(.lp-doc) .fm.flat .fm-group .fm-row:nth-child(even) { background: #282828; }
 html[data-tone="neutral"]:not(.lp-doc) .fm.flat .fm-group .fm-row:hover { background: #2a2a2a; }
 html[data-tone="neutral"]:not(.lp-doc) .rec-signin { color: #e4e4e4; }
 html[data-tone="neutral"]:not(.lp-doc) .rec-cohort > header { border-bottom: 1px solid var(--ws-line, rgba(255, 255, 255, 0.12)); }
-html[data-tone="neutral"]:not(.lp-doc) .rec-cohort li { border-bottom: 1px solid var(--ws-line, rgba(255, 255, 255, 0.09)); }
-html[data-tone="neutral"]:not(.lp-doc) li[data-open] .rec-icon { color: #e4e4e4; }
 html[data-tone="neutral"]:not(.lp-doc) .rec-video { background: #e4e4e4; color: #141414; }
 html[data-tone="neutral"]:not(.lp-doc) .ws-search-trigger { background: #2c2c2c; box-shadow: none; }
 html[data-tone="neutral"]:not(.lp-doc) .ws-search-trigger:hover { background: #2e2e2e; box-shadow: none; }
 html[data-tone="neutral"]:not(.lp-doc) .ws-search-trigger kbd { box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.12); }
-html[data-tone="neutral"]:not(.lp-doc) .fm-tile.on, html[data-tone="neutral"]:not(.lp-doc) .fm.flat .fm-tile.on { background: #1e1e1e; box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.12), 0 1px 3px rgba(255, 255, 255, 0.06); }
-html[data-tone="neutral"]:not(.lp-doc) .fm-tile.on .fm-tile-name { color: #e4e4e4; }
-html[data-tone="neutral"]:not(.lp-doc) .fm-tile.on .fm-tile-meta { color: #c7c7c7; }
 html[data-tone="neutral"]:not(.lp-doc) .ws-link.on { background: #2c2c2c; }
 html[data-tone="neutral"]:not(.lp-doc) .ws-link.on:hover { background: #2e2e2e; }
 html[data-tone="neutral"]:not(.lp-doc) .notes-kicker { color: var(--ws-muted, #a6a6a6); }
 html[data-tone="neutral"]:not(.lp-doc) .notes-count { color: var(--ws-muted, #a6a6a6); }
 html[data-tone="neutral"]:not(.lp-doc) .notes-slides img { border: 1px solid rgba(255, 255, 255, 0.131); background: #1e1e1e; }
 html[data-tone="neutral"]:not(.lp-doc) .ws-goo i { background: #2c2c2c; }
-html[data-tone="neutral"]:not(.lp-doc) .rec-cohort li { border-bottom: 0; }
 html[data-tone="neutral"]:not(.lp-doc) .rec-thumb { background: linear-gradient(135deg, color-mix(in srgb, var(--tile, #888) 22%, #1e1e1e), color-mix(in srgb, var(--tile, #888) 48%, #1e1e1e)); }
 html[data-tone="neutral"]:not(.lp-doc) .rec-cohort .rec-icon { background: rgba(20, 20, 20, 0.85); color: #e4e4e4; box-shadow: 0 1px 2px rgba(255, 255, 255, 0.09); }
-html[data-tone="neutral"]:not(.lp-doc) .rec-cohort li[data-open] .rec-icon { background: #1e1e1e; color: color-mix(in srgb, var(--tile, #d4d4d4) 80%, #e4e4e4); }
-html[data-tone="neutral"]:not(.lp-doc) .rec-cohort li:not([data-open]):not(.rec-soon) .rec-thumb { background: rgba(255, 255, 255, 0.05); }
-html[data-tone="neutral"]:not(.lp-doc) .rec-soon .rec-thumb { background: rgba(255, 255, 255, 0.035); }
 html[data-tone="neutral"]:not(.lp-doc) .rec-cohort > header { border-bottom: 0; }
-@media (hover: hover) { html[data-tone="neutral"]:not(.lp-doc) .recent-tile:hover { background: #292929; } }
-html[data-tone="neutral"]:not(.lp-doc) .recent-art[data-type='slide'] img { background: #1e1e1e; }
-html[data-tone="neutral"]:not(.lp-doc) .recent-art[data-type='logo'] > span, html[data-tone="neutral"]:not(.lp-doc) .recent-art[data-type='icon'] > span, html[data-tone="neutral"]:not(.lp-doc) .recent-art[data-type='mark'] > span, html[data-tone="neutral"]:not(.lp-doc) .recent-art[data-type='none'] > span { background: #1e1e1e; }
 html[data-tone="neutral"]:not(.lp-doc) .live-call { background: linear-gradient(180deg, #2a2a2a 0%, #2d2d2d 100%); box-shadow: inset 0 0 0 999px rgba(255, 255, 255, 0.0), inset 0 0 0 0.5px rgba(239, 59, 45, 0.18), 0 1px 3px 0 rgba(239, 59, 45, 0.06); }
 html[data-tone="neutral"]:not(.lp-doc) .live-art { background: #1e1e1e; box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.12); }
 html[data-tone="neutral"]:not(.lp-doc) .live-now[data-phase='soon'] .live-call { background: #1e1e1e; box-shadow: inset 0 0 0 999px rgba(255, 255, 255, 0.0), 0 0 0 0.5px rgba(255, 255, 255, 0.12), 0 1px 3px 0 rgba(255, 255, 255, 0.045); }
 html[data-tone="neutral"]:not(.lp-doc) .live-now[data-phase='soon'] .live-art em { background: #2b2b2b; color: #cfcfcf; }
 html[data-tone="neutral"]:not(.lp-doc) .live-now[data-phase='soon'] .live-join { background: #cfcfcf; color: #141414; }
 html[data-tone="neutral"]:not(.lp-doc) .cal .mode-pill { background: #1e1e1e; box-shadow: var(--ws-seg-on, 0 0 0 0.5px var(--line-2), 0 1px 2px rgba(255, 255, 255, 0.09)); }
-html[data-tone="neutral"]:not(.lp-doc) .fm-tag { background: #2b2b2b; }
-html[data-tone="neutral"]:not(.lp-doc) .fm-tile-art[data-notes] img { background: #1e1e1e; }
 html[data-tone="neutral"]:not(.lp-doc) .ctx-menu .ctx-sep { background: var(--ws-line, #2d2d2d); }
 html[data-tone="neutral"]:not(.lp-doc) .notes-cover { background: #1e1e1e; }
 html[data-tone="neutral"]:not(.lp-doc) .notes-cover b { color: #e4e4e4; }
@@ -199,15 +180,11 @@ html[data-tone="neutral"]:not(.lp-doc) .detail-page:hover { border-color: rgba(2
 html[data-tone="neutral"]:not(.lp-doc) .mode button.on { background: #1e1e1e; box-shadow: 0 0 0 0.5px var(--line-2), 0 1px 2px rgba(255, 255, 255, 0.09); }
 html[data-tone="neutral"]:not(.lp-doc) .day.today .n { color: #e4e4e4; }
 html[data-tone="neutral"]:not(.lp-doc) .day.today.selected .n { box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.12), 0 0 0 3px var(--blue); }
-html[data-tone="neutral"]:not(.lp-doc) .ag:hover { background: #282828; }
-html[data-tone="neutral"]:not(.lp-doc) .ag.selected { background: #2b2b2b; }
 html[data-tone="neutral"]:not(.lp-doc) .today-link:hover { background: #2b2b2b; }
 html[data-tone="neutral"]:not(.lp-doc) .file.selected { background: #2e2e2e; }
 html[data-tone="neutral"]:not(.lp-doc) .todos { background: #1e1e1e; }
 html[data-tone="neutral"]:not(.lp-doc) .item:hover { background: #282828; }
 html[data-tone="neutral"]:not(.lp-doc) .adder.idle:focus-within { background: #282828; }
-html[data-tone="neutral"]:not(.lp-doc) .tool .tool-name small { color: var(--text-3, #969696); }
-html[data-tone="neutral"]:not(.lp-doc) .tool span.logo { background: #1e1e1e; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12); }
 html[data-tone="neutral"]:not(.lp-doc) .datechip { box-shadow: 0 0 0 1px var(--line), 0 2px 4px rgba(255, 255, 255, 0.075); background: #1e1e1e; }
 html[data-tone="neutral"]:not(.lp-doc) .datechip .d { background: linear-gradient(180deg, #1e1e1e 55%, #2b2b2b 100%); }
 html[data-tone="neutral"]:not(.lp-doc) .join { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 0 0 0.5px rgba(255, 255, 255, 0.22), 0 1px 2px rgba(10,108,255,0.16), 0 6px 14px rgba(10,108,255,0.16); }
@@ -308,12 +285,5 @@ html[data-tone="neutral"]:not(.lp-doc) .ip-dialog::backdrop { background: #c3c3c
 
 /* ---- src/type-anatomy.css ---- */
 
-/* resource cards in dark */
-html[data-tone="neutral"]:not(.lp-doc) .fm .fm-tile.fm-card, html[data-tone="neutral"]:not(.lp-doc) .fm.flat .fm-tile.fm-card { background: #1b1b1b; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.07); }
-html[data-tone="neutral"]:not(.lp-doc) .fm .fm-tile.fm-card:hover, html[data-tone="neutral"]:not(.lp-doc) .fm.flat .fm-tile.fm-card:hover { background: #1e1e1e; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12); }
-html[data-tone="neutral"]:not(.lp-doc) .fm .fm-tile.fm-card.on, html[data-tone="neutral"]:not(.lp-doc) .fm.flat .fm-tile.fm-card.on { background: #1e1e1e; box-shadow: 0 0 0 1.5px var(--ws-accent); }
-html[data-tone="neutral"]:not(.lp-doc) .fm-card-btn { color: #777; }
-html[data-tone="neutral"]:not(.lp-doc) .fm-card-btn:hover { background: rgba(255, 255, 255, 0.07); color: #ddd; }
-html[data-tone="neutral"]:not(.lp-doc) .fm-card-star.on { color: #FBA523; }
-html[data-tone="neutral"]:not(.lp-doc) .fm-card-thumb .notes-cover { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08); }
-html[data-tone="neutral"]:not(.lp-doc) .fm .fm-tile.fm-card .fm-tile-name { color: #e4e4e4; }
+html[data-tone="neutral"]:not(.lp-doc) .rec-cohort .rec-thumb:not(.is-shut) .rec-icon { background: #1e1e1e; color: color-mix(in srgb, var(--tile, #d4d4d4) 80%, #e4e4e4); }
+html[data-tone="neutral"]:not(.lp-doc) .rec-thumb.is-shut { background: rgba(255, 255, 255, 0.05); }
