@@ -104,7 +104,6 @@ html[data-tone="neutral"]:not(.lp-doc) .fm-status { background: #272727; }
 html[data-tone="neutral"]:not(.lp-doc) .ws-col :is(.sp-saccade, html[data-tone="neutral"]:not(.lp-doc) .sp-lab-page, html[data-tone="neutral"]:not(.lp-doc) .sp-specimen, html[data-tone="neutral"]:not(.lp-doc) .sp-anatomy, html[data-tone="neutral"]:not(.lp-doc) .sp-justify, html[data-tone="neutral"]:not(.lp-doc) .sp-scale, html[data-tone="neutral"]:not(.lp-doc) .sp-plate) { background: #1e1e1e; }
 html[data-tone="neutral"]:not(.lp-doc) .fm.flat .fm-row:nth-child(even) { background: rgba(255, 255, 255, 0.018); }
 html[data-tone="neutral"]:not(.lp-doc) .fm.flat .fm-row:hover { background: rgba(255, 255, 255, 0.04); }
-html[data-tone="neutral"]:not(.lp-doc) .fm-group { background: #1e1e1e; }
 html[data-tone="neutral"]:not(.lp-doc) .fm.flat .fm-group .fm-row:nth-child(even) { background: #282828; }
 html[data-tone="neutral"]:not(.lp-doc) .fm.flat .fm-group .fm-row:hover { background: #2a2a2a; }
 html[data-tone="neutral"]:not(.lp-doc) .rec-signin { color: #e4e4e4; }
@@ -280,3 +279,4 @@ html[data-tone="neutral"]:not(.lp-doc) .ip-dialog::backdrop { background: #c3c3c
 
 html[data-tone="neutral"]:not(.lp-doc) .rec-cohort .rec-thumb:not(.is-shut) .rec-icon { background: #1e1e1e; color: color-mix(in srgb, var(--tile, #d4d4d4) 80%, #e4e4e4); }
 html[data-tone="neutral"]:not(.lp-doc) .rec-thumb.is-shut { background: rgba(255, 255, 255, 0.05); }
+html[data-tone="neutral"]:not(.lp-doc) .fm.flat .fm-status { background: none; }

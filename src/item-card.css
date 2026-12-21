@@ -30,7 +30,7 @@
 
 .ic-thumb { position: relative; display: flex; align-items: center; justify-content: center; align-self: center; width: calc(100% - 12px); aspect-ratio: 16 / 10; margin: 6px 0 10px; border-radius: 8px; overflow: hidden; }
 .ic-thumb[data-fit="whole"] { filter: drop-shadow(0 0.2px 0.3px rgba(0, 0, 0, 0.5)); }
-.ic-thumb[data-fit="whole"] img { display: block; height: 78%; width: auto; }
+.ic-thumb[data-fit="whole"] img { display: block; height: 100%; width: auto; }
 .ic-thumb[data-fit="cover"] > img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 8px; }
 .ic-thumb .notes-cover { width: 100%; height: 100%; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--ic-line); }
 .ic-thumb[data-fit="mark"] img, .ic-thumb[data-fit="mark"] b { width: 48px; height: 48px; border-radius: 11px; object-fit: contain; }
