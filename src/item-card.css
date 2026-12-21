@@ -8,7 +8,7 @@
   background: var(--ic-bg); box-shadow: 0 0 0 1px var(--ic-line); transition: box-shadow 150ms ease;
 }
 .ic:not(.is-off):hover { box-shadow: 0 0 0 1px var(--ic-line-hover), 0 1px 3px var(--ic-lift); }
-.ic.on, .ic.on:hover { box-shadow: 0 0 0 0.5px color-mix(in srgb, var(--ws-selected) 66%, transparent); }
+.ic.on, .ic.on:hover { box-shadow: 0 0 0 0.5px color-mix(in srgb, var(--ws-selected) 66%, transparent), var(--ws-selected-shadow); }
 .ic:not(.is-off, .is-static) { cursor: pointer; }
 .ic:focus-visible { outline: 2px solid var(--ws-accent); outline-offset: 2px; }
 .ic.is-off .ic-name, .ic.is-off .ic-thumb { opacity: 0.65; }

@@ -23,6 +23,7 @@
   --ws-on-accent: #ffffff;   /* words on the accent */
   --ws-selected: #5c5c5c;    /* a selected card or list row: a strong grey, not black (the user, 2026-12-21) */
   --ws-on-selected: #111111; /* words on a selected row (its grey is at 66%) */
+  --ws-selected-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); /* a little lift under whatever is selected (the user, 2026-12-21) */
   --ws-tint: #ececec;        /* soft selected and hover grounds */
   --ws-accent-ink: #1c1c1c; /* accent as text */
   --ws-pink: #1c1c1c;
@@ -863,7 +864,7 @@ body { background: var(--ws-bg); color: var(--ws-ink); }
 .fm-row { height: 34px; padding: 0 12px; border-radius: 6px; cursor: default; user-select: none; }
 .fm-row:nth-child(even) { background: #fafafa; }
 .fm-row:hover { background: #f3f4f6; }
-.fm-row.on, .fm-row.on:nth-child(even) { background: color-mix(in srgb, var(--ws-selected) 66%, transparent); }
+.fm-row.on, .fm-row.on:nth-child(even) { background: color-mix(in srgb, var(--ws-selected) 66%, transparent); box-shadow: var(--ws-selected-shadow); }
 .fm-row.on .fm-cell, .fm-row.on .fm-name svg { color: var(--ws-on-selected); }
 .fm-row:focus-visible { outline: 2px solid color-mix(in srgb, var(--ws-accent) 45%, transparent); outline-offset: -2px; }
 .fm-cell { min-width: 0; font-size: 13px; color: var(--ws-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -892,7 +893,7 @@ body { background: var(--ws-bg); color: var(--ws-ink); }
 .fm.flat .fm-list { padding: 4px 0; }
 .fm.flat .fm-row:nth-child(even) { background: rgba(0, 0, 0, 0.018); }
 .fm.flat .fm-row:hover { background: rgba(0, 0, 0, 0.04); }
-.fm.flat .fm-row.on, .fm.flat .fm-row.on:nth-child(even) { background: color-mix(in srgb, var(--ws-selected) 66%, transparent); }
+.fm.flat .fm-row.on, .fm.flat .fm-row.on:nth-child(even) { background: color-mix(in srgb, var(--ws-selected) 66%, transparent); box-shadow: var(--ws-selected-shadow); }
 .fm.flat .fm-status { padding: 0 12px; background: transparent; }
 .is-wide .fm.flat .fm-list { min-height: 0; }
 /* No borders on the page version: spacing separates the toolbar, headers, list and status. */
@@ -923,7 +924,7 @@ body { background: var(--ws-bg); color: var(--ws-ink); }
 .fm.flat .fm-group .fm-row { padding: 0 8px; }
 .fm.flat .fm-group .fm-row:nth-child(even) { background: #fafafa; }
 .fm.flat .fm-group .fm-row:hover { background: #f3f4f6; }
-.fm.flat .fm-group .fm-row.on, .fm.flat .fm-group .fm-row.on:nth-child(even) { background: color-mix(in srgb, var(--ws-selected) 66%, transparent); }
+.fm.flat .fm-group .fm-row.on, .fm.flat .fm-group .fm-row.on:nth-child(even) { background: color-mix(in srgb, var(--ws-selected) 66%, transparent); box-shadow: var(--ws-selected-shadow); }
 .fm.flat .fm-head { margin-bottom: 4px; }
 .fm.flat .fm-status { margin-top: 8px; }
 /* Section label sits above its card, in paragraph style; no counts. */
