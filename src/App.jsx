@@ -25,7 +25,7 @@ import Notes, { NOTES } from './Notes.jsx';
 
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const DOW = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
-const VIEWS = { overview: 'Live activities', calendar: 'Calendar', recordings: 'Recordings', resources: 'Resources', todos: 'To-dos', tools: 'Tools', joining: 'Joining class', elements: 'UI elements', anatomy: 'Type anatomy', inputs: 'Input playground', profile: 'Profile', 'profile/billing': 'Billing' };
+const VIEWS = { overview: 'Overview', calendar: 'Calendar', recordings: 'Recordings', resources: 'Resources', todos: 'To-dos', tools: 'Tools', joining: 'Joining class', elements: 'UI elements', anatomy: 'Type anatomy', inputs: 'Input playground', profile: 'Profile', 'profile/billing': 'Billing' };
 const pad = (n) => String(n).padStart(2, '0');
 const keyOf = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const fromKey = (k) => new Date(k + 'T12:00:00');
@@ -774,7 +774,7 @@ function ResourceDetails({ item, pinned, onTogglePin, onOpenDay }) {
 /* How to join class (the user, 2026-12-13: "move the guide into the dashboard itself"). Three steps with shots of
    the dashboard itself; the class email links here. Images live in public/emails/join/. */
 const JOIN_STEPS = [
-  { title: 'Open your dashboard', body: 'From 24 hours before a class, it shows at the top of Live activities, with a countdown.', img: '1-dashboard.png', w: 1200 },
+  { title: 'Open your dashboard', body: 'From 24 hours before a class, it shows at the top of your Overview, with a countdown.', img: '1-dashboard.png', w: 1200 },
   { title: 'Click Join call', body: 'When class starts the card turns black. Click Join call and you’re in.', img: '2-join-call.png', w: 1200 },
   { title: 'Or open the details', body: 'Click Details on the card, or the day in your Calendar, and use Join Meet. Copy link is there if you’d rather join on another device.', img: '3-details.png', w: 600 },
 ];
@@ -791,7 +791,7 @@ function JoiningGuide({ go }) {
         ))}
       </ol>
       <p className="join-body">After each class, its recording and notes go up here too, under Recordings and Resources.</p>
-      <button type="button" className="ws-btn primary" onClick={() => go('overview')}>Go to Live activities</button>
+      <button type="button" className="ws-btn primary" onClick={() => go('overview')}>Go to Overview</button>
     </Block>
   );
 }
@@ -803,7 +803,7 @@ function NotFound({ path, go }) {
         <span className="nf-code" aria-hidden="true">404</span>
         <code className="nf-path">{path}</code>
         <div className="nf-links">
-          <button type="button" className="ws-btn primary" onClick={() => go('overview')}>Go to the overview</button>
+          <button type="button" className="ws-btn primary" onClick={() => go('overview')}>Go to Overview</button>
         </div>
       </div>
     </Block>
@@ -895,7 +895,7 @@ export default function App({ me: meProp }) {
   const [autoplay, setAutoplay] = useState(null);
   useEffect(() => save(recentKey, recent), [recentKey, recent]);
   // What the Recent shelf shows is fixed on arrival, so opening something doesn't shuffle the cards under the pointer;
-  // it catches up the next time Live activities is visited (the user, 2026-12-21). Removing and clearing show at once.
+  // it catches up the next time Overview is visited (the user, 2026-12-21). Removing and clearing show at once.
   const [shelf, setShelf] = useState(recent);
   useLayoutEffect(() => { if (view === 'overview') setShelf(recent); }, [view]); // eslint-disable-line react-hooks/exhaustive-deps
   const editRecent = (fn) => { setRecent(fn); setShelf(fn); };
@@ -907,7 +907,7 @@ export default function App({ me: meProp }) {
   }, [view]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const name = isSession ? SESSIONS[sessionKey]?.title : view === 'notfound' ? 'Page not found' : resSet ? resSet.title : VIEWS[view];
-    document.title = `${name || 'Live activities'} · Cohort | ${BRAND}`;
+    document.title = `${name || 'Overview'} · Cohort | ${BRAND}`;
   }, [view, isSession, sessionKey]);
 
   const toTop = () => requestAnimationFrame(() => {
@@ -999,7 +999,7 @@ export default function App({ me: meProp }) {
 
   /* Left rail: a basic menu, then pinned items. */
   // UI elements, Type anatomy and Input playground left out of the menu (the user, 2026-12-03); their pages still exist
-  const MENU = [['overview', 'Live activities'], ['calendar', 'Calendar'], ['recordings', 'Recordings'], ['resources', 'Resources']];   // Timeline removed 2026-12-13
+  const MENU = [['overview', 'Overview'], ['calendar', 'Calendar'], ['recordings', 'Recordings'], ['resources', 'Resources']];   // Timeline removed 2026-12-13
   // To-dos and Tools sit in their own group above Pinned (the user, 2026-12-03)
   const MORE = [['todos', 'To-dos'], ['tools', 'Tools'], ['joining', 'Joining class']];
   const menuItem = ([k, label]) => ({ key: k, label, current: view === k || (k === 'resources' && !!resSet), onClick: () => { setPanel(null); go(k); },

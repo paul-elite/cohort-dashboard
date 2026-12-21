@@ -1129,8 +1129,6 @@ body { background: var(--ws-bg); color: var(--ws-ink); }
 
 /* Recent (2026-12-12): like the file views, no card around the section or its items. Tiles as in the icon grid:
    the artwork, then the name and "Kind · when" centred under it. */
-.recent .recent-clear { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 4px 0 8px; border: 0; border-radius: 8px; background: none; font-size: 12px; color: var(--ws-muted); cursor: pointer; }
-.recent .recent-clear:hover { color: var(--ws-value); background: var(--ws-btn); }
 /* the same 140px shelf as the file tiles (covers 100 x 139), artwork standing on its bottom edge */
 /* a slide: landscape, as wide as a cover is tall would be too big, so 140 wide */
 /* tools and topic icons: a white card the size of a cover, the mark in its middle */
@@ -1246,9 +1244,6 @@ body { background: var(--ws-bg); color: var(--ws-ink); }
   .live-call:hover { transform: none; }
 }
 
-/* Clear's × sits to the right of the word, on a small round ground (the user, 2026-12-13) */
-.recent-clear-x { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: rgba(0, 0, 0, 0.06); transition: background-color 0.15s ease, color 0.15s ease; }
-@media (hover: hover) { .recent .recent-clear:hover { background: none; } .recent .recent-clear:hover .recent-clear-x { background: rgba(0, 0, 0, 0.12); } }
 /* class notes show their class's picture, on the same 140px shelf as the covers (2026-12-13) */
 .notes-thumb { display: block; width: 128px; height: 119px; object-fit: cover; border-radius: 6px; background: #f0f0f0; }
 
@@ -1426,3 +1421,12 @@ html:not(.lp-doc) .adm-toast.error { color: #ff9a9a; }
 .ws-left .ws-me-open, .ws-left .ws-me-in { min-height: 48px; padding: 8px 12px 8px 10px; border-radius: 12px; }
 .ws-left .ws-me-open:hover, .ws-left .ws-me-in:hover { background: #ebebeb; }
 .ws-left .ws-me-open[aria-current='page'] { background: #e6e6e6; box-shadow: var(--ws-selected-shadow); }
+
+/* Clear and its × on one button (the user, 2026-12-21) */
+.recent .recent-clear { position: relative; display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 9px 0 11px; border: 0; border-radius: 9px; background: var(--ws-btn); font: inherit; font-size: 12px; color: var(--ws-body); cursor: pointer; transition: background-color 150ms ease, color 150ms ease, transform 150ms ease-out; }
+.recent .recent-clear::before { content: ""; position: absolute; inset: -8px 0; } /* a taller target than it looks */
+.recent .recent-clear:hover { background: color-mix(in srgb, var(--ws-btn) 92%, var(--ws-accent)); color: var(--ws-ink); }
+.recent .recent-clear:active { transform: scale(0.97); }
+.recent .recent-clear:focus-visible { outline: 2px solid var(--ws-accent); outline-offset: 2px; }
+.recent-clear-x { display: grid; place-items: center; }
+@media (prefers-reduced-motion: reduce) { .recent .recent-clear:active { transform: none; } }

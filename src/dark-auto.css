@@ -124,8 +124,6 @@ html[data-tone="neutral"]:not(.lp-doc) .ctx-menu .ctx-sep { background: var(--ws
 html[data-tone="neutral"]:not(.lp-doc) .notes-cover { background: #1e1e1e; }
 html[data-tone="neutral"]:not(.lp-doc) .notes-cover b { color: #e4e4e4; }
 @media (hover: hover) { html[data-tone="neutral"]:not(.lp-doc) .live-now[data-phase='soon'] .live-call:hover { box-shadow: inset 0 0 0 999px rgba(255, 255, 255, 0.015), 0 0 0 0.5px rgba(255, 255, 255, 0.12), 0 1px 3px 0.5px rgba(255, 255, 255, 0.06); } }
-html[data-tone="neutral"]:not(.lp-doc) .recent-clear-x { background: rgba(255, 255, 255, 0.06); }
-@media (hover: hover) { html[data-tone="neutral"]:not(.lp-doc) .recent .recent-clear:hover .recent-clear-x { background: rgba(255, 255, 255, 0.12); } }
 html[data-tone="neutral"]:not(.lp-doc) .notes-thumb { background: #2c2c2c; }
 html[data-tone="neutral"]:not(.lp-doc) .ws-row-art { background: #1e1e1e; box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.15); }
 html[data-tone="neutral"]:not(.lp-doc) .join-guide img { box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.15), 0 2px 8px rgba(255, 255, 255, 0.06); }
