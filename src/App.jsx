@@ -16,7 +16,8 @@ import ElementsPage from './ElementsPage.jsx';
 import TypeAnatomy, { ANATOMY } from './TypeAnatomy.jsx';
 import InputPlayground from './InputPlayground.jsx';
 import { LeftRail, TopBar, SearchOverlay, Inspector, Facts, CardMenu, Block } from './Workspace.jsx';
-import ItemCard, { CardSet, ItemThumb } from './ItemCard.jsx';
+import ItemCard, { CardSet } from './ItemCard.jsx';
+import ItemArt, { toolArt } from './ItemArt.jsx';
 import FileManager, { artOf, fileKey, NotesCover, classThumb, setOf } from './FileManager.jsx';
 import { ContextMenuHost, openMenu, copyText } from './ContextMenu.jsx';
 import { TIMELINE } from './timeline/timeline.js';
@@ -513,7 +514,6 @@ function sessionArt({ date, title }) {
   if (notes) return { type: 'slide', src: slideOf(notes) };
   return s?.icon ? { type: 'icon', src: s.icon } : null;
 }
-const toolArt = (t) => (/^(\/|https?:)/.test(t.mark || '') ? { type: 'logo', src: t.mark } : { type: 'mark', text: t.mark || t.name[0], color: t.color });
 // the class notes that belong to a class, by its title
 const notesSlugFor = (title) => { const t = norm(title); return t ? Object.keys(NOTES).find((k) => { const n = norm(NOTES[k].title); return n === t || t.startsWith(n) || n.startsWith(t); }) : null; };
 function recentArt(e) {
@@ -529,17 +529,6 @@ function recentArt(e) {
     return t ? toolArt(t) : null;
   }
   return null;
-}
-/** Any artwork in a card's picture box: class pictures and slides fill it, covers stand in it, logos and marks sit in the middle. */
-function ItemArt({ art }) {
-  const type = art?.type;
-  if (type === 'notes') return <ItemThumb fit="cover"><NotesCover title={art.text} /></ItemThumb>;
-  const img = art?.src && <img src={art.src} alt="" loading="lazy" decoding="async" draggable={false} />;
-  return (
-    <ItemThumb fit={type === 'slide' ? 'cover' : type === 'cover' ? 'whole' : 'mark'}>
-      {type === 'mark' ? <b style={{ background: art.color }}>{art.text}</b> : img}
-    </ItemThumb>
-  );
 }
 /* Search suggestions show the item's own artwork, whole (the user, 2026-12-13: "the search suggestions should be the
    complete icon"): a session's topic icon, a file's cover, a tool's logo, a class's picture, scaled to fit, never cropped. */

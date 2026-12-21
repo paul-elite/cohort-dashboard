@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from '../supabase.js';
 import { WsIcon, TopRight } from '../Workspace.jsx';
+import ItemCard, { CardSet } from '../ItemCard.jsx';
+import ItemArt, { toolArt } from '../ItemArt.jsx';
+import { FileThumb } from '../FileManager.jsx';
+import { ContextMenuHost } from '../ContextMenu.jsx';
 import '../styles.css';
 import '../workspace.css';
 import './admin.css';
@@ -19,18 +23,19 @@ const toLocalInput = (iso) => {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 };
 const fromLocalInput = (v) => (v ? new Date(v).toISOString() : new Date().toISOString());
-const shortDate = (k) => new Date(k + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+const cardDate = (k) => new Date(k + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', ...(k.slice(0, 4) === String(new Date().getFullYear()) ? {} : { year: 'numeric' }) });
 const errText = (e) => e?.message || String(e);
 
 /* ---------- Collections: one config per table ---------- */
 const COLLECTIONS = {
   students: {
     table: 'cohort_students', label: 'Students', one: 'student',
-    desc: 'Everyone with access to the dashboard: this cohort’s students and past ones. They sign in with Google or an email link, using the address listed here, and can watch their cohort’s recordings. One row per person per cohort; delete a row to remove their access.',
+    desc: 'Everyone with access to the dashboard: this cohort’s students and past ones. They sign in with Google or an email link, using the address listed here, and can watch their cohort’s recordings. One card per person per cohort; delete it to remove their access.',
     order: [['cohort_number', false], ['email', true]],
     blank: () => ({ email: '', cohort_number: '1', full_name: '', added_at: new Date().toISOString() }),
     title: (r) => r.full_name || r.email || 'New student',
-    meta: (r) => [`Cohort ${r.cohort_number}`, r.full_name ? r.email : null].filter(Boolean).join(' · '),
+    meta: (r) => [r.full_name ? r.email : null, `Cohort ${r.cohort_number}`].filter(Boolean).join(' · '),
+    thumb: (r) => <ItemArt art={{ type: 'person', text: r.full_name || r.email }} />, wrap: true,
     fields: [
       { key: 'email', label: 'Email', type: 'text', required: true, hint: 'The address they’ll sign in with (Google or an email link).' },
       { key: 'cohort_number', label: 'Cohort', type: 'text', required: true, placeholder: '1' },
@@ -43,7 +48,8 @@ const COLLECTIONS = {
     order: [['cohort_number', false], ['date', true]],
     blank: () => ({ title: '', cohort_number: '1', date: '', file_key: '', published: true }),
     title: (r) => r.title || 'Untitled recording',
-    meta: (r) => [`Cohort ${r.cohort_number}`, r.date ? shortDate(r.date) : null, r.published ? null : 'Hidden'].filter(Boolean).join(' · '),
+    meta: (r) => [`Cohort ${r.cohort_number}`, r.date ? cardDate(r.date) : null].filter(Boolean).join(' · '),
+    thumb: (r) => <ItemArt art={{ type: 'notes', text: r.title }} />,
     fields: [
       { key: 'title', label: 'Title', type: 'text', required: true },
       { key: 'cohort_number', label: 'Cohort', type: 'text', required: true },
@@ -58,7 +64,8 @@ const COLLECTIONS = {
     order: [['date', true]],
     blank: () => ({ date: '', title: '', time_label: '6:00 PM WAT', tags: [], page: null, published: true }),
     title: (r) => r.title || 'Untitled session',
-    meta: (r) => [r.date ? shortDate(r.date) : 'No date', r.time_label, r.page ? 'Has page' : null].filter(Boolean).join(' · '),
+    meta: (r) => [r.date ? cardDate(r.date) : 'No date', r.time_label, r.page ? 'Has page' : null].filter(Boolean).join(' · '),
+    thumb: (r) => <ItemArt art={{ type: 'notes', text: r.title }} />,
     fields: [
       { key: 'title', label: 'Title', type: 'text', required: true },
       { key: 'date', label: 'Date', type: 'date', required: true, hint: 'One session per day. The date is its address on the site.' },
@@ -74,7 +81,8 @@ const COLLECTIONS = {
     order: [['position', true], ['added_at', false]],
     blank: () => ({ name: '', kind: '', icon: 'zip', href: '', added_at: new Date().toISOString(), published: true }),
     title: (r) => r.name || 'Untitled resource',
-    meta: (r) => [r.kind, r.icon].filter(Boolean).join(' · '),
+    meta: (r) => r.kind || r.icon,
+    thumb: (r) => <FileThumb file={r} />,
     fields: [
       { key: 'name', label: 'Name', type: 'text', required: true },
       { key: 'kind', label: 'Type', type: 'text', placeholder: 'Font, Video, ZIP archive…' },
@@ -90,8 +98,8 @@ const COLLECTIONS = {
     order: [['position', true]],
     blank: () => ({ name: '', mark: '', color: '#1d1d1f', href: '', published: true }),
     title: (r) => r.name || 'Untitled tool',
-    meta: (r) => r.href || '',
-    swatch: (r) => r.color,
+    meta: (r) => (r.href || '').replace(/^https?:\/\/(www\.)?/, ''),
+    thumb: (r) => <ItemArt art={toolArt(r)} />,
     fields: [
       { key: 'name', label: 'Name', type: 'text', required: true },
       { key: 'mark', label: 'Letter', type: 'text', placeholder: 'F', max: 2 },
@@ -107,6 +115,7 @@ const COLLECTIONS = {
     blank: () => ({ text: '', done: false }),
     title: (r) => r.text || 'Untitled to-do',
     meta: (r) => (r.done ? 'Starts ticked' : 'Starts open'),
+    thumb: (r) => <ItemArt art={{ type: 'text', text: r.text }} />,
     fields: [
       { key: 'text', label: 'To-do', type: 'text', required: true },
       { key: 'done', label: 'Starts ticked', type: 'bool' },
@@ -240,10 +249,10 @@ function Collection({ cfg, toast, setInspector }) {
     return () => window.removeEventListener('adm-close-editor', close);
   }, []);
 
-  const move = async (i, dir) => {
-    const a = rows[i]; const b = rows[i + dir];
-    if (!a || !b) return;
-    const next = rows.slice(); next[i] = b; next[i + dir] = a;
+  // take the card at i and put it `by` places along
+  const move = async (i, by) => {
+    if (!by || !rows[i] || !rows[i + by]) return;
+    const next = rows.slice(); next.splice(i + by, 0, next.splice(i, 1)[0]);
     setRows(next);
     const updates = next.map((r, idx) => (r.position === idx ? null : supabase.from(cfg.table).update({ position: idx }).eq('id', r.id))).filter(Boolean);
     const res = await Promise.all(updates);
@@ -271,7 +280,7 @@ function Collection({ cfg, toast, setInspector }) {
         <h2 id="adm-h">{cfg.label}</h2>
         <p>{cfg.desc}</p>
       </div>
-      <div className="card adm-card">
+      <div className="adm-list">
         <div className="card-head">
           <h2>{rows ? `${rows.length} ${rows.length === 1 ? cfg.one : cfg.label.toLowerCase()}` : 'Loading…'}</h2>
           <button type="button" className="ws-btn primary adm-new" onClick={() => setSelected('new')}>New {cfg.one}</button>
@@ -279,26 +288,28 @@ function Collection({ cfg, toast, setInspector }) {
         {error && <p className="adm-empty err">Couldn’t load: {error}</p>}
         {rows && rows.length === 0 && <p className="adm-empty">Nothing here yet. Add the first {cfg.one}.</p>}
         {rows && rows.length > 0 && (
-          <ul className="adm-rows">
-            {rows.map((r, i) => (
-              <li key={r.id} className={'adm-row' + (selected === r.id ? ' on' : '')}>
-                <button type="button" className="adm-row-main" aria-pressed={selected === r.id} onClick={() => setSelected(selected === r.id ? null : r.id)}>
-                  {cfg.swatch && <span className="adm-swatch" style={{ background: cfg.swatch(r) }} aria-hidden="true">{r.mark}</span>}
-                  <span className="adm-row-text">
-                    <span className="adm-row-title">{cfg.title(r)}</span>
-                    <span className="adm-row-meta">{cfg.meta(r)}</span>
-                  </span>
-                  {r.published === false && <span className="adm-pill">Hidden</span>}
-                </button>
-                {cfg.sortable && (
+          <CardSet label={cfg.label} full={cfg.sortable} items={rows} render={(r) => {
+            const i = rows.indexOf(r);
+            const name = cfg.title(r);
+            return (
+              <ItemCard key={r.id} name={name} meta={cfg.meta(r)} thumb={cfg.thumb(r)} wrap={cfg.wrap} selected={selected === r.id}
+                onOpen={() => setSelected(selected === r.id ? null : r.id)}
+                menu={[
+                  { label: 'Edit', onSelect: () => setSelected(r.id) },
+                  { label: 'Open link', hidden: !/^(https?:|\/)/.test(r.href || ''), onSelect: () => window.open(r.href, '_blank', 'noreferrer') },
+                  ...(cfg.sortable ? ['-', { label: 'Move to the start', hidden: i === 0, onSelect: () => move(i, -i) }, { label: 'Move to the end', hidden: i === rows.length - 1, onSelect: () => move(i, rows.length - 1 - i) }] : []),
+                ]}
+                badge={(cfg.sortable || r.published === false) && (
                   <span className="adm-order">
-                    <button type="button" aria-label={`Move ${cfg.title(r)} up`} disabled={i === 0} onClick={() => move(i, -1)}>↑</button>
-                    <button type="button" aria-label={`Move ${cfg.title(r)} down`} disabled={i === rows.length - 1} onClick={() => move(i, 1)}>↓</button>
+                    {cfg.sortable && <>
+                      <button type="button" className="ic-btn" aria-label={`Move ${name} earlier`} title="Move earlier" disabled={i === 0} onClick={() => move(i, -1)}>←</button>
+                      <button type="button" className="ic-btn" aria-label={`Move ${name} later`} title="Move later" disabled={i === rows.length - 1} onClick={() => move(i, 1)}>→</button>
+                    </>}
+                    {r.published === false && <span className="ic-tag">Hidden</span>}
                   </span>
-                )}
-              </li>
-            ))}
-          </ul>
+                )} />
+            );
+          }} />
         )}
       </div>
     </section>
@@ -480,24 +491,17 @@ function Registrations({ toast }) {
         <h2 id="reg-h">Registrations</h2>
         <p>Everyone who registered on the old cohort page, newest first.</p>
       </div>
-      <div className="card adm-card">
+      <div className="adm-list">
         <div className="card-head">
           <h2>{rows ? `${rows.length} ${rows.length === 1 ? 'registration' : 'registrations'}` : 'Loading…'}</h2>
           {rows && rows.length > 0 && <button type="button" className="ws-btn" onClick={csv}>Download CSV</button>}
         </div>
-        <ul className="adm-rows">
-          {(rows || []).map((r) => (
-            <li key={r.id} className="adm-row">
-              <span className="adm-row-main static">
-                <span className="adm-row-text">
-                  <span className="adm-row-title">{[r.full_name, r.email].filter(Boolean).join(' · ')}</span>
-                  <span className="adm-row-meta">{[r.whatsapp, r.level, r.location, r.cohort_number ? '#' + r.cohort_number : null, r.paid_at ? 'Paid ' + new Date(r.paid_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : 'Not paid', new Date(r.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })].filter(Boolean).join(' · ')}</span>
-                </span>
-              </span>
-              <button type="button" className="adm-link danger adm-row-act" onClick={() => remove(r)}>Remove</button>
-            </li>
-          ))}
-        </ul>
+        <CardSet label="Registrations" items={rows || []} render={(r) => (
+          <ItemCard key={r.id} name={r.full_name || r.email} wrap thumb={<ItemArt art={{ type: 'person', text: r.full_name || r.email }} />}
+            badge={<span className="ic-tag">{r.paid_at ? 'Paid ' + new Date(r.paid_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : 'Not paid'}</span>}
+            meta={[r.full_name ? r.email : null, r.whatsapp, r.level, r.location, r.cohort_number ? '#' + r.cohort_number : null, new Date(r.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })].filter(Boolean).join(' · ')}
+            menu={[{ label: 'Remove', danger: true, onSelect: () => remove(r) }]} />
+        )} />
       </div>
     </section>
   );
@@ -537,7 +541,7 @@ function Signups({ toast }) {
         <div className="card adm-su-stat"><span>New in the last 7 days</span><strong>{subs ? week : '…'}</strong></div>
         <div className="card adm-su-stat"><span>Unsubscribed</span><strong>{subs ? all.length - active.length : '…'}</strong></div>
       </div>
-      <div className="card adm-card">
+      <div className="adm-list">
         <div className="card-head adm-su-head">
           <input className="adm-input adm-su-search" type="search" placeholder="Search by email" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search by email" />
           <select className="adm-input adm-su-select" value={src} onChange={(e) => setSrc(e.target.value)} aria-label="Where they signed up">
@@ -550,16 +554,11 @@ function Signups({ toast }) {
           <button type="button" className="ws-btn" onClick={csv} disabled={!shown.length}>Download CSV</button>
         </div>
         {!subs ? <p className="adm-su-empty">Loading…</p> : !shown.length ? <p className="adm-su-empty">{all.length ? 'Nobody matches that.' : 'No signups yet.'}</p> : (
-          <table className="adm-su-table">
-            <thead><tr><th>Email</th><th>Signed up</th><th>Where</th><th>Status</th></tr></thead>
-            <tbody>{shown.map((s) => (
-              <tr key={s.email}>
-                <td className="adm-su-email">{s.email}</td>
-                <td>{day(s.created_at)}</td>
-                <td>{sourceLabel(s.source)}</td>
-                <td><span className={'adm-su-badge ' + (s.status === 'active' ? 'on' : 'off')}>{s.status === 'active' ? 'Subscribed' : 'Unsubscribed ' + day(s.unsubscribed_at)}</span></td>
-              </tr>))}</tbody>
-          </table>
+          <CardSet label="Signups" items={shown} render={(s) => (
+            <ItemCard key={s.email} name={s.email} wrap thumb={<ItemArt art={{ type: 'person', text: s.email }} />}
+              badge={s.status === 'active' ? undefined : <span className="ic-tag">Unsubscribed</span>}
+              meta={[sourceLabel(s.source), day(s.created_at), s.status === 'active' ? null : 'left ' + day(s.unsubscribed_at)].filter(Boolean).join(' · ')} />
+          )} />
         )}
       </div>
     </section>
@@ -655,37 +654,31 @@ function Newsletter({ toast }) {
         <h2 id="nl-h">Newsletter</h2>
         <p>People sign up at the end of the article, on /newsletter and in the page footers.</p>
       </div>
-      <div className="card adm-card">
+      <div className="adm-list">
         <div className="card-head">
           <h2>{data ? `${active.length} ${active.length === 1 ? 'subscriber' : 'subscribers'}${gone ? ` · ${gone} unsubscribed` : ''}` : 'Loading…'}</h2>
           {data && data.subscribers.length > 0 && <span className="adm-nl-head-acts">
             <button type="button" className="ws-btn" onClick={() => setShowSubs((v) => !v)}>{showSubs ? 'Hide list' : 'Show list'}</button>
             <button type="button" className="ws-btn" onClick={csv}>Download CSV</button></span>}
         </div>
-        {showSubs && <ul className="adm-rows">{data.subscribers.map((s) => (
-          <li key={s.email} className="adm-row"><span className="adm-row-main static"><span className="adm-row-text">
-            <span className="adm-row-title">{s.email}</span>
-            <span className="adm-row-meta">{[s.status === 'active' ? 'Subscribed ' + day(s.created_at) : 'Unsubscribed ' + day(s.unsubscribed_at), s.source].filter(Boolean).join(' · ')}</span>
-          </span></span></li>))}</ul>}
+        {showSubs && <CardSet label="Subscribers" items={data.subscribers} render={(s) => (
+          <ItemCard key={s.email} name={s.email} wrap thumb={<ItemArt art={{ type: 'person', text: s.email }} />}
+            badge={s.status === 'active' ? undefined : <span className="ic-tag">Unsubscribed</span>}
+            meta={[sourceLabel(s.source), day(s.status === 'active' ? s.created_at : s.unsubscribed_at)].filter(Boolean).join(' · ')} />
+        )} />}
       </div>
-      <div className="card adm-card">
+      <div className="adm-list">
         <div className="card-head">
           <h2>Issues</h2>
           <span className="adm-nl-head-acts"><button type="button" className="ws-btn primary" onClick={() => setEdit({ subject: '', preheader: '', body: '' })}>New issue</button></span>
         </div>
-        <ul className="adm-rows">
-          {(data?.issues || []).map((i) => (
-            <li key={i.id} className="adm-row">
-              <button type="button" className="adm-row-main" onClick={() => { setEdit({ ...i }); setPreview(''); }}>
-                <span className="adm-row-text">
-                  <span className="adm-row-title">{i.subject || 'Untitled draft'}</span>
-                  <span className="adm-row-meta">{i.status === 'sent' ? `Sent ${day(i.sent_at)} · ${i.sent_count} ${i.sent_count === 1 ? 'person' : 'people'}` : i.status === 'sending' ? `Sending stopped part-way · ${i.sent_count} sent so far` : `Draft · ${day(i.created_at)}`}</span>
-                </span>
-              </button>
-            </li>
-          ))}
-          {data && !data.issues.length && <li className="adm-row"><span className="adm-row-meta">No issues yet.</span></li>}
-        </ul>
+        <CardSet label="Issues" items={data?.issues || []} render={(i) => (
+          <ItemCard key={i.id} name={i.subject || 'Untitled draft'} thumb={<ItemArt art={{ type: 'text', text: i.subject || 'Untitled draft' }} />}
+            onOpen={() => { setEdit({ ...i }); setPreview(''); }}
+            badge={i.status === 'sent' ? undefined : <span className="ic-tag">{i.status === 'sending' ? 'Stopped part-way' : 'Draft'}</span>}
+            meta={i.status === 'sent' ? `${day(i.sent_at)} · ${i.sent_count} ${i.sent_count === 1 ? 'person' : 'people'}` : i.status === 'sending' ? `${i.sent_count} sent so far` : day(i.created_at)} />
+        )} />
+        {data && !data.issues.length && <p className="adm-empty">No issues yet.</p>}
       </div>
     </section>
   );
@@ -731,30 +724,23 @@ function FreeClassAdmin({ toast }) {
         <h2 id="fc-h">Free class</h2>
         <p>Past students choose one class to attend free, at <a href="/free-class" target="_blank" rel="noreferrer">/free-class</a> (the banner on the front page). Add each day&rsquo;s bookings to that class&rsquo;s invite and reminder.</p>
       </div>
-      <div className="card adm-card">
+      <div className="adm-list">
         <div className="card-head">
           <h2>{data ? `${data.picks.length} ${data.picks.length === 1 ? 'booking' : 'bookings'} · ${data.asked} ${data.asked === 1 ? 'person' : 'people'} asked for a link` : 'Loading…'}</h2>
           {data && data.picks.length > 0 && <span className="adm-nl-head-acts"><button type="button" className="ws-btn" onClick={csv}>Download CSV</button></span>}
         </div>
       </div>
       {data && data.sessions.map((x) => (
-        <div key={x.date} className={'card adm-card' + (x.started ? ' adm-fc-past' : '')}>
+        <div key={x.date} className={'adm-list' + (x.started ? ' adm-fc-past' : '')}>
           <div className="card-head">
             <h2>{day(x.date)} · {x.title}<span className="adm-row-meta"> {of(x.date).length} {of(x.date).length === 1 ? 'booked' : 'booked'}{x.started ? ' · started' : ''}</span></h2>
             {of(x.date).length > 0 && <span className="adm-nl-head-acts"><button type="button" className="ws-btn" onClick={() => copy(x.date)}>Copy emails</button></span>}
           </div>
-          <ul className="adm-rows">
-            {of(x.date).map((p) => (
-              <li key={p.email} className="adm-row">
-                <span className="adm-row-main static"><span className="adm-row-text">
-                  <span className="adm-row-title">{p.email}</span>
-                  <span className="adm-row-meta">Booked {when(p.picked_at)}</span>
-                </span></span>
-                {!x.started && <button type="button" className="adm-link danger" onClick={() => remove(p)}>Remove</button>}
-              </li>
-            ))}
-            {!of(x.date).length && <li className="adm-row"><span className="adm-row-meta">No bookings yet.</span></li>}
-          </ul>
+          <CardSet label={`Booked for ${x.title}`} items={of(x.date)} render={(p) => (
+            <ItemCard key={p.email} name={p.email} meta={'Booked ' + when(p.picked_at)} wrap thumb={<ItemArt art={{ type: 'person', text: p.email }} />}
+              menu={x.started ? undefined : [{ label: 'Remove booking', danger: true, onSelect: () => remove(p) }]} />
+          )} />
+          {!of(x.date).length && <p className="adm-empty">No bookings yet.</p>}
         </div>
       ))}
     </section>
@@ -788,21 +774,13 @@ function Admins({ toast, me }) {
         <h2 id="adm-h">Admins</h2>
         <p>People who can sign in here and edit the site. They sign in with a link sent to their email.</p>
       </div>
-      <div className="card adm-card">
+      <div className="adm-list">
         <div className="card-head"><h2>{rows ? `${rows.length} ${rows.length === 1 ? 'admin' : 'admins'}` : 'Loading…'}</h2></div>
-        <ul className="adm-rows">
-          {(rows || []).map((r) => (
-            <li key={r.email} className="adm-row">
-              <span className="adm-row-main static">
-                <span className="adm-row-text">
-                  <span className="adm-row-title">{r.email}</span>
-                  <span className="adm-row-meta">{r.email === me ? 'You' : 'Added ' + new Date(r.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
-                </span>
-              </span>
-              {r.email !== me && <button type="button" className="adm-link danger adm-row-act" onClick={() => remove(r.email)}>Remove</button>}
-            </li>
-          ))}
-        </ul>
+        <CardSet label="Admins" items={rows || []} render={(r) => (
+          <ItemCard key={r.email} name={r.email} wrap thumb={<ItemArt art={{ type: 'person', text: r.email }} />}
+            meta={r.email === me ? 'You' : 'Added ' + new Date(r.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+            menu={r.email === me ? undefined : [{ label: 'Remove', danger: true, onSelect: () => remove(r.email) }]} />
+        )} />
         <form className="adm-inline" onSubmit={add}>
           <label className="sr-only" htmlFor="adm-new-admin">Email to add</label>
           <input id="adm-new-admin" className="adm-input" type="email" placeholder="name@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
@@ -973,6 +951,7 @@ export default function Admin() {
       </aside>
       {(railOpen || inspector) && <div className={'ws-scrim' + (railOpen ? ' for-left' : ' for-right')} aria-hidden="true" onClick={() => { setRailOpen(false); window.dispatchEvent(new Event('adm-close-editor')); }} />}
       {toasts}
+      <ContextMenuHost />
     </div>
   );
 }

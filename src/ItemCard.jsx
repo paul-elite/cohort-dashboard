@@ -18,6 +18,8 @@ import './item-card.css';
    ========================================================================== */
 
 const Icon = ({ icon, size = 14 }) => <HugeiconsIcon icon={icon} size={size} color="currentColor" strokeWidth={1.5} aria-hidden="true" focusable="false" />;
+// an email too long for one line breaks before its @, not mid-word
+const atBreaks = (t) => String(t).split(/(?=@)/).flatMap((x, i) => (i ? [<wbr key={i} />, x] : [x]));
 const stop = (e) => e.stopPropagation();
 
 /** What goes in a card's picture box.
@@ -32,20 +34,21 @@ export function ItemThumb({ fit = 'whole', className = '', children }) {
     menu            items for the ⋮ button and the two-finger click
     pinned, onUnpin a solid star, which unpins; badge puts something else in that corner
     selected        the yellow ring, while its details are open
+    wrap            lets the words run onto more lines (email addresses, which are no use cut off)
     onOpen / href   what a click does. Leave both out when the parent handles clicks itself (a listbox): the rest of
                     the props go on the <li>. */
-export default function ItemCard({ name, meta, thumb, menu, pinned, onUnpin, badge, selected, onOpen, href, disabled, label, hiddenText, className = '', ...li }) {
+export default function ItemCard({ name, meta, thumb, menu, pinned, onUnpin, badge, selected, onOpen, href, disabled, label, hiddenText, wrap, className = '', ...li }) {
   const has = menu && menu.length > 0;
   const text = (
     <>
-      <span className={'ic-name' + (hiddenText ? ' is-scrambled' : '')} aria-hidden={hiddenText || undefined}>{name}</span>
-      {meta && <span className="ic-meta">{meta}</span>}
+      <span className={'ic-name' + (hiddenText ? ' is-scrambled' : '')} aria-hidden={hiddenText || undefined}>{wrap ? atBreaks(name) : name}</span>
+      {meta && <span className="ic-meta">{wrap ? atBreaks(meta) : meta}</span>}
     </>
   );
   const body = <>{thumb}{text}</>;
   const tip = hiddenText ? undefined : name;
   return (
-    <li data-item="" title={tip} {...li} className={'ic' + (selected ? ' on' : '') + (disabled ? ' is-off' : '') + (className ? ' ' + className : '')}
+    <li data-item="" title={tip} {...li} className={'ic' + (selected ? ' on' : '') + (disabled ? ' is-off' : '') + (wrap ? ' is-wrap' : '') + (!onOpen && !href && !li.role ? ' is-static' : '') + (className ? ' ' + className : '')}
       onContextMenu={has ? (e) => openMenu(e, menu) : undefined}>
       <span className="ic-top">
         {pinned && onUnpin
