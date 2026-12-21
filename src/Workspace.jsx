@@ -1,4 +1,6 @@
 import Logo from './Logo.jsx';
+import NavIcon from './NavIcon.jsx';
+import ItemCard from './ItemCard.jsx';
 import { openMenu } from './ContextMenu.jsx';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -69,30 +71,17 @@ export function LeftRail({ groups, meta, prefs, foot, open, onClose, slim, onSli
 
   const pick = (fn) => (e) => { fn(e); onClose?.(); };
 
-  // Gooey selection (the user, 2026-12-10: "let the side nav select new components in gooey"): one pill sits behind
-  // the selected link; a second blob trails it a beat later, and an SVG goo filter on that layer melts the two
-  // together, so moving between items stretches and pinches like liquid before it settles. Text stays unfiltered.
+  // one plain pill sits behind the selected link and slides to the next: no blur, no shadow (the user, 2026-12-21)
   const groupsRef = useRef(null);
-  const [goo, setGoo] = useState(null);
+  const [pill, setPill] = useState(null);
   const currentKey = groups.flatMap((g) => g.items).find((it) => it.current)?.key ?? null;
-  // the goo filter blurs before it sharpens, so it runs only while the pill travels; at rest the pill is drawn crisp
-  // (the user, 2026-12-21: "why does the selected component blur")
-  const [moving, setMoving] = useState(false);
-  const lastKey = useRef(currentKey);
-  useLayoutEffect(() => {
-    if (lastKey.current === currentKey) return undefined;
-    lastKey.current = currentKey;
-    setMoving(true);
-    const t = setTimeout(() => setMoving(false), 300);
-    return () => clearTimeout(t);
-  }, [currentKey]);
   useLayoutEffect(() => {
     const box = groupsRef.current; if (!box) return;
     const place = () => {
       const on = box.querySelector('.ws-link.on');
-      if (!on) { setGoo(null); return; }
+      if (!on) { setPill(null); return; }
       const a = box.getBoundingClientRect(), b = on.getBoundingClientRect();
-      setGoo({ x: b.left - a.left, y: b.top - a.top, w: b.width, h: b.height });
+      setPill({ x: b.left - a.left, y: b.top - a.top, w: b.width, h: b.height });
     };
     place();
     const ro = new ResizeObserver(place); ro.observe(box);
@@ -100,8 +89,7 @@ export function LeftRail({ groups, meta, prefs, foot, open, onClose, slim, onSli
   }, [currentKey, groups.length]);
 
   return (
-    <nav className={'ws-rail ws-left' + (open ? ' open' : '') + (goo ? ' has-goo' : '')} aria-label="Workspace">
-      <svg className="ws-goo-defs" aria-hidden="true" width="0" height="0"><defs><filter id="ws-goo"><feGaussianBlur in="SourceGraphic" stdDeviation="6.5" result="b" /><feColorMatrix in="b" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9" result="g" /><feComposite in="SourceGraphic" in2="g" operator="atop" /></filter></defs></svg>
+    <nav className={'ws-rail ws-left' + (open ? ' open' : '') + (pill ? ' has-pill' : '')} aria-label="Workspace">
       <div className="ws-rail-top">
         <div className="ws-rail-head">
           <Brand />
@@ -112,10 +100,7 @@ export function LeftRail({ groups, meta, prefs, foot, open, onClose, slim, onSli
           )}
         </div>
         <div className="ws-groups" ref={groupsRef}>
-          {goo && <div className="ws-goo" data-moving={moving || undefined} aria-hidden="true">
-            <i className="ws-goo-a" style={{ width: goo.w, height: goo.h, transform: `translate(${goo.x}px, ${goo.y}px)` }} />
-            <i className="ws-goo-b" style={{ width: goo.w, height: goo.h, transform: `translate(${goo.x}px, ${goo.y}px)` }} />
-          </div>}
+          {pill && <i className="ws-pill" aria-hidden="true" style={{ width: pill.w, height: pill.h, transform: `translate(${pill.x}px, ${pill.y}px)` }} />}
           {groups.map((g) => (
             <div className="ws-group" key={g.label} role="group" aria-label={g.label}>
               {g.showLabel && <span className="ws-group-label">{g.label}</span>}
@@ -124,13 +109,13 @@ export function LeftRail({ groups, meta, prefs, foot, open, onClose, slim, onSli
                 <button
                   key={it.key}
                   type="button"
-                  className={'ws-link' + (it.current ? ' on' : '')}
+                  className={'ws-link' + (it.current ? ' on' : '') + (it.key === currentKey ? ' lead' : '')}
                   aria-current={it.current ? (g.toc ? 'location' : 'page') : undefined}
                   onClick={pick(it.onClick)}
                   onContextMenu={it.menu ? (e) => openMenu(e, it.menu.map((m) => (m === '-' ? m : { ...m, onSelect: () => { m.onSelect(); onClose?.(); } }))) : undefined}
                   title={it.label}
                 >
-                  {it.icon && <HugeiconsIcon className="ws-link-ic" icon={it.icon} size={18} color="currentColor" strokeWidth={1.5} aria-hidden="true" focusable="false" />}
+                  {it.icon && <NavIcon icon={it.icon} solid={!!it.current} />}
                   <span className="ws-link-text">{it.label}</span>
                   {it.count !== undefined && <span className="ws-count">{it.count}</span>}
                 </button>
@@ -231,7 +216,8 @@ export function SearchOverlay({ open, onClose, index, onPick }) {
     return out;
   }, [results]);
 
-  useEffect(() => { setActive(0); }, [term]);
+  const walking = useRef(false);
+  useEffect(() => { setActive(0); walking.current = false; }, [term]);
   useEffect(() => {
     listRef.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' });
   }, [active]);
@@ -245,8 +231,8 @@ export function SearchOverlay({ open, onClose, index, onPick }) {
   // the field's and layer's colours come from the page's own styles at the moment of animating, so dark mode animates
   // dark (2026-12-20: fixed white/grey keyframes flashed bright over the dark theme)
   const clear = (c) => { const m = (c || '').match(/[\d.]+/g); return m ? `rgba(${m[0]}, ${m[1]}, ${m[2]}, 0)` : 'transparent'; };
-  const RING = '0 0 0 0.5px rgb(0, 143, 255), 0 1px 4px 1px rgba(0, 143, 255, 0.15)', RING_OFF = '0 0 0 0.5px rgba(0, 143, 255, 0), 0 1px 4px 1px rgba(0, 143, 255, 0)';
-  const fieldFrames = () => { const bg = fieldRef.current ? getComputedStyle(fieldRef.current).backgroundColor : 'rgb(255, 255, 255)'; return [{ backgroundColor: clear(bg), boxShadow: RING_OFF }, { backgroundColor: bg, boxShadow: RING }]; };
+  const RING_OFF = '0 0 0 0.5px transparent, 0 1px 4px 1px transparent';
+  const fieldFrames = () => { const bg = fieldRef.current ? getComputedStyle(fieldRef.current).backgroundColor : 'rgb(255, 255, 255)'; return [{ backgroundColor: clear(bg), boxShadow: RING_OFF }, { backgroundColor: bg, boxShadow: fieldRef.current ? getComputedStyle(fieldRef.current).boxShadow : 'none' }]; };
   const layerFrames = () => { const bg = layerRef.current ? getComputedStyle(layerRef.current).backgroundColor : 'rgba(241, 242, 243, 0.66)'; return [{ backgroundColor: clear(bg), backdropFilter: 'blur(0px)' }, { backgroundColor: bg, backdropFilter: 'blur(5px)' }]; };
 
   const offset = () => {
@@ -303,9 +289,22 @@ export function SearchOverlay({ open, onClose, index, onPick }) {
     onPick(item);
     onClose();
   };
+  // Results run down the groups; inside a group of cards, up and down move a row at a time and left and right a card
+  // (left and right only once an arrow has moved into the results: before that they belong to the text).
+  const step = (a, down) => {
+    const g = groups.find((x) => x.items.some((it) => it.i === a));
+    if (!term || !g?.items[0].card) return a + (down ? 1 : -1);
+    const first = g.items[0].i, last = g.items[g.items.length - 1].i;
+    const grid = listRef.current?.querySelector(`#ws-opt-${a}`)?.parentElement;
+    const cols = grid ? getComputedStyle(grid).gridTemplateColumns.split(' ').length : 1;
+    if (down) return a + cols <= last ? a + cols : Math.floor((a - first) / cols) < Math.floor((last - first) / cols) ? last : last + 1;
+    return a - cols >= first ? a - cols : first - 1;
+  };
   const onKey = (e) => {
-    if (e.key === 'ArrowDown') { e.preventDefault(); setActive((a) => Math.min(flat.length - 1, a + 1)); }
-    else if (e.key === 'ArrowUp') { e.preventDefault(); setActive((a) => Math.max(0, a - 1)); }
+    const n = flat.length - 1;
+    if (e.key === 'ArrowDown') { e.preventDefault(); walking.current = true; setActive((a) => Math.min(n, step(a, true))); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); walking.current = true; setActive((a) => Math.max(0, step(a, false))); }
+    else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && walking.current && flat[active]?.card && !e.shiftKey && !e.metaKey && !e.altKey) { e.preventDefault(); setActive((a) => Math.max(0, Math.min(n, a + (e.key === 'ArrowRight' ? 1 : -1)))); }
     else if (e.key === 'Enter') { e.preventDefault(); pick(flat[active]); }
     else if (e.key === 'Escape') { e.preventDefault(); if (q) setQ(''); else onClose(); }
   };
@@ -326,6 +325,12 @@ export function SearchOverlay({ open, onClose, index, onPick }) {
       </span>
       <img className="ws-row-go" src="/icons/font.svg" width="11" height="15" alt="" aria-hidden="true" />
     </li>
+  );
+
+  // files and letters show as the same card, at the same size, as on their own pages (the user, 2026-12-21)
+  const Card = ({ item, i }) => (
+    <ItemCard {...item.card} id={'ws-opt-' + i} role="option" aria-selected={i === active} name={item.label} selected={i === active}
+      onMouseMove={() => setActive(i)} onClick={() => pick(item)} />
   );
 
   return (
@@ -369,10 +374,10 @@ export function SearchOverlay({ open, onClose, index, onPick }) {
             <div className="ws-panel ws-panel-note">Search sessions, resources, to-dos and pages.</div>
           )}
           {term && groups.map((g) => (
-            <div className="ws-panel" key={g.name}>
+            <div className={'ws-panel' + (g.items[0].card ? ' ws-panel-cards' : '')} key={g.name}>
               <div className="ws-panel-head"><span>{g.name}</span><span>{g.items.length}</span></div>
-              <ul role="group" aria-label={g.name}>
-                {g.items.map((item) => <Row key={item.id} item={item} i={item.i} />)}
+              <ul role="group" aria-label={g.name} className={g.items[0].card ? 'ic-grid' : undefined}>
+                {g.items.map((item) => (item.card ? <Card key={item.id} item={item} i={item.i} /> : <Row key={item.id} item={item} i={item.i} />))}
               </ul>
             </div>
           ))}

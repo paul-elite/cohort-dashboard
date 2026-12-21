@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { MoreVerticalIcon, StarIcon } from '@hugeicons/core-free-icons';
-import { openMenu } from './ContextMenu.jsx';
+import { openMenuBeside } from './ContextMenu.jsx';
 import './item-card.css';
 
 /* ==========================================================================
@@ -94,12 +94,12 @@ export default function ItemCard({ name, meta, thumb, menu, pinned, onUnpin, bad
       onPointerLeave={(e) => restName(e.currentTarget)}
       onFocus={(e) => { if (!wrap && !hiddenText && e.target.matches(':focus-visible')) readName(e.currentTarget); }}
       onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) restName(e.currentTarget); }}
-      onContextMenu={has ? (e) => openMenu(e, menu) : undefined}>
+      onContextMenu={has ? (e) => openMenuBeside(e, e.currentTarget, menu) : undefined}>
       <span className="ic-top">
         {pinned && onUnpin
           ? <button type="button" className="ic-btn ic-star" tabIndex={-1} aria-label={`Unpin ${name}`} title="Unpin" onClick={(e) => { stop(e); onUnpin(); }} onDoubleClick={stop}><Icon icon={StarIcon} /></button>
           : badge || <span />}
-        {has && <button type="button" className="ic-btn" tabIndex={li.role === 'option' ? -1 : 0} aria-label={`More for ${name}`} title="More" onClick={(e) => openMenu(e, menu)} onDoubleClick={stop}><Icon icon={MoreVerticalIcon} size={18} /></button>}
+        {has && <button type="button" className="ic-btn" tabIndex={li.role === 'option' ? -1 : 0} aria-label={`More for ${name}`} title="More" aria-haspopup="menu" onClick={(e) => openMenuBeside(e, e.currentTarget.closest('.ic'), menu)} onDoubleClick={stop}><Icon icon={MoreVerticalIcon} size={18} /></button>}
       </span>
       {art}
       {href ? <a className="ic-hit" href={href} target="_blank" rel="noreferrer" aria-label={label} onClick={onOpen}>{body}</a>

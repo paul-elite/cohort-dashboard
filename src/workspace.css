@@ -268,7 +268,7 @@ body { background: var(--ws-bg); color: var(--ws-ink); }
 /* ---------- Search layer ---------- */
 .ws-search-layer {
   position: fixed; inset: 0; z-index: 50;
-  background: rgba(241, 242, 243, 0.66);
+  background: rgba(245, 245, 245, 0.94);
   -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px);
   animation: ws-fade-in 0.16s ease-out;
 }
@@ -321,7 +321,7 @@ body { background: var(--ws-bg); color: var(--ws-ink); }
 .ws-row.on .ws-aa { color: var(--ws-pink); }
 .ws-row.on .ws-row-label { color: #4a4a4a; }
 .ws-row-go { flex: none; opacity: 0; filter: drop-shadow(0 0.03px 0.05px rgba(0, 0, 0, 0.66)); }
-.ws-row.on .ws-row-go { opacity: 1; }
+.ws-row.on .ws-row-go { opacity: 1; filter: grayscale(1); }
 
 /* ---------- Scrim (drawers below desktop) ---------- */
 .ws-scrim {
@@ -1049,8 +1049,8 @@ body { background: var(--ws-bg); color: var(--ws-ink); }
 /* calendar date selectors: rounded squares, not circles (user, 2026-12-03) */
 .day .n { border-radius: 10px !important; }
 /* the selected sidebar item sits on a soft background (user, 2026-12-03) */
-.ws-link.on { background: #efefef; color: var(--ws-ink); box-shadow: var(--ws-selected-shadow); }
-.ws-link.on:hover { background: #ebebeb; }
+.ws-link.on { background: var(--ws-nav-on); color: var(--ws-ink); }
+.ws-link.on:hover { background: var(--ws-nav-on); }
 
 /* Hedvig Letters Sans across the dashboard, for now (user, 2026-12-03: "use hedvig sans on the dashboard for a
    minute"). Remove this block to go back to Inter. Monospace bits keep their mono. */
@@ -1075,22 +1075,13 @@ body { background: var(--ws-bg); color: var(--ws-ink); }
 .notes-slides { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
 .notes-slides img { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid #ebebeb; background: #fff; }
 
-/* Gooey selection in the left rail (the user, 2026-12-10). The pill (a) leads, the blob (b) follows; the goo filter
-   joins them while they're close, so a move reads as one liquid stretch. Links sit above the layer, unfiltered. */
-.ws-goo-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+/* The selected item's ground in the left rail: one flat pill that slides between items (2026-12-21) */
+:root { --ws-nav-on: #e5e5e5; }
 .ws-groups { position: relative; }
-/* wider than the menu by the rail's own padding, so Safari doesn't cut the shadow at its sides */
-.ws-goo { position: absolute; inset: -16px -26px; pointer-events: none; z-index: 0; }
-.ws-goo[data-moving] { filter: url(#ws-goo) drop-shadow(var(--ws-selected-shadow)); }
-.ws-goo:not([data-moving]) .ws-goo-a { box-shadow: var(--ws-selected-shadow); }
-.ws-goo i { position: absolute; left: 26px; top: 16px; border-radius: 10px; background: #efefef; will-change: transform; }
-/* no start delay (the user, 2026-12-12: "take out the delay"): the pill leaves the moment you click and lands fast;
-   the blob trails it only by running a little longer, which keeps a short goo stretch */
-.ws-goo-a { transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), width 0.18s, height 0.18s; }
-.ws-goo-b { transition: transform 0.26s cubic-bezier(0.2, 0.8, 0.2, 1), width 0.18s, height 0.18s; }
+.ws-pill { position: absolute; left: 0; top: 0; z-index: 0; border-radius: 10px; background: var(--ws-nav-on); pointer-events: none; transition: transform 200ms ease-in-out, width 200ms ease-in-out, height 200ms ease-in-out; }
 .ws-group { position: relative; z-index: 1; }
-.has-goo .ws-link.on, .has-goo .ws-link.on:hover { background: transparent; box-shadow: none; } /* the layer behind carries both */
-@media (prefers-reduced-motion: reduce) { .ws-goo i { transition: none; } }
+.has-pill .ws-link.lead, .has-pill .ws-link.lead:hover { background: transparent; }
+@media (prefers-reduced-motion: reduce) { .ws-pill { transition: none; } }
 
 /* the recordings player: the viewer's email drifts faintly over the picture (a screen recording shows whose it was) */
 .rec-player { position: relative; user-select: none; -webkit-user-select: none; }
@@ -1412,7 +1403,7 @@ html:not(.lp-doc) .adm-toast.error { color: #ff9a9a; }
 .ws-left .ws-me-open { margin: 0; }
 .ws-left .ws-me-open, .ws-left .ws-me-in { min-height: 48px; padding: 8px 12px 8px 10px; border-radius: 12px; }
 .ws-left .ws-me-open:hover, .ws-left .ws-me-in:hover { background: #ebebeb; }
-.ws-left .ws-me-open[aria-current='page'] { background: #e6e6e6; box-shadow: var(--ws-selected-shadow); }
+.ws-left .ws-me-open[aria-current='page'] { background: var(--ws-nav-on); }
 
 /* Clear and its × on one button (the user, 2026-12-21) */
 .recent .recent-clear { position: relative; display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 9px 0 11px; border: 0; border-radius: 9px; background: var(--ws-btn); font: inherit; font-size: 12px; color: var(--ws-body); cursor: pointer; transition: background-color 150ms ease, color 150ms ease, transform 150ms ease-out; }
@@ -1424,7 +1415,7 @@ html:not(.lp-doc) .adm-toast.error { color: #ff9a9a; }
 @media (prefers-reduced-motion: reduce) { .recent .recent-clear:active { transform: none; } }
 
 /* Sidebar icons, and folding it down to them (the user, 2026-12-21) */
-.ws-left .ws-link { justify-content: flex-start; gap: 10px; }
+.ws-left .ws-link { justify-content: flex-start; gap: 14px; }
 .ws-left .ws-link-text { flex: 1; }
 .ws-link-ic { flex: none; }
 .ws-rail-head { display: flex; align-items: center; justify-content: space-between; min-height: 28px; margin: -6px 0; }
@@ -1449,8 +1440,6 @@ html:not(.lp-doc) .adm-toast.error { color: #ff9a9a; }
   [data-slim] .ws-group-label, [data-slim] .ws-group-empty, [data-slim] .ws-count, [data-slim] .ws-left .ws-me-text { display: none; }
   [data-slim] .ws-left .ws-link { justify-content: center; width: 40px; margin: 0; padding: 0; }
   [data-slim] .ws-left .ws-link-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  [data-slim] .ws-goo { inset: -16px -14px; }
-  [data-slim] .ws-goo i { left: 14px; }
   [data-slim] .ws-left .ws-me-open, [data-slim] .ws-left .ws-me-in { justify-content: center; min-height: 40px; padding: 6px; }
 }
 @media (prefers-reduced-motion: reduce) { .ws-app, .ws-center { transition: none; } .ws-fold:active svg { transform: none; } }
@@ -1472,3 +1461,9 @@ html:not(.lp-doc) .adm-toast.error { color: #ff9a9a; }
 .ws-search-trigger:hover { background: var(--ws-well-hover); }
 .recent .recent-clear { background: var(--ws-well); }
 .recent .recent-clear:hover { background: var(--ws-well-hover); }
+
+/* Search results that are cards: their heading and the cards, straight on the frosted page */
+.ws-panel-cards, .ws-panel-cards .ws-panel-head, .ws-panel-cards ul { background: none; box-shadow: none; }
+.ws-panel-cards { overflow: visible; border-radius: 0; }
+.ws-panel-cards .ws-panel-head { padding: 0 6px; color: var(--ws-body); }
+.ws-panel-cards .ic-grid { padding: 2px 1px 6px; }

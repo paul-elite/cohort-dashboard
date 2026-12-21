@@ -1,0 +1,42 @@
+import { createElement } from 'react';
+import {
+  Book02Icon, Calendar03Icon, CheckmarkCircle02Icon, DashboardSquare01Icon, Folder01Icon, Mail01Icon, Mortarboard01Icon, Note01Icon,
+  Video01Icon, Wrench01Icon,
+} from '@hugeicons/core-free-icons';
+
+/* The sidebar's icons: outlined, and solid for the selected item (the user, 2026-12-21). Hugeicons' free set has no
+   solid style, so each is filled from its own shapes. Per icon, by the order of its shapes: `body` is filled, `cut` is
+   drawn in the ground's colour so it reads as a gap, `edge` is filled with a gap around it; the rest stay lines. An
+   icon that isn't listed keeps its outline. */
+const SOLID = new Map([
+  [DashboardSquare01Icon, { body: [0, 1, 2, 3] }],
+  [Calendar03Icon, { body: [1], cut: [2, 3] }],
+  [Video01Icon, { body: [0, 1], cut: [2] }],
+  [Folder01Icon, { body: [0] }],
+  [Mail01Icon, { body: [1], cut: [0] }],
+  [CheckmarkCircle02Icon, { body: [0], cut: [1] }],
+  [Wrench01Icon, { body: [0, 1], cut: [2] }],
+  [Mortarboard01Icon, { body: [1], edge: [0] }],
+  [Book02Icon, { body: [1], cut: [0, 2] }],
+  [Note01Icon, { body: [1], cut: [2] }],
+]);
+const GROUND = 'var(--ws-nav-on)';
+
+export default function NavIcon({ icon, solid = false, size = 14 }) {
+  const how = solid ? SOLID.get(icon) : null;
+  const part = (i) => (how?.body?.includes(i) ? 'body' : how?.edge?.includes(i) ? 'edge' : how?.cut?.includes(i) ? 'cut' : 'line');
+  const paint = {
+    line: { fill: 'none', stroke: 'currentColor' },
+    body: { fill: 'currentColor', stroke: 'currentColor' },
+    edge: { fill: 'currentColor', stroke: GROUND },
+    cut: { fill: 'none', stroke: GROUND },
+  };
+  const order = { body: 0, line: 1, edge: 2, cut: 3 };
+  return (
+    <svg className="ws-link-ic" viewBox="0 0 24 24" width={size} height={size} fill="none" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false" data-solid={!!how || undefined}>
+      {icon.map(([tag, { key, stroke, strokeWidth, fill, ...a }], i) => ({ i, tag, a, p: part(i) })) // eslint-disable-line no-unused-vars
+        .sort((x, y) => order[x.p] - order[y.p] || x.i - y.i)
+        .map(({ i, tag, a, p }) => createElement(tag, { ...a, ...paint[p], key: i }))}
+    </svg>
+  );
+}

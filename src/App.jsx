@@ -18,7 +18,7 @@ import InputPlayground from './InputPlayground.jsx';
 import { LeftRail, TopBar, SearchOverlay, Inspector, Facts, CardMenu, Block } from './Workspace.jsx';
 import ItemCard, { CardSet } from './ItemCard.jsx';
 import ItemArt, { toolArt } from './ItemArt.jsx';
-import FileManager, { artOf, fileKey, NotesCover, classThumb, setOf } from './FileManager.jsx';
+import FileManager, { FileThumb, artOf, fileKey, NotesCover, classThumb, setOf } from './FileManager.jsx';
 import { ContextMenuHost, openMenu, copyText } from './ContextMenu.jsx';
 import { TIMELINE } from './timeline/timeline.js';
 import Notes, { NOTES } from './Notes.jsx';
@@ -1070,13 +1070,14 @@ export default function App({ me: meProp }) {
     ...Object.entries(VIEWS).map(([k, label]) => ({ id: 'view:' + k, group: 'Pages', label, onPick: () => go(k) })),
     ...sessionKeys().map((k) => ({ id: 'session:' + k, group: 'Sessions', label: SESSIONS[k].title, hint: shortD(k), art: <SearchArt id={'session:' + k} label={SESSIONS[k].title} />,
       keywords: SESSIONS[k].tags.map((t) => t.label).join(' '), onPick: () => openSession(k) })),
-    ...RESOURCES.map((r) => ({ id: 'res:' + fileKey(r), group: 'Resources', label: r.name, hint: r.kind, art: <SearchArt id={'res:' + fileKey(r)} label={r.name} />,
+    ...RESOURCES.map((r) => ({ id: 'res:' + fileKey(r), group: 'Resources', label: r.name, hint: r.kind,
+      card: { meta: r.when, thumb: <FileThumb file={r} />, artHref: r.href && r.href !== '#' ? r.href : undefined, onArtOpen: () => openedFile(r), menu: fileMenu(r), pinned: pinned.includes('res:' + fileKey(r)), onUnpin: () => togglePin('res:' + fileKey(r)) },
       onPick: () => { go('resources'); showResource(r); } })),
-    ...ESSAYS.map((e) => ({ id: 'letter:' + e.slug, group: 'Letters', label: e.title, hint: e.date, art: <SearchArt id={'letter:' + e.slug} label={e.title} />, keywords: e.dek + ' ' + e.topic,
+    ...ESSAYS.map((e) => ({ id: 'letter:' + e.slug, group: 'Letters', label: e.title, hint: e.date, card: { meta: e.date, thumb: <ItemArt art={letterArt(e)} /> }, keywords: e.dek + ' ' + e.topic,
       onPick: () => { openedLetter(e); window.open(SUB + e.slug, '_blank', 'noreferrer'); } })),
     ...todos.map((t) => ({ id: 'todo:' + t.id, group: 'To-dos', label: t.text, hint: t.done ? 'Done' : 'Open', onPick: () => go('todos') })),
     ...TOOLS.map((t) => ({ id: 'tool:' + t.name, group: 'Tools', label: t.name, art: <SearchArt id={'tool:' + t.name} label={t.name} />, hint: isFrames(t) ? FRAMES_PERK + ' · opens in a new tab' : 'Opens in a new tab', onPick: () => window.open(t.href, '_blank', 'noreferrer') })),
-  ], [todos]);
+  ], [todos, pinned]);
 
   // the pinned files, as their own shelf on the overview (above the shared files)
   const pinnedFiles = RESOURCES.filter((r) => pinned.includes('res:' + fileKey(r)));

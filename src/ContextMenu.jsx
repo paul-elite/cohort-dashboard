@@ -9,6 +9,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 let push = null;
 /** Open a menu under a button, right edges lined up. A second press on the button closes it. */
+let anchor = null;
 let shut = { on: null, at: 0 };
 export function openMenuUnder(button, items) {
   if (shut.on && button.contains(shut.on) && Date.now() - shut.at < 500) { shut = { on: null, at: 0 }; return; }
@@ -27,7 +28,27 @@ export function openMenu(e, items) {
     const r = e.currentTarget.getBoundingClientRect();
     x = r.left + 12; y = r.bottom - 4;
   }
-  push({ x, y, right: !!e.alignRight, items: clean, from: document.activeElement });
+  push({ x, y, card: anchor, right: !!e.alignRight, items: clean, from: document.activeElement });
+}
+
+/** Open a menu beside a card: clear of it, with one of its edges in line with one of the card's (the user, 2026-12-21).
+    Right of the card if there's room, else left, tops in line (or bottoms, near the foot of the window); on a phone,
+    where neither side has room, under or over it with the right edges in line. */
+export function openMenuBeside(e, card, items) {
+  if (e.type === 'click' && shut.on && e.currentTarget.contains(shut.on) && Date.now() - shut.at < 500) { shut = { on: null, at: 0 }; e.stopPropagation(); return; }
+  anchor = card.getBoundingClientRect();
+  openMenu(e, items);
+  anchor = null;
+}
+const GAP = 8;
+function beside(c, r, pad) {
+  const fitsRight = c.right + GAP + r.width <= window.innerWidth - pad, fitsLeft = c.left - GAP - r.width >= pad;
+  if (fitsRight || fitsLeft) {
+    const down = c.top >= pad && c.top + r.height <= window.innerHeight - pad;
+    return { x: fitsRight ? c.right + GAP : c.left - GAP - r.width, y: down ? c.top : c.bottom - r.height, origin: `${down ? 'top' : 'bottom'} ${fitsRight ? 'left' : 'right'}` };
+  }
+  const under = c.bottom + GAP + r.height <= window.innerHeight - pad;
+  return { x: Math.max(pad, c.right - r.width), y: under ? c.bottom + GAP : c.top - GAP - r.height, origin: `${under ? 'top' : 'bottom'} right` };
 }
 
 export function copyText(text, toast, what = 'Link') {
@@ -57,6 +78,7 @@ export function ContextMenuHost() {
     if (!menu || !ref.current) return;
     const r = ref.current.getBoundingClientRect();
     const pad = 8;
+    if (menu.card) { const p = beside(menu.card, r, pad); setPos({ ...p, y: Math.max(pad, Math.min(p.y, window.innerHeight - pad - r.height)) }); return; }
     const x = Math.min(menu.right ? menu.x - r.width : menu.x, window.innerWidth - r.width - pad);
     const y = menu.y + r.height > window.innerHeight - pad ? Math.max(pad, menu.y - r.height) : menu.y;
     setPos({ x: Math.max(pad, x), y });
@@ -93,7 +115,7 @@ export function ContextMenuHost() {
   };
   return (
     <ul ref={ref} className="ws-pop ctx-menu" role="menu" onKeyDown={onKey} onContextMenu={(e) => e.preventDefault()}
-      style={{ left: (pos || menu).x, top: (pos || menu).y, visibility: pos ? 'visible' : 'hidden' }}>
+      style={{ left: (pos || menu).x, top: (pos || menu).y, visibility: pos ? 'visible' : 'hidden', transformOrigin: pos?.origin }}>
       {menu.items.map((it, i) => (it === '-'
         ? <li key={'d' + i} role="separator" className="ctx-sep" />
         : it.heading ? <li key={'h' + i} role="presentation" className="ctx-head">{it.heading}</li> : (
