@@ -5,10 +5,10 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import {
   ArrowLeft01Icon, ArrowRight01Icon, ArrowUpRight01Icon, Book02Icon, Calendar03Icon, CalendarAdd01Icon,
   Cancel01Icon, CheckmarkCircle02Icon, Clock01Icon, DashboardSquare01Icon, DragDropVerticalIcon, FileAudioIcon,
-  FileVideoIcon, FileZipIcon, Folder01Icon, GridViewIcon, Link04Icon, ListViewIcon, MinusSignSquareIcon, Mortarboard01Icon,
+  FileVideoIcon, FileZipIcon, GridViewIcon, Link04Icon, ListViewIcon, MinusSignSquareIcon, Mortarboard01Icon,
   PlusSignIcon, AlertCircleIcon, SparklesIcon, PlusSignSquareIcon, Search01Icon, Sun03Icon, TextFontIcon, Tick02Icon,
   UserAdd01Icon, UserMultiple02Icon,
-  Mail01Icon, TelegramIcon, Note01Icon, Video01Icon, Wrench01Icon, Delete02Icon, ArrowTurnBackwardIcon, InformationCircleIcon, PartyIcon,
+  BoxesIcon, Film01Icon, Mail01Icon, TelegramIcon, Note01Icon, Video01Icon, Wrench01Icon, Delete02Icon, ArrowTurnBackwardIcon, InformationCircleIcon, PartyIcon,
 } from '@hugeicons/core-free-icons';
 import { BRAND, COHORT, MEET_LINK, LIVE_SESSION, SESSIONS, RESOURCES, DEFAULT_TODOS, TOOLS, SESSION_PAGES } from './data.js';
 import SessionPage from './SessionPage.jsx';
@@ -54,7 +54,7 @@ function save(key, value) {
 function Icon({ icon, size = 20, bold = false, ...rest }) {
   return <HugeiconsIcon icon={icon} size={size} color="currentColor" strokeWidth={bold ? 2 : 1} absoluteStrokeWidth={!bold} aria-hidden="true" focusable="false" {...rest} />;
 }
-const NAV_ICONS = { overview: DashboardSquare01Icon, calendar: Calendar03Icon, recordings: Video01Icon, resources: Folder01Icon, letters: Mail01Icon, todos: CheckmarkCircle02Icon, tools: Wrench01Icon, joining: Mortarboard01Icon, elements: GridViewIcon };
+const NAV_ICONS = { overview: DashboardSquare01Icon, calendar: Calendar03Icon, recordings: Film01Icon, resources: BoxesIcon, letters: Mail01Icon, todos: CheckmarkCircle02Icon, tools: Wrench01Icon, joining: Mortarboard01Icon, elements: GridViewIcon };
 const KIND_ICONS = { recording: FileVideoIcon, font: TextFontIcon, audio: FileAudioIcon, zip: FileZipIcon, book: Book02Icon };
 
 const icsStamp = (t) => t.toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';

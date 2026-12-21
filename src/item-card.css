@@ -61,6 +61,8 @@
 .is-static { user-select: text; }
 .ic-thumb.is-person b { border-radius: 50%; background: var(--ws-btn); color: var(--ws-body); font-weight: 400; }
 .ic-tag { display: inline-block; margin-left: 2px; padding: 0 7px; border-radius: 999px; background: var(--ws-btn); color: var(--ws-muted); font-size: 11px; line-height: 18px; }
+.ic-dot { margin: 0 4px; }
+@media (max-width: 400px) { .ic-meta { padding: 0; } .ic-dot { margin: 0 1px; } } /* no room to spare: the words come first */
 
 /* the last place of a long set: Show more / Show less / Show all */
 .ic-more { list-style: none; display: flex; overflow-anchor: none; } /* the browser must not hold it still by pushing the page up */

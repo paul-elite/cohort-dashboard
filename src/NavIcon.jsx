@@ -1,7 +1,7 @@
 import { createElement } from 'react';
 import {
-  Book02Icon, Calendar03Icon, CheckmarkCircle02Icon, DashboardSquare01Icon, Folder01Icon, Mail01Icon, Mortarboard01Icon, Note01Icon,
-  Video01Icon, Wrench01Icon,
+  Book02Icon, BoxesIcon, Calendar03Icon, CheckmarkCircle02Icon, DashboardSquare01Icon, Film01Icon, Mail01Icon, Mortarboard01Icon, Note01Icon,
+  Wrench01Icon,
 } from '@hugeicons/core-free-icons';
 
 /* The sidebar's icons: outlined, and solid for the selected item (the user, 2026-12-21). Hugeicons' free set has no
@@ -11,8 +11,9 @@ import {
 const SOLID = new Map([
   [DashboardSquare01Icon, { body: [0, 1, 2, 3] }],
   [Calendar03Icon, { body: [1], cut: [2, 3] }],
-  [Video01Icon, { body: [0, 1], cut: [2] }],
-  [Folder01Icon, { body: [0] }],
+  [Film01Icon, { body: [0], cut: [1, 2, 3, 4, 5] }],
+  // three packages: their outline as one shape, then the edges between them
+  [BoxesIcon, { body: [0], cut: [1], shapes: [['path', { d: 'M3.6 21.5H17.6L22 17V11.8C22 10.4 21.6 10 20.2 10H18V4.2C18 2.9 17.6 2.5 16.3 2.5H10.4L6 6.6V10.4L2 14.6V19.9C2 21.1 2.4 21.5 3.6 21.5Z' }], ['path', { d: 'M2.6 14H18V21M10 14V21M6.6 6H14V14M14 6L17.4 2.9M18 14L21.4 10.6' }]] }],
   [Mail01Icon, { body: [1], cut: [0] }],
   [CheckmarkCircle02Icon, { body: [0], cut: [1] }],
   [Wrench01Icon, { body: [0, 1], cut: [2] }],

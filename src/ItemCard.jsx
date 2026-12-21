@@ -20,6 +20,10 @@ import './item-card.css';
 const Icon = ({ icon, size = 14 }) => <HugeiconsIcon icon={icon} size={size} color="currentColor" strokeWidth={1.5} aria-hidden="true" focusable="false" />;
 // an email too long for one line breaks before its @, not mid-word
 const atBreaks = (t) => String(t).split(/(?=@)/).flatMap((x, i) => (i ? [<wbr key={i} />, x] : [x]));
+// the details on the second line stand apart: the dot between them carries its own room (the user, 2026-12-21)
+const spaced = (meta, wrap) => (typeof meta !== 'string' ? meta : meta.split(' · ').map((x, i) => (
+  <span key={i}>{i > 0 && <span className="ic-dot"> · </span>}{wrap ? atBreaks(x) : x}</span>
+)));
 const stop = (e) => e.stopPropagation();
 
 /* A name too long for its line runs round in a loop while the card is pointed at (or reached by keyboard) (the user,
@@ -78,7 +82,7 @@ export default function ItemCard({ name, meta, thumb, menu, pinned, onUnpin, bad
   const text = (
     <>
       <span className={'ic-name' + (hiddenText ? ' is-scrambled' : '')} aria-hidden={hiddenText || undefined}>{wrap ? atBreaks(name) : <span>{name}</span>}</span>
-      {meta && <span className="ic-meta">{wrap ? atBreaks(meta) : meta}</span>}
+      {meta && <span className="ic-meta">{spaced(meta, wrap)}</span>}
     </>
   );
   // the picture as its own link, outside the card's button (one can't sit inside the other)
