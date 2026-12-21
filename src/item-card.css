@@ -43,7 +43,7 @@
 .ic-art:focus-visible .ic-thumb { outline: 2px solid var(--ws-accent); outline-offset: 2px; }
 
 /* Hedvig has a single weight: a hairline in the text's own colour makes the name one step heavier */
-.ic-name { display: block; padding: 0 6px; font-size: 12px; line-height: 16px; font-weight: 400; letter-spacing: 0.03em; -webkit-text-stroke: 0.02em currentColor; color: var(--ws-value); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ic-name { display: block; padding: 0 6px; font-size: 13px; line-height: 18px; font-weight: 400; letter-spacing: 0.03em; -webkit-text-stroke: 0.02em currentColor; color: var(--ws-value); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* while a long name scrolls (readName in ItemCard.jsx): cut clean at the edges, no … */
 .ic-name[data-reading] { text-overflow: clip; margin: 0 6px; padding: 0; }
 .ic-name[data-reading] > span { display: inline-block; will-change: transform; }
