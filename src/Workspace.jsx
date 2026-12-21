@@ -81,12 +81,12 @@ export function LeftRail({ groups, meta, prefs, foot, open, onClose, slim, onSli
       const on = box.querySelector('.ws-link.on');
       if (!on) { setPill(null); return; }
       const a = box.getBoundingClientRect(), b = on.getBoundingClientRect();
-      setPill({ x: b.left - a.left, y: b.top - a.top, w: b.width, h: b.height });
+      setPill({ x: b.left - a.left, y: b.top - a.top + box.scrollTop, w: b.width, h: b.height });
     };
     place();
     const ro = new ResizeObserver(place); ro.observe(box);
     return () => ro.disconnect();
-  }, [currentKey, groups.length]);
+  }, [currentKey, groups.map((g) => g.items.length).join()]);
 
   return (
     <nav className={'ws-rail ws-left' + (open ? ' open' : '') + (pill ? ' has-pill' : '')} aria-label="Workspace">

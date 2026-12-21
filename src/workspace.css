@@ -1066,7 +1066,6 @@ body { background: var(--ws-bg); color: var(--ws-ink); }
 
 /* Class notes page (src/Notes.jsx, 2026-12-09) */
 .notes-head { padding: 24px 12px 8px; display: grid; gap: 14px; }
-.notes-kicker { margin: 0; font: 500 12px/1.3 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--ws-muted, #707070); }
 .notes-title { margin: 0; font-size: clamp(40px, 6.4vw, 76px); font-weight: 500; line-height: 1; letter-spacing: -.035em; color: var(--ws-ink); text-wrap: balance; }
 .notes-lead { margin: 4px 0 0; max-width: 60ch; font-size: 17px; line-height: 1.45; color: var(--ws-body); text-wrap: pretty; }
 .notes-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 18px 12px 24px; }
@@ -1351,7 +1350,6 @@ body { background: var(--ws-bg); color: var(--ws-ink); }
 .res-preview[data-notes] .notes-thumb { width: 100%; height: 168px; border-radius: 0; }
 .res-preview[data-notes] .notes-cover { width: 180px; height: 102px; }
 .res-head { display: flex; flex-direction: column; gap: 6px; padding: 0 4px; }
-.res-kind { margin: 0; font-size: 11px; line-height: 16px; letter-spacing: .04em; text-transform: uppercase; color: var(--ws-label); }
 .res-title { margin: 0; font-size: 18px; line-height: 24px; font-weight: 500; letter-spacing: -0.01em; color: var(--ws-value); text-wrap: balance; }
 .res-lead { margin: 2px 0 0; font-size: 12px; line-height: 18px; color: var(--ws-muted); text-wrap: pretty; }
 .res-detail .ws-sublinks { margin-top: -12px; }
@@ -1482,3 +1480,13 @@ html:not(.lp-doc) .adm-toast.error { color: #ff9a9a; }
 .pf-card > .pf-sample { margin: 12px 0 16px; }
 .pf-card > .pf-total { padding-top: 8px; padding-bottom: 18px; }
 .pf-card > .pf-note { padding-top: 14px; padding-bottom: 14px; }
+
+/* The logo never moves (the user, 2026-12-21): only the menu under it scrolls, and no page or pane bounces at its ends */
+html, body, .ws-center, .ws-rail, .ws-groups { overscroll-behavior: none; }
+.ws-left { overflow: hidden; }
+.ws-left .ws-rail-top { flex: 1 1 auto; min-height: 0; padding-bottom: 0; }
+.ws-left .ws-rail-head { flex: none; }
+.ws-left .ws-groups { flex: 1 1 auto; min-height: 0; overflow: hidden auto; margin-left: -12px; margin-right: -12px; padding: 0 12px 24px; scrollbar-width: none; }
+.ws-left .ws-groups::-webkit-scrollbar { display: none; }
+.ws-left .ws-group { flex: none; }
+@media (min-width: 801px) { [data-slim] .ws-left .ws-groups { margin-left: 0; margin-right: 0; padding-left: 0; padding-right: 0; } }

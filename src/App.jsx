@@ -679,13 +679,12 @@ function Recent({ items, onOpen, onClear, onRemove, onOpenFile, selected, pinned
 const sessionKeys = () => Object.keys(SESSIONS).sort();
 
 /* ---------- Inspector content ---------- */
-// the top of every details panel: the picture, what it is, its title, a line about it
-function DetailsHead({ thumb, cover, kind, title, lead }) {
+// the top of every details panel: the picture, its title, a line about it; no words above the title (the user, 2026-12-21)
+function DetailsHead({ thumb, cover, title, lead }) {
   return (
     <>
       <div className="res-preview" data-notes={cover || undefined} aria-hidden="true">{thumb}</div>
       <div className="res-head">
-        <p className="res-kind">{kind}</p>
         <h2 className="res-title">{title}</h2>
         {lead && <p className="res-lead">{lead}</p>}
       </div>
@@ -725,7 +724,7 @@ function DayDetails({ dayKey, onOpenDay, onOpenPage }) {
   }
   return (
     <div className="ws-detail res-detail" key={dayKey}>
-      <DetailsHead kind="Class" title={s.title} cover thumb={<NotesCover title={s.title} />} />
+      <DetailsHead title={s.title} cover thumb={<NotesCover title={s.title} />} />
       <Facts rows={[
         ['Date', d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })],
         ['Time', s.time],
@@ -769,9 +768,10 @@ function ResourceDetails({ item, pinned, onTogglePin, onOpenDay }) {
   const addedLabel = added && !isNaN(added) ? added.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : item.when;
   return (
     <div className="ws-detail res-detail" key={fileKey(item)}>
-      <DetailsHead kind={item.kind || 'Resource'} title={item.name} lead={note?.lead} cover={isClassNotes}
+      <DetailsHead title={item.name} lead={note?.lead} cover={isClassNotes}
         thumb={isClassNotes ? <NotesCover title={item.name} /> : <img src={artOf(item)} alt="" draggable={false} />} />
       <Facts rows={[
+        ['Kind', item.kind || 'Resource'],
         ['Format', FORMAT_OF(item.href)],
         note?.slides ? ['Slides', String(note.slides)] : null,
         day ? ['Class', <button type="button" className="res-inline" onClick={() => onOpenDay?.(day)}>{fromKey(day).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}</button>] : null,

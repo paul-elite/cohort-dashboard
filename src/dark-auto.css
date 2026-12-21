@@ -103,7 +103,6 @@ html[data-tone="neutral"]:not(.lp-doc) .rec-video { background: #e4e4e4; color: 
 html[data-tone="neutral"]:not(.lp-doc) .ws-search-trigger { background: #2c2c2c; box-shadow: none; }
 html[data-tone="neutral"]:not(.lp-doc) .ws-search-trigger:hover { background: #2e2e2e; box-shadow: none; }
 html[data-tone="neutral"]:not(.lp-doc) .ws-search-trigger kbd { box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.12); }
-html[data-tone="neutral"]:not(.lp-doc) .notes-kicker { color: var(--ws-muted, #a6a6a6); }
 html[data-tone="neutral"]:not(.lp-doc) .notes-count { color: var(--ws-muted, #a6a6a6); }
 html[data-tone="neutral"]:not(.lp-doc) .notes-slides img { border: 1px solid rgba(255, 255, 255, 0.131); background: #1e1e1e; }
 html[data-tone="neutral"]:not(.lp-doc) .rec-thumb { background: linear-gradient(135deg, color-mix(in srgb, var(--tile, #888) 22%, #1e1e1e), color-mix(in srgb, var(--tile, #888) 48%, #1e1e1e)); }

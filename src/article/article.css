@@ -1437,14 +1437,3 @@ html[data-scrolling] .pn a[aria-current] { transition-duration: 30ms; } .pn a { 
 .ar-article .fold-btn:active, .ar-article .fold.open .fold-btn:active { transform: translateX(-50%) scale(.97); }
 @media (prefers-reduced-motion: reduce) { .ar-article .fold .fold-body, .ar-article .fold-fade { transition: none; } }
 
-/* Past students' banner above the top bar (2026-12-12): one free class, at /free-class */
-.dt-alumni {
-  display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap;
-  padding: 10px clamp(16px, 4vw, 40px); background: #FFD45E; color: #2A1E00; text-decoration: none;
-  font: 14px/1.35 var(--sans); text-align: center;
-}
-.dt-alumni strong { font-weight: 600; }
-.dt-alumni-cta { padding: 6px 12px; border-radius: 999px; background: #2A1E00; color: #FFE9A6; font-weight: 500; white-space: nowrap; transition: transform 0.15s ease-out; }
-.dt-alumni:hover .dt-alumni-cta { background: #000; }
-.dt-alumni:active .dt-alumni-cta { transform: scale(0.97); }
-@media (prefers-reduced-motion: reduce) { .dt-alumni-cta { transition: none; } }
