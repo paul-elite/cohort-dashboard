@@ -36,6 +36,19 @@ function RecPreview({ id, duration }) {
     io.observe(el);
     return () => { io.disconnect(); clearTimeout(timer); const i = previewQueue.indexOf(queued); if (i >= 0) previewQueue.splice(i, 1); else if (queued) finish(); };
   }, [id, duration]);
+  // pointing at the card plays it, silently, from the frame it shows; leaving pauses it there (the user, 2026-12-21)
+  useEffect(() => {
+    const card = box.current?.closest('.ic'); if (!card) return undefined;
+    let t = 0;
+    const vid = () => box.current?.querySelector('video');
+    const enter = (e) => {
+      if (e.pointerType !== 'mouse' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      t = setTimeout(() => { const v = vid(); if (v) { v.muted = true; v.play().then(() => { if (card.matches(':hover')) card.dataset.playing = ''; else v.pause(); }).catch(() => {}); } }, 150);
+    };
+    const leave = () => { clearTimeout(t); delete card.dataset.playing; vid()?.pause(); };
+    card.addEventListener('pointerenter', enter); card.addEventListener('pointerleave', leave);
+    return () => { clearTimeout(t); delete card.dataset.playing; card.removeEventListener('pointerenter', enter); card.removeEventListener('pointerleave', leave); };
+  }, []);
   return (
     <span ref={box} className={'rec-preview' + (ready ? ' on' : '')} aria-hidden="true">
       {src && <video src={src} muted playsInline preload="metadata" tabIndex={-1}

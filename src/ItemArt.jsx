@@ -1,5 +1,6 @@
 import { ItemThumb } from './ItemCard.jsx';
-import { NotesCover } from './FileManager.jsx';
+import { FileThumb, NotesCover } from './FileManager.jsx';
+import VideoPeek from './VideoPeek.jsx';
 
 /** A tool's artwork: its logo, or a letter on its colour. */
 export const toolArt = (t) => (/^(\/|https?:)/.test(t.mark || '') ? { type: 'logo', src: t.mark } : { type: 'mark', text: t.mark || (t.name || '?')[0], color: t.color });
@@ -9,7 +10,8 @@ export const toolArt = (t) => (/^(\/|https?:)/.test(t.mark || '') ? { type: 'log
     logo, icon, mark: in the middle · person: their initial in a circle */
 export default function ItemArt({ art }) {
   const type = art?.type;
-  if (type === 'notes') return <ItemThumb fit="cover"><NotesCover title={art.text} /></ItemThumb>;
+  if (art?.file) return <FileThumb file={art.file} />;
+  if (type === 'notes') return <ItemThumb fit="cover"><NotesCover title={art.text} />{art.video && <VideoPeek id={art.video} />}</ItemThumb>;
   if (type === 'text') return <ItemThumb fit="cover"><span className="notes-cover"><b>{art.text}</b></span></ItemThumb>;
   if (type === 'person') return <ItemThumb fit="mark" className="is-person"><b aria-hidden="true">{(art.text || '?').trim()[0]?.toUpperCase()}</b></ItemThumb>;
   const img = art?.src && <img src={art.src} alt="" loading="lazy" decoding="async" draggable={false} />;

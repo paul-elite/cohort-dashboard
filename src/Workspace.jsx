@@ -64,7 +64,7 @@ export function Meta({ rows }) {
 }
 
 /* ---------- Left rail ---------- */
-export function LeftRail({ groups, meta, prefs, foot, open, onClose, slim, onSlim }) {
+export function LeftRail({ groups, meta, prefs, foot, tail, open, onClose, slim, onSlim }) {
   const [prefsOpen, setPrefsOpen] = useState(false);
   const prefsRef = useRef(null);
   useDismiss(prefsOpen, prefsRef, () => setPrefsOpen(false));
@@ -88,6 +88,22 @@ export function LeftRail({ groups, meta, prefs, foot, open, onClose, slim, onSli
     return () => ro.disconnect();
   }, [currentKey, groups.map((g) => g.items.length).join()]);
 
+  const link = (it, toc) => (
+    <button
+      key={it.key}
+      type="button"
+      className={'ws-link' + (it.current ? ' on' : '') + (it.key === currentKey ? ' lead' : '')}
+      aria-current={it.current ? (toc ? 'location' : 'page') : undefined}
+      onClick={pick(it.onClick)}
+      onContextMenu={it.menu ? (e) => openMenu(e, it.menu.map((m) => (m === '-' ? m : { ...m, onSelect: () => { m.onSelect(); onClose?.(); } }))) : undefined}
+      title={it.label}
+    >
+      {it.icon && <NavIcon icon={it.icon} solid={!!it.current} />}
+      <span className="ws-link-text">{it.label}</span>
+      {it.count !== undefined && <span className="ws-count">{it.count}</span>}
+    </button>
+  );
+
   return (
     <nav className={'ws-rail ws-left' + (open ? ' open' : '') + (pill ? ' has-pill' : '')} aria-label="Workspace">
       <div className="ws-rail-top">
@@ -105,27 +121,14 @@ export function LeftRail({ groups, meta, prefs, foot, open, onClose, slim, onSli
             <div className="ws-group" key={g.label} role="group" aria-label={g.label}>
               {g.showLabel && <span className="ws-group-label">{g.label}</span>}
               {g.items.length === 0 && g.empty && <p className="ws-group-empty">{g.empty}</p>}
-              {g.items.map((it) => (
-                <button
-                  key={it.key}
-                  type="button"
-                  className={'ws-link' + (it.current ? ' on' : '') + (it.key === currentKey ? ' lead' : '')}
-                  aria-current={it.current ? (g.toc ? 'location' : 'page') : undefined}
-                  onClick={pick(it.onClick)}
-                  onContextMenu={it.menu ? (e) => openMenu(e, it.menu.map((m) => (m === '-' ? m : { ...m, onSelect: () => { m.onSelect(); onClose?.(); } }))) : undefined}
-                  title={it.label}
-                >
-                  {it.icon && <NavIcon icon={it.icon} solid={!!it.current} />}
-                  <span className="ws-link-text">{it.label}</span>
-                  {it.count !== undefined && <span className="ws-count">{it.count}</span>}
-                </button>
-              ))}
+              {g.items.map((it) => link(it, g.toc))}
             </div>
           ))}
         </div>
       </div>
 
       {(meta?.length > 0 || prefs || foot) && <div className="ws-rail-foot">
+        {tail && <div className="ws-rail-tail">{link(tail)}</div>}
         {foot}
         {meta?.length > 0 && <Meta rows={meta} />}
         {prefs && <div className="ws-prefs-wrap" ref={prefsRef}>
@@ -145,11 +148,10 @@ export function TopBar({ canBack, onBack, crumbs, onSearch, onMenu }) {
     <header className="ws-top">
       <div className="ws-top-left">
         <button type="button" className="ws-menu" aria-label="Open navigation" onClick={onMenu}><WsIcon name="square-equal" /></button>
-        {canBack && (
-          <button type="button" className="ws-back" onClick={onBack}>
-            <WsIcon name="chevron" className="ws-back-ic" />Back
-          </button>
-        )}
+        {/* always there, resting when there's nowhere to go back to, so nothing beside it shifts (the user, 2026-12-21) */}
+        <button type="button" className="ws-back" onClick={onBack} disabled={!canBack}>
+          <WsIcon name="chevron" className="ws-back-ic" />Back
+        </button>
         {crumbs.length > 0 && <ol className="ws-crumbs" aria-label="Breadcrumb">
           {crumbs.map((c, i) => (
             <li key={c.label + i}>

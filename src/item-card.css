@@ -56,15 +56,13 @@
 .ic-name.is-scrambled { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.04em; color: var(--ws-muted); filter: blur(1.5px); }
 .ic-meta { display: block; margin-top: 2px; padding: 0 6px; font-size: 12px; line-height: 16px; color: var(--ws-label); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-.ic.is-wrap .ic-name, .ic.is-wrap .ic-meta { white-space: normal; overflow-wrap: anywhere; }
+.ic.is-wrap .ic-name, .ic.is-wrap .ic-meta { white-space: normal; overflow-wrap: anywhere; text-wrap: balance; }
 .is-static .ic-hit::after { content: none; } /* nothing to press, so its words can be selected */
 .is-static { user-select: text; }
 .ic-thumb.is-person b { border-radius: 50%; background: var(--ws-btn); color: var(--ws-body); font-weight: 400; }
 .ic-tag { display: inline-block; margin-left: 2px; padding: 0 7px; border-radius: 999px; background: var(--ws-btn); color: var(--ws-muted); font-size: 11px; line-height: 18px; }
-.ic .ic-hit { text-align: left; }
-.ic:not(.is-wrap) .ic-hit .ic-meta { display: flex; justify-content: space-between; gap: 8px; }
-.ic-hit .ic-meta > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.ic-hit .ic-meta > span:last-child:not(:first-child) { flex: none; }
+.ic-dot { margin: 0 4px; }
+@media (max-width: 400px) { .ic-meta { padding: 0; } .ic-dot { margin: 0 1px; } } /* no room to spare: the words come first */
 
 /* the last place of a long set: Show more / Show less / Show all */
 .ic-more { list-style: none; display: flex; overflow-anchor: none; } /* the browser must not hold it still by pushing the page up */
@@ -82,3 +80,35 @@ html[data-tone="neutral"]:not(.lp-doc) .ic { --ic-bg: #1f1f1f; --ic-inner: inset
 html[data-tone="neutral"]:not(.lp-doc) .ic-btn:not(.ic-star) { color: #777; }
 html[data-tone="neutral"]:not(.lp-doc) .ic-btn:not(.ic-star):hover { background: rgba(255, 255, 255, 0.07); color: #ddd; }
 html[data-tone="neutral"]:not(.lp-doc) .ic.on { --ic-bg: #2a2a2a; }
+
+/* Books that open (src/BookFlip.jsx). The page is the cover's size; open, the pair is centred in the frame. */
+/* a filter anywhere above a turning page flattens it in Safari, so the books' frame carries none */
+.ic-thumb[data-fit="whole"]:has(.bf), .ic .ic-thumb > .bf, .ic-art:hover .ic-thumb > .bf { filter: none; transition: none; }
+.bf { position: relative; display: block; height: 100%; aspect-ratio: 59 / 82; }
+.ic-thumb[data-fit="whole"] .bf > img { width: 100%; height: 100%; }
+.bf[data-open] > img { visibility: hidden; }
+.bf-stage { position: absolute; inset: 0; perspective: 700px; perspective-origin: 0% 50%; }
+.bf-stage[data-rest] { transform: translateX(50%) scale(.93); }
+.bf-left, .bf-right, .bf-leaf, .bf-front, .bf-back { position: absolute; inset: 0; display: block; }
+.bf-left { transform: translateX(-100%); }
+.bf-leaf { z-index: 2; transform-origin: 0 50%; transform-style: preserve-3d; -webkit-transform-style: preserve-3d; will-change: transform; }
+.bf-back { transform: rotateY(180deg); }
+.ic-thumb[data-fit="whole"] .bf-front img { width: 100%; height: 100%; }
+.bf-page { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 11% 11% 9%; overflow: hidden; background: #fff; color: #1c1c1c; border-radius: 2px; text-align: left; box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.16); }
+.bf-page[data-side="left"] { background: linear-gradient(to right, #fff 72%, #e9e9e9); }
+.bf-page[data-side="right"] { background: linear-gradient(to left, #fff 72%, #e9e9e9); }
+.bf-page i { margin-bottom: 1px; font-style: normal; font-size: 5px; line-height: 7px; color: #8a8a8a; }
+.bf-page b { font: 400 8px/1.12 'Hedvig Letters Serif', Georgia, serif !important; letter-spacing: -0.01em; }
+.bf-first { justify-content: center; text-align: center; }
+.bf-first b { font-size: 10px !important; }
+.bf-lines { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 3.5px; margin-top: 6px; overflow: hidden; }
+.bf-lines u { flex: none; height: 1.5px; border-radius: 1px; background: #d3d3d3; text-decoration: none; }
+.bf-lines em { flex: none; height: 24%; margin-bottom: 2px; border-radius: 1.5px; background: #ececec; }
+
+/* A recording's preview plays while its card is pointed at; the play mark steps aside */
+.rec-preview video, .vp video { pointer-events: none; }
+.rec-thumb .rec-icon { transition: opacity 200ms ease; }
+.ic[data-playing] .rec-icon { opacity: 0; }
+.vp { position: absolute; inset: 0; opacity: 0; transition: opacity 300ms ease-out; border-radius: 8px; overflow: hidden; pointer-events: none !important; }
+.vp.on { opacity: 1; }
+.vp video { display: block; width: 100%; height: 100%; object-fit: cover; }

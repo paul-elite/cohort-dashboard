@@ -3,6 +3,7 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { ArrowDown01Icon, ArrowUp01Icon, Book02Icon, File01Icon, FilterHorizontalIcon, MusicNote01Icon, Note01Icon, TextFontIcon, Video01Icon, Zip01Icon } from '@hugeicons/core-free-icons';
 import { COHORT } from './data.js';
 import { openMenu, openMenuUnder } from './ContextMenu.jsx';
+import BookFlip from './BookFlip.jsx';
 import ItemCard, { ItemThumb, MoreCard, cutSet } from './ItemCard.jsx';
 
 /* ==========================================================================
@@ -39,7 +40,7 @@ export function NotesCover({ title }) {
 }
 /** A file's picture in a card: its class's picture for class notes, else its cover. */
 export function FileThumb({ file }) {
-  return isNotes(file) ? <ItemThumb fit="cover"><NotesCover title={file.name} /></ItemThumb> : <ItemThumb><img src={artOf(file)} width="59" height="82" alt="" /></ItemThumb>;
+  return isNotes(file) ? <ItemThumb fit="cover"><NotesCover title={file.name} /></ItemThumb> : <ItemThumb>{file.icon === 'book' || COVERS.has(file.id) ? <BookFlip id={file.id} name={file.name} src={artOf(file)} /> : <img src={artOf(file)} width="59" height="82" alt="" />}</ItemThumb>;
 }
 export const artOf = (f) => (/class notes/i.test(f.kind || '') && slideOf(f)) || artBook(f);
 const artBook = (f) => (COVERS.has(f.id) ? `/icons/cover-${f.id}.svg?v=13` : ART[f.icon] || ART.zip);

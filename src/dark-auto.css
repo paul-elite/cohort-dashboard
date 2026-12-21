@@ -267,3 +267,4 @@ html[data-tone="neutral"]:not(.lp-doc) .ws-search-trigger { background: var(--ws
 html[data-tone="neutral"]:not(.lp-doc) .ws-search-trigger:hover { background: var(--ws-well-hover); }
 html[data-tone="neutral"]:not(.lp-doc) { --ws-nav-on: #363636; }
 html[data-tone="neutral"]:not(.lp-doc) .ws-panel-cards, html[data-tone="neutral"]:not(.lp-doc) .ws-panel-cards .ws-panel-head, html[data-tone="neutral"]:not(.lp-doc) .ws-panel-cards ul { background: none; box-shadow: none; }
+html[data-tone="neutral"]:not(.lp-doc) .ic-thumb.is-place b { background: #e4e4e4; color: #141414; }

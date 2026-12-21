@@ -8,7 +8,7 @@ import {
   FileVideoIcon, FileZipIcon, GridViewIcon, Link04Icon, ListViewIcon, MinusSignSquareIcon, Mortarboard01Icon,
   PlusSignIcon, AlertCircleIcon, SparklesIcon, PlusSignSquareIcon, Search01Icon, Sun03Icon, TextFontIcon, Tick02Icon,
   UserAdd01Icon, UserMultiple02Icon,
-  BoxesIcon, Film01Icon, Mail01Icon, TelegramIcon, Note01Icon, Video01Icon, Wrench01Icon, Delete02Icon, ArrowTurnBackwardIcon, InformationCircleIcon, PartyIcon,
+  CheckListIcon, DiscordIcon, MailOpenIcon, PackageIcon, Tv01Icon, TelegramIcon, Note01Icon, Video01Icon, Wrench01Icon, Delete02Icon, ArrowTurnBackwardIcon, InformationCircleIcon, PartyIcon,
 } from '@hugeicons/core-free-icons';
 import { BRAND, COHORT, MEET_LINK, LIVE_SESSION, SESSIONS, RESOURCES, DEFAULT_TODOS, TOOLS, SESSION_PAGES } from './data.js';
 import SessionPage from './SessionPage.jsx';
@@ -16,7 +16,7 @@ import ElementsPage from './ElementsPage.jsx';
 import TypeAnatomy, { ANATOMY } from './TypeAnatomy.jsx';
 import InputPlayground from './InputPlayground.jsx';
 import { LeftRail, TopBar, SearchOverlay, Inspector, Facts, CardMenu, Block } from './Workspace.jsx';
-import ItemCard, { CardSet } from './ItemCard.jsx';
+import ItemCard, { CardSet, ItemThumb } from './ItemCard.jsx';
 import ItemArt, { toolArt } from './ItemArt.jsx';
 import FileManager, { FileThumb, artOf, fileKey, NotesCover, classThumb, setOf } from './FileManager.jsx';
 import { ContextMenuHost, openMenu, copyText } from './ContextMenu.jsx';
@@ -26,7 +26,7 @@ import { ESSAYS, SUB } from './essays.js';
 
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const DOW = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
-const VIEWS = { overview: 'Overview', calendar: 'Calendar', recordings: 'Recordings', resources: 'Resources', letters: 'Letters', todos: 'To-dos', tools: 'Tools', joining: 'Joining class', elements: 'UI elements', anatomy: 'Type anatomy', inputs: 'Input playground', profile: 'Profile', 'profile/billing': 'Billing' };
+const VIEWS = { overview: 'Overview', calendar: 'Calendar', recordings: 'Recordings', resources: 'Resources', letters: 'Letters', todos: 'To-dos', tools: 'Tools', joining: 'Joining class', community: 'Join our community', elements: 'UI elements', anatomy: 'Type anatomy', inputs: 'Input playground', profile: 'Profile', 'profile/billing': 'Billing' };
 const pad = (n) => String(n).padStart(2, '0');
 const keyOf = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const fromKey = (k) => new Date(k + 'T12:00:00');
@@ -54,7 +54,7 @@ function save(key, value) {
 function Icon({ icon, size = 20, bold = false, ...rest }) {
   return <HugeiconsIcon icon={icon} size={size} color="currentColor" strokeWidth={bold ? 2 : 1} absoluteStrokeWidth={!bold} aria-hidden="true" focusable="false" {...rest} />;
 }
-const NAV_ICONS = { overview: DashboardSquare01Icon, calendar: Calendar03Icon, recordings: Film01Icon, resources: BoxesIcon, letters: Mail01Icon, todos: CheckmarkCircle02Icon, tools: Wrench01Icon, joining: Mortarboard01Icon, elements: GridViewIcon };
+const NAV_ICONS = { overview: DashboardSquare01Icon, calendar: Calendar03Icon, recordings: Tv01Icon, resources: PackageIcon, letters: MailOpenIcon, todos: CheckListIcon, tools: Wrench01Icon, joining: Mortarboard01Icon, community: UserMultiple02Icon, elements: GridViewIcon };
 const KIND_ICONS = { recording: FileVideoIcon, font: TextFontIcon, audio: FileAudioIcon, zip: FileZipIcon, book: Book02Icon };
 
 const icsStamp = (t) => t.toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
@@ -494,6 +494,25 @@ function Tools({ menu, title = 'Bookmarked tools', onOpen }) {
   );
 }
 
+/* Join our community (the user, 2026-12-21): the class's Telegram group and Discord server. Their links come only to signed-in
+   people, from /api/me (the Worker's TELEGRAM_LINK and DISCORD_LINK); without one, a card says it's on its way. */
+function Community({ me }) {
+  const toast = useToast();
+  const places = [
+    { name: 'Telegram', line: 'Group chat', icon: TelegramIcon, href: me?.telegram },
+    { name: 'Discord', line: 'Server', icon: DiscordIcon, href: me?.discord },
+  ];
+  return (
+    <Block id="blk-community" title="Join our community" desc="Talk to the class, share what you’re making and get help between sessions." wide>
+      <CardSet full label="Community" items={places} render={(c) => (
+        <ItemCard key={c.name} name={c.name} meta={c.href ? c.line : 'Link coming soon'} href={c.href || undefined} disabled={!c.href}
+          thumb={<ItemThumb fit="mark" className="is-place"><b><Icon icon={c.icon} size={26} bold /></b></ItemThumb>}
+          menu={c.href ? [{ label: 'Open ' + c.name, onSelect: () => window.open(c.href, '_blank', 'noreferrer') }, { label: 'Copy invite link', onSelect: () => copyText(c.href, toast, 'Invite link') }] : undefined} />
+      )} />
+    </Block>
+  );
+}
+
 /* Letters (the user, 2026-12-21): the articles, newest first. They open on Substack, where they're published. */
 function Letters({ onOpen }) {
   const toast = useToast();
@@ -539,10 +558,10 @@ function recentArt(e) {
   const [kind, ...rest] = String(e.id).split(':'); const key = rest.join(':');
   if (kind === 'notes') return { type: 'notes', text: NOTES[key]?.title || e.label };
   // a class looks the same wherever it shows: its own picture, else its slide or topic icon
-  if ((kind === 'session' || kind === 'rec') && classThumb(e.label)) return { type: 'notes', text: e.label };
+  if ((kind === 'session' || kind === 'rec') && classThumb(e.label)) return { type: 'notes', text: e.label, video: kind === 'rec' ? key : null };
   if (kind === 'session') return sessionArt({ date: key, title: e.label });
   if (kind === 'rec') return sessionArt({ date: e.date, title: e.label });
-  if (kind === 'res') { const r = findRes(key); return r ? (/class notes/i.test(r.kind || '') ? { type: 'notes', text: r.name } : { type: 'cover', src: artOf(r) }) : null; }
+  if (kind === 'res') { const r = findRes(key); return r ? (/class notes/i.test(r.kind || '') ? { type: 'notes', text: r.name } : { type: 'cover', src: artOf(r), file: r }) : null; }
   if (kind === 'letter') { const l = ESSAYS.find((x) => x.slug === key); return l ? letterArt(l) : null; }
   if (kind === 'tool') {
     const t = TOOLS.find((x) => x.name === key);
@@ -1044,10 +1063,7 @@ export default function App({ me: meProp }) {
   }).filter(Boolean);
   const groups = [
     { label: 'Menu', items: MENU.map(menuItem) },
-    { label: 'Workspace', showLabel: true, items: [...MORE.map(menuItem),
-      // the class Telegram group (the user, 2026-12-13); the link comes only to signed-in students, from /api/me
-      ...(me?.telegram ? [{ key: 'telegram', label: 'Telegram group', icon: TelegramIcon, current: false, onClick: () => window.open(me.telegram, '_blank', 'noreferrer'),
-        menu: [{ label: 'Open Telegram group', onSelect: () => window.open(me.telegram, '_blank', 'noreferrer') }, { label: 'Copy invite link', onSelect: () => copyText(me.telegram, toast, 'Invite link') }] }] : [])] },
+    { label: 'Workspace', showLabel: true, items: MORE.map(menuItem) },
     { label: 'Pinned', showLabel: true, items: pinnedItems, empty: 'Pin a file from its details to keep it here.' },
   ];
 
@@ -1096,7 +1112,7 @@ export default function App({ me: meProp }) {
   return (
     <ToastCtx.Provider value={toast}>
     <div className="ws-app" data-slim={slim || undefined}>
-      <LeftRail groups={groups} slim={slim} onSlim={() => setSlim((v) => !v)} open={railOpen} onClose={() => setRailOpen(false)} foot={!me ? (
+      <LeftRail groups={groups} tail={me ? menuItem(['community', VIEWS.community]) : null} slim={slim} onSlim={() => setSlim((v) => !v)} open={railOpen} onClose={() => setRailOpen(false)} foot={!me ? (
         <a className="ws-me ws-me-in" href="/dashboard?signin=start"><span className="ws-me-face" aria-hidden="true">→</span><span className="ws-me-text"><b>Sign in</b><i>with Google or email</i></span></a>
       ) : (
         <div className="ws-me">
@@ -1108,7 +1124,7 @@ export default function App({ me: meProp }) {
       )} />
 
       <main className="ws-center main">
-        <TopBar canBack={route.depth > 0 && view !== 'overview'} onBack={back} crumbs={crumbs} onSearch={() => setSearchOpen(true)} onMenu={() => setRailOpen(true)} />
+        <TopBar canBack={route.depth > 0} onBack={back} crumbs={crumbs} onSearch={() => setSearchOpen(true)} onMenu={() => setRailOpen(true)} />
         <div className="ws-col" data-view={resSet ? 'resources' : view}>
           {isSession && SESSION_PAGES[sessionKey] && (
             <SessionPage dayKey={sessionKey} onOpenDay={showDay} onOpenSession={openSession} onBack={() => go('overview')} />
@@ -1124,12 +1140,13 @@ export default function App({ me: meProp }) {
             </div>
           )}
           {view === 'letters' && <Letters onOpen={openedLetter} />}
+          {view === 'community' && <Community me={me} />}
           {view === 'joining' && <JoiningGuide go={go} />}
           {view === 'elements' && <ElementsPage />}
           {view === 'anatomy' && <Block id="blk-anatomy" title="Type anatomy" desc="The named parts of a letter, measured from the live font. Pick a term to see it drawn." wide><TypeAnatomy query="" selected={anatomyTerm} onSelect={setAnatomyTerm} /></Block>}
           {view === 'inputs' && <Block id="blk-inputs" title="Input playground" desc="Every input in one place. Change the settings and the preview updates." wide><InputPlayground query="" /></Block>}
           {/* Tools and the lobby are apps, not articles: their panels sit straight in the column. */}
-          {!isSession && !notesSlug && !['elements', 'anatomy', 'inputs', 'recordings', 'letters', 'joining', 'profile', 'profile/billing', 'notfound'].includes(view) && blocks.filter(([k, node]) => node && visible(k)).map(([k, node]) => (
+          {!isSession && !notesSlug && !['elements', 'anatomy', 'inputs', 'recordings', 'letters', 'joining', 'community', 'profile', 'profile/billing', 'notfound'].includes(view) && blocks.filter(([k, node]) => node && visible(k)).map(([k, node]) => (
             <div key={k} className="ws-app-panel" id={'blk-' + k}>{node}</div>
           ))}
         </div>

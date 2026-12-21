@@ -1490,3 +1490,18 @@ html, body, .ws-center, .ws-rail, .ws-groups { overscroll-behavior: none; }
 .ws-left .ws-groups::-webkit-scrollbar { display: none; }
 .ws-left .ws-group { flex: none; }
 @media (min-width: 801px) { [data-slim] .ws-left .ws-groups { margin-left: 0; margin-right: 0; padding-left: 0; padding-right: 0; } }
+
+/* the one item kept at the foot of the sidebar, above you: Join our community */
+.ws-rail-tail { padding: 8px 26px; }
+.ws-rail-tail .ws-link { width: calc(100% + 24px); }
+.ic-thumb.is-place b { background: #1c1c1c; color: #fff; }
+@media (min-width: 801px) { [data-slim] .ws-rail-tail { padding: 8px 14px; } [data-slim] .ws-rail-tail .ws-link { width: 40px; } }
+.ws-back:disabled { cursor: default; opacity: 0.4; }
+.ws-back:disabled:hover { background: none; }
+/* the gutter beside the search bar narrows with the window: first Back drops its word, then the bar moves over for it */
+@media (min-width: 801px) {
+  @container ws (max-width: 860px) { .ws-back { width: 28px; height: 28px; padding: 0; justify-content: center; font-size: 0; gap: 0; } .ws-top-left { padding: 0 8px 0 16px; } }
+  @container ws (max-width: 730px) { .ws-top { grid-template-columns: auto minmax(0, 1fr) 52px; } .ws-search-trigger { grid-column: 2; } }
+}
+/* the scrollbar's room is kept on short pages too, or Back and the breadcrumb drift between pages in Safari */
+@media (min-width: 801px) { .ws-center { overflow-y: scroll; } }

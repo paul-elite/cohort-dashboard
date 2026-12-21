@@ -233,7 +233,7 @@ async function me(req, env) {
   const s = await standing(env, email.toLowerCase());
   if (!s.ok) return json({ data: null, error: null });
   const prof = await profileRow(env, email.toLowerCase()).catch(() => null);
-  return json({ data: { email, role: s.role, name: prof?.name || s.name || null, photo: photoUrl(prof), cohort: s.cohort || null, liveTest: LIVE_TESTERS.has(email.toLowerCase()), telegram: env.TELEGRAM_LINK || null }, error: null });
+  return json({ data: { email, role: s.role, name: prof?.name || s.name || null, photo: photoUrl(prof), cohort: s.cohort || null, liveTest: LIVE_TESTERS.has(email.toLowerCase()), telegram: env.TELEGRAM_LINK || null, discord: env.DISCORD_LINK || null }, error: null });
 }
 // Accounts that always see the dashboard's Live now card with the next session, to test it outside class
 // (the user, 2026-12-12). Kept here so the addresses never reach the page's code.
