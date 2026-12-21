@@ -301,6 +301,8 @@ function Calendar({ big, todayKey, onOpenDay, selectedKey }) {
       <div className="card-head">
         <h2 id="cal-h">{title} <span className="year">{anchor.getFullYear()}</span></h2>
         <div className="cal-tools">
+          {/* Today comes and goes, so it sits first: Week, Month and the arrows never shift (the user, 2026-12-21) */}
+          {away && <button type="button" className="today-link" onClick={() => setAnchor(today)}>Today</button>}
           <div className="mode" role="tablist" aria-label="Calendar view" ref={modeRef}>
             {pill && <span className="mode-pill" aria-hidden="true" data-ready={pill.ready || undefined} style={{ left: pill.left, width: pill.width }} />}
             {['week', 'month'].map((m) => (
@@ -309,7 +311,6 @@ function Calendar({ big, todayKey, onOpenDay, selectedKey }) {
               </button>
             ))}
           </div>
-          {away && <button type="button" className="today-link" onClick={() => setAnchor(today)}>Today</button>}
           <button type="button" className="ghost-ic" aria-label={'Previous ' + unit} onClick={() => step(-1)}><Icon icon={ArrowLeft01Icon} size={18} /></button>
           <button type="button" className="ghost-ic" aria-label={'Next ' + unit} onClick={() => step(1)}><Icon icon={ArrowRight01Icon} size={18} /></button>
         </div>

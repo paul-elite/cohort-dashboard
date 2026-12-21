@@ -1467,3 +1467,6 @@ html:not(.lp-doc) .adm-toast.error { color: #ff9a9a; }
 .ws-panel-cards { overflow: visible; border-radius: 0; }
 .ws-panel-cards .ws-panel-head { padding: 0 6px; color: var(--ws-body); }
 .ws-panel-cards .ic-grid { padding: 2px 1px 6px; }
+
+/* phones: room for a two-line title from the start, so the days do not move when Today appears */
+@media (max-width: 560px) { .cal .card-head { min-height: 40px; } }
