@@ -19,7 +19,7 @@
 .ic-btn:hover { background: rgba(0, 0, 0, 0.05); color: #333; }
 .ic-btn:active { transform: scale(0.94); }
 .ic-btn:focus-visible { outline: 2px solid var(--ws-accent); outline-offset: 1px; }
-.ic-star, .ic-star:hover { color: var(--ws-accent); }
+.ic-star, .ic-star:hover { color: #FBA523; } /* the one colour in the app: pinned stars are yellow (the user, 2026-12-21) */
 .ic-star svg path { fill: currentColor; }
 .ic-badge { padding: 0 7px; margin-left: 2px; border-radius: 999px; background: var(--ws-accent); color: var(--ws-on-accent); font-size: 11px; line-height: 18px; }
 
