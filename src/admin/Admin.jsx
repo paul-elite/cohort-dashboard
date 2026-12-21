@@ -12,6 +12,8 @@ import './admin.css';
    ========================================================================== */
 
 const ICONS = ['recording', 'font', 'audio', 'zip', 'book'];
+// resource cover patterns (src/ResourceCard.jsx); empty = the type's default
+const COVER_PATTERNS = ['', 'maze', 'lines', 'grid', 'dots', 'rings', 'plain'];
 const pad = (n) => String(n).padStart(2, '0');
 const toLocalInput = (iso) => {
   if (!iso) return '';
@@ -81,6 +83,13 @@ const COLLECTIONS = {
       { key: 'icon', label: 'Icon', type: 'select', options: ICONS },
       { key: 'href', label: 'Link', type: 'url', placeholder: 'https://' },
       { key: 'added_at', label: 'Added', type: 'datetime', hint: 'Shown as “4 days ago” on the site.' },
+      { key: 'blurb', label: 'Summary', type: 'text', placeholder: 'One or two sentences, shown on the back of the card' },
+      // the cover: every resource is the same card template; only these change (empty = the type's default)
+      { key: 'cover_bg', label: 'Cover background', type: 'color', hint: 'Leave empty for the type’s default cover.' },
+      { key: 'cover_ink', label: 'Cover text', type: 'color' },
+      { key: 'cover_accent', label: 'Cover accent', type: 'color', hint: 'The frame, corners, rule and pattern.' },
+      { key: 'cover_pattern', label: 'Cover pattern', type: 'select', options: COVER_PATTERNS },
+      { key: 'cover_kicker', label: 'Cover line', type: 'text', placeholder: 'Above the title; defaults to the type' },
       { key: 'published', label: 'Show on the site', type: 'bool' },
     ],
   },
@@ -153,7 +162,7 @@ function Field({ f, value, onChange, error }) {
     );
   }
   if (f.type === 'select') {
-    control = <select {...common} className="adm-input adm-select" value={value || ''} onChange={(e) => onChange(e.target.value)}>{f.options.map((o) => <option key={o} value={o}>{o}</option>)}</select>;
+    control = <select {...common} className="adm-input adm-select" value={value || ''} onChange={(e) => onChange(e.target.value)}>{f.options.map((o) => <option key={o} value={o}>{o || 'Default'}</option>)}</select>;
   } else if (f.type === 'color') {
     control = (
       <div className="adm-color">

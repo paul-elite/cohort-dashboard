@@ -2,6 +2,7 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 import './styles.css';
 import './workspace.css';
+import './resource-card.css';
 import './dark-auto.css';
 import { hydrate } from './data.js';
 import { startManners } from './manners.js';

@@ -7,7 +7,7 @@ export async function fetchContent() {
   const [settings, sessions, resources, tools, todos] = await Promise.all([
     supabase.from('settings').select('*').eq('id', 1).maybeSingle(),
     supabase.from('sessions').select('date, title, time_label, tags, page').eq('published', true).order('date'),
-    supabase.from('resources').select('id, name, kind, icon, href, added_at').eq('published', true).order('position').order('added_at', { ascending: false }),
+    supabase.from('resources').select('id, name, kind, icon, href, added_at, cover_bg, cover_ink, cover_accent, cover_pattern, cover_kicker, blurb').eq('published', true).order('position').order('added_at', { ascending: false }),
     supabase.from('tools').select('name, mark, color, href').eq('published', true).order('position'),
     supabase.from('starter_todos').select('text, done').order('position'),
   ]);
