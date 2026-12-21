@@ -16,8 +16,7 @@ import ElementsPage from './ElementsPage.jsx';
 import TypeAnatomy, { ANATOMY } from './TypeAnatomy.jsx';
 import InputPlayground from './InputPlayground.jsx';
 import { LeftRail, TopBar, SearchOverlay, Inspector, Facts, CardMenu, Block } from './Workspace.jsx';
-import FileManager, { artOf, fileKey, NotesCover, classThumb, blurbOf } from './FileManager.jsx';
-import { ResourceCover } from './ResourceCard.jsx';
+import FileManager, { artOf, fileKey, NotesCover, classThumb } from './FileManager.jsx';
 import { ContextMenuHost, openMenu, copyText } from './ContextMenu.jsx';
 import { TIMELINE } from './timeline/timeline.js';
 import Notes, { NOTES } from './Notes.jsx';
@@ -766,13 +765,13 @@ function ResourceDetails({ item, pinned, onTogglePin, onOpenDay }) {
   const addedLabel = added && !isNaN(added) ? added.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : item.when;
   return (
     <div className="ws-detail res-detail" key={fileKey(item)}>
-      <div className="res-preview" aria-hidden="true">
-        <ResourceCover item={item} />
+      <div className="res-preview" data-notes={isClassNotes || undefined} aria-hidden="true">
+        {isClassNotes ? <NotesCover title={item.name} /> : <img src={artOf(item)} alt="" draggable={false} />}
       </div>
       <div className="res-head">
         <p className="res-kind">{item.kind || 'Resource'}</p>
         <h2 className="res-title">{item.name}</h2>
-        {blurbOf(item) && <p className="res-lead">{blurbOf(item)}</p>}
+        {note?.lead && <p className="res-lead">{note.lead}</p>}
       </div>
       <Facts rows={[
         ['Format', FORMAT_OF(item.href)],

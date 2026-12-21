@@ -1,6 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import ResourceCard, { ResourceCover, tiltHandlers } from './ResourceCard.jsx';
-import { NOTES } from './Notes.jsx';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { ArrowDown01Icon, ArrowUp01Icon, GridViewIcon, ListViewIcon } from '@hugeicons/core-free-icons';
 import { COHORT } from './data.js';
@@ -49,8 +47,6 @@ const kindOf = (f) => KIND_LABEL[f.icon] || f.kind || 'Other';
 export const fileKey = (f) => f.id || f.name;
 // class notes are a tag, not part of the name, and a group of their own on Resources (the user, 2026-12-12)
 export const isNotes = (f) => /class notes/i.test(f.kind || '');
-// the back of a card: the resource's own summary, else its class notes' lead
-export const blurbOf = (f) => f.blurb || NOTES[/\/notes\/([a-z0-9-]+)/.exec(f.href || '')?.[1]]?.lead || '';
 
 /* Date sections, newest first: Today · Yesterday · Earlier this week · Earlier this month · Older. */
 const DAY = 86400000;
@@ -84,8 +80,6 @@ export default function FileManager({ files, selected, onSelect, compact = false
   const view = compact ? 'grid' : savedView;
   const [sort, setSort] = useState(() => load('cohort-fm-sort', { key: 'added', dir: 'desc' }));
   const [kind, setKind] = useState('all');
-  // one card turned over at a time, like the invitation's flip (the user, 2026-12-20)
-  const [flipped, setFlipped] = useState(null);
   useEffect(() => save('cohort-fm-view-v2', savedView), [savedView]);
   useEffect(() => save('cohort-fm-sort', sort), [sort]);
 
@@ -137,7 +131,6 @@ export default function FileManager({ files, selected, onSelect, compact = false
     else if (e.key === 'Home') go(0);
     else if (e.key === 'End') go(shown.length - 1);
     else if (e.key === 'Enter' && selIndex >= 0) { e.preventDefault(); openFile(shown[selIndex]); }
-    else if (e.key === ' ' && selIndex >= 0 && view === 'grid') { e.preventDefault(); const k = fileKey(shown[selIndex]); setFlipped((cur) => (cur === k ? null : k)); }
   };
 
   const row = (f, i) => {
@@ -155,21 +148,17 @@ export default function FileManager({ files, selected, onSelect, compact = false
       title: f.href && f.href !== '#' ? 'Double-click to open' : undefined,
     };
     if (view === 'grid') {
-      // every resource is the same card template, its cover set by its own data (src/ResourceCard.jsx);
-      // a click turns it over, the back opens it or shows its details
-      const turned = flipped === k;
       return (
-        <li key={k} {...props} {...tiltHandlers()} className={props.className + ' rc-tile'}
-          aria-label={`${f.name}, ${f.kind || 'resource'}${turned ? ', showing the back' : ''}`}
-          onClick={() => setFlipped(turned ? null : k)}>
-          <ResourceCard item={f} flipped={turned} blurb={blurbOf(f)} onDetails={() => onSelect(f)} />
+        <li key={k} {...props}>
+          <span className="fm-tile-art" data-notes={isNotes(f) || undefined}>{isNotes(f) ? <NotesCover title={f.name} /> : <img src={artOf(f)} width="59" height="82" alt="" />}</span>
+          <span className="fm-tile-name">{f.name}</span>
           <span className="fm-tile-meta">{f.when}</span>
         </li>
       );
     }
     return (
       <li key={k} {...props}>
-        <span className="fm-cell fm-name"><ResourceCover item={f} className="rc-chip" /><span>{f.name}</span></span>
+        <span className="fm-cell fm-name">{isNotes(f) ? <i className="notes-chip" aria-hidden="true" /> : <img src={artOf(f)} width="16" height="22" alt="" />}<span>{f.name}</span></span>
         <span className="fm-cell fm-kind">{f.kind}</span>
         <span className="fm-cell fm-added" title={fullDate(f.added)}>{f.when}</span>
       </li>
@@ -219,7 +208,7 @@ export default function FileManager({ files, selected, onSelect, compact = false
         </div>
       )}
       {shown.length > 0 && !flat && (
-        <ul ref={listRef} className={view === 'grid' ? 'fm-grid rc-grid' : 'fm-list'} role="listbox" aria-label="Files" onKeyDown={onKey}>
+        <ul ref={listRef} className={view === 'grid' ? 'fm-grid' : 'fm-list'} role="listbox" aria-label="Files" onKeyDown={onKey}>
           {shown.map(row)}
         </ul>
       )}
@@ -228,7 +217,7 @@ export default function FileManager({ files, selected, onSelect, compact = false
           {groups.map((g) => (
             <section className="fm-section" key={g.label} role="group" aria-label={g.label}>
               <p className="fm-section-label">{g.label}</p>
-              <ul className={'fm-group ' + (view === 'grid' ? 'fm-grid rc-grid' : 'fm-list')}>
+              <ul className={'fm-group ' + (view === 'grid' ? 'fm-grid' : 'fm-list')}>
                 {g.items.map(({ f, i }) => row(f, i))}
               </ul>
             </section>

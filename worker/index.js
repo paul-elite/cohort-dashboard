@@ -37,7 +37,7 @@ const COOKIE = 'cohort_session';
 const T = {
   settings: { key: 'id', cols: ['id', 'brand', 'workspace', 'meet_link', 'cohort_name', 'cohort_number', 'live_title', 'live_date', 'live_on', 'programme_name', 'start_date', 'close_date', 'price', 'registration_open', 'updated_at'], bool: ['live_on', 'registration_open'], read: 'public' },
   sessions: { key: 'id', cols: ['id', 'date', 'title', 'time_label', 'tags', 'page', 'published', 'created_at'], json: ['tags', 'page'], bool: ['published'], read: 'published' },
-  resources: { key: 'id', cols: ['id', 'name', 'kind', 'icon', 'href', 'added_at', 'position', 'published', 'cover_bg', 'cover_ink', 'cover_accent', 'cover_pattern', 'cover_kicker', 'blurb'], bool: ['published'], read: 'published' },
+  resources: { key: 'id', cols: ['id', 'name', 'kind', 'icon', 'href', 'added_at', 'position', 'published'], bool: ['published'], read: 'published' },
   tools: { key: 'id', cols: ['id', 'name', 'mark', 'color', 'href', 'position', 'published'], bool: ['published'], read: 'published' },
   starter_todos: { key: 'id', cols: ['id', 'text', 'done', 'position'], bool: ['done'], read: 'public' },
   cohort_registrations: { key: 'id', cols: ['id', 'created_at', 'cohort_number', 'full_name', 'email', 'whatsapp', 'location', 'level', 'link', 'goals', 'heard_from', 'paid_at', 'payment_ref'], insert: 'public' },

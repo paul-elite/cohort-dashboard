@@ -55,7 +55,6 @@ export function hydrate(c) {
   });
   RESOURCES.splice(0, RESOURCES.length, ...c.resources.map((r) => ({
     id: r.id, name: r.name, kind: r.kind, icon: r.icon, href: r.href, added: r.added_at, when: relativeTime(r.added_at),
-    blurb: r.blurb || '', cover: { bg: r.cover_bg || '', ink: r.cover_ink || '', accent: r.cover_accent || '', pattern: r.cover_pattern || '', kicker: r.cover_kicker || '' },
   })));
   TOOLS.splice(0, TOOLS.length, ...c.tools.map((t) => ({ name: t.name, mark: t.mark, color: t.color, href: t.href })));
   DEFAULT_TODOS.splice(0, DEFAULT_TODOS.length, ...c.starter_todos.map((t, i) => ({ id: i + 1, text: t.text, done: t.done })));
