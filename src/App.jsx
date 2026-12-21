@@ -941,6 +941,13 @@ export default function App({ me: meProp }) {
   const [shelf, setShelf] = useState(recent);
   useLayoutEffect(() => { if (view === 'overview') setShelf(recent); }, [view]); // eslint-disable-line react-hooks/exhaustive-deps
   const editRecent = (fn) => { setRecent(fn); setShelf(fn); };
+  // clearing says so, and can be taken back (the user, 2026-12-21); anything opened in the meantime stays on top
+  const clearRecent = () => {
+    const was = recent;
+    editRecent(() => []);
+    toast({ tone: 'info', icon: Delete02Icon, title: 'Recent cleared', desc: `${was.length} ${was.length === 1 ? 'item' : 'items'} removed`, duration: 6000,
+      action: { label: 'Undo', onClick: () => editRecent((cur) => [...cur, ...was.filter((x) => !cur.some((y) => y.id === x.id))].slice(0, 12)) } });
+  };
   const track = useCallback((e) => setRecent((cur) => [{ ...e, at: Date.now() }, ...cur.filter((x) => x.id !== e.id)].slice(0, 12)), []);
   useEffect(() => {
     if (view === 'overview' || view === 'notfound') return;
@@ -1100,7 +1107,7 @@ export default function App({ me: meProp }) {
   const pinnedFiles = RESOURCES.filter((r) => pinned.includes('res:' + fileKey(r)));
   const blocks = [
     ['live', call && <LiveNow call={call} onDetails={showDay} />],
-    ['recent', shelf.length > 0 && <Recent items={shelf} onOpenFile={openedFile} selected={panel?.type === 'resource' ? 'res:' + fileKey(panel.item) : panel?.type === 'day' ? 'session:' + panel.key : null} pinned={pinned} onUnpin={togglePin} onOpen={reopen} onClear={() => editRecent(() => [])} onRemove={(id) => editRecent((cur) => cur.filter((x) => x.id !== id))} />],
+    ['recent', shelf.length > 0 && <Recent items={shelf} onOpenFile={openedFile} selected={panel?.type === 'resource' ? 'res:' + fileKey(panel.item) : panel?.type === 'day' ? 'session:' + panel.key : null} pinned={pinned} onUnpin={togglePin} onOpen={reopen} onClear={clearRecent} onRemove={(id) => editRecent((cur) => cur.filter((x) => x.id !== id))} />],
     ['pinned', pinnedFiles.length > 0 && <FileManager menuFor={fileMenu} onOpenFile={openedFile} pinned={pinned} onPin={(f) => togglePin('res:' + fileKey(f))} files={pinnedFiles} title="Pinned" label="Pinned" selected={panel?.type === 'resource' ? fileKey(panel.item) : null} onSelect={showResource} compact />],
     ['calendar', <Calendar big={view === 'calendar'} todayKey={todayKey} onOpenDay={openDay} selectedKey={panel?.type === 'day' ? panel.key : null} />],
     ['resources', <FileManager menuFor={fileMenu} onOpenFile={openedFile} pinned={pinned} onPin={(f) => togglePin('res:' + fileKey(f))} files={RESOURCES} selected={panel?.type === 'resource' ? fileKey(panel.item) : null} onSelect={showResource} compact={view === 'overview'} flat={view === 'resources'} setHref={setHref} onShowAll={(s) => go('resources/' + s)} />],
