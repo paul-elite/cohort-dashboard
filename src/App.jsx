@@ -745,24 +745,49 @@ function DayDetails({ dayKey, onOpenDay, onOpenPage }) {
   );
 }
 
-/* Resource details: shown in the inspector when a file is picked */
-function ResourceDetails({ item, pinned, onTogglePin }) {
+/* Resource details: shown in the inspector when a file is picked.
+   Structured (the user, 2026-12-20: "individual resource element ... not structured yet"): a preview, the title and
+   its kind, a one-line summary when there is one, then only true facts (no made-up file name or sharing line), the
+   class it belongs to for class notes, and the actions. */
+const FORMAT_OF = (href = '') => (/\.pdf($|\?)/i.test(href) ? 'PDF' : /\.zip($|\?)/i.test(href) ? 'ZIP archive' : /\.(mp4|mov|webm)($|\?)/i.test(href) ? 'Video' : 'Web page');
+const sessionFor = (title) => {
+  const t = String(title || '').toLowerCase();
+  return Object.keys(SESSIONS).find((k) => { const s = String(SESSIONS[k].title || '').toLowerCase().replace(/^day \d+\s*·\s*/, ''); return s && (s === t || s.startsWith(t) || t.startsWith(s)); }) || null;
+};
+function ResourceDetails({ item, pinned, onTogglePin, onOpenDay }) {
   const [copied, copy] = useCopy();
   const link = item.href && item.href !== '#' ? item.href : location.origin + '/#' + encodeURIComponent(item.name);
-  const ext = { recording: 'mp4', font: 'zip', audio: 'wav', zip: 'zip', book: 'pdf' }[item.icon] || 'zip';
+  const notesSlug = /\/notes\/([a-z0-9-]+)/.exec(item.href || '')?.[1];
+  const note = notesSlug ? NOTES[notesSlug] : null;
+  const isClassNotes = /class notes/i.test(item.kind || '');
+  const day = isClassNotes ? sessionFor(item.name) : null;
+  const added = item.added ? new Date(item.added) : null;
+  const addedLabel = added && !isNaN(added) ? added.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : item.when;
   return (
-    <div className="ws-detail" key={fileKey(item)}>
+    <div className="ws-detail res-detail" key={fileKey(item)}>
+      <div className="res-preview" data-notes={isClassNotes || undefined} aria-hidden="true">
+        {isClassNotes ? <NotesCover title={item.name} /> : <img src={artOf(item)} alt="" draggable={false} />}
+      </div>
+      <div className="res-head">
+        <p className="res-kind">{item.kind || 'Resource'}</p>
+        <h2 className="res-title">{item.name}</h2>
+        {note?.lead && <p className="res-lead">{note.lead}</p>}
+      </div>
       <Facts rows={[
-        ['File', item.name.replace(/\s+/g, '') + '.' + ext],
-        ['Type', item.kind],
-        ['Updated', item.when],
-        ['Shared', 'Whole cohort'],
+        ['Format', FORMAT_OF(item.href)],
+        note?.slides ? ['Slides', String(note.slides)] : null,
+        day ? ['Class', <button type="button" className="res-inline" onClick={() => onOpenDay?.(day)}>{fromKey(day).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}</button>] : null,
+        note?.date && !day ? ['Class', note.date] : null,
+        ['Added', <span title={item.when}>{addedLabel}</span>],
       ]} />
       <div className="ws-actions">
         <button type="button" className="ws-btn" onClick={() => copy(link)}>{copied ? 'Copied' : 'Copy link'}</button>
         <a className="ws-btn primary" href={item.href} target="_blank" rel="noreferrer">Open</a>
       </div>
-      {onTogglePin && <div className="ws-sublinks"><button type="button" className="ws-sublink" onClick={onTogglePin}>{pinned ? 'Unpin from sidebar' : 'Pin to sidebar'}</button></div>}
+      <div className="ws-sublinks">
+        {note?.pdf && <a className="ws-sublink" href={note.pdf} target="_blank" rel="noreferrer">Download the PDF</a>}
+        {onTogglePin && <button type="button" className="ws-sublink" onClick={onTogglePin}>{pinned ? 'Unpin from sidebar' : 'Pin to sidebar'}</button>}
+      </div>
     </div>
   );
 }
@@ -1086,7 +1111,7 @@ export default function App({ me: meProp }) {
 
       <Inspector open={inspectorOpen} onClose={() => setPanel(null)} meta={rightMeta}
         label={panel?.type === 'resource' ? 'Resource details' : panel?.type === 'day' ? 'Session details' : 'Details'}>
-        {panel?.type === 'resource' && <ResourceDetails item={panel.item} pinned={pinned.includes('res:' + fileKey(panel.item))} onTogglePin={() => togglePin('res:' + fileKey(panel.item))} />}
+        {panel?.type === 'resource' && <ResourceDetails item={panel.item} pinned={pinned.includes('res:' + fileKey(panel.item))} onTogglePin={() => togglePin('res:' + fileKey(panel.item))} onOpenDay={showDay} />}
         {panel?.type === 'day' && (
           <DayDetails dayKey={panel.key} onOpenDay={showDay}
             onOpenPage={SESSION_PAGES[panel.key] && view !== 'session:' + panel.key ? () => openSession(panel.key) : null} />
