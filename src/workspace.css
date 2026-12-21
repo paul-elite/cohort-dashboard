@@ -873,7 +873,7 @@ body { background: var(--ws-bg); color: var(--ws-ink); }
 .fm-row:focus-visible { outline: 2px solid rgba(251, 165, 35, 0.45); outline-offset: -2px; }
 .fm-cell { min-width: 0; font-size: 13px; color: var(--ws-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fm-name { display: flex; align-items: center; gap: 10px; color: var(--ws-value); }
-.fm-name img { flex: none; width: 16px; height: 22px; filter: drop-shadow(0 0.5px 0.5px rgba(0, 0, 0, 0.25)); }
+.fm-name svg { flex: none; color: var(--ws-label); }
 .fm-name span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 
 .fm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 4px; padding: 10px; }
@@ -1296,7 +1296,6 @@ li[data-open] .rec-icon { background: var(--ws-accent); color: #111; }
 .fm-tag { margin-top: 4px; padding: 1px 7px; border-radius: 999px; background: #F7F1E1; color: #9A6200; font-size: 11px; line-height: 16px; font-weight: 500; white-space: nowrap; }
 /* class notes on the shelf: their first slide, landscape, standing on the same line as the book covers */
 .fm-tile-art[data-notes] img { width: 140px; height: 79px; object-fit: cover; object-position: left center; border-radius: 3px; background: #fff; }
-.fm-name img[src$='00.jpg'] { width: 22px; height: 14px; object-fit: cover; border-radius: 2px; margin-top: 4px; }
 
 /* Two-finger click menus (src/ContextMenu.jsx, 2026-12-13): the card-menu look, at the pointer */
 .ctx-menu { position: fixed; z-index: 200; min-width: 184px; transform-origin: top left; }
@@ -1314,7 +1313,6 @@ li[data-open] .rec-icon { background: var(--ws-accent); color: #111; }
   border-radius: 3px; background: #fff; text-align: left;
 }
 .notes-cover b { font-weight: 500; font-size: 14px; line-height: 1.1; letter-spacing: -0.01em; color: #1a1a1a; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
-.notes-chip { flex: none; display: block; width: 22px; height: 14px; margin-top: 4px; border-radius: 2px; background: #fff; box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.25); }
 
 /* Hover feedback on cards (the user, 2026-12-13): the artwork lifts a little with a deeper shadow; the class card and
    tools rise a touch. Pointer devices only; nothing moves for people who ask for reduced motion. */

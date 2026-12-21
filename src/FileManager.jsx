@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { ArrowDown01Icon, ArrowUp01Icon, GridViewIcon, ListViewIcon, MoreVerticalIcon, StarIcon } from '@hugeicons/core-free-icons';
+import { ArrowDown01Icon, ArrowUp01Icon, Book02Icon, File01Icon, GridViewIcon, ListViewIcon, MoreVerticalIcon, MusicNote01Icon, Note01Icon, StarIcon, TextFontIcon, Video01Icon, Zip01Icon } from '@hugeicons/core-free-icons';
 import { COHORT } from './data.js';
 import { openMenu } from './ContextMenu.jsx';
 
@@ -92,6 +92,10 @@ export function setOf(slug, files) {
 }
 // how many cards the grid is really laying out across, for the up and down keys
 const gridCols = (el) => { const g = el?.matches('.fm-grid') ? el : el?.querySelector('.fm-grid'); return g ? getComputedStyle(g).gridTemplateColumns.split(' ').length : 1; };
+
+// the list view names each type with a plain line icon, not its cover (the user, 2026-12-21)
+const ROW_ICONS = { recording: Video01Icon, font: TextFontIcon, audio: MusicNote01Icon, zip: Zip01Icon, book: Book02Icon };
+const rowIcon = (f) => (isNotes(f) ? Note01Icon : ROW_ICONS[f.icon] || File01Icon);
 
 export default function FileManager({ files, selected, onSelect, compact = false, flat = false, title, label = 'Resources', menuFor, pinned = [], onPin, full = false, setHref, onShowAll }) {
   const [savedView, setView] = useState(() => load('cohort-fm-view-v2', 'grid'));
@@ -210,7 +214,7 @@ export default function FileManager({ files, selected, onSelect, compact = false
     }
     return (
       <li key={k} {...props}>
-        <span className="fm-cell fm-name">{isNotes(f) ? <i className="notes-chip" aria-hidden="true" /> : <img src={artOf(f)} width="16" height="22" alt="" />}<span>{f.name}</span></span>
+        <span className="fm-cell fm-name"><Icon icon={rowIcon(f)} /><span>{f.name}</span></span>
         <span className="fm-cell fm-kind">{f.kind}</span>
         <span className="fm-cell fm-added" title={fullDate(f.added)}>{f.when}</span>
       </li>
