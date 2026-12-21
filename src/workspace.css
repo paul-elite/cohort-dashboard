@@ -1507,3 +1507,7 @@ li[data-open] .rec-icon { background: var(--ws-accent); color: #111; }
 .fm-more :is(button, a):active span { transform: scale(0.97); }
 .fm-more :is(button, a):focus-visible { outline: 2px solid var(--ws-accent); outline-offset: 2px; }
 .fm-more-row :is(button, a) { flex-direction: row; gap: 8px; margin-top: 4px; }
+
+/* Resource titles, one step heavier (the user, 2026-12-21). Hedvig has a single weight, so a hairline in the text's own
+   colour thickens it, as on the portfolio's headings; a heavier font-weight would only get the browser's fake bold. */
+.fm .fm-tile.fm-card .fm-tile-name, .fm-row .fm-name > span { font-weight: 400; -webkit-text-stroke: 0.02em currentColor; }
