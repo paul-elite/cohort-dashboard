@@ -1416,3 +1416,10 @@ html:not(.lp-doc) .toast .toast-close { color: #a8a8a8; }
 html:not(.lp-doc) .toast .toast-close:hover { background: #2a2a2a; color: #fff; }
 html:not(.lp-doc) .adm-toast.ok::before { color: #fff; }
 html:not(.lp-doc) .adm-toast.error { color: #ff9a9a; }
+
+/* You, at the foot of the sidebar: a small tab of its own, as wide as the menu's items (the user, 2026-12-21) */
+.ws-left .ws-me { margin: 0 14px 14px; padding: 0; border-radius: 12px; background: #f4f4f4; transition: background-color 150ms ease; }
+.ws-left .ws-me-open { margin: 0; }
+.ws-left .ws-me-open, .ws-left .ws-me-in { min-height: 48px; padding: 8px 12px 8px 10px; border-radius: 12px; }
+.ws-left .ws-me-open:hover, .ws-left .ws-me-in:hover { background: #ebebeb; }
+.ws-left .ws-me-open[aria-current='page'] { background: #e6e6e6; }

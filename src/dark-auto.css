@@ -266,3 +266,6 @@ html[data-tone="neutral"]:not(.lp-doc) .fm.flat .fm-status { background: none; }
 html[data-tone="neutral"]:not(.lp-doc) .fm .fm-list .fm-row.on, html[data-tone="neutral"]:not(.lp-doc) .fm .fm-list .fm-row.on:hover { background: var(--ws-selected); }
 html[data-tone="neutral"]:not(.lp-doc) .fm.flat .fm-head { background: none; }
 html[data-tone="neutral"]:not(.lp-doc) .adm-check .check.on { background: var(--ws-accent); box-shadow: none; }
+html[data-tone="neutral"]:not(.lp-doc) .ws-left .ws-me { background: #282828; }
+html[data-tone="neutral"]:not(.lp-doc) :is(.ws-left .ws-me-open:hover, .ws-left .ws-me-in:hover) { background: #2e2e2e; }
+html[data-tone="neutral"]:not(.lp-doc) .ws-left .ws-me-open[aria-current='page'] { background: #343434; }
