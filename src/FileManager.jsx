@@ -50,6 +50,7 @@ export const isNotes = (f) => /class notes/i.test(f.kind || '');
 
 /* Date sections, newest first: Today · Yesterday · Earlier this week · Earlier this month · Older. */
 const DAY = 86400000;
+const BUCKETS = ['Today', 'Yesterday', 'Earlier this week', 'Earlier this month', 'Older'];
 function dateBucket(iso) {
   const now = new Date();
   const start = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
@@ -74,12 +75,25 @@ function save(key, value) {
 const fullDate = (iso) => (iso ? new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '');
 const openFile = (f) => { if (f.href && f.href !== '#') window.open(f.href, '_blank', 'noreferrer'); };
 
-// places in a set, the Show more card included
+// places in a set, its last card included: six at first, twelve once opened; from twelve on, the last one goes to the set's page
 const SET_MAX = 6;
+const SET_OPEN_MAX = 12;
+const slugOf = (label) => (label ? label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') : 'all');
+/** The set behind /dashboard/resources/<slug>: its title and files, or null when there is no such set. */
+export function setOf(slug, files) {
+  if (slug === 'all') return { title: 'All resources', files };
+  if (slug === 'class-notes') return { title: 'Class notes', files: files.filter(isNotes) };
+  const rest = files.filter((f) => !isNotes(f));
+  if (slug === 'all-files') return { title: 'All files', files: rest };
+  const bucket = BUCKETS.find((b) => slugOf(b) === slug);
+  if (bucket) return { title: bucket, files: rest.filter((f) => dateBucket(f.added) === bucket) };
+  const ofKind = rest.filter((f) => slugOf(kindOf(f)) === slug);
+  return ofKind.length ? { title: kindOf(ofKind[0]), files: ofKind } : null;
+}
 // how many cards the grid is really laying out across, for the up and down keys
 const gridCols = (el) => { const g = el?.matches('.fm-grid') ? el : el?.querySelector('.fm-grid'); return g ? getComputedStyle(g).gridTemplateColumns.split(' ').length : 1; };
 
-export default function FileManager({ files, selected, onSelect, compact = false, flat = false, title, label = 'Resources', menuFor, pinned = [], onPin }) {
+export default function FileManager({ files, selected, onSelect, compact = false, flat = false, title, label = 'Resources', menuFor, pinned = [], onPin, full = false, setHref, onShowAll }) {
   const [savedView, setView] = useState(() => load('cohort-fm-view-v2', 'grid'));
   // the Overview always shows icons, with no list/icon switch (the user, 2026-12-03)
   const view = compact ? 'grid' : savedView;
@@ -120,19 +134,22 @@ export default function FileManager({ files, selected, onSelect, compact = false
   }, [flat, shown, sort.key]);
 
   // A set takes at most six places (the user, 2026-12-20: "no more than 6 per set. 6th element should be show more"):
-  // a longer one shows five and a Show more card; opened, it shows everything and ends in Show less.
+  // a longer one shows five and a Show more card. Opened, it takes at most twelve: a set of up to eleven shows
+  // everything and ends in Show less, a bigger one ends in Show all, which goes to the set's own page (2026-12-21).
   const [opened, setOpened] = useState([]);
   const { groups, visible } = useMemo(() => {
     const vis = [];
     const gs = allGroups.map((g) => {
       const id = g.label || 'all';
-      const long = g.items.length > SET_MAX;
+      const total = g.items.length;
+      const long = !full && total > SET_MAX;
       const isOpen = opened.includes(id);
-      const items = (long && !isOpen ? g.items.slice(0, SET_MAX - 1) : g.items).map(({ f }) => { vis.push(f); return { f, i: vis.length - 1 }; });
-      return { id, label: g.label, items, long, isOpen, hidden: g.items.length - items.length };
+      const toPage = isOpen && !!setHref && total >= SET_OPEN_MAX;
+      const items = (long && !isOpen ? g.items.slice(0, SET_MAX - 1) : long && toPage ? g.items.slice(0, SET_OPEN_MAX - 1) : g.items).map(({ f }) => { vis.push(f); return { f, i: vis.length - 1 }; });
+      return { id, label: g.label, items, long, isOpen, toPage, total, hidden: total - items.length };
     });
     return { groups: gs, visible: vis };
-  }, [allGroups, opened]);
+  }, [allGroups, opened, full, setHref]);
 
   const setSortKey = (key) => setSort((s) => (s.key === key ? { key, dir: s.dir === 'asc' ? 'desc' : 'asc' } : { key, dir: key === 'added' ? 'desc' : 'asc' }));
 
@@ -169,15 +186,15 @@ export default function FileManager({ files, selected, onSelect, compact = false
     };
     if (view === 'grid') {
       // Each resource is its own small card (the user, 2026-12-20, from a file-manager reference): a top row with a
-      // star (pin to the sidebar) and a ⋯ menu, the picture in a fixed rounded box, then the name and when it came.
+      // star (when it's pinned to the sidebar) and a ⋯ menu, the picture in a fixed rounded box, then the name and when it came.
       const isPinned = pinned.includes('res:' + k);
       const stop = (e) => e.stopPropagation();
       return (
         <li key={k} {...props} className={props.className + ' fm-card'}>
           <span className="fm-card-top">
-            {onPin ? (
-              <button type="button" className={'fm-card-btn fm-card-star' + (isPinned ? ' on' : '')} tabIndex={-1}
-                aria-pressed={isPinned} aria-label={isPinned ? `Unpin ${f.name}` : `Pin ${f.name} to the sidebar`} title={isPinned ? 'Unpin' : 'Pin to sidebar'}
+            {/* only a pinned card has a star, solid yellow; pinning is in the ⋯ menu (the user, 2026-12-21) */}
+            {onPin && isPinned ? (
+              <button type="button" className="fm-card-btn fm-card-star on" tabIndex={-1} aria-label={`Unpin ${f.name}`} title="Unpin"
                 onClick={(e) => { stop(e); onPin(f); }} onDoubleClick={stop}><Icon icon={StarIcon} size={14} /></button>
             ) : <span />}
             {menuFor && (
@@ -203,7 +220,13 @@ export default function FileManager({ files, selected, onSelect, compact = false
   // The last place of a long set. Opening moves focus to the first card it revealed, so the keyboard carries on from there.
   const more = (g) => g.long && (
     <li key="more" role="presentation" className={view === 'grid' ? 'fm-more' : 'fm-more fm-more-row'}>
-      <button type="button" aria-expanded={g.isOpen} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') e.stopPropagation(); }}
+      {g.toPage ? (
+        <a href={setHref(slugOf(g.label))} onKeyDown={(e) => { if (e.key === 'Enter') e.stopPropagation(); }}
+          onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); onShowAll(slugOf(g.label)); }}>
+          <span>Show all</span>
+          <span className="fm-tile-meta">{g.total} resources</span>
+        </a>
+      ) : <button type="button" aria-expanded={g.isOpen} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') e.stopPropagation(); }}
         onClick={(e) => {
           const ul = e.currentTarget.closest('ul');
           setOpened((cur) => (g.isOpen ? cur.filter((x) => x !== g.id) : [...cur, g.id]));
@@ -211,7 +234,7 @@ export default function FileManager({ files, selected, onSelect, compact = false
         }}>
         <span>{g.isOpen ? 'Show less' : 'Show more'}</span>
         {!g.isOpen && <span className="fm-tile-meta">{g.hidden} more</span>}
-      </button>
+      </button>}
     </li>
   );
 
@@ -224,7 +247,7 @@ export default function FileManager({ files, selected, onSelect, compact = false
   );
 
   return (
-    <section className={(flat || compact ? 'fm flat' : 'card fm') + (compact ? ' compact' : '')} aria-label={label}>
+    <section className={(flat || compact || full ? 'fm flat' : 'card fm') + (compact ? ' compact' : '')} aria-label={label}>
       <div className="fm-bar">
         <div className="fm-loc">
           <span className="fm-title">{title || `Shared in ${COHORT.name}`}</span>

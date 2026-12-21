@@ -16,7 +16,7 @@ import ElementsPage from './ElementsPage.jsx';
 import TypeAnatomy, { ANATOMY } from './TypeAnatomy.jsx';
 import InputPlayground from './InputPlayground.jsx';
 import { LeftRail, TopBar, SearchOverlay, Inspector, Facts, CardMenu, Block } from './Workspace.jsx';
-import FileManager, { artOf, fileKey, NotesCover, classThumb } from './FileManager.jsx';
+import FileManager, { artOf, fileKey, NotesCover, classThumb, setOf } from './FileManager.jsx';
 import { ContextMenuHost, openMenu, copyText } from './ContextMenu.jsx';
 import { TIMELINE } from './timeline/timeline.js';
 import Notes, { NOTES } from './Notes.jsx';
@@ -847,9 +847,13 @@ function viewOf(pathname) {
   if (m) return SESSIONS[m[1]] && SESSION_PAGES[m[1]] ? 'session:' + m[1] : null;
   const nm = p.match(/^\/notes\/([a-z0-9-]+)$/); // class notes, open to anyone with the link (2026-12-09)
   if (nm) return NOTES[nm[1]] ? 'notes:' + nm[1] : null;
+  const rm = p.match(/^\/resources\/([a-z0-9-]+)$/); // one set of resources in full (2026-12-21)
+  if (rm) return setOf(rm[1], RESOURCES) ? 'resources/' + rm[1] : null;
   const k = p.slice(1);
   return VIEWS[k] && k !== 'overview' ? k : null;
 }
+
+const setHref = (slug) => pathOf('resources/' + slug);
 
 export default function App({ me: meProp }) {
   // the profile page changes the name and photo; the sidebar follows without a reload
@@ -902,6 +906,7 @@ export default function App({ me: meProp }) {
   const notesSlug = view.startsWith('notes:') ? view.slice('notes:'.length) : null;
   // signed out, only notes pages are open: moving anywhere else reloads into the sign-in page (src/main.jsx)
   useEffect(() => { if (!me && !notesSlug) location.reload(); }, [me, notesSlug]);
+  const resSet = view.startsWith('resources/') ? setOf(view.slice('resources/'.length), RESOURCES) || { title: 'Resources', files: [] } : null;
   const sessionKey = isSession ? view.slice('session:'.length) : null;
 
   // Recent (2026-12-12, the user: "overview should be the most recent things the particular user interacted with"):
@@ -920,7 +925,7 @@ export default function App({ me: meProp }) {
     if (notesSlug) { track({ id: 'notes:' + notesSlug, kind: 'Class notes', label: NOTES[notesSlug]?.title || 'Class notes' }); return; }
   }, [view]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
-    const name = isSession ? SESSIONS[sessionKey]?.title : view === 'notfound' ? 'Page not found' : VIEWS[view];
+    const name = isSession ? SESSIONS[sessionKey]?.title : view === 'notfound' ? 'Page not found' : resSet ? resSet.title : VIEWS[view];
     document.title = `${name || 'Live activities'} · Cohort | ${BRAND}`;
   }, [view, isSession, sessionKey]);
 
@@ -1014,7 +1019,7 @@ export default function App({ me: meProp }) {
   const MENU = [['overview', 'Live activities'], ['calendar', 'Calendar'], ['recordings', 'Recordings'], ['resources', 'Resources']];   // Timeline removed 2026-12-13
   // To-dos and Tools sit in their own group above Pinned (the user, 2026-12-03)
   const MORE = [['todos', 'To-dos'], ['tools', 'Tools'], ['joining', 'Joining class']];
-  const menuItem = ([k, label]) => ({ key: k, label, current: view === k, onClick: () => { setPanel(null); go(k); },
+  const menuItem = ([k, label]) => ({ key: k, label, current: view === k || (k === 'resources' && !!resSet), onClick: () => { setPanel(null); go(k); },
     menu: [{ label: 'Open', onSelect: () => { setPanel(null); go(k); } }, { label: 'Open in new tab', onSelect: () => window.open(pathOf(k), '_blank') },
       { label: 'Copy link', onSelect: () => copyText(location.origin + pathOf(k), toast) }] });
   const unpinMenu = (id, open) => [{ label: 'Open', onSelect: open }, '-', { label: 'Unpin', onSelect: () => togglePin(id) }];
@@ -1047,6 +1052,7 @@ export default function App({ me: meProp }) {
     ? [{ label: 'Sessions', onClick: () => go('overview') }, { label: SESSIONS[sessionKey]?.title }]
     : view === 'overview' ? []
       : notesSlug ? [{ label: 'Resources', onClick: () => go('resources') }, { label: NOTES[notesSlug].title + ' · notes' }]
+      : resSet ? [{ label: 'Resources', onClick: () => go('resources') }, { label: resSet.title }]
       : [{ label: COHORT.name, onClick: () => go('overview') }, { label: view === 'notfound' ? 'Page not found' : VIEWS[view] }];
 
   const menuFor = (k) => (view === k ? null : (
@@ -1070,7 +1076,7 @@ export default function App({ me: meProp }) {
     ['recent', recent.length > 0 && <Recent items={recent} onOpen={reopen} onClear={() => setRecent([])} onRemove={(id) => setRecent((cur) => cur.filter((x) => x.id !== id))} />],
     ['pinned', pinnedFiles.length > 0 && <FileManager menuFor={fileMenu} pinned={pinned} onPin={(f) => togglePin('res:' + fileKey(f))} files={pinnedFiles} title="Pinned" label="Pinned" selected={panel?.type === 'resource' ? fileKey(panel.item) : null} onSelect={showResource} compact />],
     ['calendar', <Calendar big={view === 'calendar'} todayKey={todayKey} onOpenDay={openDay} selectedKey={panel?.type === 'day' ? panel.key : null} />],
-    ['resources', <FileManager menuFor={fileMenu} pinned={pinned} onPin={(f) => togglePin('res:' + fileKey(f))} files={RESOURCES} selected={panel?.type === 'resource' ? fileKey(panel.item) : null} onSelect={showResource} compact={view === 'overview'} flat={view === 'resources'} />],
+    ['resources', <FileManager menuFor={fileMenu} pinned={pinned} onPin={(f) => togglePin('res:' + fileKey(f))} files={RESOURCES} selected={panel?.type === 'resource' ? fileKey(panel.item) : null} onSelect={showResource} compact={view === 'overview'} flat={view === 'resources'} setHref={setHref} onShowAll={(s) => go('resources/' + s)} />],
     ['todos', <Todos todos={todos} setTodos={setTodos} query="" />],
     ['tools', <Tools menu={menuFor('tools')} title={view === 'overview' ? 'External tools' : 'Bookmarked tools'} onOpen={(t) => track({ id: 'tool:' + t.name, kind: 'Tool', label: t.name })} />],
   ];
@@ -1092,7 +1098,7 @@ export default function App({ me: meProp }) {
 
       <main className="ws-center main">
         <TopBar canBack={route.depth > 0 && view !== 'overview'} onBack={back} crumbs={crumbs} onSearch={() => setSearchOpen(true)} onMenu={() => setRailOpen(true)} />
-        <div className="ws-col" data-view={view}>
+        <div className="ws-col" data-view={resSet ? 'resources' : view}>
           {isSession && SESSION_PAGES[sessionKey] && (
             <SessionPage dayKey={sessionKey} onOpenDay={showDay} onOpenSession={openSession} onBack={() => go('overview')} />
           )}
@@ -1100,6 +1106,12 @@ export default function App({ me: meProp }) {
           {view === 'recordings' && <Recordings me={me} autoplay={autoplay} onPlay={(r) => track({ id: 'rec:' + r.id, kind: 'Recording', label: r.title, date: r.date })} />}
           {(view === 'profile' || view === 'profile/billing') && (me ? <Profile me={me} Face={MeFace} tab={view} onTab={(k) => go(k)} /> : <NotFound path={location.pathname} go={go} />)}
           {view === 'notfound' && <NotFound path={location.pathname} go={go} />}
+          {resSet && (
+            <div key={view} className="ws-app-panel" id="blk-resource-set">
+              <FileManager full title={resSet.title} label={resSet.title} menuFor={fileMenu} pinned={pinned} onPin={(f) => togglePin('res:' + fileKey(f))} files={resSet.files}
+                selected={panel?.type === 'resource' ? fileKey(panel.item) : null} onSelect={showResource} />
+            </div>
+          )}
           {view === 'joining' && <JoiningGuide go={go} />}
           {view === 'elements' && <ElementsPage />}
           {view === 'anatomy' && <Block id="blk-anatomy" title="Type anatomy" desc="The named parts of a letter, measured from the live font. Pick a term to see it drawn." wide><TypeAnatomy query="" selected={anatomyTerm} onSelect={setAnatomyTerm} /></Block>}

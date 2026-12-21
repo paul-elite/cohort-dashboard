@@ -1504,8 +1504,8 @@ li[data-open] .rec-icon { background: var(--ws-accent); color: #111; }
 
 /* the sixth place of a long set: Show more / Show less */
 .fm-more { list-style: none; display: flex; }
-.fm-more button { flex: 1; min-width: 0; min-height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 12px; border: 0; border-radius: 12px; background: var(--ws-btn); color: var(--ws-value); font: inherit; font-size: 12px; font-weight: 500; cursor: pointer; transition: box-shadow 150ms ease; }
-.fm-more button:hover { box-shadow: inset 0 0 0 1px var(--ws-line); }
-.fm-more button:active span { transform: scale(0.97); }
-.fm-more button:focus-visible { outline: 2px solid var(--ws-accent); outline-offset: 2px; }
-.fm-more-row button { flex-direction: row; gap: 8px; margin-top: 4px; }
+.fm-more :is(button, a) { flex: 1; min-width: 0; min-height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 12px; border: 0; border-radius: 12px; background: var(--ws-btn); color: var(--ws-value); font: inherit; font-size: 12px; text-decoration: none; font-weight: 500; cursor: pointer; transition: box-shadow 150ms ease; }
+.fm-more :is(button, a):hover { box-shadow: inset 0 0 0 1px var(--ws-line); }
+.fm-more :is(button, a):active span { transform: scale(0.97); }
+.fm-more :is(button, a):focus-visible { outline: 2px solid var(--ws-accent); outline-offset: 2px; }
+.fm-more-row :is(button, a) { flex-direction: row; gap: 8px; margin-top: 4px; }
