@@ -41,6 +41,7 @@
 /* while a long name scrolls (readName in ItemCard.jsx): cut clean at the edges, no … */
 .ic-name[data-reading] { text-overflow: clip; margin: 0 6px; padding: 0; }
 .ic-name[data-reading] > span { display: inline-block; will-change: transform; }
+.ic-name[data-reading] > span::after { content: attr(data-text); content: attr(data-text) / ""; margin-left: 32px; } /* the next lap; not read aloud twice */
 .ic-name.is-scrambled { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.04em; color: var(--ws-muted); filter: blur(1.5px); }
 .ic-meta { display: block; margin-top: 2px; padding: 0 6px; font-size: 12px; line-height: 16px; color: var(--ws-label); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 

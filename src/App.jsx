@@ -893,6 +893,11 @@ export default function App({ me: meProp }) {
   const [recent, setRecent] = useState(() => load(recentKey, []).filter((e) => !String(e.id).startsWith('view:')));
   const [autoplay, setAutoplay] = useState(null);
   useEffect(() => save(recentKey, recent), [recentKey, recent]);
+  // What the Recent shelf shows is fixed on arrival, so opening something doesn't shuffle the cards under the pointer;
+  // it catches up the next time Live activities is visited (the user, 2026-12-21). Removing and clearing show at once.
+  const [shelf, setShelf] = useState(recent);
+  useLayoutEffect(() => { if (view === 'overview') setShelf(recent); }, [view]); // eslint-disable-line react-hooks/exhaustive-deps
+  const editRecent = (fn) => { setRecent(fn); setShelf(fn); };
   const track = useCallback((e) => setRecent((cur) => [{ ...e, at: Date.now() }, ...cur.filter((x) => x.id !== e.id)].slice(0, 12)), []);
   useEffect(() => {
     if (view === 'overview' || view === 'notfound') return;
@@ -918,7 +923,7 @@ export default function App({ me: meProp }) {
   const back = () => history.back();
   // The overview (homepage) holds only Resources and To-dos; the other cards live on their own pages.
   const ON_OVERVIEW = ['live', 'recent', 'resources', 'tools']; // 2026-12-12 (the user): Pinned out of the main pane, it stays in the left rail. // 2026-12-03 (the user): Pinned, then Shared in DesignTales, then external tools. Overview order follows `blocks`. // 2026-12-03: calendar and to-dos hidden for now (the user); add 'calendar' back first once dates exist
-  const visible = (k) => (view === 'overview' ? ON_OVERVIEW.includes(k) && !(recent.length > 0 && (k === 'resources' || k === 'tools')) : view === k);
+  const visible = (k) => (view === 'overview' ? ON_OVERVIEW.includes(k) && !(shelf.length > 0 && (k === 'resources' || k === 'tools')) : view === k);
   const openDay = (key) => setPanel((cur) => (cur?.type === 'day' && cur.key === key ? null : { type: 'day', key }));
   const showDay = (key) => setPanel({ type: 'day', key });
   const openSession = (key) => {
@@ -1048,7 +1053,7 @@ export default function App({ me: meProp }) {
   const pinnedFiles = RESOURCES.filter((r) => pinned.includes('res:' + fileKey(r)));
   const blocks = [
     ['live', call && <LiveNow call={call} onDetails={showDay} />],
-    ['recent', recent.length > 0 && <Recent items={recent} pinned={pinned} onUnpin={togglePin} onOpen={reopen} onClear={() => setRecent([])} onRemove={(id) => setRecent((cur) => cur.filter((x) => x.id !== id))} />],
+    ['recent', shelf.length > 0 && <Recent items={shelf} pinned={pinned} onUnpin={togglePin} onOpen={reopen} onClear={() => editRecent(() => [])} onRemove={(id) => editRecent((cur) => cur.filter((x) => x.id !== id))} />],
     ['pinned', pinnedFiles.length > 0 && <FileManager menuFor={fileMenu} pinned={pinned} onPin={(f) => togglePin('res:' + fileKey(f))} files={pinnedFiles} title="Pinned" label="Pinned" selected={panel?.type === 'resource' ? fileKey(panel.item) : null} onSelect={showResource} compact />],
     ['calendar', <Calendar big={view === 'calendar'} todayKey={todayKey} onOpenDay={openDay} selectedKey={panel?.type === 'day' ? panel.key : null} />],
     ['resources', <FileManager menuFor={fileMenu} pinned={pinned} onPin={(f) => togglePin('res:' + fileKey(f))} files={RESOURCES} selected={panel?.type === 'resource' ? fileKey(panel.item) : null} onSelect={showResource} compact={view === 'overview'} flat={view === 'resources'} setHref={setHref} onShowAll={(s) => go('resources/' + s)} />],

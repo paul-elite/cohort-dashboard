@@ -22,35 +22,39 @@ const Icon = ({ icon, size = 14 }) => <HugeiconsIcon icon={icon} size={size} col
 const atBreaks = (t) => String(t).split(/(?=@)/).flatMap((x, i) => (i ? [<wbr key={i} />, x] : [x]));
 const stop = (e) => e.stopPropagation();
 
-/* A name too long for its line scrolls to its end while the card is pointed at (or reached by keyboard), and back after
-   (the user, 2026-12-21). At rest it ends in …; the name's tooltip steps aside while the scroll is showing it. */
+/* A name too long for its line runs round in a loop while the card is pointed at (or reached by keyboard) (the user,
+   2026-12-21). A second copy follows the first after a gap (.ic-name > span::after), so one lap ends exactly where it
+   began. At rest it ends in …; the name's tooltip steps aside while it runs. */
+const LOOP_GAP = 32; // px between the end of the name and its next start; the same as in item-card.css
 const reading = new WeakMap(); // card → the scroll under way
+const xOf = (el) => new DOMMatrix(getComputedStyle(el).transform).m41;
 function readName(li) {
   const box = li.querySelector('.ic-name'); const text = box?.firstElementChild;
-  if (!text || reading.get(li)?.out || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const was = reading.get(li); // on its way back: carry on from where it is
-  const from = was ? new DOMMatrix(getComputedStyle(text).transform).m41 : 0;
+  if (!text || was?.out || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!was && box.scrollWidth - box.clientWidth < 1) return;
+  const from = was ? xOf(text) : 0;
   was?.anim.cancel();
-  const over = box.scrollWidth - box.clientWidth;
-  if (over < 1) { if (was) endRead(li, box, was.tip); return; }
-  box.dataset.reading = '';
-  const pad = parseFloat(getComputedStyle(box).paddingLeft) + parseFloat(getComputedStyle(box).paddingRight);
-  const end = Math.min(0, box.clientWidth - pad - text.offsetWidth);
   const tip = was ? was.tip : li.title === text.textContent ? li.title : null;
   if (tip) li.removeAttribute('title');
-  const anim = text.animate([{ transform: `translateX(${from}px)` }, { transform: `translateX(${end}px)` }],
-    { duration: Math.max(400, Math.abs(end - from) * 28), delay: was ? 0 : 250, easing: 'linear', fill: 'both' });
-  reading.set(li, { anim, out: true, tip });
+  text.dataset.text = text.textContent;
+  box.dataset.reading = '';
+  const lap = (text.offsetWidth + LOOP_GAP) / 2; // the name and its gap
+  const duration = lap * 50; // 20px a second
+  const anim = text.animate([{ transform: 'none' }, { transform: `translateX(${-lap}px)` }], { duration, delay: 250, iterations: Infinity, easing: 'linear' });
+  if (was) anim.currentTime = 250 + duration * Math.min(1, Math.max(0, -from / lap));
+  reading.set(li, { anim, out: true, tip, lap });
 }
-function endRead(li, box, tip) { delete box.dataset.reading; if (tip) li.title = tip; reading.delete(li); }
 function restName(li) {
   const r = reading.get(li); if (!r?.out) return;
   const box = li.querySelector('.ic-name'); const text = box.firstElementChild;
-  const from = getComputedStyle(text).transform;
+  const x = xOf(text);
   r.anim.cancel();
-  const anim = text.animate([{ transform: from }, { transform: 'none' }], { duration: 200, easing: 'ease-out' });
-  reading.set(li, { anim, out: false, tip: r.tip });
-  anim.onfinish = () => endRead(li, box, r.tip);
+  // home by the shorter way: back to the start, or on to the second copy, which looks the same
+  const home = -x > r.lap / 2 ? -r.lap : 0;
+  const anim = text.animate([{ transform: `translateX(${x}px)` }, { transform: `translateX(${home}px)` }], { duration: 250, easing: 'ease-out' });
+  reading.set(li, { ...r, anim, out: false });
+  anim.onfinish = () => { delete box.dataset.reading; if (r.tip) li.title = r.tip; reading.delete(li); };
 }
 
 /** What goes in a card's picture box.
