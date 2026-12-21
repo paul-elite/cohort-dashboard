@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { ArrowDown01Icon, ArrowUp01Icon, GridViewIcon, ListViewIcon } from '@hugeicons/core-free-icons';
+import { ArrowDown01Icon, ArrowUp01Icon, GridViewIcon, ListViewIcon, MoreHorizontalIcon, StarIcon } from '@hugeicons/core-free-icons';
 import { COHORT } from './data.js';
 import { openMenu } from './ContextMenu.jsx';
 
@@ -74,7 +74,7 @@ function save(key, value) {
 const fullDate = (iso) => (iso ? new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '');
 const openFile = (f) => { if (f.href && f.href !== '#') window.open(f.href, '_blank', 'noreferrer'); };
 
-export default function FileManager({ files, selected, onSelect, compact = false, flat = false, title, label = 'Resources', menuFor }) {
+export default function FileManager({ files, selected, onSelect, compact = false, flat = false, title, label = 'Resources', menuFor, pinned = [], onPin }) {
   const [savedView, setView] = useState(() => load('cohort-fm-view-v2', 'grid'));
   // the Overview always shows icons, with no list/icon switch (the user, 2026-12-03)
   const view = compact ? 'grid' : savedView;
@@ -148,9 +148,24 @@ export default function FileManager({ files, selected, onSelect, compact = false
       title: f.href && f.href !== '#' ? 'Double-click to open' : undefined,
     };
     if (view === 'grid') {
+      // Each resource is its own small card (the user, 2026-12-20, from a file-manager reference): a top row with a
+      // star (pin to the sidebar) and a ⋯ menu, the picture in a fixed rounded box, then the name and when it came.
+      const isPinned = pinned.includes('res:' + k);
+      const stop = (e) => e.stopPropagation();
       return (
-        <li key={k} {...props}>
-          <span className="fm-tile-art" data-notes={isNotes(f) || undefined}>{isNotes(f) ? <NotesCover title={f.name} /> : <img src={artOf(f)} width="59" height="82" alt="" />}</span>
+        <li key={k} {...props} className={props.className + ' fm-card'}>
+          <span className="fm-card-top">
+            {onPin ? (
+              <button type="button" className={'fm-card-btn fm-card-star' + (isPinned ? ' on' : '')} tabIndex={-1}
+                aria-pressed={isPinned} aria-label={isPinned ? `Unpin ${f.name}` : `Pin ${f.name} to the sidebar`} title={isPinned ? 'Unpin' : 'Pin to sidebar'}
+                onClick={(e) => { stop(e); onPin(f); }} onDoubleClick={stop}><Icon icon={StarIcon} size={14} /></button>
+            ) : <span />}
+            {menuFor && (
+              <button type="button" className="fm-card-btn" tabIndex={-1} aria-label={`More for ${f.name}`} title="More"
+                onClick={(e) => openMenu(e, menuFor(f))} onDoubleClick={stop}><Icon icon={MoreHorizontalIcon} size={14} /></button>
+            )}
+          </span>
+          <span className="fm-card-thumb" data-notes={isNotes(f) || undefined}>{isNotes(f) ? <NotesCover title={f.name} /> : <img src={artOf(f)} width="59" height="82" alt="" />}</span>
           <span className="fm-tile-name">{f.name}</span>
           <span className="fm-tile-meta">{f.when}</span>
         </li>

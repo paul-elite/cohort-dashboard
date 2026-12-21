@@ -1066,9 +1066,9 @@ export default function App({ me: meProp }) {
   const blocks = [
     ['live', call && <LiveNow call={call} onDetails={showDay} />],
     ['recent', recent.length > 0 && <Recent items={recent} onOpen={reopen} onClear={() => setRecent([])} onRemove={(id) => setRecent((cur) => cur.filter((x) => x.id !== id))} />],
-    ['pinned', pinnedFiles.length > 0 && <FileManager menuFor={fileMenu} files={pinnedFiles} title="Pinned" label="Pinned" selected={panel?.type === 'resource' ? fileKey(panel.item) : null} onSelect={showResource} compact />],
+    ['pinned', pinnedFiles.length > 0 && <FileManager menuFor={fileMenu} pinned={pinned} onPin={(f) => togglePin('res:' + fileKey(f))} files={pinnedFiles} title="Pinned" label="Pinned" selected={panel?.type === 'resource' ? fileKey(panel.item) : null} onSelect={showResource} compact />],
     ['calendar', <Calendar big={view === 'calendar'} todayKey={todayKey} onOpenDay={openDay} selectedKey={panel?.type === 'day' ? panel.key : null} />],
-    ['resources', <FileManager menuFor={fileMenu} files={RESOURCES} selected={panel?.type === 'resource' ? fileKey(panel.item) : null} onSelect={showResource} compact={view === 'overview'} flat={view === 'resources'} />],
+    ['resources', <FileManager menuFor={fileMenu} pinned={pinned} onPin={(f) => togglePin('res:' + fileKey(f))} files={RESOURCES} selected={panel?.type === 'resource' ? fileKey(panel.item) : null} onSelect={showResource} compact={view === 'overview'} flat={view === 'resources'} />],
     ['todos', <Todos todos={todos} setTodos={setTodos} query="" />],
     ['tools', <Tools menu={menuFor('tools')} title={view === 'overview' ? 'External tools' : 'Bookmarked tools'} onOpen={(t) => track({ id: 'tool:' + t.name, kind: 'Tool', label: t.name })} />],
   ];

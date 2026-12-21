@@ -308,3 +308,13 @@ html[data-tone="neutral"]:not(.lp-doc) .ip-dialog::backdrop { background: #c3c3c
 /* ---- src/playground-components.css ---- */
 
 /* ---- src/type-anatomy.css ---- */
+
+/* resource cards in dark */
+html[data-tone="neutral"]:not(.lp-doc) .fm .fm-tile.fm-card, html[data-tone="neutral"]:not(.lp-doc) .fm.flat .fm-tile.fm-card { background: #1b1b1b; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.07); }
+html[data-tone="neutral"]:not(.lp-doc) .fm .fm-tile.fm-card:hover, html[data-tone="neutral"]:not(.lp-doc) .fm.flat .fm-tile.fm-card:hover { background: #1e1e1e; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12); }
+html[data-tone="neutral"]:not(.lp-doc) .fm .fm-tile.fm-card.on, html[data-tone="neutral"]:not(.lp-doc) .fm.flat .fm-tile.fm-card.on { background: #1e1e1e; box-shadow: 0 0 0 1.5px var(--ws-accent); }
+html[data-tone="neutral"]:not(.lp-doc) .fm-card-btn { color: #777; }
+html[data-tone="neutral"]:not(.lp-doc) .fm-card-btn:hover { background: rgba(255, 255, 255, 0.07); color: #ddd; }
+html[data-tone="neutral"]:not(.lp-doc) .fm-card-star.on { color: #FBA523; }
+html[data-tone="neutral"]:not(.lp-doc) .fm-card-thumb .notes-cover { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08); }
+html[data-tone="neutral"]:not(.lp-doc) .fm .fm-tile.fm-card .fm-tile-name { color: #e4e4e4; }
