@@ -5,7 +5,7 @@ html[data-tone="neutral"]:not(.lp-doc) body { background: #141414; color: #e4e4e
 html[data-tone="neutral"]:not(.lp-doc) img[src$="square-equal.svg"] { filter: invert(1) hue-rotate(180deg) brightness(.9); }
 
 /* ---- src/workspace.css ---- */
-html[data-tone="neutral"]:not(.lp-doc) { --ws-accent: #e4e4e4; --ws-on-accent: #141414; --ws-accent-ink: #f0f0f0; --ws-tint: #2e2e2e; --ws-selected: #a8a8a8; --ws-pink: #e4e4e4; --ws-bg: #141414; --ws-rail: #1e1e1e; --ws-line: rgba(255, 255, 255, 0.12); --ws-ink: #e4e4e4; --ws-ink-2: #e4e4e4; --ws-body: #c3c3c3; --ws-value: #dbdbdb; --ws-muted: #aaaaaa; --ws-label: #aaaaaa; --ws-card-title: #aaaaaa; --ws-btn: #2c2c2c; --ws-row: #2a2a2a; --ws-card-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.15), 2px 2px 0 0 rgba(255, 255, 255, 0.045); --ws-lift-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.15), 0 8px 24px rgba(255, 255, 255, 0.12); --page: var(--ws-bg); --text-1: var(--ws-ink); --text-2: var(--ws-body); --text-3: var(--ws-muted); --line: var(--ws-line); }
+html[data-tone="neutral"]:not(.lp-doc) { --ws-accent: #e4e4e4; --ws-on-accent: #141414; --ws-accent-ink: #f0f0f0; --ws-tint: #2e2e2e; --ws-selected: #a8a8a8; --ws-on-selected: #ffffff; --ws-pink: #e4e4e4; --ws-bg: #141414; --ws-rail: #1e1e1e; --ws-line: rgba(255, 255, 255, 0.12); --ws-ink: #e4e4e4; --ws-ink-2: #e4e4e4; --ws-body: #c3c3c3; --ws-value: #dbdbdb; --ws-muted: #aaaaaa; --ws-label: #aaaaaa; --ws-card-title: #aaaaaa; --ws-btn: #2c2c2c; --ws-row: #2a2a2a; --ws-card-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.15), 2px 2px 0 0 rgba(255, 255, 255, 0.045); --ws-lift-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.15), 0 8px 24px rgba(255, 255, 255, 0.12); --page: var(--ws-bg); --text-1: var(--ws-ink); --text-2: var(--ws-body); --text-3: var(--ws-muted); --line: var(--ws-line); }
 html[data-tone="neutral"]:not(.lp-doc) .ws-link:hover { background: #2a2a2a; }
 html[data-tone="neutral"]:not(.lp-doc) .ws-pop { background: #1e1e1e; }
 html[data-tone="neutral"]:not(.lp-doc) .ws-prefs-body .check { background: #1e1e1e; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12); }
@@ -263,7 +263,7 @@ html[data-tone="neutral"]:not(.lp-doc) .rec-cohort .rec-thumb:not(.is-shut) .rec
 html[data-tone="neutral"]:not(.lp-doc) .rec-thumb.is-shut { background: rgba(255, 255, 255, 0.05); }
 html[data-tone="neutral"]:not(.lp-doc) .fm.flat .fm-status { background: none; }
 /* the selected list row and its words, over the striped rows above */
-html[data-tone="neutral"]:not(.lp-doc) .fm .fm-list .fm-row.on, html[data-tone="neutral"]:not(.lp-doc) .fm .fm-list .fm-row.on:hover { background: var(--ws-selected); }
+html[data-tone="neutral"]:not(.lp-doc) .fm .fm-list .fm-row.on, html[data-tone="neutral"]:not(.lp-doc) .fm .fm-list .fm-row.on:hover { background: color-mix(in srgb, var(--ws-selected) 66%, transparent); }
 html[data-tone="neutral"]:not(.lp-doc) .fm.flat .fm-head { background: none; }
 html[data-tone="neutral"]:not(.lp-doc) .adm-check .check.on { background: var(--ws-accent); box-shadow: none; }
 html[data-tone="neutral"]:not(.lp-doc) .ws-left .ws-me { background: #282828; }
