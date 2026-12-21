@@ -1465,3 +1465,10 @@ html:not(.lp-doc) .adm-toast.error { color: #ff9a9a; }
 .fm-filter[data-on]::after { content: ""; position: absolute; top: 5px; right: 5px; width: 6px; height: 6px; border-radius: 50%; background: var(--ws-accent); box-shadow: 0 0 0 2px var(--ws-bg); }
 .ctx-menu .ctx-head { padding: 6px 10px 4px; font-size: 11px; line-height: 16px; color: var(--ws-label); }
 .ctx-menu .ctx-tick { margin-left: auto; padding-left: 16px; font-size: 12px; }
+
+/* The search box and Clear: 4% darker than the other light grey buttons (the user, 2026-12-21) */
+:root { --ws-well: #e1e1e1; --ws-well-hover: #dadada; }
+.ws-search-trigger { background: var(--ws-well); color: var(--ws-muted); }
+.ws-search-trigger:hover { background: var(--ws-well-hover); }
+.recent .recent-clear { background: var(--ws-well); }
+.recent .recent-clear:hover { background: var(--ws-well-hover); }
