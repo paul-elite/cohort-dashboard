@@ -38,6 +38,9 @@
 
 /* Hedvig has a single weight: a hairline in the text's own colour makes the name one step heavier */
 .ic-name { display: block; padding: 0 6px; font-size: 12px; line-height: 16px; font-weight: 400; letter-spacing: 0.03em; -webkit-text-stroke: 0.02em currentColor; color: var(--ws-value); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* while a long name scrolls (readName in ItemCard.jsx): cut clean at the edges, no … */
+.ic-name[data-reading] { text-overflow: clip; margin: 0 6px; padding: 0; }
+.ic-name[data-reading] > span { display: inline-block; will-change: transform; }
 .ic-name.is-scrambled { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.04em; color: var(--ws-muted); filter: blur(1.5px); }
 .ic-meta { display: block; margin-top: 2px; padding: 0 6px; font-size: 12px; line-height: 16px; color: var(--ws-label); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 

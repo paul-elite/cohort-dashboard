@@ -22,6 +22,37 @@ const Icon = ({ icon, size = 14 }) => <HugeiconsIcon icon={icon} size={size} col
 const atBreaks = (t) => String(t).split(/(?=@)/).flatMap((x, i) => (i ? [<wbr key={i} />, x] : [x]));
 const stop = (e) => e.stopPropagation();
 
+/* A name too long for its line scrolls to its end while the card is pointed at (or reached by keyboard), and back after
+   (the user, 2026-12-21). At rest it ends in …; the name's tooltip steps aside while the scroll is showing it. */
+const reading = new WeakMap(); // card → the scroll under way
+function readName(li) {
+  const box = li.querySelector('.ic-name'); const text = box?.firstElementChild;
+  if (!text || reading.get(li)?.out || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const was = reading.get(li); // on its way back: carry on from where it is
+  const from = was ? new DOMMatrix(getComputedStyle(text).transform).m41 : 0;
+  was?.anim.cancel();
+  const over = box.scrollWidth - box.clientWidth;
+  if (over < 1) { if (was) endRead(li, box, was.tip); return; }
+  box.dataset.reading = '';
+  const pad = parseFloat(getComputedStyle(box).paddingLeft) + parseFloat(getComputedStyle(box).paddingRight);
+  const end = Math.min(0, box.clientWidth - pad - text.offsetWidth);
+  const tip = was ? was.tip : li.title === text.textContent ? li.title : null;
+  if (tip) li.removeAttribute('title');
+  const anim = text.animate([{ transform: `translateX(${from}px)` }, { transform: `translateX(${end}px)` }],
+    { duration: Math.max(400, Math.abs(end - from) * 28), delay: was ? 0 : 250, easing: 'linear', fill: 'both' });
+  reading.set(li, { anim, out: true, tip });
+}
+function endRead(li, box, tip) { delete box.dataset.reading; if (tip) li.title = tip; reading.delete(li); }
+function restName(li) {
+  const r = reading.get(li); if (!r?.out) return;
+  const box = li.querySelector('.ic-name'); const text = box.firstElementChild;
+  const from = getComputedStyle(text).transform;
+  r.anim.cancel();
+  const anim = text.animate([{ transform: from }, { transform: 'none' }], { duration: 200, easing: 'ease-out' });
+  reading.set(li, { anim, out: false, tip: r.tip });
+  anim.onfinish = () => endRead(li, box, r.tip);
+}
+
 /** What goes in a card's picture box.
     fit: 'whole' stands the picture in the box (book covers), 'cover' fills it (class pictures, video), 'mark' centres a logo. */
 export function ItemThumb({ fit = 'whole', className = '', children }) {
@@ -41,7 +72,7 @@ export default function ItemCard({ name, meta, thumb, menu, pinned, onUnpin, bad
   const has = menu && menu.length > 0;
   const text = (
     <>
-      <span className={'ic-name' + (hiddenText ? ' is-scrambled' : '')} aria-hidden={hiddenText || undefined}>{wrap ? atBreaks(name) : name}</span>
+      <span className={'ic-name' + (hiddenText ? ' is-scrambled' : '')} aria-hidden={hiddenText || undefined}>{wrap ? atBreaks(name) : <span>{name}</span>}</span>
       {meta && <span className="ic-meta">{wrap ? atBreaks(meta) : meta}</span>}
     </>
   );
@@ -49,6 +80,10 @@ export default function ItemCard({ name, meta, thumb, menu, pinned, onUnpin, bad
   const tip = hiddenText ? undefined : name;
   return (
     <li data-item="" title={tip} {...li} className={'ic' + (selected ? ' on' : '') + (disabled ? ' is-off' : '') + (wrap ? ' is-wrap' : '') + (!onOpen && !href && !li.role ? ' is-static' : '') + (className ? ' ' + className : '')}
+      onPointerEnter={(e) => { if (e.pointerType === 'mouse' && !wrap && !hiddenText) readName(e.currentTarget); }}
+      onPointerLeave={(e) => restName(e.currentTarget)}
+      onFocus={(e) => { if (!wrap && !hiddenText && e.target.matches(':focus-visible')) readName(e.currentTarget); }}
+      onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) restName(e.currentTarget); }}
       onContextMenu={has ? (e) => openMenu(e, menu) : undefined}>
       <span className="ic-top">
         {pinned && onUnpin
