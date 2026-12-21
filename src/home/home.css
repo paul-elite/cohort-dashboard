@@ -7,7 +7,6 @@
 
 /* ---------- hero: the reference's centred structure, in Design Tales' own look (the old front page's type) ---------- */
 .hx-hero { display: flex; flex-direction: column; align-items: center; text-align: center; padding: clamp(56px, 10vw, 120px) clamp(16px, 4vw, 40px) 0; }
-.hx-kicker { margin: 0 0 14px; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); }
 .hx-hero h1 { max-width: 15ch; font-size: clamp(34px, 5.2vw, 64px); line-height: 1.02; letter-spacing: -.025em; -webkit-text-stroke: .0125em currentColor; text-wrap: balance; }
 .hx-hero h1 .dt-w { padding-bottom: .16em; margin-bottom: -.16em; }
 .hx-dek { margin: 22px 0 0; max-width: 52ch; font-size: 17px; line-height: 1.5; color: var(--ink); animation: hx-rise 600ms cubic-bezier(.16, 1, .3, 1) 380ms both; } /* after the title's words */
@@ -25,10 +24,10 @@
 .hx-chip { flex: none; padding: 7px 12px; border: 0; border-radius: 999px; background: var(--a); font: 400 13px/1 var(--sans); color: var(--ink); cursor: pointer; transition: background-color 150ms ease, color 150ms ease, transform 120ms ease-out; }
 .hx-chip:hover { color: var(--dark); }
 .hx-chip:active { transform: scale(.97); }
-.hx-chip[aria-pressed="true"] { background: #FBA523; color: #111; }
+.hx-chip[aria-pressed="true"] { background: #FFC21A; color: #111; }
 .hx-send { position: relative; flex: none; display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 999px; background: #111; color: #fff; font: 500 15px/1 var(--sans); cursor: pointer; transition: background-color 280ms ease, color 280ms ease, transform 150ms ease-out; }
 .hx-send::before { content: ""; position: absolute; inset: -4px; }
-.hx-send:hover { background: #FBA523; color: #111; }
+.hx-send:hover { background: #FFC21A; color: #111; }
 .hx-send:active { transform: scale(.94); }
 .hx-count { min-height: 20px; margin: 12px 0 0; font-size: 13px; color: var(--dim); }
 .hx-cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 8px; animation: hx-rise 600ms cubic-bezier(.16, 1, .3, 1) 340ms both; }
@@ -76,7 +75,7 @@
 .hc-guide .hc-line { font-size: 14px; line-height: 1.4; }
 .hc-guide .hc-foot:active { transform: scale(.99); transition: transform 120ms ease-out; }
 .hc-play { position: absolute; left: 50%; bottom: 12px; translate: -50% 0; height: 28px; padding: 0 12px; border: 0; border-radius: 999px; background: var(--card); font: 400 12.5px/1 var(--sans); color: var(--dark); cursor: pointer; transition: background-color 150ms ease, transform 120ms ease-out; }
-.hc-play:hover { background: #FBA523; color: #111; }
+.hc-play:hover { background: #FFC21A; color: #111; }
 .hc-play:active { transform: scale(.96); }
 .hc-demo { position: absolute; inset: 0 0 40px; display: grid; place-items: center; }
 
@@ -95,7 +94,7 @@
 .dm-swatches { display: flex; gap: 6px; }
 .dm-swatches b { width: 18px; height: 18px; border-radius: 5px; animation: dm-pop 420ms var(--e) both; }
 .dm-swatches b:nth-child(2) { animation-delay: 60ms; } .dm-swatches b:nth-child(3) { animation-delay: 120ms; } .dm-swatches b:nth-child(4) { animation-delay: 180ms; }
-.dm-btn { padding: 9px 16px; background: #FBA523; color: #2a1e00; font-size: 13px; animation: dm-radius 900ms var(--e) 300ms both; }
+.dm-btn { padding: 9px 16px; background: #FFC21A; color: #2a1e00; font-size: 13px; animation: dm-radius 900ms var(--e) 300ms both; }
 .dm-tokens code { font: 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--dim); }
 @keyframes dm-pop { from { transform: scale(.5); opacity: 0; } }
 @keyframes dm-radius { from { border-radius: 0; } to { border-radius: 12px; } }
@@ -140,7 +139,7 @@
 @keyframes dm-press { 0%, 66% { transform: scale(1); } 74% { transform: scale(.95); } 84%, 100% { transform: scale(1); } }
 /* Claude Code: a request, then the change */
 .dm-term { width: 84%; padding: 12px; border-radius: 10px; background: #1d1c19; color: #e9e4d6; font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; display: grid; gap: 10px; }
-.dm-term > div:first-child span:first-child { color: #FBA523; }
+.dm-term > div:first-child span:first-child { color: #FFC21A; }
 .dm-term .dm-typed { animation-duration: .9s; }
 .dm-lines { display: grid; gap: 5px; }
 .dm-lines i { height: 6px; border-radius: 3px; background: #3a3832; animation: dm-grow 500ms var(--e) both; }
@@ -167,9 +166,9 @@
 .hk-tag.build { background: #FFE4EE; color: #B0164F; }
 .hk-player { display: grid; align-content: start; gap: 10px; padding: 14px; }
 .hk-screen { display: grid; place-items: center; height: 124px; border-radius: 9px; background: #1d1c19; }
-.hk-playbtn { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: #FBA523; color: #2a1e00; font-size: 12px; padding-left: 2px; box-sizing: border-box; }
+.hk-playbtn { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: #FFC21A; color: #2a1e00; font-size: 12px; padding-left: 2px; box-sizing: border-box; }
 .hk-bar { height: 5px; border-radius: 3px; background: var(--card); overflow: hidden; }
-.hk-bar i { display: block; height: 100%; width: 38%; background: #FBA523; border-radius: 3px; }
+.hk-bar i { display: block; height: 100%; width: 38%; background: #FFC21A; border-radius: 3px; }
 .hk-notes { display: grid; gap: 6px; }
 .hk-notes b { height: 7px; border-radius: 3px; background: var(--card); }
 .hk-notes b:nth-child(1) { width: 85%; } .hk-notes b:nth-child(2) { width: 60%; } .hk-notes b:nth-child(3) { width: 72%; }
@@ -199,15 +198,15 @@
 .hx-sub { width: min(100%, 40rem); margin-top: 32px; animation: hx-rise 600ms cubic-bezier(.16, 1, .3, 1) 620ms both; } /* title, then the description, then the field */
 /* concentric: the field's radius is the button's plus the 5px between them */
 .hx-sub-row { --r: 12px; --pad: 5px; display: flex; align-items: center; gap: 8px; padding: var(--pad); border-radius: calc(var(--r) + var(--pad)); background: #FFFFFF; /* light mode: pure white (user, 2026-12-20); dark mode sets its own below */ box-shadow: 0 0 0 1px rgb(0 0 0 / .14); /* the border as a drop-shadow spread, a little darker */ transition: box-shadow 150ms ease; }
-.hx-sub-row:focus-within { box-shadow: 0 0 0 .5px #FBA523; } /* active: a hairline in our yellow */
+.hx-sub-row:focus-within { box-shadow: 0 0 0 .5px #FFC21A; } /* active: a hairline in our yellow */
 .hx-sub-row:has(input[aria-invalid="true"]), html[data-tone="neutral"] .hx-sub-row:has(input[aria-invalid="true"]) { box-shadow: 0 0 0 1px #C2410C; }
 .hx-sub input[type="email"] { flex: 1; min-width: 0; height: 44px; padding: 0 8px 0 18px; box-sizing: border-box; border: 0; background: transparent; outline: 0; font: 400 16px/1 var(--sans); color: var(--dark); }
 .hx-sub input[type="email"]::placeholder { color: var(--dim); }
 /* the button in our yellow, built like animations.dev's (its usual rounded-square corners, gradient, faint inner highlight, thin darker edge,
    black label with a soft white shadow, a little brighter on hover) */
 .hx-submit { flex: none; display: inline-flex; align-items: center; justify-content: center; height: 44px; padding: 0 22px; border: 0; border-radius: var(--r); cursor: pointer;
-  background: linear-gradient(#FFC766 0%, #FBA523 100%);
-  box-shadow: inset 0 0 1px 1px rgb(255 255 255 / .22), 0 0 0 1px rgb(0 0 0 / .08), 0 2px 2px 0 rgb(0 0 0 / .05), 0 0 0 1px #F0960F;
+  background: linear-gradient(#FFD95E 0%, #FFC21A 100%);
+  box-shadow: inset 0 0 1px 1px rgb(255 255 255 / .22), 0 0 0 1px rgb(0 0 0 / .08), 0 2px 2px 0 rgb(0 0 0 / .05), 0 0 0 1px #EFAE0A;
   transition: filter 200ms ease, transform 150ms ease-out; }
 .hx-submit span { color: #111; font: 500 15px/1 var(--sans); text-shadow: 0 .5px 0 rgb(255 255 255 / .48); white-space: nowrap; }
 /* the brief slide-up of the label on hover, as the site's other buttons (.dt-roll), a touch quicker */
@@ -215,7 +214,7 @@
 .hx-submit:hover:not(:disabled) .dt-roll > span:first-child, .hx-submit:focus-visible .dt-roll > span:first-child { transform: translateY(-110%); }
 .hx-submit:hover:not(:disabled) .dt-roll > span:last-child, .hx-submit:focus-visible .dt-roll > span:last-child { transform: translateY(0); }
 /* dark mode: a brighter yellow, so it holds its own on the near-black page */
-html[data-tone="neutral"] .hx-submit { background: linear-gradient(#FFD98A 0%, #FFB534 100%); box-shadow: inset 0 0 1px 1px rgb(255 255 255 / .35), 0 0 0 1px #FFC24D, 0 0 18px -4px rgb(255 190 60 / .45); }
+html[data-tone="neutral"] .hx-submit { background: linear-gradient(#FFE27F 0%, #FFCB3D 100%); box-shadow: inset 0 0 1px 1px rgb(255 255 255 / .35), 0 0 0 1px #FFD452, 0 0 18px -4px rgb(255 190 60 / .45); }
 .hx-submit:hover:not(:disabled) { filter: brightness(105%); }
 .hx-submit:active:not(:disabled) { transform: scale(.97); }
 .hx-submit:focus-visible { outline: 2px solid var(--dark); outline-offset: 2px; }
@@ -232,7 +231,7 @@ html[data-tone="neutral"] .hx-submit { background: linear-gradient(#FFD98A 0%, #
 
 /* dark mode: the email field darker than the near-black page, and neutral */
 html[data-tone="neutral"] .hx-sub-row { background: #0F0F0E; box-shadow: 0 0 0 1px var(--line); }
-html[data-tone="neutral"] .hx-sub-row:focus-within { box-shadow: 0 0 0 .5px #FBA523; }
+html[data-tone="neutral"] .hx-sub-row:focus-within { box-shadow: 0 0 0 .5px #FFC21A; }
 /* button labels a step heavier (Hedvig has one weight, so the site thickens type with a thin stroke, like its headings) */
 .hx .dt-join, .hx .dt-btn, .hx .hx-submit span, .hx .hc-play, .hx .nl-btn { -webkit-text-stroke: .35px currentColor; }
 

@@ -1376,7 +1376,7 @@ body { background: var(--ws-bg); color: var(--ws-ink); }
 @media (min-width: 1281px) { .ws-right.open { z-index: 40; } }
 
 /* The public pages load this sheet too and keep Design Tales' yellow; only the app is black and grey */
-html.lp-doc { --ws-accent: #E39A12; --ws-on-accent: #111; --ws-accent-ink: #9A6200; --ws-tint: #F7F1E1; --ws-pink: #ff4d8c; }
+html.lp-doc { --ws-accent: #E8AB00; --ws-on-accent: #111; --ws-accent-ink: #9A6200; --ws-tint: #F7F1E1; --ws-pink: #ff4d8c; }
 html:not(.lp-doc) { --pink: var(--ws-accent); }
 html:not(.lp-doc) ::selection { background: color-mix(in srgb, var(--ws-accent) 18%, transparent); }
 .ws-col .day.today .n { color: var(--ws-on-accent); }

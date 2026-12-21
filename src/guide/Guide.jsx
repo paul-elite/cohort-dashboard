@@ -310,9 +310,9 @@ export default function Guide({ book, slug }) {
         <article className="ar-article">
           {/* the title large, as on the class notes (the user, 2026-12-14: "do the same for the field guides") */}
           <header className="gd-head">
-            <p className="gd-kicker">Field guide · by {GUIDE.by}</p>
             <h1 className="ar-title gd-title">{GUIDE.name}</h1>
             <p className="gd-dek">{GUIDE.kicker}</p>
+            <p className="gd-by">By {GUIDE.by}</p>
           </header>
           <p><mark>{GUIDE.title}</mark></p>
           <p>{GUIDE.lead}</p>

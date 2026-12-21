@@ -28,10 +28,10 @@ html[data-tone="neutral"] .ar .dt-top::after { -webkit-backdrop-filter: blur(10p
 .dt-top .dt-nav { display: flex; align-items: center; font: 14px/1 var(--sans); }
 .dt-top .dt-nav .dt-join { color: #fff; background: #111; padding: 9px 14px; border-radius: 10px !important; text-decoration: none;
   transition: background-color 280ms ease, color 280ms ease, transform 150ms ease-out !important; }
-.dt-top .dt-nav .dt-join:hover, .dt-top .dt-nav .dt-join:focus-visible { background: #FBA523 !important; color: #2A2927 !important; }
+.dt-top .dt-nav .dt-join:hover, .dt-top .dt-nav .dt-join:focus-visible { background: #FFC21A !important; color: #2A2927 !important; }
 .dt-top .dt-nav .dt-join:active { transform: scale(0.97); }
 html[data-tone="neutral"] .dt-top .dt-nav .dt-join { background: #EDEAE2 !important; color: #191815 !important; }
-html[data-tone="neutral"] .dt-top .dt-nav .dt-join:hover, html[data-tone="neutral"] .dt-top .dt-nav .dt-join:focus-visible { background: #FBA523 !important; }
+html[data-tone="neutral"] .dt-top .dt-nav .dt-join:hover, html[data-tone="neutral"] .dt-top .dt-nav .dt-join:focus-visible { background: #FFC21A !important; }
 html[data-tone="neutral"] .dt-top .dt-nav .dt-join .dt-roll > span { color: #191815 !important; }
 
 /* the label rolls up on hover, as on the front page */

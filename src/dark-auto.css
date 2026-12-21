@@ -214,7 +214,6 @@ html[data-tone="neutral"]:not(.lp-doc) .adm-google { background: #1e1e1e; box-sh
 html[data-tone="neutral"]:not(.lp-doc) .adm-nl-preview { background: #2a2a2a; box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.12); }
 
 /* ---- src/freeclass/freeclass.css ---- */
-html[data-tone="neutral"] .fc-kicker { color: #9c988e; }
 html[data-tone="neutral"] .fc-legend { color: rgba(237, 234, 226, 0.45); }
 html[data-tone="neutral"] .fc-row.on { background: #34322c; }
 html[data-tone="neutral"] .fc-date { color: rgba(237, 234, 226, 0.5); }

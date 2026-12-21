@@ -16,7 +16,7 @@
   --line: #ececf2;
   --line-2: #e2e2ea;
 
-  --blue: #FBA523;
+  --blue: #FFC21A;
   --blue-ink: #9A6200;
   --pink: #E0115F;
   --red: #FF3B30;
@@ -26,7 +26,7 @@
   /* Hairline field outlines (0.5px), one colour per state */
   --hair: rgba(0, 0, 0, 0.18);
   --hair-hover: rgba(0, 0, 0, 0.34);
-  --hair-focus: #FBA523;
+  --hair-focus: #FFC21A;
   --hair-error: #FF3B4A;
   --error-ink: #E5133A;
 
@@ -638,7 +638,7 @@ kbd { font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11px; line-
 .datechip .d { flex: 1; display: grid; place-items: center; font-size: 18px; font-weight: 500; color: var(--text-1); line-height: 1; background: linear-gradient(180deg, #fff 55%, #f3f3f6 100%); }
 .join {
   display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 18px 0 14px; border-radius: 10px;
-  background: linear-gradient(180deg, #E39A12 0%, #9A6200 100%); color: #fff; text-decoration: none; font-weight: 500;
+  background: linear-gradient(180deg, #E8AB00 0%, #9A6200 100%); color: #fff; text-decoration: none; font-weight: 500;
   box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), inset 0 0 0 0.5px rgba(0,0,0,0.18), 0 1px 2px rgba(0, 0, 0, 0.1), 0 6px 14px rgba(0, 0, 0, 0.1);
 }
 .join:hover { color: #fff; filter: brightness(1.05); }

@@ -57,7 +57,6 @@ export default function FreeClass() {
       </div>
       <div className="ar-wrap">
         <article className="ar-article dt-article">
-          <p className="fc-kicker">For students of earlier cohorts</p>
           <h1 className="ar-title">Choose your free class.</h1>
           <p>Wednesday’s AI Literacy was the introduction. From Saturday we get into the work itself: design systems built for agents, shipping a real product, prompting, motion and presenting. Choose one of the classes still to come and attend it free, live on Google Meet at 6 PM WAT.</p>
 

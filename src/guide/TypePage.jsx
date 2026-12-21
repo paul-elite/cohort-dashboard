@@ -328,7 +328,6 @@ export default function TypePage({ slug = 'typography' }) {
       {intro?.sections && <PageNav sections={intro.sections} />}
       <div className="ar-wrap">
         <article className="ar-article dt-article tp-article">
-          <p className="gd-kicker">Field guide</p>
           <h1 className="ar-title gd-title" aria-label={title}><span aria-hidden="true"><Words text={title} /></span></h1>
           <span className="ar-date dt-by"><a href="https://x.com/elitethedev" className="dt-author" aria-label="Paul Elite on X, @elitethedev">
             <span className="dt-face" aria-hidden="true">

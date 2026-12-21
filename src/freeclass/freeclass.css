@@ -1,5 +1,4 @@
 /* /free-class: past students pick one session. Sits on the article template (article.css), like /newsletter. */
-.fc-kicker { margin: 0 0 8px; font-family: 'Courier New', Courier, monospace; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: #857148; }
 .fc-form { margin: 28px 0 0; }
 .fc-list { border: 0; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
 .fc-legend { padding: 0; margin: 0 0 8px; font-size: 14px; color: rgba(0, 0, 0, 0.45); }

@@ -606,7 +606,7 @@ const posAt = (c, t) => {
 function SiteButton({ x, y, w, h, label, look, gid }) {
   if (look === 'pay') return (<>
     {/* plain: one flat yellow, no gradient, edge or highlight (the user, 2026-12-07: "let the yellow buttons be plain") */}
-    <rect x={x} y={y} width={w} height={h} rx="10" fill="#FBA523" />
+    <rect x={x} y={y} width={w} height={h} rx="10" fill="#FFC21A" />
     <text x={x + w / 2} y={y + h / 2 + 5.5} textAnchor="middle" className="cp-btn cp-btn-pay">{label}</text>
   </>);
   return (<>
