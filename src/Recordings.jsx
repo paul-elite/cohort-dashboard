@@ -8,8 +8,6 @@ import { TIMELINE } from './timeline/timeline.js';
    access this, lets have a way to seperate them"). One section per cohort, newest first. Everyone sees what each
    cohort covered; only that cohort's students (and admins) can play its recordings. The Worker checks again on
    every byte of video, so hiding the player here is a courtesy, not the lock. */
-// each card's tile, in turn from the Design Tales logo's colours (2026-12-12: the recordings on a grid)
-const TILES = ['#3B82F6', '#EC4899', '#F59E0B', '#10B981', '#8B5CF6', '#EF4444'];
 /* Video previews (2026-12-20, the user: "let the preview of the videos load up with time"): each open recording's tile
    fetches one real frame, a fifth of the way in (past the setup), once the tile nears the screen. Two load at a time,
    so they arrive one after another; each fades in over its colour tile, which stays if a frame can't load. The Worker
@@ -94,15 +92,14 @@ export default function Recordings({ me, onPlay, autoplay, notesFor }) {
           <section key={c} className="rec-cohort" aria-label={`Cohort ${c}`}>
             <header><h3>Cohort {c}</h3><span>{rows.length ? `${rows.length} ${rows.length === 1 ? 'class' : 'classes'} recorded${!open ? ' · for its students' : ''}` : 'Recordings appear after each class'}</span></header>
             <CardSet label={`Cohort ${c} recordings`} startOpen={rows.findIndex((r) => r.id === autoplay) > 4}
-              items={[...rows, ...coming.map((t) => ({ ...t, soon: true }))]} render={(r, i) => {
-                const tile = { '--tile': TILES[i % TILES.length] };
+              items={[...rows, ...coming.map((t) => ({ ...t, soon: true }))]} render={(r) => {
                 if (r.soon) return <ItemCard key={'soon-' + r.title} name={r.title} meta={r.date ? day(r.date) : 'After the class'} disabled thumb={<ItemThumb fit="cover" className="rec-thumb is-shut"><span className="rec-icon">◷</span></ItemThumb>} />;
                 if (playing === r.id) return <li key={r.id} data-item="" className="rec-playing"><Player id={r.id} viewer={data.viewer} /></li>;
                 const play = () => { setPlaying(r.id); if (onPlay) onPlay(r); };
                 const notes = r.open && notesFor?.(r);
                 // locked: the Worker already sent noise in place of the title (see recordingsList)
                 return (
-                  <ItemCard key={r.id} style={tile} name={r.title} hiddenText={!r.open} disabled={!r.open} onOpen={play}
+                  <ItemCard key={r.id} name={r.title} hiddenText={!r.open} disabled={!r.open} onOpen={play}
                     label={r.open ? `Play ${r.title}` : `A cohort ${c} class, for its students`}
                     meta={r.open ? [day(r.date), mins(r.duration)].filter(Boolean).join(' · ') : `Cohort ${c} students only`}
                     menu={r.open ? [{ label: 'Play', onSelect: play }, { label: 'Open class notes', hidden: !notes, onSelect: notes || undefined }] : undefined}

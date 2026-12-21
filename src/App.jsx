@@ -328,7 +328,7 @@ function Calendar({ big, todayKey, onOpenDay, selectedKey }) {
               onContextMenu={s ? (e) => openMenu(e, sessionMenu(k, onOpenDay, toast)) : undefined}
               aria-label={longDate(k) + (k === todayKey ? ', today' : '') + (s ? ': ' + s.title : '')}>
               <span className="n">{d.getDate()}</span>
-              <span className="dot" style={s && !out ? { background: s.tags[0].color } : undefined} aria-hidden="true" />
+              <span className="dot" aria-hidden="true" />
             </button>
           );
         })}
@@ -775,7 +775,7 @@ function ResourceDetails({ item, pinned, onTogglePin, onOpenDay }) {
    the dashboard itself; the class email links here. Images live in public/emails/join/. */
 const JOIN_STEPS = [
   { title: 'Open your dashboard', body: 'From 24 hours before a class, it shows at the top of Live activities, with a countdown.', img: '1-dashboard.png', w: 1200 },
-  { title: 'Click Join call', body: 'When class starts the card turns red. Click Join call and you’re in.', img: '2-join-call.png', w: 1200 },
+  { title: 'Click Join call', body: 'When class starts the card turns black. Click Join call and you’re in.', img: '2-join-call.png', w: 1200 },
   { title: 'Or open the details', body: 'Click Details on the card, or the day in your Calendar, and use Join Meet. Copy link is there if you’d rather join on another device.', img: '3-details.png', w: 600 },
 ];
 function JoiningGuide({ go }) {
@@ -786,7 +786,7 @@ function JoiningGuide({ go }) {
           <li key={s.img}>
             <p className="join-step"><span>{i + 1}</span>{s.title}</p>
             <p className="join-body">{s.body}</p>
-            <img src={'/emails/join/' + s.img} alt="" loading="lazy" decoding="async" style={{ maxWidth: s.w / 2 }} />
+            <img src={'/joining-class/' + s.img} alt="" loading="lazy" decoding="async" style={{ maxWidth: s.w / 2 }} />
           </li>
         ))}
       </ol>
@@ -1036,7 +1036,7 @@ export default function App({ me: meProp }) {
     : view === 'overview' ? []
       : notesSlug ? [{ label: 'Resources', onClick: () => go('resources') }, { label: NOTES[notesSlug].title + ' · notes' }]
       : resSet ? [{ label: 'Resources', onClick: () => go('resources') }, { label: resSet.title }]
-      : [{ label: COHORT.name, onClick: () => go('overview') }, { label: view === 'notfound' ? 'Page not found' : VIEWS[view] }];
+      : [{ label: view === 'notfound' ? 'Page not found' : VIEWS[view] }];
 
   const menuFor = (k) => (view === k ? null : (
     <CardMenu label={VIEWS[k] + ' options'} items={[{ label: 'Open ' + VIEWS[k], onClick: () => go(k) }]} />

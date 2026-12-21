@@ -1,12 +1,11 @@
 /* The student sign-in page (StudentGate.jsx), redesigned 2026-12-20 after Mobbin references (ChatGPT, Searchable):
-   no card, everything centred, in Design Tales' look: cream page, Hedvig title, the homepage's white field with a
-   drop-shadow border and its yellow button. Dark when the site is dark (html[data-tone="neutral"]). */
+   no card, everything centred, in Design Tales' look: Hedvig title, a white field and a black button on the app's grey. Dark when the site is dark (html[data-tone="neutral"]). */
 @font-face { font-family: 'Hedvig Letters Sans'; src: url('/fonts/HedvigLettersSans.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
 
-.sg { --page: #FEFCF5; --dark: #2A2927; --ink: #626262; --dim: rgba(0, 0, 0, .45); --line: rgb(0 0 0 / .14); --field: #FFFFFF;
+.sg { --page: #fafafa; --dark: #1c1c1c; --ink: #626262; --dim: rgba(0, 0, 0, .45); --line: rgb(0 0 0 / .14); --field: #FFFFFF;
   --sans: 'Hedvig Letters Sans', ui-sans-serif, system-ui, sans-serif;
   min-height: 100dvh; display: grid; grid-template-rows: auto 1fr auto; background: var(--page); color: var(--ink); font-family: var(--sans); }
-html[data-tone="neutral"] .sg { --page: #191815; --dark: #EDEAE2; --ink: #CFCBC0; --dim: rgba(255, 255, 255, .55); --line: rgba(240, 220, 170, .16); --field: #0F0F0E; }
+html[data-tone="neutral"] .sg { --page: #141414; --dark: #e4e4e4; --ink: #c3c3c3; --dim: rgba(255, 255, 255, .55); --line: rgba(255, 255, 255, .14); --field: #1e1e1e; }
 .sg a { color: inherit; }
 .sg-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
@@ -37,26 +36,24 @@ html[data-tone="neutral"] .sg { --page: #191815; --dark: #EDEAE2; --ink: #CFCBC0
 
 .sg-form { display: grid; gap: 10px; text-align: left; }
 .sg-field { border-radius: 12px; background: var(--field); box-shadow: 0 0 0 1px var(--line); transition: box-shadow 150ms ease; }
-.sg-field:focus-within { box-shadow: 0 0 0 .5px #FBA523; }
+.sg-field:focus-within { box-shadow: 0 0 0 1px var(--dark); }
 .sg-field:has(input[aria-invalid="true"]) { box-shadow: 0 0 0 1px #C2410C; }
 .sg-field input { display: block; width: 100%; height: 48px; box-sizing: border-box; padding: 0 16px; border: 0; outline: 0; background: transparent; font: 400 16px/1 var(--sans); color: var(--dark); }
 .sg-field input::placeholder { color: var(--dim); }
 .sg-err { margin: 0; font-size: 13.5px; line-height: 1.45; color: #C2410C; }
 .sg-err a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 
-/* the homepage's yellow button (animations.dev's build, in our yellow) */
+/* black in light, light grey in dark, like every main button in the app (2026-12-21) */
 .sg-go { display: flex; align-items: center; justify-content: center; height: 48px; border: 0; border-radius: 12px; cursor: pointer;
-  background: linear-gradient(#FFC766 0%, #FBA523 100%);
-  box-shadow: inset 0 0 1px 1px rgb(255 255 255 / .22), 0 0 0 1px rgb(0 0 0 / .08), 0 2px 2px 0 rgb(0 0 0 / .05), 0 0 0 1px #F0960F;
-  transition: filter 200ms ease, transform 150ms ease-out; }
-.sg-go span { color: #111; font: 400 15px/1 var(--sans); -webkit-text-stroke: .35px currentColor; text-shadow: 0 .5px 0 rgb(255 255 255 / .48); }
-.sg-go:hover:not(:disabled) { filter: brightness(105%); }
+  background: var(--dark);
+  transition: opacity 200ms ease, transform 150ms ease-out; }
+.sg-go span { color: var(--page); font: 400 15px/1 var(--sans); -webkit-text-stroke: .2px currentColor; }
+.sg-go:hover:not(:disabled) { opacity: .88; }
 .sg-go:active:not(:disabled) { transform: scale(.98); }
 .sg-go:focus-visible { outline: 2px solid var(--dark); outline-offset: 2px; }
 .sg-go[aria-busy="true"] { cursor: progress; animation: btn-busy 1.1s ease-in-out infinite; }
 @keyframes btn-busy { 50% { opacity: .72; } }
 @media (prefers-reduced-motion: reduce) { .sg-go[aria-busy="true"] { animation: none; opacity: .8; } }
-html[data-tone="neutral"] .sg-go { background: linear-gradient(#FFD98A 0%, #FFB534 100%); box-shadow: inset 0 0 1px 1px rgb(255 255 255 / .35), 0 0 0 1px #FFC24D, 0 0 18px -4px rgb(255 190 60 / .45); }
 
 .sg-note { margin: 22px 0 0; font-size: 14px; color: var(--dim); }
 .sg-note a { color: var(--dark); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; transition: text-decoration-color 150ms ease; }

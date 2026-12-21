@@ -33,7 +33,7 @@
 }
 .adm-input::placeholder { color: var(--ws-hint); }
 .adm-input:hover { box-shadow: 0 0 0 0.5px #c9cdd2; }
-.adm-input:focus { outline: none; box-shadow: 0 0 0 0.5px var(--ws-accent), 0 1px 4px 1px rgba(251, 165, 35, 0.15); }
+.adm-input:focus { outline: none; box-shadow: 0 0 0 0.5px var(--ws-accent), 0 1px 4px 1px color-mix(in srgb, var(--ws-accent) 15%, transparent); }
 .adm-input[aria-invalid="true"] { box-shadow: 0 0 0 0.5px #ff3b4a, 0 1px 4px 1px rgba(255, 59, 74, 0.12); }
 .adm-select { -webkit-appearance: none; appearance: none; padding-right: 32px; background: #fff url('/ws/chevron.svg') no-repeat right 8px center / 16px; cursor: pointer; }
 .adm-json { height: auto; min-height: 260px; padding: 10px 12px; resize: vertical; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11.5px; line-height: 1.55; white-space: pre; }
@@ -44,8 +44,8 @@
 .adm-check { display: flex; align-items: center; gap: 10px; min-height: 32px; font-size: 13px; color: var(--ws-value); cursor: pointer; }
 .adm-check input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .adm-check .check { width: 16px; height: 16px; border-radius: 5px; display: grid; place-items: center; flex: none; background: #fff; box-shadow: inset 0 0 0 1px #dcdfe3; font-size: 10px; color: #fff; }
-.adm-check .check.on { background: var(--ws-accent); box-shadow: none; }
-.adm-check:focus-within .check { outline: 3px solid rgba(251, 165, 35, 0.35); outline-offset: 1px; }
+.adm-check .check.on { background: var(--ws-accent); color: var(--ws-on-accent); box-shadow: none; }
+.adm-check:focus-within .check { outline: 3px solid color-mix(in srgb, var(--ws-accent) 35%, transparent); outline-offset: 1px; }
 .adm-color { display: flex; gap: 8px; }
 .adm-color input[type="color"], .adm-tag input[type="color"] { flex: none; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 8px; background: none; cursor: pointer; }
 .adm-color input[type="color"]::-webkit-color-swatch-wrapper, .adm-tag input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
@@ -97,7 +97,7 @@
 /* Toasts */
 .adm-toasts { position: fixed; left: 50%; bottom: 24px; z-index: 60; transform: translateX(-50%); display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; pointer-events: none; }
 .adm-toast { padding: 10px 14px; border-radius: 12px; background: #fff; box-shadow: var(--ws-lift-shadow); font-size: 13px; color: var(--ws-value); animation: ws-pop 0.16s cubic-bezier(0.2, 0.9, 0.3, 1); }
-.adm-toast.ok::before { content: "✓"; margin-right: 8px; color: #16a34a; }
+.adm-toast.ok::before { content: "✓"; margin-right: 8px; color: var(--ws-value); }
 .adm-toast.error { color: #a3122c; }
 /* Editor: hidden until an item is picked, then slides in. */
 .adm-app { grid-template-columns: 260px minmax(0, 1fr); }
@@ -139,6 +139,4 @@
 .adm-list .card-head .ws-btn { flex: none; padding: 0 12px; }
 .adm-su-stats .card + .card { margin-top: 0; }
 .adm-list h2 .adm-row-meta { margin-left: 6px; }
-/* the yellow button's words stay dark in dark mode */
-html[data-tone="neutral"] .adm-app .ws-btn.primary:not(:disabled) { color: #1c1c1c; }
 .adm-su-stats .card.adm-su-stat { padding: 16px 18px; }

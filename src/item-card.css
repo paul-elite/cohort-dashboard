@@ -8,7 +8,7 @@
   background: var(--ic-bg); box-shadow: 0 0 0 1px var(--ic-line); transition: box-shadow 150ms ease;
 }
 .ic:not(.is-off):hover { box-shadow: 0 0 0 1px var(--ic-line-hover), 0 1px 3px var(--ic-lift); }
-.ic.on, .ic.on:hover { box-shadow: 0 0 0 1.5px var(--ws-accent), 0 1px 3px var(--ic-lift); }
+.ic.on, .ic.on:hover { box-shadow: 0 0 0 1.5px var(--ws-selected), 0 1px 3px var(--ic-lift); }
 .ic:not(.is-off, .is-static) { cursor: pointer; }
 .ic:focus-visible { outline: 2px solid var(--ws-accent); outline-offset: 2px; }
 .ic.is-off .ic-name, .ic.is-off .ic-thumb { opacity: 0.65; }
@@ -19,9 +19,9 @@
 .ic-btn:hover { background: rgba(0, 0, 0, 0.05); color: #333; }
 .ic-btn:active { transform: scale(0.94); }
 .ic-btn:focus-visible { outline: 2px solid var(--ws-accent); outline-offset: 1px; }
-.ic-star, .ic-star:hover { color: #FBA523; }
+.ic-star, .ic-star:hover { color: var(--ws-accent); }
 .ic-star svg path { fill: currentColor; }
-.ic-badge { padding: 0 7px; margin-left: 2px; border-radius: 999px; background: #ef3b2d; color: #fff; font-size: 11px; line-height: 18px; }
+.ic-badge { padding: 0 7px; margin-left: 2px; border-radius: 999px; background: var(--ws-accent); color: var(--ws-on-accent); font-size: 11px; line-height: 18px; }
 
 /* the picture and the words: one button or link that covers the whole card, under the ⋮ and the star */
 .ic-hit { display: flex; flex-direction: column; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: center; text-decoration: none; cursor: inherit; outline: none; }
