@@ -18,7 +18,7 @@ import InputPlayground from './InputPlayground.jsx';
 import { LeftRail, TopBar, SearchOverlay, Inspector, Facts, CardMenu, Block } from './Workspace.jsx';
 import ItemCard, { CardSet, ItemThumb } from './ItemCard.jsx';
 import ItemArt, { toolArt } from './ItemArt.jsx';
-import FileManager, { FileThumb, artOf, fileKey, NotesCover, classThumb, setOf } from './FileManager.jsx';
+import FileManager, { isWide, FileThumb, artOf, fileKey, NotesCover, classThumb, setOf } from './FileManager.jsx';
 import { ContextMenuHost, openMenu, copyText } from './ContextMenu.jsx';
 import { TIMELINE } from './timeline/timeline.js';
 import Notes, { NOTES } from './Notes.jsx';
@@ -787,8 +787,8 @@ function ResourceDetails({ item, pinned, onTogglePin, onOpenDay }) {
   const addedLabel = added && !isNaN(added) ? added.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : item.when;
   return (
     <div className="ws-detail res-detail" key={fileKey(item)}>
-      <DetailsHead title={item.name} lead={note?.lead} cover={isClassNotes}
-        thumb={isClassNotes ? <NotesCover title={item.name} /> : <img src={artOf(item)} alt="" draggable={false} />} />
+      <DetailsHead title={item.name} lead={note?.lead} cover={isClassNotes || isWide(item)}
+        thumb={isClassNotes ? <NotesCover title={item.name} /> : isWide(item) ? <img className="notes-thumb" src={artOf(item)} alt="" draggable={false} /> : <img src={artOf(item)} alt="" draggable={false} />} />
       <Facts rows={[
         ['Kind', item.kind || 'Resource'],
         ['Format', FORMAT_OF(item.href)],
@@ -1137,7 +1137,7 @@ export default function App({ me: meProp }) {
             <SessionPage dayKey={sessionKey} onOpenDay={showDay} onOpenSession={openSession} onBack={() => go('overview')} />
           )}
           {notesSlug && <Notes slug={notesSlug} />}
-          {view === 'recordings' && <Recordings me={me} autoplay={autoplay} notesFor={(r) => { const s = notesSlugFor(r.title); return s ? () => go('notes:' + s) : null; }} onPlay={(r) => track({ id: 'rec:' + r.id, kind: 'Recording', label: r.title, date: r.date })} />}
+          {view === 'recordings' && <Recordings me={me} toast={toast} autoplay={autoplay} notesFor={(r) => { const s = notesSlugFor(r.title); return s ? () => go('notes:' + s) : null; }} onPlay={(r) => track({ id: 'rec:' + r.id, kind: 'Recording', label: r.title, date: r.date })} />}
           {(view === 'profile' || view === 'profile/billing') && (me ? <Profile me={me} Face={MeFace} tab={view} onTab={(k) => go(k)} /> : <NotFound path={location.pathname} go={go} />)}
           {view === 'notfound' && <NotFound path={location.pathname} go={go} />}
           {resSet && (

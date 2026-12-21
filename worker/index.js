@@ -316,7 +316,7 @@ async function profile(req, env, url) {
         const a = c && (c.amount ?? c.amount_total ?? c.total ?? b.body.amount_total);
         if (a != null && !Number.isNaN(Number(a))) { amount = String(a); currency = String(c.currency || b.body.currency || '').toUpperCase() || null; }
       }
-      items.push({ date: r.paid_at, for: `Design Tales ${r.cohort_number}.0 cohort`, via: 'Bachs', ref: r.reference.slice(-8).toUpperCase(), amount, currency, status: 'Paid' });
+      items.push({ date: r.paid_at, for: r.reference.startsWith('recordings-') ? `Cohort ${r.cohort_number} recordings` : `Design Tales ${r.cohort_number}.0 cohort`, via: 'Bachs', ref: r.reference.slice(-8).toUpperCase(), amount, currency, status: 'Paid' });
     }
     const regs = (await env.cohort.prepare('SELECT cohort_number, paid_at, payment_ref FROM cohort_registrations WHERE lower(email) = ? AND paid_at IS NOT NULL ORDER BY paid_at').bind(email).all()).results;
     for (const r of regs) {
@@ -406,27 +406,66 @@ async function cohortsOf(env, email) {
 async function recordingsList(req, env) {
   const viewer = await studentEmail(req, env);
   const who = await cohortsOf(env, viewer);
+  const bought = who.admin ? [] : await boughtOf(env, viewer);
+  const signedIn = who.admin || who.cohorts.length > 0 || bought.length > 0;
   const rows = (await env.cohort.prepare('SELECT id, cohort_number, title, date, size, duration FROM recordings WHERE published = 1 ORDER BY cohort_number DESC, date, position').all()).results;
-  // (the user, 2026-12-09: "students from this cohort should not have access to old videos, it should look scrambled
-  // to them") a recording you can't watch comes back scrambled: its title is noise of the same shape and its date and
-  // length are dropped, so the real ones never leave the server
-  return json({ data: { signedIn: who.admin || who.cohorts.length > 0, viewer: who.admin || who.cohorts.length > 0 ? viewer : null, mine: who.cohorts, rows: rows.map((r) => {
-    const open = who.admin || who.cohorts.includes(String(r.cohort_number));
-    return open ? { ...r, open } : { id: r.id, cohort_number: r.cohort_number, title: scramble(r.title, r.id), date: null, size: null, duration: null, open: false };
-  }) }, error: null });
+  const can = (c) => who.admin || who.cohorts.includes(String(c)) || bought.includes(String(c));
+  // A cohort this person can't watch comes back as one locked set: how many classes and how long, and its price when it's
+  // on sale (the user, 2026-12-21: "locked as one object with an opportunity to buy them"). No titles or dates leave the server.
+  const shut = {};
+  for (const r of rows) if (!can(r.cohort_number)) { const k = String(r.cohort_number); (shut[k] ??= { cohort: k, count: 0, duration: 0 }).count++; shut[k].duration += Number(r.duration) || 0; }
+  const locked = await Promise.all(Object.values(shut).map(async (l) => ({ ...l, price: signedIn ? await recordingsPrice(req, env, l.cohort) : null })));
+  return json({ data: { signedIn, viewer: signedIn ? viewer : null, mine: who.cohorts, rows: rows.filter((r) => can(r.cohort_number)).map((r) => ({ ...r, open: true })), locked }, error: null });
+}
+/* ---- Buying another cohort's recordings ----
+   BACHS_RECORDINGS (wrangler.jsonc) maps a cohort to its Bachs product: {"1":"prod_…"}. A cohort that isn't in it is simply
+   not on sale. The buyer must be signed in: access goes to the email they're signed in with, whatever they type at checkout.
+   It unlocks that cohort's recordings and nothing else: no place in the cohort, no welcome email. */
+const recordingsProduct = (env, cohort) => { try { return JSON.parse(env.BACHS_RECORDINGS || '{}')[String(cohort)] || null; } catch { return null; } };
+async function boughtOf(env, email) {
+  if (!email) return [];
+  const r = await env.cohort.prepare("SELECT DISTINCT cohort_number FROM cohort_payments WHERE lower(email) = ? AND status = 'paid' AND reference LIKE 'recordings-%'").bind(email.toLowerCase()).all();
+  return r.results.map((x) => String(x.cohort_number));
+}
+const recPrices = new Map();
+async function recordingsPrice(req, env, cohort) {
+  const product = recordingsProduct(env, cohort);
+  if (!product || !env.BACHS_API_KEY) return null;
+  let hit = recPrices.get(product);
+  if (!hit || Date.now() - hit.at > 600000) {
+    const r = await bachs(env, `/v1/products/${encodeURIComponent(product)}`).catch(() => null);
+    if (!r?.ok || !r.body.price) return null;
+    const p = r.body.price;
+    hit = { at: Date.now(), prices: [{ amount: p.amount, currency: p.currency }, ...(p.currency_options || []).map((o) => ({ amount: o.amount, currency: o.currency }))] };
+    recPrices.set(product, hit);
+  }
+  return hit.prices.find((x) => x.currency === currencyFor(req)) || hit.prices[0];
+}
+async function buyRecordings(req, env, url) {
+  const back = (q) => Response.redirect(`${url.origin}/dashboard/recordings${q}`, 302);
+  const cohort = String(url.searchParams.get('cohort') || '');
+  const email = String(await studentEmail(req, env) || '').toLowerCase();
+  if (!email) return Response.redirect(`${url.origin}/dashboard?signin=start`, 302);
+  const who = await cohortsOf(env, email);
+  if (who.admin || who.cohorts.includes(cohort) || (await boughtOf(env, email)).includes(cohort)) return back('');
+  const product = recordingsProduct(env, cohort);
+  if (!product || !env.BACHS_API_KEY) return back('?buy=failed');
+  const reference = 'recordings-' + crypto.randomUUID(), cur = currencyFor(req);
+  const session = (extra, key) => bachs(env, '/v1/checkout-sessions', { method: 'POST', headers: { 'idempotency-key': key }, body: JSON.stringify({
+    product_cart: [{ product_id: product, quantity: 1 }], reference, metadata: { recordings: cohort, currency: cur },
+    success_url: `${url.origin}/dashboard/recordings?bought=${reference}`, cancel_url: `${url.origin}/dashboard/recordings`, ...extra }) });
+  let r = await session({ billing_currency: cur }, reference);
+  if (!r.ok && /^BILLING_CURRENCY/.test(String(r.body.error_code || ''))) r = await session({}, reference + '-any');
+  if (!r.ok || !r.body.checkout_url) { console.error('bachs recordings checkout refused', r.status, r.body.error_code); return back('?buy=failed'); }
+  await env.cohort.prepare('INSERT INTO cohort_payments (reference, email, cohort_number, checkout_id, status, created_at) VALUES (?, ?, ?, ?, ?, ?)').bind(reference, email, cohort, r.body.checkout_id || null, 'open', iso()).run();
+  return new Response(null, { status: 302, headers: { location: r.body.checkout_url, 'cache-control': 'no-store' } });
 }
 // the same noise for the same recording every time, so the list doesn't flicker between visits
-function scramble(text, seed) {
-  let h = 2166136261;
-  for (const ch of String(seed)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
-  const glyphs = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz0123456789#%&@$*+=/\\<>?';
-  return String(text || '').replace(/\S/g, () => { h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0; return glyphs[h % glyphs.length]; });
-}
 async function recordingVideo(req, env, id) {
   const rec = await env.cohort.prepare('SELECT cohort_number, file_key FROM recordings WHERE id = ? AND published = 1').bind(id).first();
   if (!rec) return fail('Not found', 'not_found', 404);
-  const who = await cohortsOf(env, await studentEmail(req, env));
-  if (!who.admin && !who.cohorts.includes(String(rec.cohort_number))) return fail('This recording is for its cohort’s students.', 'forbidden', 403);
+  const email = await studentEmail(req, env), who = await cohortsOf(env, email), c = String(rec.cohort_number);
+  if (!who.admin && !who.cohorts.includes(c) && !(await boughtOf(env, email)).includes(c)) return fail('This recording is for its cohort’s students.', 'forbidden', 403);
   if (!env.RECORDINGS) return fail('Recordings aren’t switched on yet.', 'off', 503);
   // (the user, 2026-12-12: "make it impossible for anyone to download the videos") only the page's own video player
   // gets the file: a browser asking for it as a page, a download or a script fetch (Sec-Fetch-Dest other than
@@ -791,6 +830,8 @@ const iso = () => new Date().toISOString();
 async function markPaid(env, reference, buyer = {}) {
   const row = await env.cohort.prepare('SELECT email, checkout_id, cohort_number FROM cohort_payments WHERE reference = ?').bind(reference).first();
   if (!row) return null;
+  // a cohort's recordings: the row is the access (boughtOf), kept to the email that was signed in; nothing else follows
+  if (reference.startsWith('recordings-')) return env.cohort.prepare("UPDATE cohort_payments SET status = 'paid', paid_at = coalesce(paid_at, ?) WHERE reference = ? RETURNING email, cohort_number, paid_at").bind(iso(), reference).first();
   let email = String(row.email || buyer.email || '').trim().toLowerCase(), name = String(buyer.name || '').trim();
   if (!email && row.checkout_id) {
     const r = await bachs(env, `/v1/checkout-sessions/${encodeURIComponent(row.checkout_id)}`);
@@ -861,7 +902,7 @@ async function join(req, env, url, offer = null) {
 }
 async function confirmPay(env, url) {
   const reference = url.searchParams.get('ref') || '';
-  const row = /^cohort-[0-9a-f-]{36}$/.test(reference) && (await env.cohort.prepare('SELECT email, checkout_id, status FROM cohort_payments WHERE reference = ?').bind(reference).first());
+  const row = /^(cohort|recordings)-[0-9a-f-]{36}$/.test(reference) && (await env.cohort.prepare('SELECT email, checkout_id, status FROM cohort_payments WHERE reference = ?').bind(reference).first());
   if (!row) return fail('No such payment.', 'not_found', 404);
   if (row.status !== 'paid' && row.checkout_id && env.BACHS_API_KEY) {
     const r = await bachs(env, `/v1/checkout-sessions/${encodeURIComponent(row.checkout_id)}`);
@@ -904,7 +945,7 @@ async function bachsHook(req, env) {
   const o = e.data?.object || e.data || {};
   const reference = o.reference || o.metadata?.reference;
   console.log('bachs hook accepted:', e.type || e.event || 'unknown event', '| reference:', reference ? 'present' : 'none');
-  if (/^(checkout\.completed|collection\.succeeded)$/.test(e.type || e.event || '') && /^cohort-/.test(reference || '')) await markPaid(env, reference, o.customer_details || o.customer || {});
+  if (/^(checkout\.completed|collection\.succeeded)$/.test(e.type || e.event || '') && /^(cohort|recordings)-/.test(reference || '')) await markPaid(env, reference, o.customer_details || o.customer || {});
   if (/^customer\.subscription\./.test(e.type || e.event || '')) await publication.subscriptionEvent(env, e);   // throws → 500 → Bachs retries
   return json({ received: true });
 }
@@ -1053,6 +1094,7 @@ export default {
         return fail('Which send?', 'bad_request', 400);
       }
       if (url.pathname === '/api/recordings' && req.method === 'GET') return await recordingsList(req, env);
+      if (url.pathname === '/api/recordings/buy' && req.method === 'GET') return await buyRecordings(req, env, url);
       { const m = url.pathname.match(/^\/api\/recordings\/([a-z0-9-]+)\/video$/); if (m && req.method === 'GET') return await recordingVideo(req, env, m[1]); }
       if (url.pathname === '/api/me/logout' && req.method === 'POST') return await studentLogout(req, env);
       if (url.pathname === '/api/auth/google/callback' && req.method === 'GET') return await googleBack(req, url, env);

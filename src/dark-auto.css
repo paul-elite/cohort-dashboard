@@ -268,3 +268,7 @@ html[data-tone="neutral"]:not(.lp-doc) .ws-search-trigger:hover { background: va
 html[data-tone="neutral"]:not(.lp-doc) { --ws-nav-on: #363636; }
 html[data-tone="neutral"]:not(.lp-doc) .ws-panel-cards, html[data-tone="neutral"]:not(.lp-doc) .ws-panel-cards .ws-panel-head, html[data-tone="neutral"]:not(.lp-doc) .ws-panel-cards ul { background: none; box-shadow: none; }
 html[data-tone="neutral"]:not(.lp-doc) .ic-thumb.is-place b { background: #e4e4e4; color: #141414; }
+html[data-tone="neutral"]:not(.lp-doc) .rec-locked { background: #1f1f1f; box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.17), inset 0 0 0 1.5px rgba(255, 255, 255, 0.04); }
+html[data-tone="neutral"]:not(.lp-doc) .rec-stack i { background: #323232; box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.16); }
+html[data-tone="neutral"]:not(.lp-doc) .rec-stack i:nth-child(1) { background: #272727; }
+html[data-tone="neutral"]:not(.lp-doc) .rec-stack i:nth-child(2) { background: #2c2c2c; }

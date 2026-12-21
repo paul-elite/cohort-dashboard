@@ -28,15 +28,22 @@ export function openMenu(e, items) {
     const r = e.currentTarget.getBoundingClientRect();
     x = r.left + 12; y = r.bottom - 4;
   }
-  push({ x, y, card: anchor, right: !!e.alignRight, items: clean, from: document.activeElement });
+  push({ x, y, card: anchor?.rect, cardEl: anchor?.cardEl, hover: !!anchor?.hover, right: !!e.alignRight, items: clean, from: document.activeElement });
 }
 
 /** Open a menu beside a card: clear of it, with one of its edges in line with one of the card's (the user, 2026-12-21).
     Right of the card if there's room, else left, tops in line (or bottoms, near the foot of the window); on a phone,
     where neither side has room, under or over it with the right edges in line. */
-export function openMenuBeside(e, card, items) {
+// on: a menu opened by resting on ⋮ follows the pointer: it stays while the pointer is on the card or the menu, and
+// goes shortly after it leaves both. A click on ⋮ then keeps it.
+let live = null;
+export function openMenuBeside(e, card, items, { hover = false } = {}) {
+  if (live?.cardEl === card) {
+    if (hover) return;
+    if (e.type === 'click' && live.hover) { live.hover = false; e.stopPropagation(); return; }
+  }
   if (e.type === 'click' && shut.on && e.currentTarget.contains(shut.on) && Date.now() - shut.at < 500) { shut = { on: null, at: 0 }; e.stopPropagation(); return; }
-  anchor = card.getBoundingClientRect();
+  anchor = { rect: card.getBoundingClientRect(), cardEl: card, hover };
   openMenu(e, items);
   anchor = null;
 }
@@ -65,6 +72,7 @@ export function ContextMenuHost() {
   const [menu, setMenu] = useState(null);
   const [pos, setPos] = useState(null);
   const ref = useRef(null);
+  useEffect(() => { live = menu; }, [menu]);
   useEffect(() => { push = (m) => { setPos(null); setMenu(m); }; return () => { push = null; }; }, []);
 
   const close = (refocus = true) => {
@@ -84,17 +92,24 @@ export function ContextMenuHost() {
     setPos({ x: Math.max(pad, x), y });
   }, [menu]);
   // focus the first item once it's visible (a hidden element can't take focus)
-  useEffect(() => { if (menu && pos) ref.current?.querySelector('[role^="menuitem"]')?.focus({ preventScroll: true }); }, [menu, pos]);
+  useEffect(() => { if (menu && pos && !menu.hover) ref.current?.querySelector('[role^="menuitem"]')?.focus({ preventScroll: true }); }, [menu, pos]);
 
   useEffect(() => {
     if (!menu) return;
-    const outside = (e) => { if (!ref.current?.contains(e.target)) { shut = { on: e.target, at: Date.now() }; close(false); } };
+    const outside = (e) => { if (menu.hover && menu.cardEl.contains(e.target) && e.target.closest('.ic-btn')) return; if (!ref.current?.contains(e.target)) { shut = { on: e.target, at: Date.now() }; close(false); } };
     const away = () => close(false);
+    let gone = 0;
+    const follow = (e) => {
+      if (!menu.hover || ref.current?.contains(e.target) || menu.cardEl.contains(e.target)) { clearTimeout(gone); gone = 0; return; }
+      if (!gone) gone = setTimeout(() => { if (menu.hover) close(false); }, 220);
+    };
+    if (menu.hover) document.addEventListener('pointermove', follow, { passive: true });
     document.addEventListener('pointerdown', outside, true);
     window.addEventListener('scroll', away, true);
     window.addEventListener('resize', away);
     window.addEventListener('blur', away);
     return () => {
+      clearTimeout(gone); document.removeEventListener('pointermove', follow);
       document.removeEventListener('pointerdown', outside, true);
       window.removeEventListener('scroll', away, true);
       window.removeEventListener('resize', away);

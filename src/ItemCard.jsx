@@ -24,6 +24,7 @@ const atBreaks = (t) => String(t).split(/(?=@)/).flatMap((x, i) => (i ? [<wbr ke
 const details = (meta, wrap) => (typeof meta !== 'string' ? meta : meta.split(' · ').map((x, i) => (
   <span key={i}>{i > 0 && <span className="ic-dot"> · </span>}{wrap ? atBreaks(x) : x}</span>
 )));
+let resting = 0;
 const stop = (e) => e.stopPropagation();
 
 /* A name too long for its line runs round in a loop while the card is pointed at (or reached by keyboard) (the user,
@@ -103,7 +104,12 @@ export default function ItemCard({ name, meta, thumb, menu, pinned, onUnpin, bad
         {pinned && onUnpin
           ? <button type="button" className="ic-btn ic-star" tabIndex={-1} aria-label={`Unpin ${name}`} title="Unpin" onClick={(e) => { stop(e); onUnpin(); }} onDoubleClick={stop}><Icon icon={StarIcon} /></button>
           : badge || <span />}
-        {has && <button type="button" className="ic-btn" tabIndex={li.role === 'option' ? -1 : 0} aria-label={`More for ${name}`} title="More" aria-haspopup="menu" onClick={(e) => openMenuBeside(e, e.currentTarget.closest('.ic'), menu)} onDoubleClick={stop}><Icon icon={MoreVerticalIcon} size={18} /></button>}
+        {has && <button type="button" className="ic-btn" tabIndex={li.role === 'option' ? -1 : 0} aria-label={`More for ${name}`} title="More" aria-haspopup="menu" onClick={(e) => { clearTimeout(resting); openMenuBeside(e, e.currentTarget.closest('.ic'), menu); }}
+          onPointerEnter={(e) => { // resting on it opens the menu (the user, 2026-12-21); a pass over it doesn't
+            if (e.pointerType !== 'mouse') return;
+            const b = e.currentTarget, at = { type: 'hover', clientX: e.clientX, clientY: e.clientY, preventDefault() {}, stopPropagation() {} };
+            clearTimeout(resting); resting = setTimeout(() => { if (b.matches(':hover')) openMenuBeside(at, b.closest('.ic'), menu, { hover: true }); }, 120);
+          }} onDoubleClick={stop}><Icon icon={MoreVerticalIcon} size={18} /></button>}
       </span>
       {art}
       {href ? <a className="ic-hit" href={href} target="_blank" rel="noreferrer" aria-label={label} onClick={onOpen}>{body}</a>

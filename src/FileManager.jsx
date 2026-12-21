@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { ArrowDown01Icon, ArrowUp01Icon, Book02Icon, File01Icon, FilterHorizontalIcon, MusicNote01Icon, Note01Icon, TextFontIcon, Video01Icon, Zip01Icon } from '@hugeicons/core-free-icons';
 import { COHORT } from './data.js';
@@ -39,11 +39,15 @@ export function NotesCover({ title }) {
   return <span className="notes-cover"><b>{title}</b></span>;
 }
 /** A file's picture in a card: its class's picture for class notes, else its cover. */
+// guides drawn as a wide picture instead of a book (the user, 2026-12-21: Claude in VS Code, its two logos)
+const WIDE = { 'claude-vscode': '/article/claude-vscode.webp' };
+export const isWide = (f) => !!WIDE[f?.id];
 export function FileThumb({ file }) {
+  if (WIDE[file.id]) return <ItemThumb fit="cover"><img src={WIDE[file.id]} alt="" loading="lazy" decoding="async" draggable={false} /></ItemThumb>;
   return isNotes(file) ? <ItemThumb fit="cover"><NotesCover title={file.name} /></ItemThumb> : <ItemThumb>{file.icon === 'book' || COVERS.has(file.id) ? <BookFlip id={file.id} name={file.name} src={artOf(file)} /> : <img src={artOf(file)} width="59" height="82" alt="" />}</ItemThumb>;
 }
 export const artOf = (f) => (/class notes/i.test(f.kind || '') && slideOf(f)) || artBook(f);
-const artBook = (f) => (COVERS.has(f.id) ? `/icons/cover-${f.id}.svg?v=13` : ART[f.icon] || ART.zip);
+const artBook = (f) => WIDE[f.id] || (COVERS.has(f.id) ? `/icons/cover-${f.id}.svg?v=13` : ART[f.icon] || ART.zip);
 const ART = { recording: '/icons/recording.svg', font: '/icons/font.svg', audio: '/icons/audio.svg', zip: '/icons/zip.svg', book: '/icons/book.svg' };
 const KINDS = [['all', 'All kinds'], ['recording', 'Videos'], ['font', 'Fonts'], ['audio', 'Audio'], ['zip', 'Archives'], ['book', 'Books']];
 const SORTS = { name: 'Name', kind: 'Kind', added: 'Date added' };
@@ -158,14 +162,36 @@ export default function FileManager({ files, selected, onSelect, compact = false
 
   const setSortKey = (key) => setSort((s) => (s.key === key ? { key, dir: s.dir === 'asc' ? 'desc' : 'asc' } : { key, dir: key === 'added' ? 'desc' : 'asc' }));
 
+  // Filtering, sorting and switching view move the files that stay, from where each one was to where it goes; only files
+  // that weren't there fade in (the user, 2026-12-21: "track the actual items, not respawning").
+  const was = useRef(null);
+  const keep = (change) => {
+    const el = listRef.current;
+    if (el && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      was.current = new Map([...el.querySelectorAll('[data-file]')].map((n) => [n.dataset.file, n.getBoundingClientRect()]));
+    }
+    change();
+  };
+  useLayoutEffect(() => {
+    const old = was.current; was.current = null;
+    if (!old || !listRef.current) return;
+    const near = (r) => r.bottom > -200 && r.top < window.innerHeight + 200;
+    listRef.current.querySelectorAll('[data-file]').forEach((n) => {
+      const a = old.get(n.dataset.file), b = n.getBoundingClientRect();
+      if (!a) { if (near(b)) n.animate([{ opacity: 0, transform: 'scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: 220, delay: 120, easing: 'ease-out', fill: 'backwards' }); return; }
+      const dx = a.left - b.left, dy = a.top - b.top;
+      if ((!dx && !dy) || (!near(a) && !near(b))) return;
+      n.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: 340, easing: 'cubic-bezier(.45, .05, .25, 1)' });
+    });
+  }, [kind, sort, view]);
   const filterMenu = () => [
     { heading: 'Show' },
-    ...KINDS.filter(([k]) => k === 'all' || files.some((f) => f.icon === k)).map(([k, label]) => ({ label, checked: kind === k, onSelect: () => setKind(k) })),
+    ...KINDS.filter(([k]) => k === 'all' || files.some((f) => f.icon === k)).map(([k, label]) => ({ label, checked: kind === k, onSelect: () => keep(() => setKind(k)) })),
     '-', { heading: 'Sort by' },
-    ...Object.entries(SORTS).map(([k, label]) => ({ label, checked: sort.key === k, onSelect: () => { if (sort.key !== k) setSortKey(k); } })),
+    ...Object.entries(SORTS).map(([k, label]) => ({ label, checked: sort.key === k, onSelect: () => { if (sort.key !== k) keep(() => setSortKey(k)); } })),
     '-', { heading: 'View' },
-    { label: 'Cards', checked: view === 'grid', onSelect: () => setView('grid') },
-    { label: 'List', checked: view === 'list', onSelect: () => setView('list') },
+    { label: 'Cards', checked: view === 'grid', onSelect: () => keep(() => setView('grid')) },
+    { label: 'List', checked: view === 'list', onSelect: () => keep(() => setView('list')) },
   ];
 
   // Keyboard: arrows move the selection, Enter opens, Home/End jump.
@@ -189,7 +215,7 @@ export default function FileManager({ files, selected, onSelect, compact = false
     const on = fileKey(f) === selected;
     const k = fileKey(f);
     const props = {
-      'data-file': true,
+      'data-file': k,
       role: 'option',
       'aria-selected': on,
       tabIndex: on || (selIndex < 0 && i === 0) ? 0 : -1,
@@ -219,7 +245,7 @@ export default function FileManager({ files, selected, onSelect, compact = false
 
   const sel = shown.find((f) => fileKey(f) === selected);
   const head = (key, label) => (
-    <button type="button" className={'fm-th' + (sort.key === key ? ' on' : '')} onClick={() => setSortKey(key)}
+    <button type="button" className={'fm-th' + (sort.key === key ? ' on' : '')} onClick={() => keep(() => setSortKey(key))}
       aria-label={`Sort by ${label}${sort.key === key ? (sort.dir === 'asc' ? ', ascending' : ', descending') : ''}`}>
       {label}{sort.key === key && <Icon icon={sort.dir === 'asc' ? ArrowUp01Icon : ArrowDown01Icon} size={12} />}
     </button>
