@@ -1399,10 +1399,10 @@ html:not(.lp-doc) .adm-toast.ok::before { color: #fff; }
 html:not(.lp-doc) .adm-toast.error { color: #ff9a9a; }
 
 /* You, at the foot of the sidebar: a small tab of its own, as wide as the menu's items (the user, 2026-12-21) */
-.ws-left .ws-me { margin: 0 14px 14px; padding: 0; border-radius: 12px; background: #f4f4f4; transition: background-color 150ms ease; }
+.ws-left .ws-me { margin: 0 14px 14px; padding: 0; border-radius: 12px; background: #fff; box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.17); transition: background-color 150ms ease; } /* white with the cards' outline (the user, 2026-12-21) */
 .ws-left .ws-me-open { margin: 0; }
 .ws-left .ws-me-open, .ws-left .ws-me-in { min-height: 48px; padding: 8px 12px 8px 10px; border-radius: 12px; }
-.ws-left .ws-me-open:hover, .ws-left .ws-me-in:hover { background: #ebebeb; }
+.ws-left .ws-me-open:hover, .ws-left .ws-me-in:hover { background: #f5f5f5; }
 .ws-left .ws-me-open[aria-current='page'] { background: var(--ws-nav-on); }
 
 /* Clear and its × on one button (the user, 2026-12-21) */
@@ -1439,6 +1439,9 @@ html:not(.lp-doc) .adm-toast.error { color: #ff9a9a; }
   [data-slim] .ws-group + .ws-group { padding-top: 12px; border-top: 1px solid var(--ws-line); }
   [data-slim] .ws-group-label, [data-slim] .ws-group-empty, [data-slim] .ws-count, [data-slim] .ws-left .ws-me-text { display: none; }
   [data-slim] .ws-left .ws-link { justify-content: center; width: 40px; margin: 0; padding: 0; }
+  /* on their own the icons carry the menu, so they're larger than beside their names (the user, 2026-12-21) */
+  [data-slim] .ws-left .ws-link-ic { width: 20px; height: 20px; stroke-width: 1.5; }
+  [data-slim] .ws-fold svg { width: 20px; height: 20px; }
   [data-slim] .ws-left .ws-link-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   [data-slim] .ws-left .ws-me-open, [data-slim] .ws-left .ws-me-in { justify-content: center; min-height: 40px; padding: 6px; }
 }
@@ -1470,3 +1473,12 @@ html:not(.lp-doc) .adm-toast.error { color: #ff9a9a; }
 
 /* phones: room for a two-line title from the start, so the days do not move when Today appears */
 @media (max-width: 560px) { .cal .card-head { min-height: 40px; } }
+
+.pf-sample { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.pf-sample button { flex: none; height: 28px; padding: 0 8px; border: 0; border-radius: 8px; background: none; font: inherit; color: var(--ws-ink); cursor: pointer; }
+.pf-sample button:hover { background: color-mix(in srgb, var(--ws-accent) 8%, transparent); }
+.pf-sample button:focus-visible { outline: 2px solid var(--ws-accent); outline-offset: 1px; }
+.pf-try { display: flex; align-items: center; flex: none; width: max-content; margin-top: 12px; padding: 0 12px; }
+.pf-card > .pf-sample { margin: 12px 0 16px; }
+.pf-card > .pf-total { padding-top: 8px; padding-bottom: 18px; }
+.pf-card > .pf-note { padding-top: 14px; padding-bottom: 14px; }

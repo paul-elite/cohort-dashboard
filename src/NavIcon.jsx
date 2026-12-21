@@ -17,7 +17,8 @@ const SOLID = new Map([
   [CheckmarkCircle02Icon, { body: [0], cut: [1] }],
   [Wrench01Icon, { body: [0, 1], cut: [2] }],
   [Mortarboard01Icon, { body: [1], edge: [0] }],
-  [Book02Icon, { body: [1], cut: [0, 2] }],
+  // the outline leaves the pages open at the foot, so the solid book is drawn whole, with one line for the pages
+  [Book02Icon, { body: [0], cut: [1, 2], shapes: [['path', { d: 'M20 22H6C4.9 22 4 21.1 4 20V8C4 5.17 4 3.76 4.88 2.88C5.76 2 7.17 2 10 2H16C17.89 2 18.83 2 19.41 2.59C20 3.17 20 4.11 20 6V22Z' }], ['path', { d: 'M6.5 18H20.5' }], ['path', { d: 'M15.5 7H8.5M12.5 11H8.5' }]] }],
   [Note01Icon, { body: [1], cut: [2] }],
 ]);
 const GROUND = 'var(--ws-nav-on)';
@@ -34,7 +35,7 @@ export default function NavIcon({ icon, solid = false, size = 14 }) {
   const order = { body: 0, line: 1, edge: 2, cut: 3 };
   return (
     <svg className="ws-link-ic" viewBox="0 0 24 24" width={size} height={size} fill="none" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false" data-solid={!!how || undefined}>
-      {icon.map(([tag, { key, stroke, strokeWidth, fill, ...a }], i) => ({ i, tag, a, p: part(i) })) // eslint-disable-line no-unused-vars
+      {(how?.shapes || icon).map(([tag, { key, stroke, strokeWidth, fill, ...a }], i) => ({ i, tag, a, p: part(i) })) // eslint-disable-line no-unused-vars
         .sort((x, y) => order[x.p] - order[y.p] || x.i - y.i)
         .map(({ i, tag, a, p }) => createElement(tag, { ...a, ...paint[p], key: i }))}
     </svg>

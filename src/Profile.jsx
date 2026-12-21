@@ -37,18 +37,21 @@ function Tabs({ tab, onTab }) {
 function Billing() {
   const [b, setB] = useState(null);
   const [err, setErr] = useState('');
+  // admins can fill the page with made-up payments to see it in use; they come from the Worker and are never stored
+  const [sample, setSample] = useState(() => !!new URLSearchParams(location.search).get('sample'));
   useEffect(() => {
-    fetch('/api/profile/billing' + (new URLSearchParams(location.search).get('sample') ? '?sample=1' : ''), { credentials: 'same-origin' }).then((r) => r.json()).then((j) => (j.data ? setB(j.data) : setErr(j.error?.message || 'Sign in to see your billing.')))
+    fetch('/api/profile/billing' + (sample ? '?sample=1' : ''), { credentials: 'same-origin' }).then((r) => r.json()).then((j) => (j.data ? setB(j.data) : setErr(j.error?.message || 'Sign in to see your billing.')))
       .catch(() => setErr('Couldn’t load your billing. Check your connection and try again.'));
-  }, []);
+  }, [sample]);
   if (err) return <p className="pf-note">{err}</p>;
   if (!b) return <p className="pf-note">Loading…</p>;
   const none = !b.items.length && !b.subscription;
   return (
     <div className="pf-card">
-      {b.sample && <p className="pf-sample">Sample payments, only for previewing this page. Nothing here is real or saved.</p>}
+      {b.sample && <p className="pf-sample"><span>Sample payments, only for previewing this page. Nothing here is real or saved.</span><button type="button" onClick={() => setSample(false)}>Hide</button></p>}
       {none ? (
-        <p className="pf-note">{b.role === 'admin' ? 'No payments. You run the cohort.' : b.added ? 'No payments. You were added to the cohort directly.' : 'No payments yet.'}</p>
+        <p className="pf-note">{b.role === 'admin' ? 'No payments. You run the cohort.' : b.added ? 'No payments. You were added to the cohort directly.' : 'No payments yet.'}
+          {b.role === 'admin' && <button type="button" className="ws-btn pf-try" onClick={() => setSample(true)}>Show sample payments</button>}</p>
       ) : (
         <>
           <div className="pf-total">

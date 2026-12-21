@@ -258,7 +258,7 @@ html[data-tone="neutral"]:not(.lp-doc) .fm.flat .fm-status { background: none; }
 html[data-tone="neutral"]:not(.lp-doc) .fm.fm .fm-list.fm-list .fm-row.on.on { background: color-mix(in srgb, var(--ws-selected) 66%, transparent); }
 html[data-tone="neutral"]:not(.lp-doc) .fm.flat .fm-head { background: none; }
 html[data-tone="neutral"]:not(.lp-doc) .adm-check .check.on { background: var(--ws-accent); box-shadow: none; }
-html[data-tone="neutral"]:not(.lp-doc) .ws-left .ws-me { background: #282828; }
+html[data-tone="neutral"]:not(.lp-doc) .ws-left .ws-me { background: #242424; box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.17); }
 html[data-tone="neutral"]:not(.lp-doc) :is(.ws-left .ws-me-open:hover, .ws-left .ws-me-in:hover) { background: #2e2e2e; }
 html[data-tone="neutral"]:not(.lp-doc) .ws-left .ws-me-open[aria-current='page'] { background: var(--ws-nav-on); }
 /* menus in dark: a hairline and a dark shadow, no light glow */
