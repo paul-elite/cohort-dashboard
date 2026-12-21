@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { ArrowDown01Icon, ArrowUp01Icon, GridViewIcon, ListViewIcon, MoreHorizontalIcon, StarIcon } from '@hugeicons/core-free-icons';
+import { ArrowDown01Icon, ArrowUp01Icon, GridViewIcon, ListViewIcon, MoreVerticalIcon, StarIcon } from '@hugeicons/core-free-icons';
 import { COHORT } from './data.js';
 import { openMenu } from './ContextMenu.jsx';
 
@@ -186,20 +186,20 @@ export default function FileManager({ files, selected, onSelect, compact = false
     };
     if (view === 'grid') {
       // Each resource is its own small card (the user, 2026-12-20, from a file-manager reference): a top row with a
-      // star (when it's pinned to the sidebar) and a ⋯ menu, the picture in a fixed rounded box, then the name and when it came.
+      // star (when it's pinned to the sidebar) and a ⋮ menu, the picture in a fixed rounded box, then the name and when it came.
       const isPinned = pinned.includes('res:' + k);
       const stop = (e) => e.stopPropagation();
       return (
         <li key={k} {...props} className={props.className + ' fm-card'}>
           <span className="fm-card-top">
-            {/* only a pinned card has a star, solid yellow; pinning is in the ⋯ menu (the user, 2026-12-21) */}
+            {/* only a pinned card has a star, solid yellow; pinning is in the ⋮ menu (the user, 2026-12-21) */}
             {onPin && isPinned ? (
               <button type="button" className="fm-card-btn fm-card-star on" tabIndex={-1} aria-label={`Unpin ${f.name}`} title="Unpin"
                 onClick={(e) => { stop(e); onPin(f); }} onDoubleClick={stop}><Icon icon={StarIcon} size={14} /></button>
             ) : <span />}
             {menuFor && (
               <button type="button" className="fm-card-btn" tabIndex={-1} aria-label={`More for ${f.name}`} title="More"
-                onClick={(e) => openMenu(e, menuFor(f))} onDoubleClick={stop}><Icon icon={MoreHorizontalIcon} size={14} /></button>
+                onClick={(e) => openMenu(e, menuFor(f))} onDoubleClick={stop}><Icon icon={MoreVerticalIcon} size={14} /></button>
             )}
           </span>
           <span className="fm-card-thumb" data-notes={isNotes(f) || undefined}>{isNotes(f) ? <NotesCover title={f.name} /> : <img src={artOf(f)} width="59" height="82" alt="" />}</span>
