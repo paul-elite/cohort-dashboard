@@ -99,7 +99,7 @@ export default function ItemCard({ name, meta, thumb, menu, pinned, onUnpin, bad
         {pinned && onUnpin
           ? <button type="button" className="ic-btn ic-star" tabIndex={-1} aria-label={`Unpin ${name}`} title="Unpin" onClick={(e) => { stop(e); onUnpin(); }} onDoubleClick={stop}><Icon icon={StarIcon} /></button>
           : badge || <span />}
-        {has && <button type="button" className="ic-btn" tabIndex={li.role === 'option' ? -1 : 0} aria-label={`More for ${name}`} title="More" onClick={(e) => openMenu(e, menu)} onDoubleClick={stop}><Icon icon={MoreVerticalIcon} /></button>}
+        {has && <button type="button" className="ic-btn" tabIndex={li.role === 'option' ? -1 : 0} aria-label={`More for ${name}`} title="More" onClick={(e) => openMenu(e, menu)} onDoubleClick={stop}><Icon icon={MoreVerticalIcon} size={18} /></button>}
       </span>
       {art}
       {href ? <a className="ic-hit" href={href} target="_blank" rel="noreferrer" aria-label={label} onClick={onOpen}>{body}</a>

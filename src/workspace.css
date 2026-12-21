@@ -844,16 +844,6 @@ body { background: var(--ws-bg); color: var(--ws-ink); }
 .fm-loc { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
 .fm-title { font-size: 15px; font-weight: 500; letter-spacing: -0.01em; color: var(--ws-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fm-tools { display: flex; align-items: center; gap: 6px; flex: none; }
-.fm-select {
-  -webkit-appearance: none; appearance: none; height: 28px; padding: 0 26px 0 10px; border: 0; border-radius: 8px;
-  background: #fff url('/ws/chevron.svg') no-repeat right 6px center / 14px; box-shadow: 0 0 0 0.5px #dcdfe3;
-  font: inherit; font-size: 12px; color: var(--ws-value); cursor: pointer;
-}
-.fm-select:hover { box-shadow: 0 0 0 0.5px #c9cdd2; }
-.fm-select:focus-visible { outline: none; box-shadow: 0 0 0 0.5px var(--ws-accent), 0 1px 4px 1px color-mix(in srgb, var(--ws-accent) 15%, transparent); }
-.fm-seg { display: flex; padding: 2px; border-radius: 9px; background: var(--ws-btn); }
-.fm-seg button { width: 28px; height: 24px; display: grid; place-items: center; border: 0; border-radius: 7px; background: transparent; color: var(--ws-muted); cursor: pointer; }
-.fm-seg button[aria-pressed="true"] { background: #fff; color: var(--ws-value); box-shadow: var(--ws-seg-on); }
 
 .fm-head, .fm-row { display: grid; grid-template-columns: minmax(0, 1fr) 120px 110px; align-items: center; column-gap: 12px; }
 .fm-head { height: 30px; padding: 0 16px; border-bottom: 1px solid var(--ws-line); background: #fcfcfc; }
@@ -1464,3 +1454,14 @@ html:not(.lp-doc) .adm-toast.error { color: #ff9a9a; }
   [data-slim] .ws-left .ws-me-open, [data-slim] .ws-left .ws-me-in { justify-content: center; min-height: 40px; padding: 6px; }
 }
 @media (prefers-reduced-motion: reduce) { .ws-app, .ws-center { transition: none; } .ws-fold:active svg { transform: none; } }
+
+/* The files' one tool: a filter icon, dotted while it hides something */
+.fm-filter { position: relative; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 10px; background: none; color: var(--ws-muted); cursor: pointer; transition: background-color 150ms ease, color 150ms ease; }
+.fm-filter::before { content: ""; position: absolute; inset: -6px; }
+.fm-filter:hover { background: var(--ws-btn); color: var(--ws-ink); }
+.fm-filter:active svg { transform: scale(0.94); }
+.fm-filter:focus-visible { outline: 2px solid var(--ws-accent); outline-offset: 1px; }
+.fm-filter[data-on] { color: var(--ws-ink); }
+.fm-filter[data-on]::after { content: ""; position: absolute; top: 5px; right: 5px; width: 6px; height: 6px; border-radius: 50%; background: var(--ws-accent); box-shadow: 0 0 0 2px var(--ws-bg); }
+.ctx-menu .ctx-head { padding: 6px 10px 4px; font-size: 11px; line-height: 16px; color: var(--ws-label); }
+.ctx-menu .ctx-tick { margin-left: auto; padding-left: 16px; font-size: 12px; }

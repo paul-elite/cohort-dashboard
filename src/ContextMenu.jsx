@@ -3,15 +3,23 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 /* Two-finger click (right-click) menus (the user, 2026-12-13: "lets account for two finger click for all/most
    scenarios"). Anything can call openMenu(event, items) from its onContextMenu; one host draws the menu where the
    pointer is (or under the focused element when the menu key or Shift+F10 opened it), kept inside the window.
-   Items: { label, onSelect, danger?, hidden? } or '-' for a divider. Arrow keys move, Enter picks, Esc closes;
+   Items: { label, onSelect, danger?, hidden?, checked? } or { heading } or '-' for a divider. checked (true or false)
+   makes it one of a set of choices, ticked when true. Arrow keys move, Enter picks, Esc closes;
    a click elsewhere, scrolling, resizing or leaving the window closes it too. */
 
 let push = null;
+/** Open a menu under a button, right edges lined up. A second press on the button closes it. */
+let shut = { on: null, at: 0 };
+export function openMenuUnder(button, items) {
+  if (shut.on && button.contains(shut.on) && Date.now() - shut.at < 500) { shut = { on: null, at: 0 }; return; }
+  const r = button.getBoundingClientRect();
+  openMenu({ clientX: r.right, clientY: r.bottom + 6, alignRight: true, preventDefault() {}, stopPropagation() {} }, items);
+}
 export function openMenu(e, items) {
   const list = (items || []).filter((it) => it && (it === '-' || !it.hidden));
   // drop dividers at the ends and doubled ones
   const clean = list.filter((it, i) => it !== '-' || (i > 0 && i < list.length - 1 && list[i + 1] !== '-'));
-  if (!clean.some((it) => it !== '-') || !push) return;
+  if (!clean.some((it) => it !== '-' && !it.heading) || !push) return;
   e.preventDefault();
   e.stopPropagation();
   let x = e.clientX, y = e.clientY;
@@ -19,7 +27,7 @@ export function openMenu(e, items) {
     const r = e.currentTarget.getBoundingClientRect();
     x = r.left + 12; y = r.bottom - 4;
   }
-  push({ x, y, items: clean, from: document.activeElement });
+  push({ x, y, right: !!e.alignRight, items: clean, from: document.activeElement });
 }
 
 export function copyText(text, toast, what = 'Link') {
@@ -49,16 +57,16 @@ export function ContextMenuHost() {
     if (!menu || !ref.current) return;
     const r = ref.current.getBoundingClientRect();
     const pad = 8;
-    const x = Math.min(menu.x, window.innerWidth - r.width - pad);
+    const x = Math.min(menu.right ? menu.x - r.width : menu.x, window.innerWidth - r.width - pad);
     const y = menu.y + r.height > window.innerHeight - pad ? Math.max(pad, menu.y - r.height) : menu.y;
     setPos({ x: Math.max(pad, x), y });
   }, [menu]);
   // focus the first item once it's visible (a hidden element can't take focus)
-  useEffect(() => { if (menu && pos) ref.current?.querySelector('[role="menuitem"]')?.focus({ preventScroll: true }); }, [menu, pos]);
+  useEffect(() => { if (menu && pos) ref.current?.querySelector('[role^="menuitem"]')?.focus({ preventScroll: true }); }, [menu, pos]);
 
   useEffect(() => {
     if (!menu) return;
-    const outside = (e) => { if (!ref.current?.contains(e.target)) close(false); };
+    const outside = (e) => { if (!ref.current?.contains(e.target)) { shut = { on: e.target, at: Date.now() }; close(false); } };
     const away = () => close(false);
     document.addEventListener('pointerdown', outside, true);
     window.addEventListener('scroll', away, true);
@@ -74,7 +82,7 @@ export function ContextMenuHost() {
 
   if (!menu) return null;
   const onKey = (e) => {
-    const items = [...ref.current.querySelectorAll('[role="menuitem"]')];
+    const items = [...ref.current.querySelectorAll('[role^="menuitem"]')];
     const i = items.indexOf(document.activeElement);
     if (e.key === 'Escape') { e.preventDefault(); close(); }
     else if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length]?.focus(); }
@@ -88,10 +96,10 @@ export function ContextMenuHost() {
       style={{ left: (pos || menu).x, top: (pos || menu).y, visibility: pos ? 'visible' : 'hidden' }}>
       {menu.items.map((it, i) => (it === '-'
         ? <li key={'d' + i} role="separator" className="ctx-sep" />
-        : (
-          <li key={it.label} role="none">
-            <button type="button" role="menuitem" className={it.danger ? 'danger' : undefined}
-              onClick={() => { close(false); it.onSelect(); }}>{it.label}</button>
+        : it.heading ? <li key={'h' + i} role="presentation" className="ctx-head">{it.heading}</li> : (
+          <li key={i + it.label} role="none">
+            <button type="button" role={it.checked === undefined ? 'menuitem' : 'menuitemradio'} aria-checked={it.checked} className={it.danger ? 'danger' : undefined}
+              onClick={() => { close(false); it.onSelect(); }}>{it.label}{it.checked && <span className="ctx-tick" aria-hidden="true">✓</span>}</button>
           </li>
         )))}
     </ul>

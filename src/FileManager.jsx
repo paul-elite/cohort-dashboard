@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { ArrowDown01Icon, ArrowUp01Icon, Book02Icon, File01Icon, GridViewIcon, ListViewIcon, MusicNote01Icon, Note01Icon, TextFontIcon, Video01Icon, Zip01Icon } from '@hugeicons/core-free-icons';
+import { ArrowDown01Icon, ArrowUp01Icon, Book02Icon, File01Icon, FilterHorizontalIcon, MusicNote01Icon, Note01Icon, TextFontIcon, Video01Icon, Zip01Icon } from '@hugeicons/core-free-icons';
 import { COHORT } from './data.js';
-import { openMenu } from './ContextMenu.jsx';
+import { openMenu, openMenuUnder } from './ContextMenu.jsx';
 import ItemCard, { ItemThumb, MoreCard, cutSet } from './ItemCard.jsx';
 
 /* ==========================================================================
@@ -157,6 +157,16 @@ export default function FileManager({ files, selected, onSelect, compact = false
 
   const setSortKey = (key) => setSort((s) => (s.key === key ? { key, dir: s.dir === 'asc' ? 'desc' : 'asc' } : { key, dir: key === 'added' ? 'desc' : 'asc' }));
 
+  const filterMenu = () => [
+    { heading: 'Show' },
+    ...KINDS.filter(([k]) => k === 'all' || files.some((f) => f.icon === k)).map(([k, label]) => ({ label, checked: kind === k, onSelect: () => setKind(k) })),
+    '-', { heading: 'Sort by' },
+    ...Object.entries(SORTS).map(([k, label]) => ({ label, checked: sort.key === k, onSelect: () => { if (sort.key !== k) setSortKey(k); } })),
+    '-', { heading: 'View' },
+    { label: 'Cards', checked: view === 'grid', onSelect: () => setView('grid') },
+    { label: 'List', checked: view === 'list', onSelect: () => setView('list') },
+  ];
+
   // Keyboard: arrows move the selection, Enter opens, Home/End jump.
   const listRef = useRef(null);
   const selIndex = visible.findIndex((f) => fileKey(f) === selected);
@@ -221,25 +231,11 @@ export default function FileManager({ files, selected, onSelect, compact = false
           <span className="fm-title">{title || `Shared in ${COHORT.name}`}</span>
         </div>
         <div className="fm-tools">
-          {/* the Overview shows no kind filter or sort (the user, 2026-12-03): only the view switch */}
-          {!compact && <>
-          <label className="sr-only" htmlFor="fm-kind">Show</label>
-          <select id="fm-kind" className="fm-select" value={kind} onChange={(e) => setKind(e.target.value)}>
-            {KINDS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
-          </select>
-          </>}
-          {view === 'grid' && !compact && (
-            <>
-              <label className="sr-only" htmlFor="fm-sort">Sort by</label>
-              <select id="fm-sort" className="fm-select" value={sort.key} onChange={(e) => setSortKey(e.target.value)}>
-                {Object.entries(SORTS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
-              </select>
-            </>
+          {/* one filter icon; kind, order and view are in its menu (the user, 2026-12-21). The Overview has none. */}
+          {!compact && (
+            <button type="button" className="fm-filter" aria-haspopup="menu" aria-label={'Filter and sort' + (kind !== 'all' ? `, showing ${KIND_LABEL[kind].toLowerCase()}` : '')} title="Filter and sort"
+              data-on={kind !== 'all' || undefined} onClick={(e) => openMenuUnder(e.currentTarget, filterMenu())}><Icon icon={FilterHorizontalIcon} size={18} /></button>
           )}
-          {!compact && <div className="fm-seg" role="group" aria-label="View">
-            <button type="button" aria-pressed={view === 'list'} aria-label="List view" onClick={() => setView('list')}><Icon icon={ListViewIcon} /></button>
-            <button type="button" aria-pressed={view === 'grid'} aria-label="Icon view" onClick={() => setView('grid')}><Icon icon={GridViewIcon} /></button>
-          </div>}
         </div>
       </div>
 

@@ -89,9 +89,6 @@ html[data-tone="neutral"]:not(.lp-doc) .ip-dialog input[type="range"]::-moz-rang
 html[data-tone="neutral"]:not(.lp-doc) .ip-dialog-footer .ip-button { color: #e4e4e4; }
 html[data-tone="neutral"]:not(.lp-doc) .ws-right { box-shadow: -1px 0 0 var(--ws-line), -16px 0 40px rgba(255, 255, 255, 0.09); }
 @media (min-width: 1281px) { html[data-tone="neutral"]:not(.lp-doc) .ws-right { box-shadow: none; } }
-html[data-tone="neutral"]:not(.lp-doc) .fm-select { background: #1e1e1e url('/ws/chevron.svg') no-repeat right 6px center / 14px; box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.12); }
-html[data-tone="neutral"]:not(.lp-doc) .fm-select:hover { box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.12); }
-html[data-tone="neutral"]:not(.lp-doc) .fm-seg button[aria-pressed="true"] { background: #1e1e1e; }
 html[data-tone="neutral"]:not(.lp-doc) .fm-head { background: #272727; }
 html[data-tone="neutral"]:not(.lp-doc) .fm-row:nth-child(even) { background: #282828; }
 html[data-tone="neutral"]:not(.lp-doc) .fm-row:hover { background: #2a2a2a; }
@@ -267,3 +264,6 @@ html[data-tone="neutral"]:not(.lp-doc) .adm-check .check.on { background: var(--
 html[data-tone="neutral"]:not(.lp-doc) .ws-left .ws-me { background: #282828; }
 html[data-tone="neutral"]:not(.lp-doc) :is(.ws-left .ws-me-open:hover, .ws-left .ws-me-in:hover) { background: #2e2e2e; }
 html[data-tone="neutral"]:not(.lp-doc) .ws-left .ws-me-open[aria-current='page'] { background: #343434; }
+/* menus in dark: a hairline and a dark shadow, no light glow */
+html[data-tone="neutral"]:not(.lp-doc) { --ws-lift-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.16), 0 10px 28px rgba(0, 0, 0, 0.5); }
+html[data-tone="neutral"]:not(.lp-doc) .ws-pop { box-shadow: var(--ws-lift-shadow); }
