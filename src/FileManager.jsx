@@ -74,6 +74,11 @@ function save(key, value) {
 const fullDate = (iso) => (iso ? new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '');
 const openFile = (f) => { if (f.href && f.href !== '#') window.open(f.href, '_blank', 'noreferrer'); };
 
+// places in a set, the Show more card included
+const SET_MAX = 6;
+// how many cards the grid is really laying out across, for the up and down keys
+const gridCols = (el) => { const g = el?.matches('.fm-grid') ? el : el?.querySelector('.fm-grid'); return g ? getComputedStyle(g).gridTemplateColumns.split(' ').length : 1; };
+
 export default function FileManager({ files, selected, onSelect, compact = false, flat = false, title, label = 'Resources', menuFor, pinned = [], onPin }) {
   const [savedView, setView] = useState(() => load('cohort-fm-view-v2', 'grid'));
   // the Overview always shows icons, with no list/icon switch (the user, 2026-12-03)
@@ -102,7 +107,7 @@ export default function FileManager({ files, selected, onSelect, compact = false
   // On the Resources page the files are split into sections by the sort: date buckets, kinds,
   // or one "All files" section for A–Z. Sections hold consecutive runs of `shown`, so the DOM
   // order still matches it and keyboard selection runs straight through them.
-  const groups = useMemo(() => {
+  const allGroups = useMemo(() => {
     if (!flat) return [{ label: null, items: shown.map((f, i) => ({ f, i })) }];
     const by = sort.key === 'added' ? (f) => dateBucket(f.added) : sort.key === 'kind' ? kindOf : () => 'All files';
     const out = [];
@@ -114,23 +119,38 @@ export default function FileManager({ files, selected, onSelect, compact = false
     return out;
   }, [flat, shown, sort.key]);
 
+  // A set takes at most six places (the user, 2026-12-20: "no more than 6 per set. 6th element should be show more"):
+  // a longer one shows five and a Show more card; opened, it shows everything and ends in Show less.
+  const [opened, setOpened] = useState([]);
+  const { groups, visible } = useMemo(() => {
+    const vis = [];
+    const gs = allGroups.map((g) => {
+      const id = g.label || 'all';
+      const long = g.items.length > SET_MAX;
+      const isOpen = opened.includes(id);
+      const items = (long && !isOpen ? g.items.slice(0, SET_MAX - 1) : g.items).map(({ f }) => { vis.push(f); return { f, i: vis.length - 1 }; });
+      return { id, label: g.label, items, long, isOpen, hidden: g.items.length - items.length };
+    });
+    return { groups: gs, visible: vis };
+  }, [allGroups, opened]);
+
   const setSortKey = (key) => setSort((s) => (s.key === key ? { key, dir: s.dir === 'asc' ? 'desc' : 'asc' } : { key, dir: key === 'added' ? 'desc' : 'asc' }));
 
   // Keyboard: arrows move the selection, Enter opens, Home/End jump.
   const listRef = useRef(null);
-  const selIndex = shown.findIndex((f) => fileKey(f) === selected);
+  const selIndex = visible.findIndex((f) => fileKey(f) === selected);
   const focusRow = (i) => { const el = listRef.current?.querySelectorAll('[data-file]')[i]; el?.focus(); };
   const onKey = (e) => {
-    const cols = view === 'grid' ? Math.max(1, Math.round((listRef.current?.clientWidth || 600) / 140)) : 1;
+    const cols = view === 'grid' ? gridCols(listRef.current) : 1;
     const at = selIndex < 0 ? 0 : selIndex;
-    const go = (i) => { const n = Math.max(0, Math.min(shown.length - 1, i)); onSelect(shown[n]); focusRow(n); e.preventDefault(); };
+    const go = (i) => { const n = Math.max(0, Math.min(visible.length - 1, i)); onSelect(visible[n]); focusRow(n); e.preventDefault(); };
     if (e.key === 'ArrowDown') go(selIndex < 0 ? 0 : at + cols);
     else if (e.key === 'ArrowUp') go(at - cols);
     else if (e.key === 'ArrowRight' && view === 'grid') go(at + 1);
     else if (e.key === 'ArrowLeft' && view === 'grid') go(at - 1);
     else if (e.key === 'Home') go(0);
-    else if (e.key === 'End') go(shown.length - 1);
-    else if (e.key === 'Enter' && selIndex >= 0) { e.preventDefault(); openFile(shown[selIndex]); }
+    else if (e.key === 'End') go(visible.length - 1);
+    else if (e.key === 'Enter' && selIndex >= 0) { e.preventDefault(); openFile(visible[selIndex]); }
   };
 
   const row = (f, i) => {
@@ -180,6 +200,21 @@ export default function FileManager({ files, selected, onSelect, compact = false
     );
   };
 
+  // The last place of a long set. Opening moves focus to the first card it revealed, so the keyboard carries on from there.
+  const more = (g) => g.long && (
+    <li key="more" role="presentation" className={view === 'grid' ? 'fm-more' : 'fm-more fm-more-row'}>
+      <button type="button" aria-expanded={g.isOpen} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') e.stopPropagation(); }}
+        onClick={(e) => {
+          const ul = e.currentTarget.closest('ul');
+          setOpened((cur) => (g.isOpen ? cur.filter((x) => x !== g.id) : [...cur, g.id]));
+          requestAnimationFrame(() => (g.isOpen ? ul.querySelector('.fm-more button') : ul.querySelectorAll('[data-file]')[SET_MAX - 1])?.focus());
+        }}>
+        <span>{g.isOpen ? 'Show less' : 'Show more'}</span>
+        {!g.isOpen && <span className="fm-tile-meta">{g.hidden} more</span>}
+      </button>
+    </li>
+  );
+
   const sel = shown.find((f) => fileKey(f) === selected);
   const head = (key, label) => (
     <button type="button" className={'fm-th' + (sort.key === key ? ' on' : '')} onClick={() => setSortKey(key)}
@@ -224,7 +259,8 @@ export default function FileManager({ files, selected, onSelect, compact = false
       )}
       {shown.length > 0 && !flat && (
         <ul ref={listRef} className={view === 'grid' ? 'fm-grid' : 'fm-list'} role="listbox" aria-label="Files" onKeyDown={onKey}>
-          {shown.map(row)}
+          {groups[0].items.map(({ f, i }) => row(f, i))}
+          {more(groups[0])}
         </ul>
       )}
       {shown.length > 0 && flat && (
@@ -234,6 +270,7 @@ export default function FileManager({ files, selected, onSelect, compact = false
               <p className="fm-section-label">{g.label}</p>
               <ul className={'fm-group ' + (view === 'grid' ? 'fm-grid' : 'fm-list')}>
                 {g.items.map(({ f, i }) => row(f, i))}
+                {more(g)}
               </ul>
             </section>
           ))}
