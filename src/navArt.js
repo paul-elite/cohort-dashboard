@@ -77,7 +77,7 @@ const REST = {
 };
 // colours from the Design Tales logo, in its order (yellow, pink, orange, green, blue) then its other shades, one per item
 // (the user, 2026-12-22: "use more colors from our logo on the sidebar")
-const COLOUR = { overview: '#FBA523', calendar: '#FF4D8C', recordings: '#FE5722', resources: '#00AC3A', letters: '#008FFF', todos: '#99C243', tools: '#C472FC', joining: '#009E85' };
+const COLOUR = { overview: '#FBA523', calendar: '#FF4D8C', recordings: '#FE5722', resources: '#00AC3A', letters: '#008FFF', todos: '#FBA523', tools: '#C472FC', joining: '#009E85' };
 const INK = '#1C1C1C', SOFT = '#C2C1BC';
 
 export const NAV_ART_KEYS = Object.keys(DRAW);
@@ -86,7 +86,7 @@ export function navArt(key, look) {
   const draw = DRAW[key];
   if (!draw) return null;
   if (look === 'rest') return REST[key] || draw(0, 0, 'currentColor');
-  if (look === 'more') return key === 'letters' ? draw(COLOUR.letters, 'white', INK, '#9976F2') : key === 'todos' ? draw(COLOUR.todos, 'white', INK, '#00AC3A') : draw(COLOUR[key], 'white', INK);
+  if (look === 'more') return key === 'letters' ? draw(COLOUR.letters, 'white', INK, '#9976F2') : key === 'todos' ? draw(COLOUR.todos, 'white', INK, '#FE5722') : draw(COLOUR[key], 'white', INK);
   return draw(SOFT, 'white', INK); // less
 }
 
