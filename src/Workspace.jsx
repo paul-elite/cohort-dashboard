@@ -183,6 +183,20 @@ export function SearchOverlay({ open, onClose, index, onPick }) {
   const inputRef = useRef(null);
   const listRef = useRef(null);
   const layerRef = useRef(null);
+  // the card grows and shrinks to its results, easing in and out, instead of jumping (the user, 2026-12-22)
+  const boxRef = useRef(null), boxAnim = useRef(null), boxH = useRef(null);
+  useLayoutEffect(() => {
+    const box = boxRef.current; if (!box) return;
+    const running = boxAnim.current?.playState === 'running';
+    const from = box.getBoundingClientRect().height; // mid-animation, this is where it is now
+    boxAnim.current?.cancel();
+    const to = box.getBoundingClientRect().height, was = boxH.current ?? to;
+    boxH.current = to;
+    const start = running ? from : was;
+    boxAnim.current = null;
+    if (Math.abs(start - to) < 1 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    boxAnim.current = box.animate([{ height: start + 'px' }, { height: to + 'px' }], { duration: Math.min(320, 180 + Math.abs(to - start) / 6), easing: 'cubic-bezier(0.45, 0, 0.25, 1)' });
+  });
   const fieldRef = useRef(null);
   const moveRef = useRef(null);
   const [mounted, setMounted] = useState(open);
@@ -337,7 +351,7 @@ export function SearchOverlay({ open, onClose, index, onPick }) {
 
   return (
     <div ref={layerRef} className={'ws-search-layer' + (open ? '' : ' closing')} role="dialog" aria-modal="true" aria-label="Search" onPointerDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="ws-search-box" onPointerDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className="ws-search-box" ref={boxRef} onPointerDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
         <div className="ws-search-field" ref={fieldRef}>
           <span className="ws-search-move" ref={moveRef}>
           <WsIcon name="search" />
@@ -357,7 +371,7 @@ export function SearchOverlay({ open, onClose, index, onPick }) {
             onKeyDown={onKey}
           />
           </span>
-          <kbd aria-hidden="true">esc</kbd>
+          <kbd aria-hidden="true">ESC</kbd>
         </div>
 
         <div className="ws-results" id="ws-results" role="listbox" aria-label="Search results" ref={listRef}>

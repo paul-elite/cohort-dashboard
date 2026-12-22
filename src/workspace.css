@@ -1567,3 +1567,4 @@ html, body, .ws-center, .ws-rail, .ws-groups { overscroll-behavior: none; }
 .ws-search-box .ws-row-go { filter: invert(1); }
 .ws-search-box .ws-row.on .ws-row-go { filter: invert(1) grayscale(1); }
 .ws-search-box .ws-search-field, .ws-search-box .ws-panel:not(.ws-panel-cards), .ws-search-box .ws-panel-cards .ws-panel-head { --ws-value: #f2f2f2; --ws-hint: #8f8f8f; --ws-label: #d9d9d9; --ws-body: #c4c4c4; --ws-muted: #a3a3a3; --ws-ink: #fff; --ws-ink-2: #fff; }
+.ws-search-field kbd { letter-spacing: 0.04em; } /* ESC in capitals gets a touch of air */
