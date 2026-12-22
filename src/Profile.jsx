@@ -81,6 +81,14 @@ function Billing() {
   );
 }
 
+// Laid out after Mobbin references (2026-12-20, the user: "take references for our account page"): Coinbase's
+// identity header, Tally's underline tabs, Relume's titled sections in one card, rows with the label on the left
+// and the value or action on the right.
+// Row stays outside Profile: defined inside, every keystroke rebuilt the name field and dropped its focus.
+const Row = ({ label, hint, children }) => (
+  <div className="pf-row"><div className="pf-row-label"><b>{label}</b>{hint && <span>{hint}</span>}</div><div className="pf-row-value">{children}</div></div>
+);
+
 export default function Profile({ me, Face, tab = 'profile', onTab = () => {} }) {
   const [p, setP] = useState(null);
   const [err, setErr] = useState('');
@@ -146,12 +154,6 @@ export default function Profile({ me, Face, tab = 'profile', onTab = () => {} })
   };
   const view = { ...me, name: p.name, photo: p.photo };
 
-  // Laid out after Mobbin references (2026-12-20, the user: "take references for our account page"): Coinbase's
-  // identity header, Tally's underline tabs, Relume's titled sections in one card, rows with the label on the left
-  // and the value or action on the right.
-  const Row = ({ label, hint, children }) => (
-    <div className="pf-row"><div className="pf-row-label"><b>{label}</b>{hint && <span>{hint}</span>}</div><div className="pf-row-value">{children}</div></div>
-  );
   return (
     <Block id="blk-profile" title="Account" desc={tab === 'profile/billing' ? 'Everything you’ve paid for Design Tales so far.' : 'How you appear on the dashboard, and what your account includes.'}>
       <div className="pf-id">
