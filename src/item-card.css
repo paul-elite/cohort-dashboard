@@ -132,3 +132,6 @@ html[data-tone="neutral"]:not(.lp-doc) .ws-search-box .ic.on { --ic-bg: #fff; }
 .ws-search-box .ic.on { --ic-bg: rgba(42, 42, 42, 0.86); }
 html[data-tone="neutral"]:not(.lp-doc) .ws-search-box .ic { --ic-bg: rgba(250, 250, 250, 0.82); }
 html[data-tone="neutral"]:not(.lp-doc) .ws-search-box .ic.on { --ic-bg: rgba(255, 255, 255, 0.88); }
+/* dark cards have no inner band: on dark it read as a second stroke (the user, 2026-12-22). Light cards keep their white one. */
+html[data-tone="neutral"]:not(.lp-doc) .ic, .ws-search-box .ic { --ic-inner: 0 0 0 0 transparent; }
+html[data-tone="neutral"]:not(.lp-doc) .ws-search-box .ic { --ic-inner: inset 0 0 0 1.5px #fff; }
