@@ -1,5 +1,6 @@
 import Logo from './Logo.jsx';
 import NavIcon from './NavIcon.jsx';
+import { navArt, readNavLook } from './navArt.js';
 import ItemCard from './ItemCard.jsx';
 import { openMenu } from './ContextMenu.jsx';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -65,6 +66,8 @@ export function Meta({ rows }) {
 
 /* ---------- Left rail ---------- */
 export function LeftRail({ groups, meta, prefs, foot, tail, open, onClose, slim, onSlim }) {
+  const [look, setLook] = useState(readNavLook);
+  useEffect(() => { const on = (e) => setLook(e.detail); window.addEventListener('dt-nav-look', on); return () => window.removeEventListener('dt-nav-look', on); }, []);
   const [prefsOpen, setPrefsOpen] = useState(false);
   const prefsRef = useRef(null);
   useDismiss(prefsOpen, prefsRef, () => setPrefsOpen(false));
@@ -88,6 +91,7 @@ export function LeftRail({ groups, meta, prefs, foot, tail, open, onClose, slim,
     return () => ro.disconnect();
   }, [currentKey, groups.map((g) => g.items.length).join()]);
 
+  const art = (it) => navArt(it.art, it.current ? (look === 'none' ? 'less' : look) : 'rest');
   const link = (it, toc) => (
     <button
       key={it.key}
@@ -98,7 +102,10 @@ export function LeftRail({ groups, meta, prefs, foot, tail, open, onClose, slim,
       onContextMenu={it.menu ? (e) => openMenu(e, it.menu.map((m) => (m === '-' ? m : { ...m, onSelect: () => { m.onSelect(); onClose?.(); } }))) : undefined}
       title={it.label}
     >
-      {it.icon && <NavIcon icon={it.icon} solid={!!it.current} />}
+      {/* the user's own icons where they drew one, in the look picked in Settings; folded, there are always icons */}
+      {it.icon && !(look === 'none' && !slim) && (art(it)
+        ? <span className="ws-link-ic ws-art" aria-hidden="true" dangerouslySetInnerHTML={{ __html: art(it) }} />
+        : <NavIcon icon={it.icon} solid={!!it.current} />)}
       <span className="ws-link-text">{it.label}</span>
       {it.count !== undefined && <span className="ws-count">{it.count}</span>}
     </button>
@@ -143,7 +150,7 @@ export function LeftRail({ groups, meta, prefs, foot, tail, open, onClose, slim,
 }
 
 /* ---------- Top bar: back pill, breadcrumb, search trigger ---------- */
-export function TopBar({ canBack, onBack, crumbs, onSearch, onMenu }) {
+export function TopBar({ canBack, onBack, crumbs, onSearch, onMenu, onSettings }) {
   return (
     <header className="ws-top">
       <div className="ws-top-left">
@@ -168,7 +175,7 @@ export function TopBar({ canBack, onBack, crumbs, onSearch, onMenu }) {
         <span>Search anything here...</span>
         <kbd aria-hidden="true">/</kbd>
       </button>
-      <TopRight />
+      <TopRight onSettings={onSettings} />
     </header>
   );
 }
@@ -509,7 +516,23 @@ export function Block({ id, title, desc, children, wide }) {
    should be top right"; it sat in the sidebars before). The same choice as the public pages' switch (localStorage
    'cohort-theme', html data-tone), so it holds everywhere. The half-filled circle turns half a revolution on change. */
 // the top bar's frost (backdrop-filter) would trap a fixed child, so the switch goes straight onto the page
-export function TopRight() { return createPortal(<div className="ws-top-right"><ThemeToggle /></div>, document.body); }
+// top right: Settings (the user, 2026-12-22: "instead of the theme, a settings button"); the theme lives in Settings now
+export function TopRight({ onSettings }) {
+  return createPortal(<div className="ws-top-right">
+    <button type="button" className="ws-theme" onClick={onSettings} aria-label="Settings" title="Settings">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M10.3 3.2a1.8 1.8 0 0 1 3.4 0l.3.9a1.8 1.8 0 0 0 2.5 1l.8-.4a1.8 1.8 0 0 1 2.4 2.4l-.4.8a1.8 1.8 0 0 0 1 2.5l.9.3a1.8 1.8 0 0 1 0 3.4l-.9.3a1.8 1.8 0 0 0-1 2.5l.4.8a1.8 1.8 0 0 1-2.4 2.4l-.8-.4a1.8 1.8 0 0 0-2.5 1l-.3.9a1.8 1.8 0 0 1-3.4 0l-.3-.9a1.8 1.8 0 0 0-2.5-1l-.8.4a1.8 1.8 0 0 1-2.4-2.4l.4-.8a1.8 1.8 0 0 0-1-2.5l-.9-.3a1.8 1.8 0 0 1 0-3.4l.9-.3a1.8 1.8 0 0 0 1-2.5l-.4-.8a1.8 1.8 0 0 1 2.4-2.4l.8.4a1.8 1.8 0 0 0 2.5-1z" />
+        <circle cx="12" cy="12" r="3" />
+      </svg>
+    </button>
+  </div>, document.body);
+}
+// light or dark, saved on this device (was the top-right switch)
+export const readTone = () => document.documentElement.dataset.tone === 'neutral' ? 'dark' : 'light';
+export function setTone(t) {
+  document.documentElement.dataset.tone = t === 'dark' ? 'neutral' : 'tint';
+  try { localStorage.setItem('cohort-theme', t); } catch { /* storage off */ }
+}
 
 export function ThemeToggle() {
   const read = () => document.documentElement.dataset.tone === 'neutral';

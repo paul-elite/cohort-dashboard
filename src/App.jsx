@@ -1,5 +1,6 @@
 import Recordings from './Recordings.jsx';
 import Profile from './Profile.jsx';
+import SettingsPage from './Settings.jsx';
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import {
@@ -26,7 +27,7 @@ import { ESSAYS, SUB } from './essays.js';
 
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const DOW = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
-const VIEWS = { overview: 'Overview', calendar: 'Calendar', recordings: 'Recordings', resources: 'Resources', letters: 'Letters', todos: 'To-dos', tools: 'Tools', joining: 'Joining class', community: 'Join our community', elements: 'UI elements', anatomy: 'Type anatomy', inputs: 'Input playground', profile: 'Profile', 'profile/billing': 'Billing' };
+const VIEWS = { overview: 'Overview', calendar: 'Calendar', recordings: 'Recordings', resources: 'Resources', letters: 'Letters', todos: 'To-dos', tools: 'Tools', joining: 'Joining class', community: 'Join our community', elements: 'UI elements', anatomy: 'Type anatomy', inputs: 'Input playground', profile: 'Profile', 'profile/billing': 'Billing', settings: 'Settings' };
 const pad = (n) => String(n).padStart(2, '0');
 const keyOf = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const fromKey = (k) => new Date(k + 'T12:00:00');
@@ -1052,14 +1053,14 @@ export default function App({ me: meProp }) {
   // UI elements, Type anatomy and Input playground left out of the menu (the user, 2026-12-03); their pages still exist
   const MENU = [['overview', 'Overview'], ['calendar', 'Calendar'], ['recordings', 'Recordings'], ['resources', 'Resources'], ['letters', 'Letters']];   // Timeline removed 2026-12-13
   // To-dos and Tools sit in their own group above Pinned (the user, 2026-12-03)
-  const MORE = [['todos', 'To-dos'], ['tools', 'Tools'], ['joining', 'Joining class']];
-  const menuItem = ([k, label]) => ({ key: k, label, icon: NAV_ICONS[k], current: view === k || (k === 'resources' && !!resSet), onClick: () => { setPanel(null); go(k); },
+  const MORE = [['todos', 'To-dos'], ['tools', 'Tools'], ['joining', 'Cohort']]; // named Cohort in the sidebar, as the user drew it (2026-12-22)
+  const menuItem = ([k, label]) => ({ key: k, label, icon: NAV_ICONS[k], art: k, current: view === k || (k === 'resources' && !!resSet), onClick: () => { setPanel(null); go(k); },
     menu: [{ label: 'Open', onSelect: () => { setPanel(null); go(k); } }, { label: 'Open in new tab', onSelect: () => window.open(pathOf(k), '_blank') },
       { label: 'Copy link', onSelect: () => copyText(location.origin + pathOf(k), toast) }] });
   const unpinMenu = (id, open) => [{ label: 'Open', onSelect: open }, '-', { label: 'Unpin', onSelect: () => togglePin(id) }];
   const pinnedItems = pinned.map((id) => {
     const i = id.indexOf(':'); const kind = id.slice(0, i); const key = id.slice(i + 1);
-    if (kind === 'view' && VIEWS[key]) return { key: id, label: VIEWS[key], icon: NAV_ICONS[key], current: view === key, onClick: () => { setPanel(null); go(key); }, menu: unpinMenu(id, () => { setPanel(null); go(key); }) };
+    if (kind === 'view' && VIEWS[key]) return { key: id, label: VIEWS[key], icon: NAV_ICONS[key], art: key, current: view === key, onClick: () => { setPanel(null); go(key); }, menu: unpinMenu(id, () => { setPanel(null); go(key); }) };
     if (kind === 'session' && SESSIONS[key] && SESSION_PAGES[key]) return { key: id, label: SESSIONS[key].title, icon: Mortarboard01Icon, current: view === id, onClick: () => openSession(key), menu: unpinMenu(id, () => openSession(key)) };
     if (kind === 'day' && SESSIONS[key]) return { key: id, label: SESSIONS[key].title, icon: Calendar03Icon, count: shortD(key), current: panel?.type === 'day' && panel.key === key, onClick: () => showDay(key), menu: unpinMenu(id, () => showDay(key)) };
     if (kind === 'res') {
@@ -1123,7 +1124,7 @@ export default function App({ me: meProp }) {
         <a className="ws-me ws-me-in" href="/dashboard?signin=start"><span className="ws-me-face" aria-hidden="true">→</span><span className="ws-me-text"><b>Sign in</b><i>with Google or email</i></span></a>
       ) : (
         <div className="ws-me">
-          <button type="button" className="ws-me-open" aria-current={view === 'profile' || view === 'profile/billing' ? 'page' : undefined} onClick={() => { setRailOpen(false); setPanel(null); go('profile'); }} title="Your profile">
+          <button type="button" className="ws-me-open" aria-current={view.startsWith('profile') ? 'page' : undefined} onClick={() => { setRailOpen(false); setPanel(null); go('profile'); }} title="Your profile">
             <MeFace me={me} />
             <span className="ws-me-text"><b>{me.name || me.email.split('@')[0]}</b><i>{me.role === 'admin' ? 'Admin' : me.cohort ? `Cohort ${me.cohort}` : me.email}</i></span>
           </button>
@@ -1131,14 +1132,14 @@ export default function App({ me: meProp }) {
       )} />
 
       <main className="ws-center main">
-        <TopBar canBack={route.depth > 0} onBack={back} crumbs={crumbs} onSearch={() => setSearchOpen(true)} onMenu={() => setRailOpen(true)} />
+        <TopBar canBack={route.depth > 0} onBack={back} crumbs={crumbs} onSearch={() => setSearchOpen(true)} onMenu={() => setRailOpen(true)} onSettings={() => { setPanel(null); go('settings'); }} />
         <div className="ws-col" data-view={resSet ? 'resources' : view}>
           {isSession && SESSION_PAGES[sessionKey] && (
             <SessionPage dayKey={sessionKey} onOpenDay={showDay} onOpenSession={openSession} onBack={() => go('overview')} />
           )}
           {notesSlug && <Notes slug={notesSlug} />}
           {view === 'recordings' && <Recordings me={me} toast={toast} autoplay={autoplay} notesFor={(r) => { const s = notesSlugFor(r.title); return s ? () => go('notes:' + s) : null; }} onPlay={(r) => track({ id: 'rec:' + r.id, kind: 'Recording', label: r.title, date: r.date })} />}
-          {(view === 'profile' || view === 'profile/billing') && (me ? <Profile me={me} Face={MeFace} tab={view} onTab={(k) => go(k)} /> : <NotFound path={location.pathname} go={go} />)}
+          {view.startsWith('profile') && (me ? <Profile me={me} Face={MeFace} tab={view} onTab={(k) => go(k)} /> : <NotFound path={location.pathname} go={go} />)}
           {view === 'notfound' && <NotFound path={location.pathname} go={go} />}
           {resSet && (
             <div key={view} className="ws-app-panel" id="blk-resource-set">
@@ -1149,11 +1150,12 @@ export default function App({ me: meProp }) {
           {view === 'letters' && <Letters onOpen={openedLetter} />}
           {view === 'community' && <Community me={me} />}
           {view === 'joining' && <JoiningGuide go={go} />}
+          {view === 'settings' && <SettingsPage />}
           {view === 'elements' && <ElementsPage />}
           {view === 'anatomy' && <Block id="blk-anatomy" title="Type anatomy" desc="The named parts of a letter, measured from the live font. Pick a term to see it drawn." wide><TypeAnatomy query="" selected={anatomyTerm} onSelect={setAnatomyTerm} /></Block>}
           {view === 'inputs' && <Block id="blk-inputs" title="Input playground" desc="Every input in one place. Change the settings and the preview updates." wide><InputPlayground query="" /></Block>}
           {/* Tools and the lobby are apps, not articles: their panels sit straight in the column. */}
-          {!isSession && !notesSlug && !['elements', 'anatomy', 'inputs', 'recordings', 'letters', 'joining', 'community', 'profile', 'profile/billing', 'notfound'].includes(view) && blocks.filter(([k, node]) => node && visible(k)).map(([k, node]) => (
+          {!isSession && !notesSlug && !['elements', 'anatomy', 'inputs', 'recordings', 'letters', 'joining', 'community', 'profile', 'profile/billing', 'settings', 'notfound'].includes(view) && blocks.filter(([k, node]) => node && visible(k)).map(([k, node]) => (
             <div key={k} className="ws-app-panel" id={'blk-' + k}>{node}</div>
           ))}
         </div>

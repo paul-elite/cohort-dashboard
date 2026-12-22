@@ -1602,3 +1602,27 @@ html, body, .ws-center, .ws-rail, .ws-groups { overscroll-behavior: none; }
 /* the theme switch keeps its background at rest, not only on hover (the user, 2026-12-22) */
 .ws-theme { background: var(--ws-btn); }
 .ws-theme:hover { background: var(--ws-btn); color: var(--ws-ink); }
+
+/* the user's own sidebar icons (src/navArt.js) and the Settings choice between their looks (2026-12-22) */
+.ws-art { display: grid; place-items: center; width: 18px; height: 18px; flex: none; }
+.ws-art svg { display: block; width: 100%; height: 100%; }
+.pf-looks { display: flex; flex-wrap: wrap; gap: 8px; }
+.pf-look { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; width: 112px; padding: 12px; border: 0; border-radius: 12px; background: var(--ws-btn); color: var(--ws-body); font: inherit; font-size: 13px; text-align: left; cursor: pointer; box-shadow: inset 0 0 0 0.5px transparent; transition: box-shadow 150ms ease, color 150ms ease, transform 150ms ease-out; }
+.pf-look:hover { color: var(--ws-ink); }
+.pf-look:active { transform: scale(0.97); }
+.pf-look.on { color: var(--ws-ink); box-shadow: inset 0 0 0 1px var(--ws-ink); }
+.pf-look-art { display: flex; align-items: center; gap: 6px; height: 28px; color: var(--ws-muted); }
+.pf-look-art > span { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; }
+.pf-look-art > span.on { background: var(--ws-nav-on); }
+.pf-look-art svg { width: 18px; height: 18px; }
+.pf-look-words { display: flex !important; flex-direction: column; justify-content: center; align-items: flex-start; gap: 4px; width: auto !important; }
+.pf-look-words i { display: block; height: 3px; width: 44px; border-radius: 2px; background: currentColor; opacity: 0.5; }
+.pf-look-words i:nth-child(2) { width: 56px; opacity: 1; }
+.pf-look-words i:nth-child(3) { width: 36px; }
+.pf-tone { display: flex !important; gap: 4px; align-items: center; width: auto !important; padding: 4px; border-radius: 8px; box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.15); }
+.pf-tone i { display: block; width: 14px; height: 20px; border-radius: 4px; }
+.pf-tone-light { background: #f5f5f5 !important; } .pf-tone-light i { background: #fff; } .pf-tone-light i + i { background: #e4e4e4; }
+.pf-tone-dark { background: #181818 !important; } .pf-tone-dark i { background: #2a2a2a; } .pf-tone-dark i + i { background: #3a3a3a; }
+/* 50px of room before Back (the user, 2026-12-22) */
+@media (min-width: 801px) { .ws-top-left { padding-left: 50px; } }
+.pf-row.pf-row-stack { display: flex; flex-direction: column; align-items: stretch; gap: 12px; } .pf-row-stack .pf-row-value { justify-content: flex-start; text-align: left; }
