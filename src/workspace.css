@@ -1550,3 +1550,20 @@ html, body, .ws-center, .ws-rail, .ws-groups { overscroll-behavior: none; }
 .ws-search-box .ws-row { background: none; }
 .ws-search-box .ws-row.on { background: #d2d2d2; box-shadow: none; }
 .ws-search-box .ws-panel-cards ul { padding: 0 12px 12px; }
+
+/* …and that card is strongly contrasting: a really dark grey on the light page, a really light grey on the dark one,
+   with its words flipped to match (the user, 2026-12-22) */
+.ws-search-box {
+  color: #c4c4c4; background: #262626;
+  box-shadow: 0 0 0 0.5px #000, 0 2px 6px rgba(0, 0, 0, 0.18), 0 16px 40px rgba(0, 0, 0, 0.22);
+}
+.ws-search-box .ws-search-field input { caret-color: #fff; }
+.ws-search-box .ws-search-field kbd { color: #a3a3a3; background: none; box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.2); }
+.ws-search-box .ws-results { box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.14); }
+.ws-search-box .ws-panel + .ws-panel { box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.1); }
+.ws-search-box .ws-row.on { background: #3b3b3b; }
+.ws-search-box .ws-aa { color: rgba(255, 255, 255, 0.6); }
+.ws-search-box .ws-row.on .ws-row-label { color: #fff; }
+.ws-search-box .ws-row-go { filter: invert(1); }
+.ws-search-box .ws-row.on .ws-row-go { filter: invert(1) grayscale(1); }
+.ws-search-box .ws-search-field, .ws-search-box .ws-panel:not(.ws-panel-cards), .ws-search-box .ws-panel-cards .ws-panel-head { --ws-value: #f2f2f2; --ws-hint: #8f8f8f; --ws-label: #d9d9d9; --ws-body: #c4c4c4; --ws-muted: #a3a3a3; --ws-ink: #fff; --ws-ink-2: #fff; }
