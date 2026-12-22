@@ -1641,3 +1641,12 @@ html, body, .ws-center, .ws-rail, .ws-groups { overscroll-behavior: none; }
 .st-panel .pf-look-words i { width: 34px; } .st-panel .pf-look-words i:nth-child(2) { width: 42px; } .st-panel .pf-look-words i:nth-child(3) { width: 28px; }
 .st-panel .pf-tone { padding: 3px; } .st-panel .pf-tone i { width: 11px; height: 16px; }
 .ws-theme[aria-expanded="true"] { background: var(--ws-nav-on); color: var(--ws-ink); }
+/* the panel's slide in from the right reads as a slide, not a pop: longer, with a gentler start (the user, 2026-12-22);
+   closing is quicker. Its contents follow a beat behind. */
+@media (min-width: 1281px) {
+  .ws-right { transition: transform 0.34s cubic-bezier(0.32, 0.72, 0, 1), visibility 0.34s; }
+  .ws-right:not(.open) { transition: transform 0.22s cubic-bezier(0.4, 0, 1, 1), visibility 0.22s; }
+}
+.ws-right.open .st-panel { animation: st-in 0.3s 0.08s cubic-bezier(0.2, 0.9, 0.3, 1) backwards; }
+@keyframes st-in { from { opacity: 0; transform: translateX(12px); } }
+@media (prefers-reduced-motion: reduce) { .ws-right.open .st-panel { animation: none; } }
