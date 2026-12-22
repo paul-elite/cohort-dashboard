@@ -284,9 +284,9 @@ body { background: var(--ws-bg); color: var(--ws-ink); }
 }
 .ws-search-field {
   position: relative; flex: none; height: 32px; display: flex; align-items: center; gap: 8px; padding: 0 12px;
-  border-radius: 16px; background: #fff;
-  box-shadow: 0 0 0 0.5px var(--ws-accent), 0 1px 4px 1px color-mix(in srgb, var(--ws-accent) 15%, transparent);
-}
+  border-radius: 16px; background: #e4e4e4;
+  box-shadow: 0 0 0 0.5px #8c8c8c, 0 1px 4px 1px rgba(0, 0, 0, 0.08);
+} /* opened, it stands out from the sheet: a darker grey on light, a lighter grey on dark (the user, 2026-12-22) */
 .ws-search-field input {
   flex: 1; min-width: 0; height: 100%; border: 0; padding: 0 36px 0 0; background: transparent;
   font-size: 11.15px; font-weight: 500; line-height: 1.4; color: var(--ws-value); caret-color: var(--ws-accent);
