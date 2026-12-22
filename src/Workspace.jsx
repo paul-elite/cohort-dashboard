@@ -262,7 +262,7 @@ export function SearchOverlay({ open, onClose, index, onPick }) {
   const clear = (c) => { const m = (c || '').match(/[\d.]+/g); return m ? `rgba(${m[0]}, ${m[1]}, ${m[2]}, 0)` : 'transparent'; };
   const RING_OFF = '0 0 0 0.5px transparent, 0 1px 4px 1px transparent';
   const fieldFrames = () => { const bg = fieldRef.current ? getComputedStyle(fieldRef.current).backgroundColor : 'rgb(255, 255, 255)'; return [{ backgroundColor: clear(bg), boxShadow: RING_OFF }, { backgroundColor: bg, boxShadow: fieldRef.current ? getComputedStyle(fieldRef.current).boxShadow : 'none' }]; };
-  const layerFrames = () => { const bg = layerRef.current ? getComputedStyle(layerRef.current).backgroundColor : 'rgba(241, 242, 243, 0.66)'; return [{ backgroundColor: clear(bg), backdropFilter: 'blur(0px)' }, { backgroundColor: bg, backdropFilter: 'blur(5px)' }]; };
+  const layerFrames = () => { const bg = layerRef.current ? getComputedStyle(layerRef.current).backgroundColor : 'rgba(241, 242, 243, 0.66)'; return [{ backgroundColor: clear(bg) }, { backgroundColor: bg }]; };
 
   const offset = () => {
     const from = trigger()?.querySelector('.ws-ic')?.getBoundingClientRect();
