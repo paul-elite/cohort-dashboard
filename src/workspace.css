@@ -1576,3 +1576,9 @@ html, body, .ws-center, .ws-rail, .ws-groups { overscroll-behavior: none; }
 .ws-search-box .ws-search-field kbd { right: 12px; padding: 0 8px; color: #c4c4c4; }
 /* opened search floats: a deeper, clearly visible shadow (the user, 2026-12-22) */
 .ws-search-box { box-shadow: 0 0 0 0.5px #000, 0 4px 10px rgba(0, 0, 0, 0.14), 0 24px 60px rgba(0, 0, 0, 0.3); }
+
+/* sidebar: the words lead, the icon sits at the far right, the space between fills (the user, 2026-12-22) */
+.ws-left .ws-link .ws-link-ic { order: 3; }
+.ws-left .ws-link .ws-count { order: 2; }
+.ws-left .ws-link .ws-link-text { flex: 1; max-width: none; }
+[data-slim] .ws-left .ws-link .ws-link-ic { order: 0; }
