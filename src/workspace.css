@@ -1650,3 +1650,5 @@ html, body, .ws-center, .ws-rail, .ws-groups { overscroll-behavior: none; }
 .ws-right.open .st-panel { animation: st-in 0.3s 0.08s cubic-bezier(0.2, 0.9, 0.3, 1) backwards; }
 @keyframes st-in { from { opacity: 0; transform: translateX(12px); } }
 @media (prefers-reduced-motion: reduce) { .ws-right.open .st-panel { animation: none; } }
+/* the sidebar is 2% darker than before (the user, 2026-12-22): #fff → #fafafa; dark #1e1e1e → #191919 */
+.ws-left { background-color: #fafafa; }
