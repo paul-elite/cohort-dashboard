@@ -296,3 +296,4 @@ html[data-tone="neutral"]:not(.lp-doc) .ws-search-box .ws-search-field kbd { col
 html[data-tone="neutral"]:not(.lp-doc) .ws-search-box { box-shadow: 0 0 0 0.5px #fff, 0 4px 10px rgba(0, 0, 0, 0.5), 0 24px 60px rgba(0, 0, 0, 0.7); }
 html[data-tone="neutral"]:not(.lp-doc) .ws-search-box .ws-results, html[data-tone="neutral"]:not(.lp-doc) .ws-search-box .ws-panel + .ws-panel { box-shadow: none; }
 html[data-tone="neutral"]:not(.lp-doc) .ws-search-box { background: rgba(232, 232, 232, 0.82); }
+html[data-tone="neutral"]:not(.lp-doc) .ws-search-box .ws-search-field kbd { color: #666; background: rgba(255, 255, 255, 0.6); box-shadow: none; }

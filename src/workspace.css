@@ -1600,3 +1600,5 @@ html, body, .ws-center, .ws-rail, .ws-groups { overscroll-behavior: none; }
 /* suggestions rest faint; the one you're on comes up to full (the user, 2026-12-22) */
 .ws-search-box .ws-suggest .ws-row { opacity: 0.5; transition: opacity 150ms ease; }
 .ws-search-box .ws-suggest .ws-row.on { opacity: 1; }
+/* ESC: the words keep their grey; it's the pill behind them that is one step lighter (the user, 2026-12-22) */
+.ws-search-box .ws-search-field kbd { color: #a3a3a3; background: rgba(255, 255, 255, 0.1); box-shadow: none; }
