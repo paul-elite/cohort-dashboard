@@ -183,6 +183,15 @@ export function TopBar({ canBack, onBack, crumbs, onSearch, onMenu, onSettings, 
 /* ---------- Search: frosted layer, recent searches, grouped results ---------- */
 const RECENT_KEY = 'cohort-recent-searches';
 
+// the part of a name that matches what was typed, marked (the user, 2026-12-22: "highlight matching text")
+export function hit(text, term) {
+  const t = (term || '').trim();
+  if (!t || typeof text !== 'string') return text;
+  const at = text.toLowerCase().indexOf(t.toLowerCase());
+  if (at < 0) return text;
+  return <>{text.slice(0, at)}<mark className="ws-hit">{text.slice(at, at + t.length)}</mark>{text.slice(at + t.length)}</>;
+}
+
 export function SearchOverlay({ open, onClose, index, onPick }) {
   const [q, setQ] = useState('');
   const [active, setActive] = useState(0);
@@ -373,7 +382,7 @@ export function SearchOverlay({ open, onClose, index, onPick }) {
       <span className="ws-row-main">
         {/* every row's picture sits in the same 24px box, centred, so the names all start on one line (the user, 2026-12-22) */}
         <span className="ws-row-ic" aria-hidden="true">{item.art || <span className="ws-aa">Aa</span>}</span>
-        <span className="ws-row-label">{item.label}</span>
+        <span className="ws-row-label">{hit(item.label, term)}</span>
         {item.hint && <span className="ws-row-hint">{item.hint}</span>}
       </span>
       <img className="ws-row-go" src="/icons/font.svg" width="11" height="15" alt="" aria-hidden="true" />
@@ -382,7 +391,7 @@ export function SearchOverlay({ open, onClose, index, onPick }) {
 
   // files and letters show as the same card, at the same size, as on their own pages (the user, 2026-12-21)
   const Card = ({ item, i }) => (
-    <ItemCard {...item.card} id={'ws-opt-' + i} role="option" aria-selected={i === active} name={item.label} selected={i === active}
+    <ItemCard {...item.card} id={'ws-opt-' + i} role="option" aria-selected={i === active} name={item.label} highlight={term} selected={i === active}
       onMouseMove={() => setActive(i)} onClick={() => pick(item)} />
   );
 

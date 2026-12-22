@@ -1682,3 +1682,7 @@ html, body, .ws-center, .ws-rail, .ws-groups { overscroll-behavior: none; }
 .ws-search-box .ws-search-move { gap: 10px; }
 .ws-search-box .ws-search-move > .ws-ic, .ws-search-box .ws-search-move > svg { margin: 0 6px; }
 .ws-search-box .ws-panel-head { padding: 0 10px; }
+/* the matching part of a search result's name: a soft tint of the text's own colour, so it stays black and grey */
+.ws-hit { background: color-mix(in srgb, currentColor 22%, transparent); color: inherit; border-radius: 3px; padding: 0 1px; margin: 0 -1px; }
+/* the class-notes cover flips with the other cards inside the search */
+.ws-search-box .notes-cover { background: #1e1e1e; } .ws-search-box .notes-cover b { color: #e4e4e4; }

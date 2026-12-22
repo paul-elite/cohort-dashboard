@@ -299,3 +299,4 @@ html[data-tone="neutral"]:not(.lp-doc) .ws-search-box { background: rgba(232, 23
 html[data-tone="neutral"]:not(.lp-doc) .ws-search-box .ws-search-field kbd { color: #666; background: rgba(255, 255, 255, 0.6); box-shadow: none; }
 html[data-tone="neutral"]:not(.lp-doc) .ws-left { background-color: #191919; }
 html[data-tone="neutral"]:not(.lp-doc) .ws-search-box { box-shadow: 0 0 0 0.5px #fff, 0 2px 4px rgba(0, 0, 0, 0.6), 0 8px 20px rgba(0, 0, 0, 0.85); }
+html[data-tone="neutral"]:not(.lp-doc) .ws-search-box .notes-cover { background: #fff; } html[data-tone="neutral"]:not(.lp-doc) .ws-search-box .notes-cover b { color: #1a1a1a; }

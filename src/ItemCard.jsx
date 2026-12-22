@@ -1,3 +1,4 @@
+import { hit } from './Workspace.jsx';
 import { useState } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { MoreVerticalIcon, StarIcon } from '@hugeicons/core-free-icons';
@@ -78,11 +79,11 @@ export function ItemThumb({ fit = 'whole', className = '', children }) {
     artHref         a file's address: clicking the picture itself opens it, while the rest of the card does onOpen (selects it)
     onOpen / href   what a click does. Leave both out when the parent handles clicks itself (a listbox): the rest of
                     the props go on the <li>. */
-export default function ItemCard({ name, meta, thumb, menu, pinned, onUnpin, badge, selected, onOpen, href, artHref, onArtOpen, disabled, label, hiddenText, wrap, className = '', ...li }) {
+export default function ItemCard({ name, meta, thumb, menu, pinned, onUnpin, badge, selected, onOpen, href, artHref, onArtOpen, disabled, label, hiddenText, wrap, highlight, className = '', ...li }) {
   const has = menu && menu.length > 0;
   const text = (
     <>
-      <span className={'ic-name' + (hiddenText ? ' is-scrambled' : '')} aria-hidden={hiddenText || undefined}>{wrap ? atBreaks(name) : <span>{name}</span>}</span>
+      <span className={'ic-name' + (hiddenText ? ' is-scrambled' : '')} aria-hidden={hiddenText || undefined}>{wrap ? atBreaks(name) : <span>{highlight ? hit(name, highlight) : name}</span>}</span>
       {meta && <span className="ic-meta">{details(meta, wrap)}</span>}
     </>
   );
