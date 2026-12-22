@@ -352,6 +352,47 @@ function Calendar({ big, todayKey, onOpenDay, selectedKey }) {
    Add flow states: idle → editing (focused) → filled (Add enabled) → error (empty or duplicate)
    → added (new row highlights, field stays open for the next one). Esc or blur-when-empty closes. */
 const TODO_MAX = 80;
+const sameText = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
+
+/* Editing a to-do in place: Enter or leaving the field saves, Esc puts the old text back. Leaving with nothing
+   typed, or with a duplicate, also puts the old text back. */
+function TodoEdit({ todo, isTaken, onSave, onClose }) {
+  const [draft, setDraft] = useState(todo.text);
+  const [error, setError] = useState('');
+  const inputRef = useRef(null);
+  const closed = useRef(false); // removing a focused input can fire blur, which must not save again
+  useEffect(() => { const el = inputRef.current; el.focus({ preventScroll: true }); el.setSelectionRange(el.value.length, el.value.length); }, []);
+  const finish = (text, refocus) => {
+    if (closed.current) return;
+    closed.current = true;
+    if (text && text !== todo.text) onSave(text);
+    onClose(refocus);
+  };
+  const problem = () => (!draft.trim() ? 'Type something first' : isTaken(draft) ? 'That\u2019s already on your list' : '');
+  const submit = () => { const p = problem(); if (p) setError(p); else finish(draft.trim(), true); };
+  const errorId = 'todo-edit-error-' + todo.id;
+  return (
+    <div className="entry" data-shake={!!error || undefined}>
+      <input ref={inputRef} type="text" aria-label="Edit to-do" value={draft} maxLength={TODO_MAX}
+        aria-invalid={!!error} aria-describedby={error ? errorId : undefined}
+        onChange={(e) => { setDraft(e.target.value); setError(''); }}
+        onKeyDown={(e) => {
+          if (e.nativeEvent.isComposing) return;
+          if (e.key === 'Enter') { e.preventDefault(); submit(); }
+          if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); finish(null, true); }
+        }}
+        onBlur={() => finish(problem() ? null : draft.trim(), false)} />
+      {error && <span className="inline-error" id={errorId} role="alert"><Icon icon={AlertCircleIcon} size={16} />{error}</span>}
+      {draft.length > TODO_MAX - 20 && <span className="counter">{draft.length}/{TODO_MAX}</span>}
+      {!error && draft.trim() && (
+        <button type="button" className="add-pill" onMouseDown={(e) => e.preventDefault()} onClick={submit}>
+          Save<kbd aria-hidden="true">↵</kbd>
+        </button>
+      )}
+    </div>
+  );
+}
+
 function Todos({ todos, setTodos, query }) {
   const [editing, setEditing] = useState(false);
   const [, setFocused] = useState(false);
@@ -359,6 +400,7 @@ function Todos({ todos, setTodos, query }) {
   const [error, setError] = useState('');
   const [shake, setShake] = useState(0);
   const [justAdded, setJustAdded] = useState(null);
+  const [editingId, setEditingId] = useState(null); // the to-do whose text is being edited
   const toast = useToast();
   const inputRef = useRef(null);
   useEffect(() => { if (editing) inputRef.current?.focus({ preventScroll: true }); }, [editing]);
@@ -385,7 +427,7 @@ function Todos({ todos, setTodos, query }) {
   const add = () => {
     const text = draft.trim();
     if (!text) return fail('Type something first');
-    if (todos.some((t) => !t.done && t.text.toLowerCase() === text.toLowerCase())) return fail('That\u2019s already on your list');
+    if (todos.some((t) => !t.done && sameText(t.text, text))) return fail('That\u2019s already on your list');
     const id = Date.now();
     setTodos([...todos, { id, text, done: false }]);
     setDraft(''); setError(''); setJustAdded(id);
@@ -400,6 +442,15 @@ function Todos({ todos, setTodos, query }) {
     toast(t.done
       ? { tone: 'info', icon: ArrowTurnBackwardIcon, title: 'Moved back to your list', desc: t.text }
       : { tone: 'success', icon: PartyIcon, title: 'Nice, that\u2019s done', desc: t.text, action: { label: 'Undo', onClick: () => setTodos((cur) => cur.map((x) => (x.id === t.id ? { ...x, done: false } : x))) } });
+  };
+  const saveText = (t, text) => {
+    const write = (value) => setTodos((cur) => cur.map((x) => (x.id === t.id ? { ...x, text: value } : x)));
+    write(text);
+    toast({ tone: 'success', icon: Tick02Icon, title: 'To-do updated', desc: text, action: { label: 'Undo', onClick: () => write(t.text) } });
+  };
+  const closeEdit = (t, refocus) => {
+    setEditingId((cur) => (cur === t.id ? null : cur));
+    if (refocus) requestAnimationFrame(() => cardRef.current?.querySelector(`[data-todo="${t.id}"]`)?.focus({ preventScroll: true }));
   };
   const remove = (t) => {
     const index = todos.findIndex((x) => x.id === t.id);
@@ -420,8 +471,9 @@ function Todos({ todos, setTodos, query }) {
       </div>
       <ul className="ruled">
         {shown.map((t) => (
-          <li key={t.id} className={'item' + (t.done ? ' done' : '') + (justAdded === t.id ? ' new' : '')} onContextMenu={(e) => openMenu(e, [
+          <li key={t.id} className={'item' + (t.done ? ' done' : '') + (justAdded === t.id ? ' new' : '') + (editingId === t.id ? ' editing' : '')} onContextMenu={editingId === t.id ? undefined : (e) => openMenu(e, [
             { label: t.done ? 'Mark not done' : 'Mark done', onSelect: () => toggle(t) },
+            { label: 'Edit', onSelect: () => setEditingId(t.id) },
             { label: 'Copy text', onSelect: () => copyText(t.text, toast, 'To-do') },
             '-',
             { label: 'Remove', danger: true, onSelect: () => remove(t) },
@@ -431,10 +483,17 @@ function Todos({ todos, setTodos, query }) {
                 <span className="circle">{t.done && <Icon icon={Tick02Icon} size={13} bold />}</span>
               </button>
             </span>
-            <span className="text">{t.text}</span>
-            <button type="button" className="x" aria-label={'Remove ' + t.text} onClick={() => remove(t)}>
-              <Icon icon={Cancel01Icon} size={16} />
-            </button>
+            {editingId === t.id ? (
+              <TodoEdit todo={t} onSave={(text) => saveText(t, text)} onClose={(refocus) => closeEdit(t, refocus)}
+                isTaken={(text) => !t.done && todos.some((x) => x.id !== t.id && !x.done && sameText(x.text, text))} />
+            ) : (
+              <>
+                <button type="button" className="text" data-todo={t.id} title="Edit" aria-label={'Edit ' + t.text} onClick={() => setEditingId(t.id)}>{t.text}</button>
+                <button type="button" className="x" aria-label={'Remove ' + t.text} onClick={() => remove(t)}>
+                  <Icon icon={Cancel01Icon} size={16} />
+                </button>
+              </>
+            )}
           </li>
         ))}
         {shown.length === 0 && (
