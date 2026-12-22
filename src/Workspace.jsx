@@ -283,9 +283,15 @@ export function SearchOverlay({ open, onClose, index, onPick }) {
       const o = { duration: 320, easing: EASE };
       moveRef.current?.animate([{ transform: offset() }, { transform: 'none' }], o);
       // it widens from the bar to 1.2× and its words grow, together (the user, 2026-12-22)
-      const tw = tr?.getBoundingClientRect().width, bw = boxRef.current?.getBoundingClientRect().width;
-      if (tw && bw) boxRef.current.animate([{ width: tw + 'px' }, { width: bw + 'px' }], o);
-      inputRef.current?.animate([{ fontSize: '11.15px' }, { fontSize: '15.15px' }], o);
+      // it grows downwards first, then sideways (the user, 2026-12-22)
+      const tw = tr?.getBoundingClientRect().width, br = boxRef.current?.getBoundingClientRect(), fh = fieldRef.current?.getBoundingClientRect().height;
+      const io = 'cubic-bezier(0.45, 0, 0.25, 1)';
+      if (tw && br && fh) boxRef.current.animate([
+        { width: tw + 'px', height: fh + 'px', easing: io },
+        { width: tw + 'px', height: br.height + 'px', offset: 0.5, easing: io },
+        { width: br.width + 'px', height: br.height + 'px' },
+      ], { duration: 460 });
+      inputRef.current?.animate([{ fontSize: '11.15px' }, { fontSize: '11.15px', offset: 0.5, easing: io }, { fontSize: '15.15px' }], { duration: 460 });
       fieldRef.current?.animate(fieldFrames(), { duration: 240, easing: 'ease-out' });
       fieldRef.current?.querySelector('kbd')?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay: 140, fill: 'backwards' });
       layerRef.current?.animate(layerFrames(), { duration: 260, easing: 'ease-out' });
@@ -305,9 +311,14 @@ export function SearchOverlay({ open, onClose, index, onPick }) {
     fieldRef.current?.querySelector('kbd')?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 100, fill: 'forwards' });
     if (!inputRef.current?.value) moveRef.current?.animate([{ transform: 'none' }, { transform: offset() }], o);
     else moveRef.current?.animate([{ opacity: 1 }, { opacity: 0 }], o);
-    { const tw = tr?.getBoundingClientRect().width, bw = boxRef.current?.getBoundingClientRect().width;
-      if (tw && bw) boxRef.current.animate([{ width: bw + 'px' }, { width: tw + 'px' }], o);
-      inputRef.current?.animate([{ fontSize: '15.15px' }, { fontSize: '11.15px' }], o); }
+    { // closing runs it back: in from the sides, then up
+      const tw = tr?.getBoundingClientRect().width, br = boxRef.current?.getBoundingClientRect(), fh = fieldRef.current?.getBoundingClientRect().height;
+      if (tw && br && fh) boxRef.current.animate([
+        { width: br.width + 'px', height: br.height + 'px', easing: 'cubic-bezier(0.4, 0, 0.6, 1)' },
+        { width: tw + 'px', height: br.height + 'px', offset: 0.5, easing: 'cubic-bezier(0.4, 0, 0.6, 1)' },
+        { width: tw + 'px', height: fh + 'px' },
+      ], { duration: 200, fill: 'forwards' });
+      inputRef.current?.animate([{ fontSize: '15.15px', easing: 'cubic-bezier(0.4, 0, 0.6, 1)' }, { fontSize: '11.15px', offset: 0.5 }, { fontSize: '11.15px' }], { duration: 200, fill: 'forwards' }); }
     fieldRef.current?.animate(fieldFrames().reverse(), o);
     layerRef.current?.animate(layerFrames().reverse(), o);
     closingRef.current = setTimeout(done, 210);
