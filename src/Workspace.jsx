@@ -221,7 +221,20 @@ export function SearchOverlay({ open, onClose, index, onPick }) {
   }, [term, index]);
 
   // One flat list drives the keyboard; groups are only for display.
-  const flat = term ? results : recent.map((r) => ({ id: 'recent:' + r, label: r, recent: true }));
+  // before you type: a few things worth opening (the user, 2026-12-22: "the expanded search should have some things suggested")
+  const suggested = useMemo(() => {
+    if (term) return [];
+    const by = (g) => index.filter((it) => it.group === g);
+    return [
+      ...by('Sessions').slice(-1),
+      ...by('Resources').slice(0, 2),
+      ...by('Letters').slice(0, 1),
+      ...by('To-dos').filter((t) => t.hint === 'Open').slice(0, 1),
+      ...by('Pages').filter((v) => /^(Recordings|Calendar)$/.test(v.label)),
+    ].map(({ card, ...it }) => ({ ...it, id: 'suggest:' + it.id, hint: it.hint || it.group }));
+  }, [term, index]);
+  const recentItems = term ? [] : recent.map((r) => ({ id: 'recent:' + r, label: r, recent: true }));
+  const flat = term ? results : [...recentItems, ...suggested];
   const groups = useMemo(() => {
     const out = [];
     results.forEach((it, i) => {
@@ -389,11 +402,19 @@ export function SearchOverlay({ open, onClose, index, onPick }) {
                 <button type="button" onClick={() => { setRecent([]); inputRef.current?.focus(); }}>Clear recent</button>
               </div>
               <ul role="group" aria-label="Recent searches">
-                {flat.map((item, i) => <Row key={item.id} item={item} i={i} />)}
+                {recentItems.map((item, i) => <Row key={item.id} item={item} i={i} />)}
               </ul>
             </div>
           )}
-          {!term && recent.length === 0 && (
+          {!term && suggested.length > 0 && (
+            <div className="ws-panel">
+              <div className="ws-panel-head"><span>Suggested</span></div>
+              <ul role="group" aria-label="Suggested">
+                {suggested.map((item, k) => <Row key={item.id} item={item} i={recentItems.length + k} />)}
+              </ul>
+            </div>
+          )}
+          {!term && recent.length === 0 && suggested.length === 0 && (
             <div className="ws-panel ws-panel-note">Search sessions, resources, to-dos and pages.</div>
           )}
           {term && groups.map((g) => (
