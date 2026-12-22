@@ -55,11 +55,12 @@ const p = (d, fill, k, w = L) => `<path d="${d}"${fill ? ` fill="${fill}"` : ''}
 const DRAW = {
   overview: (a, w, k) => S(p(P.overviewA, w, k) + p(P.overviewB, a, k) + p(P.overviewC, w, k)),
   calendar: (a, w, k) => S(p(P.calPins, 0, k) + p(P.calLine, 0, k) + p(P.calBody, w, k) + p(P.calTop, a, k) + today(k)),
-  recordings: (a, w, k) => S(p(P.tvBody, w, k) + p(P.tvPlay, a, k) + p(P.tvAerial, 0, k)),
+  // the set is coloured and the play mark white (swapped from the drawing at the user's request, 2026-12-22)
+  recordings: (a, w, k) => S(p(P.tvBody, a, k) + p(P.tvPlay, w, k) + p(P.tvAerial, 0, k)),
   resources: (a, w, k) => S(p(P.boxBody, a, k) + p(P.boxMid, 0, k) + p(P.boxLabel, 0, k) + p(P.boxLidR, w, k) + p(P.boxLidL, w, k)),
   letters: (a, w, k, b = a) => S(p(P.letFlapR, b, k, L13) + p(P.letPaper, a, k, L13) + p(P.letTicks, 0, k, L13) + p(P.letTicks2, 0, k, L13) + p(P.letLines, 0, k, L13) + p(P.letEnv, w, k, L13) + p(P.letFlapL, b, k, L13)),
   todos: (a, w, k) => S(p(P.todoLines, 0, k) + p(P.todoA, a, k) + p(P.todoB, w, k)),
-  tools: (a, w, k) => S(p(P.toolHex, w, k) + p(P.toolHole, a, k)),
+  tools: (a, w, k) => S(p(P.toolHex, a, k) + p(P.toolHole, w, k)), // coloured nut, white hole (swapped like Recordings)
   joining: (a, w, k) => S(p(P.capTicks, 0, k, L13) + p(P.capTassel, 0, k, L13) + p(P.capBand, w, k, L13) + p(P.capTop, a, k, L13)),
 };
 const REST = {
