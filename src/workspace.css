@@ -1417,7 +1417,7 @@ html:not(.lp-doc) .adm-toast.error { color: #ff9a9a; }
 .ws-left .ws-link-text { flex: 1; }
 .ws-link-ic { flex: none; }
 .ws-rail-head { display: flex; align-items: center; justify-content: space-between; min-height: 28px; margin: -6px 0; }
-.ws-fold { position: relative; flex: none; display: grid; place-items: center; width: 28px; height: 28px; margin-right: -6px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--ws-muted); cursor: pointer; transition: background-color 150ms ease, color 150ms ease; }
+.ws-fold { position: relative; flex: none; display: grid; place-items: center; width: 28px; height: 28px; margin-right: -18px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--ws-muted); cursor: pointer; transition: background-color 150ms ease, color 150ms ease; }
 .ws-fold::before { content: ""; position: absolute; inset: -8px; }
 .ws-fold:hover { background: var(--ws-btn); color: var(--ws-ink); }
 .ws-fold:active svg { transform: scale(0.94); }
