@@ -194,7 +194,7 @@ export function hit(text, term) {
 
 export function SearchOverlay({ open, onClose, index, onPick }) {
   const [q, setQ] = useState('');
-  const [active, setActive] = useState(0);
+  const [active, setActive] = useState(-1);
   const [recent, setRecent] = useState(() => load(RECENT_KEY, []));
   const inputRef = useRef(null);
   const listRef = useRef(null);
@@ -222,7 +222,7 @@ export function SearchOverlay({ open, onClose, index, onPick }) {
   const backRef = useRef(null);
   useEffect(() => {
     if (!open) return;
-    setQ(''); setActive(0);
+    setQ(''); setActive(-1); // nothing is picked until you point at it or use the arrows (the user, 2026-12-22)
     backRef.current = document.activeElement;
   }, [open]);
   useEffect(() => save(RECENT_KEY, recent), [recent]);
@@ -262,7 +262,7 @@ export function SearchOverlay({ open, onClose, index, onPick }) {
   }, [results]);
 
   const walking = useRef(false);
-  useEffect(() => { setActive(0); walking.current = false; }, [term]);
+  useEffect(() => { setActive(-1); walking.current = false; }, [term]);
   useEffect(() => {
     listRef.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' });
   }, [active]);
