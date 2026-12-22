@@ -1523,3 +1523,10 @@ html, body, .ws-center, .ws-rail, .ws-groups { overscroll-behavior: none; }
 .ws-right .ws-detail, .ws-right .res-head, .ws-right .ws-fact, .ws-right .ws-note { padding-left: 0; padding-right: 0; }
 .ws-right .ws-sublink { padding: 0; }
 .ws-right .ws-meta { padding-left: 24px; }
+
+/* the search results card matches the opened search field: darker grey on light, lighter grey on dark (the user, 2026-12-22) */
+.ws-search-layer .ws-panel { background: #e4e4e4; box-shadow: 0 0 0 0.5px #8c8c8c, 0 1px 4px 1px rgba(0, 0, 0, 0.08); }
+.ws-search-layer .ws-panel ul, .ws-search-layer .ws-panel-head { background: #dcdcdc; }
+.ws-search-layer .ws-row { background: #e4e4e4; }
+.ws-search-layer .ws-row.on { background: #d2d2d2; }
+.ws-search-layer .ws-panel-cards, .ws-search-layer .ws-panel-cards .ws-panel-head, .ws-search-layer .ws-panel-cards ul { background: none; box-shadow: none; }

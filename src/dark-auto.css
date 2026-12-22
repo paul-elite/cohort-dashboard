@@ -272,3 +272,8 @@ html[data-tone="neutral"]:not(.lp-doc) .rec-locked { background: #1f1f1f; box-sh
 html[data-tone="neutral"]:not(.lp-doc) .rec-stack i { background: #323232; box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.16); }
 html[data-tone="neutral"]:not(.lp-doc) .rec-stack i:nth-child(1) { background: #272727; }
 html[data-tone="neutral"]:not(.lp-doc) .rec-stack i:nth-child(2) { background: #2c2c2c; }
+html[data-tone="neutral"]:not(.lp-doc) .ws-search-layer .ws-panel { background: #3a3a3a; box-shadow: 0 0 0 0.5px #6e6e6e, 0 1px 4px 1px rgba(0, 0, 0, 0.3); }
+html[data-tone="neutral"]:not(.lp-doc) .ws-search-layer .ws-panel ul, html[data-tone="neutral"]:not(.lp-doc) .ws-search-layer .ws-panel-head { background: #333333; }
+html[data-tone="neutral"]:not(.lp-doc) .ws-search-layer .ws-row { background: #3a3a3a; }
+html[data-tone="neutral"]:not(.lp-doc) .ws-search-layer .ws-row.on { background: #4a4a4a; }
+html[data-tone="neutral"]:not(.lp-doc) .ws-search-layer .ws-panel-cards, html[data-tone="neutral"]:not(.lp-doc) .ws-search-layer .ws-panel-cards .ws-panel-head, html[data-tone="neutral"]:not(.lp-doc) .ws-search-layer .ws-panel-cards ul { background: none; box-shadow: none; }
