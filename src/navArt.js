@@ -37,6 +37,11 @@ const P = {
   todoLines: 'M8.99219 3.75H16.4922M8.99219 6.75H13.4922M8.99219 11.25H16.4922M8.99219 14.25H13.4922',
   todoA: 'M1.49219 5.25C1.49219 4.55109 1.49219 4.20164 1.60637 3.92597C1.75861 3.55844 2.05062 3.26642 2.41817 3.11418C2.69382 3 3.04328 3 3.74219 3C4.4411 3 4.79056 3 5.06622 3.11418C5.43376 3.26642 5.72577 3.55844 5.87801 3.92597C5.99219 4.20164 5.99219 4.55109 5.99219 5.25C5.99219 5.94891 5.99219 6.29837 5.87801 6.57403C5.72577 6.94157 5.43376 7.23358 5.06622 7.38582C4.79056 7.5 4.4411 7.5 3.74219 7.5C3.04328 7.5 2.69382 7.5 2.41817 7.38582C2.05062 7.23358 1.75861 6.94157 1.60637 6.57403C1.49219 6.29837 1.49219 5.94891 1.49219 5.25Z',
   todoB: 'M1.49219 12.75C1.49219 12.0511 1.49219 11.7017 1.60637 11.426C1.75861 11.0585 2.05062 10.7664 2.41817 10.6141C2.69382 10.5 3.04328 10.5 3.74219 10.5C4.4411 10.5 4.79056 10.5 5.06622 10.6141C5.43376 10.7664 5.72577 11.0585 5.87801 11.426C5.99219 11.7017 5.99219 12.0511 5.99219 12.75C5.99219 13.4489 5.99219 13.7983 5.87801 14.074C5.72577 14.4416 5.43376 14.7336 5.06622 14.8858C4.79056 15 4.4411 15 3.74219 15C3.04328 15 2.69382 15 2.41817 14.8858C2.05062 14.7336 1.75861 14.4416 1.60637 14.074C1.49219 13.7983 1.49219 13.4489 1.49219 12.75Z',
+  // To-dos: the user's "catalogue" drawing (Figma 628:242 / 628:260, 2026-12-22): a page with a folded corner in front of a sheet
+  docFront: 'M7.1251 5.625H10.875L10.875 12.375V13.125C10.875 14.5392 10.875 15.2463 10.4356 15.6856C9.99625 16.125 9.28916 16.125 7.87496 16.125H5.625C3.85722 16.125 2.97333 16.125 2.42415 15.5758C1.87498 15.0266 1.87499 14.1427 1.875 12.375L1.87503 9.375C1.87505 7.60717 1.87505 6.72334 2.42423 6.17416C2.9734 5.625 3.85728 5.625 5.62503 5.625H7.1251Z',
+  docLines: 'M4.125 9.375H6.75M4.125 12.375H8.62503',
+  docBack: 'M10.875 12.375V5.625L7.125 1.875H12.3749C14.1427 1.875 15.0266 1.875 15.5758 2.42417C16.125 2.97335 16.125 3.85723 16.125 5.625V8.625C16.125 10.3927 16.125 11.2766 15.5758 11.8259C15.0266 12.375 14.1427 12.375 12.3749 12.375H10.875Z',
+  docFold: 'M7.1251 5.625L7.125 1.875L10.875 5.625H7.1251Z',
   toolHex: 'M7.53277 15.75H10.4672C11.7497 15.75 12.3908 15.75 12.9155 15.4392C13.4401 15.1284 13.7515 14.5641 14.3743 13.4354L15.6158 11.1854C16.2052 10.1171 16.5 9.58305 16.5 9C16.5 8.41695 16.2052 7.88287 15.6158 6.8146L14.3743 4.56461C13.7515 3.43592 13.4401 2.87158 12.9155 2.56079C12.3908 2.25 11.7497 2.25 10.4672 2.25H7.53277C6.25038 2.25 5.60916 2.25 5.08454 2.56079C4.55992 2.87158 4.24853 3.43592 3.62572 4.56461L2.38418 6.8146C1.79473 7.88287 1.5 8.41695 1.5 9C1.5 9.58305 1.79473 10.1171 2.38418 11.1854L3.62572 13.4354C4.24853 14.5641 4.55992 15.1284 5.08454 15.4392C5.60916 15.75 6.25038 15.75 7.53277 15.75Z',
   toolHole: 'M9 12C10.6568 12 12 10.6568 12 9C12 7.34314 10.6568 6 9 6C7.34314 6 6 7.34314 6 9C6 10.6568 7.34314 12 9 12Z',
   capTicks: 'M13.468 8.15381L13.5 8M4.5 8L4.53379 8.16704',
@@ -59,12 +64,13 @@ const DRAW = {
   recordings: (a, w, k) => S(p(P.tvBody, a, k) + p(P.tvPlay, w, k) + p(P.tvAerial, 0, k)),
   resources: (a, w, k) => S(p(P.boxBody, a, k) + p(P.boxMid, 0, k) + p(P.boxLabel, 0, k) + p(P.boxLidR, w, k) + p(P.boxLidL, w, k)),
   letters: (a, w, k, b = a) => S(p(P.letFlapR, b, k, L13) + p(P.letPaper, a, k, L13) + p(P.letTicks, 0, k, L13) + p(P.letTicks2, 0, k, L13) + p(P.letLines, 0, k, L13) + p(P.letEnv, w, k, L13) + p(P.letFlapL, b, k, L13)),
-  todos: (a, w, k) => S(p(P.todoLines, 0, k) + p(P.todoA, a, k) + p(P.todoB, w, k)),
+  todos: (a, w, k, b = a) => S(p(P.docFront, a, k) + p(P.docLines, 0, k) + p(P.docBack, w, k) + p(P.docFold, b, k)),
   tools: (a, w, k) => S(p(P.toolHex, a, k) + p(P.toolHole, w, k)), // coloured nut, white hole (swapped like Recordings)
   joining: (a, w, k) => S(p(P.capTicks, 0, k, L13) + p(P.capTassel, 0, k, L13) + p(P.capBand, w, k, L13) + p(P.capTop, a, k, L13)),
 };
 const REST = {
   // the user's resting drawings where they differ from the filled ones
+  todos: S(p(P.docLines, 0, 'currentColor') + p(P.docBack, 0, 'currentColor') + p(P.docFold, 0, 'currentColor') + p(P.docFront, 0, 'currentColor')),
   get calendar() { return S(p(P.calPins, 0, 'currentColor') + p(P.calLine, 0, 'currentColor') + p(P.calWhole, 0, 'currentColor') + today('currentColor')); },
   letters: S(p(P.letRestEnv, 0, 'currentColor', L13) + p(P.letRestV, 0, 'currentColor', L13) + p(P.letRestPaper, 0, 'currentColor', L13) + p(P.letLines, 0, 'currentColor', L13)),
   joining: S(p(P.capRestTop, 0, 'currentColor', L13) + p(P.capRestBand, 0, 'currentColor', L13) + p(P.capRestTassel, 0, 'currentColor', L13)),
@@ -80,7 +86,7 @@ export function navArt(key, look) {
   const draw = DRAW[key];
   if (!draw) return null;
   if (look === 'rest') return REST[key] || draw(0, 0, 'currentColor');
-  if (look === 'more') return key === 'letters' ? draw(COLOUR.letters, 'white', INK, '#9976F2') : draw(COLOUR[key], 'white', INK);
+  if (look === 'more') return key === 'letters' ? draw(COLOUR.letters, 'white', INK, '#9976F2') : key === 'todos' ? draw(COLOUR.todos, 'white', INK, '#00AC3A') : draw(COLOUR[key], 'white', INK);
   return draw(SOFT, 'white', INK); // less
 }
 
