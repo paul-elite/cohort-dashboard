@@ -307,3 +307,9 @@ html[data-tone="neutral"]:not(.lp-doc) :is(.ws-art, .pf-look-art) [stroke="#1C1C
 html[data-tone="neutral"]:not(.lp-doc) :is(.ws-art, .pf-look-art) text[fill="#1C1C1C"] { fill: #e9e9e9; }
 html[data-tone="neutral"]:not(.lp-doc) :is(.ws-art, .pf-look-art) [fill="white"] { fill: #262626; }
 html[data-tone="neutral"]:not(.lp-doc) :is(.ws-art, .pf-look-art) [fill="#C2C1BC"] { fill: #6e6e6e; }
+/* dark mode: the open search is lighter (the user, 2026-12-22) */
+html[data-tone="neutral"]:not(.lp-doc) .ws-search-box { background: rgba(247, 247, 247, 0.94); }
+html[data-tone="neutral"]:not(.lp-doc) .ws-search-box .ws-row.on { background: #e6e6e6; }
+html[data-tone="neutral"]:not(.lp-doc) .ws-search-box .ws-search-field kbd { background: rgba(0, 0, 0, 0.06); }
+/* no glow under the calendar in dark mode; its outline stays (the user, 2026-12-22) */
+html[data-tone="neutral"]:not(.lp-doc) .card.cal { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.13); }
