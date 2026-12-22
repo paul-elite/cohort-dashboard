@@ -1698,3 +1698,12 @@ html, body, .ws-center, .ws-rail, .ws-groups { overscroll-behavior: none; }
 }
 .ws-right.open .st-panel { animation: none; }
 @media (prefers-reduced-motion: reduce) { .ws-right, .ws-right:not(.open) { transition: opacity 0.12s; transform: none; } }
+
+/* "More colour" (Settings) colours a few other parts of the app from the logo (the user, 2026-12-22): yellow primary
+   buttons, today and search matches; a yellow ring on what's selected; the sidebar's selected pill tinted with that
+   item's own colour. "Less colour" and "No icons" keep the app black and grey. */
+html[data-look="more"] { --ws-accent: #FFC21A; --ws-on-accent: #1c1c1c; --ws-selected: #FBA523; }
+html[data-look="more"] .ws-pill { background: color-mix(in srgb, var(--pill-c, transparent) 16%, var(--ws-nav-on)); }
+html[data-look="more"] .ws-hit { background: color-mix(in srgb, #FFC21A 55%, transparent); }
+html[data-look="more"] .pf-look.on { box-shadow: inset 0 0 0 1.5px #FBA523; }
+html[data-look="more"] .ws-btn.primary:hover { background: #FFD24D; color: #1c1c1c; }

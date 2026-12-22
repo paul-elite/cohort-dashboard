@@ -75,6 +75,7 @@ const COLOUR = { overview: '#FBA523', calendar: '#FF4D8C', recordings: '#FE5722'
 const INK = '#1C1C1C', SOFT = '#C2C1BC';
 
 export const NAV_ART_KEYS = Object.keys(DRAW);
+export const NAV_COLOUR = COLOUR;
 export function navArt(key, look) {
   const draw = DRAW[key];
   if (!draw) return null;
@@ -87,4 +88,7 @@ export function navArt(key, look) {
 export const NAV_LOOKS = [['more', 'More colour'], ['less', 'Less colour'], ['none', 'No icons']];
 const KEY = 'dt-nav-look';
 export const readNavLook = () => { try { const v = localStorage.getItem(KEY); return NAV_LOOKS.some(([k]) => k === v) ? v : 'less'; } catch { return 'less'; } };
-export const saveNavLook = (v) => { try { localStorage.setItem(KEY, v); } catch { /* private mode */ } window.dispatchEvent(new CustomEvent('dt-nav-look', { detail: v })); };
+// the look also colours a few other parts of the app (buttons, selections, today, search matches): CSS keys off <html data-look>
+const mark = (v) => { if (typeof document !== 'undefined') document.documentElement.dataset.look = v; };
+mark(readNavLook());
+export const saveNavLook = (v) => { try { localStorage.setItem(KEY, v); } catch { /* private mode */ } mark(v); window.dispatchEvent(new CustomEvent('dt-nav-look', { detail: v })); };

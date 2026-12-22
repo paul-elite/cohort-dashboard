@@ -1,6 +1,6 @@
 import Logo from './Logo.jsx';
 import NavIcon from './NavIcon.jsx';
-import { navArt, readNavLook } from './navArt.js';
+import { navArt, readNavLook, NAV_COLOUR } from './navArt.js';
 import ItemCard from './ItemCard.jsx';
 import { openMenu } from './ContextMenu.jsx';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -78,6 +78,7 @@ export function LeftRail({ groups, meta, prefs, foot, tail, open, onClose, slim,
   const groupsRef = useRef(null);
   const [pill, setPill] = useState(null);
   const currentKey = groups.flatMap((g) => g.items).find((it) => it.current)?.key ?? null;
+  const pillColour = NAV_COLOUR[groups.flatMap((g) => g.items).find((it) => it.current)?.art] || null;
   useLayoutEffect(() => {
     const box = groupsRef.current; if (!box) return;
     const place = () => {
@@ -123,7 +124,7 @@ export function LeftRail({ groups, meta, prefs, foot, tail, open, onClose, slim,
           )}
         </div>
         <div className="ws-groups" ref={groupsRef}>
-          {pill && <i className="ws-pill" aria-hidden="true" style={{ width: pill.w, height: pill.h, transform: `translate(${pill.x}px, ${pill.y}px)` }} />}
+          {pill && <i className="ws-pill" aria-hidden="true" style={{ width: pill.w, height: pill.h, transform: `translate(${pill.x}px, ${pill.y}px)`, ...(look === 'more' && pillColour ? { '--pill-c': pillColour } : {}) }} />}
           {groups.map((g) => (
             <div className="ws-group" key={g.label} role="group" aria-label={g.label}>
               {g.showLabel && <span className="ws-group-label">{g.label}</span>}

@@ -1051,7 +1051,7 @@ export default function App({ me: meProp }) {
 
   /* Left rail: a basic menu, then pinned items. */
   // UI elements, Type anatomy and Input playground left out of the menu (the user, 2026-12-03); their pages still exist
-  const MENU = [['overview', 'Overview'], ['calendar', 'Calendar'], ['recordings', 'Recordings'], ['resources', 'Resources'], ['letters', 'Letters']];   // Timeline removed 2026-12-13
+  const MENU = [['overview', 'Overview'], ['calendar', 'Calendar'], ['resources', 'Resources'], ['letters', 'Letters'], ['recordings', 'Recordings']]; // Recordings below Letters (the user, 2026-12-22)   // Timeline removed 2026-12-13
   // To-dos and Tools sit in their own group above Pinned (the user, 2026-12-03)
   const MORE = [['todos', 'To-dos'], ['tools', 'Tools'], ['joining', 'Cohort']]; // named Cohort in the sidebar, as the user drew it (2026-12-22)
   const menuItem = ([k, label]) => ({ key: k, label, icon: NAV_ICONS[k], art: k, current: view === k || (k === 'resources' && !!resSet), onClick: () => { setPanel(null); go(k); },
