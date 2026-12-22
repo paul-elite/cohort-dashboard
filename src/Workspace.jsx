@@ -269,6 +269,10 @@ export function SearchOverlay({ open, onClose, index, onPick }) {
       if (reduce()) return;
       const o = { duration: 320, easing: EASE };
       moveRef.current?.animate([{ transform: offset() }, { transform: 'none' }], o);
+      // it widens from the bar to 1.2× and its words grow, together (the user, 2026-12-22)
+      const tw = tr?.getBoundingClientRect().width, bw = boxRef.current?.getBoundingClientRect().width;
+      if (tw && bw) boxRef.current.animate([{ width: tw + 'px' }, { width: bw + 'px' }], o);
+      inputRef.current?.animate([{ fontSize: '11.15px' }, { fontSize: '15.15px' }], o);
       fieldRef.current?.animate(fieldFrames(), { duration: 240, easing: 'ease-out' });
       fieldRef.current?.querySelector('kbd')?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay: 140, fill: 'backwards' });
       layerRef.current?.animate(layerFrames(), { duration: 260, easing: 'ease-out' });
@@ -288,6 +292,9 @@ export function SearchOverlay({ open, onClose, index, onPick }) {
     fieldRef.current?.querySelector('kbd')?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 100, fill: 'forwards' });
     if (!inputRef.current?.value) moveRef.current?.animate([{ transform: 'none' }, { transform: offset() }], o);
     else moveRef.current?.animate([{ opacity: 1 }, { opacity: 0 }], o);
+    { const tw = tr?.getBoundingClientRect().width, bw = boxRef.current?.getBoundingClientRect().width;
+      if (tw && bw) boxRef.current.animate([{ width: bw + 'px' }, { width: tw + 'px' }], o);
+      inputRef.current?.animate([{ fontSize: '15.15px' }, { fontSize: '11.15px' }], o); }
     fieldRef.current?.animate(fieldFrames().reverse(), o);
     layerRef.current?.animate(layerFrames().reverse(), o);
     closingRef.current = setTimeout(done, 210);
