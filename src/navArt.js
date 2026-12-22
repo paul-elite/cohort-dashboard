@@ -69,7 +69,9 @@ const REST = {
   letters: S(p(P.letRestEnv, 0, 'currentColor', L13) + p(P.letRestV, 0, 'currentColor', L13) + p(P.letRestPaper, 0, 'currentColor', L13) + p(P.letLines, 0, 'currentColor', L13)),
   joining: S(p(P.capRestTop, 0, 'currentColor', L13) + p(P.capRestBand, 0, 'currentColor', L13) + p(P.capRestTassel, 0, 'currentColor', L13)),
 };
-const COLOUR = { overview: '#FDC705', calendar: '#05E07D', recordings: '#9976F2', resources: '#FD058D', letters: '#FDC705', todos: '#05E07D', tools: '#9976F2', joining: '#008FFF' };
+// colours from the Design Tales logo, in its order (yellow, pink, orange, green, blue) then its other shades, one per item
+// (the user, 2026-12-22: "use more colors from our logo on the sidebar")
+const COLOUR = { overview: '#FBA523', calendar: '#FF4D8C', recordings: '#FE5722', resources: '#00AC3A', letters: '#008FFF', todos: '#99C243', tools: '#C472FC', joining: '#009E85' };
 const INK = '#1C1C1C', SOFT = '#C2C1BC';
 
 export const NAV_ART_KEYS = Object.keys(DRAW);
@@ -77,7 +79,7 @@ export function navArt(key, look) {
   const draw = DRAW[key];
   if (!draw) return null;
   if (look === 'rest') return REST[key] || draw(0, 0, 'currentColor');
-  if (look === 'more') return key === 'letters' ? draw(COLOUR.letters, 'white', INK, '#FE5722') : draw(COLOUR[key], 'white', INK);
+  if (look === 'more') return key === 'letters' ? draw(COLOUR.letters, 'white', INK, '#9976F2') : draw(COLOUR[key], 'white', INK);
   return draw(SOFT, 'white', INK); // less
 }
 
