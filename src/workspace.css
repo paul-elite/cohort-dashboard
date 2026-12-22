@@ -1668,3 +1668,6 @@ html, body, .ws-center, .ws-rail, .ws-groups { overscroll-behavior: none; }
   [data-slim] .ws-groups { margin-top: 48px; } /* the items start where they do in the open sidebar */
   .ws-app[data-slim] .ws-left { z-index: 30; } /* so the fold button outside it stays above the top bar */
 }
+.ws-inspector-head { justify-content: flex-end; }
+/* the open search's shadow is shorter and heavier (the user, 2026-12-22): 20px at 40% instead of 60px at 30% */
+.ws-search-box { box-shadow: 0 0 0 0.5px #000, 0 2px 4px rgba(0, 0, 0, 0.2), 0 8px 20px rgba(0, 0, 0, 0.4); }

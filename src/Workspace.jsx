@@ -455,8 +455,8 @@ export function Inspector({ open, onClose, meta, label, children }) {
   return (
     <aside className={'ws-rail ws-right' + (open ? ' open' : '')} aria-label={label || 'Details'}>
       <div className="ws-rail-top ws-inspector">
+        {/* no logo here: the left sidebar already has it (the user, 2026-12-22) */}
         <div className="ws-inspector-head">
-          <Brand />
           {open && <button type="button" className="ws-close" aria-label="Close details" onClick={onClose}>Close</button>}
         </div>
         {children}
