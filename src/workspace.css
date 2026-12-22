@@ -1577,12 +1577,6 @@ html, body, .ws-center, .ws-rail, .ws-groups { overscroll-behavior: none; }
 /* opened search floats: a deeper, clearly visible shadow (the user, 2026-12-22) */
 .ws-search-box { box-shadow: 0 0 0 0.5px #000, 0 4px 10px rgba(0, 0, 0, 0.14), 0 24px 60px rgba(0, 0, 0, 0.3); }
 
-/* sidebar: the words lead, the icon sits at the far right, the space between fills (the user, 2026-12-22) */
-.ws-left .ws-link .ws-link-ic { order: 3; }
-.ws-left .ws-link .ws-count { order: 2; }
-.ws-left .ws-link .ws-link-text { flex: 1; max-width: none; }
-[data-slim] .ws-left .ws-link .ws-link-ic { order: 0; }
-
 /* search rows are bigger and airier, with no dividers between field, groups or rows (the user, 2026-12-22) */
 .ws-search-box .ws-results, .ws-search-box .ws-panel + .ws-panel { box-shadow: none; }
 .ws-search-box .ws-results { padding: 4px 8px 10px; }
