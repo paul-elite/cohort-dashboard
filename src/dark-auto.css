@@ -294,3 +294,4 @@ html[data-tone="neutral"]:not(.lp-doc) .ws-search-box .ws-row-go, html[data-tone
 html[data-tone="neutral"]:not(.lp-doc) .ws-search-box .ws-search-field, html[data-tone="neutral"]:not(.lp-doc) .ws-search-box .ws-panel:not(.ws-panel-cards), html[data-tone="neutral"]:not(.lp-doc) .ws-search-box .ws-panel-cards .ws-panel-head { --ws-value: #1c1c1c; --ws-hint: #767676; --ws-label: #333; --ws-body: #444; --ws-muted: #666; --ws-ink: #111; --ws-ink-2: #111; }
 html[data-tone="neutral"]:not(.lp-doc) .ws-search-box .ws-search-field kbd { color: #8c8c8c; }
 html[data-tone="neutral"]:not(.lp-doc) .ws-search-box { box-shadow: 0 0 0 0.5px #fff, 0 4px 10px rgba(0, 0, 0, 0.5), 0 24px 60px rgba(0, 0, 0, 0.7); }
+html[data-tone="neutral"]:not(.lp-doc) .ws-search-box .ws-results, html[data-tone="neutral"]:not(.lp-doc) .ws-search-box .ws-panel + .ws-panel { box-shadow: none; }
