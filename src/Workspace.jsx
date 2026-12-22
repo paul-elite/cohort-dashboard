@@ -150,7 +150,7 @@ export function LeftRail({ groups, meta, prefs, foot, tail, open, onClose, slim,
 }
 
 /* ---------- Top bar: back pill, breadcrumb, search trigger ---------- */
-export function TopBar({ canBack, onBack, crumbs, onSearch, onMenu, onSettings }) {
+export function TopBar({ canBack, onBack, crumbs, onSearch, onMenu, onSettings, settingsOpen }) {
   return (
     <header className="ws-top">
       <div className="ws-top-left">
@@ -175,7 +175,7 @@ export function TopBar({ canBack, onBack, crumbs, onSearch, onMenu, onSettings }
         <span>Search anything here...</span>
         <kbd aria-hidden="true">/</kbd>
       </button>
-      <TopRight onSettings={onSettings} />
+      <TopRight onSettings={onSettings} open={settingsOpen} />
     </header>
   );
 }
@@ -517,9 +517,9 @@ export function Block({ id, title, desc, children, wide }) {
    'cohort-theme', html data-tone), so it holds everywhere. The half-filled circle turns half a revolution on change. */
 // the top bar's frost (backdrop-filter) would trap a fixed child, so the switch goes straight onto the page
 // top right: Settings (the user, 2026-12-22: "instead of the theme, a settings button"); the theme lives in Settings now
-export function TopRight({ onSettings }) {
+export function TopRight({ onSettings, open }) {
   return createPortal(<div className="ws-top-right">
-    <button type="button" className="ws-theme" onClick={onSettings} aria-label="Settings" title="Settings">
+    <button type="button" className="ws-theme" onClick={onSettings} aria-label="Settings" title="Settings" aria-expanded={!!open}>
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M10.3 3.2a1.8 1.8 0 0 1 3.4 0l.3.9a1.8 1.8 0 0 0 2.5 1l.8-.4a1.8 1.8 0 0 1 2.4 2.4l-.4.8a1.8 1.8 0 0 0 1 2.5l.9.3a1.8 1.8 0 0 1 0 3.4l-.9.3a1.8 1.8 0 0 0-1 2.5l.4.8a1.8 1.8 0 0 1-2.4 2.4l-.8-.4a1.8 1.8 0 0 0-2.5 1l-.3.9a1.8 1.8 0 0 1-3.4 0l-.3-.9a1.8 1.8 0 0 0-2.5-1l-.8.4a1.8 1.8 0 0 1-2.4-2.4l.4-.8a1.8 1.8 0 0 0-1-2.5l-.9-.3a1.8 1.8 0 0 1 0-3.4l.9-.3a1.8 1.8 0 0 0 1-2.5l-.4-.8a1.8 1.8 0 0 1 2.4-2.4l.8.4a1.8 1.8 0 0 0 2.5-1z" />
         <circle cx="12" cy="12" r="3" />

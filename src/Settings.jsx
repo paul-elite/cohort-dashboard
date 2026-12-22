@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Block, readTone, setTone } from './Workspace.jsx';
+import { readTone, setTone } from './Workspace.jsx';
 import { NAV_LOOKS, navArt, readNavLook, saveNavLook } from './navArt.js';
 
 /* Settings (2026-12-22): opened from the gear at the top right. The theme moved here from its switch, and the sidebar's
@@ -21,12 +21,14 @@ export default function SettingsPage() {
   );
   const icons = (k) => k === 'none'
     ? <span className="pf-look-words"><i /><i /><i /></span>
-    : ['overview', 'resources', 'letters'].map((a, i) => <span key={a} className={i === 1 ? 'on' : ''} dangerouslySetInnerHTML={{ __html: navArt(a, i === 1 ? k : 'rest') }} />);
+    : ['overview', 'resources'].map((a, i) => <span key={a} className={i === 1 ? 'on' : ''} dangerouslySetInnerHTML={{ __html: navArt(a, i === 1 ? k : 'rest') }} />);
   return (
-    <Block id="blk-settings" title="Settings" desc="How the dashboard looks for you, on this device.">
-      <div className="pf-card">
+    <div className="st-panel">
+      <h2 className="st-title">Settings</h2>
+      <p className="st-desc">How the dashboard looks for you, on this device.</p>
+      <div className="st-body">
         <section className="pf-sec" aria-labelledby="st-look">
-          <h3 id="st-look">Appearance</h3>
+          <h3 id="st-look" className="pf-sr">Appearance</h3>
           <Row label="Theme" hint="Light or dark.">
             <div className="pf-looks" role="radiogroup" aria-label="Theme">
               {[['light', 'Light'], ['dark', 'Dark']].map(([k, label]) => (
@@ -41,6 +43,6 @@ export default function SettingsPage() {
           </Row>
         </section>
       </div>
-    </Block>
+    </div>
   );
 }

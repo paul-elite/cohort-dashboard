@@ -1626,3 +1626,18 @@ html, body, .ws-center, .ws-rail, .ws-groups { overscroll-behavior: none; }
 /* 50px of room before Back (the user, 2026-12-22) */
 @media (min-width: 801px) { .ws-top-left { padding-left: 50px; } }
 .pf-row.pf-row-stack { display: flex; flex-direction: column; align-items: stretch; gap: 12px; } .pf-row-stack .pf-row-value { justify-content: flex-start; text-align: left; }
+/* Settings in the right panel (2026-12-22) */
+.st-panel { padding: 0 4px; }
+.st-title { margin: 24px 0 4px; font-size: 16px; font-weight: 500; color: var(--ws-ink); }
+.st-desc { margin: 0 0 20px; font-size: 12px; line-height: 1.5; color: var(--ws-muted); }
+.st-panel .pf-sec { padding: 0; border: 0; }
+.st-panel .pf-row.pf-row-stack { padding: 0 0 20px; border: 0; }
+.st-panel .pf-row-label b { font-size: 13px; }
+.st-panel .pf-looks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.st-panel .pf-look { width: auto; padding: 10px 8px; gap: 8px; font-size: 12px; border-radius: 10px; }
+.st-panel .pf-look-art { gap: 2px; height: 24px; }
+.st-panel .pf-look-art > span { width: 24px; height: 24px; border-radius: 6px; }
+.st-panel .pf-look-art svg { width: 15px; height: 15px; }
+.st-panel .pf-look-words i { width: 34px; } .st-panel .pf-look-words i:nth-child(2) { width: 42px; } .st-panel .pf-look-words i:nth-child(3) { width: 28px; }
+.st-panel .pf-tone { padding: 3px; } .st-panel .pf-tone i { width: 11px; height: 16px; }
+.ws-theme[aria-expanded="true"] { background: var(--ws-nav-on); color: var(--ws-ink); }

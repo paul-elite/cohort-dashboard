@@ -27,7 +27,7 @@ import { ESSAYS, SUB } from './essays.js';
 
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const DOW = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
-const VIEWS = { overview: 'Overview', calendar: 'Calendar', recordings: 'Recordings', resources: 'Resources', letters: 'Letters', todos: 'To-dos', tools: 'Tools', joining: 'Joining class', community: 'Join our community', elements: 'UI elements', anatomy: 'Type anatomy', inputs: 'Input playground', profile: 'Profile', 'profile/billing': 'Billing', settings: 'Settings' };
+const VIEWS = { overview: 'Overview', calendar: 'Calendar', recordings: 'Recordings', resources: 'Resources', letters: 'Letters', todos: 'To-dos', tools: 'Tools', joining: 'Joining class', community: 'Join our community', elements: 'UI elements', anatomy: 'Type anatomy', inputs: 'Input playground', profile: 'Profile', 'profile/billing': 'Billing' };
 const pad = (n) => String(n).padStart(2, '0');
 const keyOf = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const fromKey = (k) => new Date(k + 'T12:00:00');
@@ -1132,7 +1132,7 @@ export default function App({ me: meProp }) {
       )} />
 
       <main className="ws-center main">
-        <TopBar canBack={route.depth > 0} onBack={back} crumbs={crumbs} onSearch={() => setSearchOpen(true)} onMenu={() => setRailOpen(true)} onSettings={() => { setPanel(null); go('settings'); }} />
+        <TopBar canBack={route.depth > 0} onBack={back} crumbs={crumbs} onSearch={() => setSearchOpen(true)} onMenu={() => setRailOpen(true)} onSettings={() => setPanel((p) => (p?.type === 'settings' ? null : { type: 'settings' }))} settingsOpen={panel?.type === 'settings'} />
         <div className="ws-col" data-view={resSet ? 'resources' : view}>
           {isSession && SESSION_PAGES[sessionKey] && (
             <SessionPage dayKey={sessionKey} onOpenDay={showDay} onOpenSession={openSession} onBack={() => go('overview')} />
@@ -1150,19 +1150,20 @@ export default function App({ me: meProp }) {
           {view === 'letters' && <Letters onOpen={openedLetter} />}
           {view === 'community' && <Community me={me} />}
           {view === 'joining' && <JoiningGuide go={go} />}
-          {view === 'settings' && <SettingsPage />}
           {view === 'elements' && <ElementsPage />}
           {view === 'anatomy' && <Block id="blk-anatomy" title="Type anatomy" desc="The named parts of a letter, measured from the live font. Pick a term to see it drawn." wide><TypeAnatomy query="" selected={anatomyTerm} onSelect={setAnatomyTerm} /></Block>}
           {view === 'inputs' && <Block id="blk-inputs" title="Input playground" desc="Every input in one place. Change the settings and the preview updates." wide><InputPlayground query="" /></Block>}
           {/* Tools and the lobby are apps, not articles: their panels sit straight in the column. */}
-          {!isSession && !notesSlug && !['elements', 'anatomy', 'inputs', 'recordings', 'letters', 'joining', 'community', 'profile', 'profile/billing', 'settings', 'notfound'].includes(view) && blocks.filter(([k, node]) => node && visible(k)).map(([k, node]) => (
+          {!isSession && !notesSlug && !['elements', 'anatomy', 'inputs', 'recordings', 'letters', 'joining', 'community', 'profile', 'profile/billing', 'notfound'].includes(view) && blocks.filter(([k, node]) => node && visible(k)).map(([k, node]) => (
             <div key={k} className="ws-app-panel" id={'blk-' + k}>{node}</div>
           ))}
         </div>
       </main>
 
       <Inspector open={inspectorOpen} onClose={() => setPanel(null)} meta={rightMeta}
-        label={panel?.type === 'resource' ? 'Resource details' : panel?.type === 'day' ? 'Session details' : 'Details'}>
+        label={panel?.type === 'resource' ? 'Resource details' : panel?.type === 'day' ? 'Session details' : panel?.type === 'settings' ? 'Settings' : 'Details'}>
+        {/* Settings draws out the right panel instead of replacing the page (the user, 2026-12-22) */}
+        {panel?.type === 'settings' && <SettingsPage />}
         {panel?.type === 'resource' && <ResourceDetails item={panel.item} pinned={pinned.includes('res:' + fileKey(panel.item))} onTogglePin={() => togglePin('res:' + fileKey(panel.item))} onOpenDay={showDay} />}
         {panel?.type === 'day' && (
           <DayDetails dayKey={panel.key} onOpenDay={showDay}
