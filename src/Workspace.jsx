@@ -371,7 +371,8 @@ export function SearchOverlay({ open, onClose, index, onPick }) {
       onClick={() => pick(item)}
     >
       <span className="ws-row-main">
-        {item.art || <span className="ws-aa" aria-hidden="true">Aa</span>}
+        {/* every row's picture sits in the same 24px box, centred, so the names all start on one line (the user, 2026-12-22) */}
+        <span className="ws-row-ic" aria-hidden="true">{item.art || <span className="ws-aa">Aa</span>}</span>
         <span className="ws-row-label">{item.label}</span>
         {item.hint && <span className="ws-row-hint">{item.hint}</span>}
       </span>
