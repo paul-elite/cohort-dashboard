@@ -27,7 +27,7 @@ const SOLID = new Map([
 ]);
 const GROUND = 'var(--ws-nav-on)';
 
-export default function NavIcon({ icon, solid = false, size = 14 }) {
+export default function NavIcon({ icon, solid = false, size = 18 }) {
   const how = solid ? SOLID.get(icon) : null;
   const part = (i) => (how?.body?.includes(i) ? 'body' : how?.edge?.includes(i) ? 'edge' : how?.cut?.includes(i) ? 'cut' : 'line');
   const paint = {

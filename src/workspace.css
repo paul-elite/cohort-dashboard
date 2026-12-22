@@ -1438,7 +1438,7 @@ html:not(.lp-doc) .adm-toast.error { color: #ff9a9a; }
   [data-slim] .ws-group-label, [data-slim] .ws-group-empty, [data-slim] .ws-count, [data-slim] .ws-left .ws-me-text { display: none; }
   [data-slim] .ws-left .ws-link { justify-content: center; width: 40px; margin: 0; padding: 0; }
   /* on their own the icons carry the menu, so they're larger than beside their names (the user, 2026-12-21) */
-  [data-slim] .ws-left .ws-link-ic { width: 20px; height: 20px; stroke-width: 1.5; }
+  [data-slim] .ws-left .ws-link-ic { width: 24px; height: 24px; stroke-width: 1.5; }
   [data-slim] .ws-fold svg { width: 20px; height: 20px; }
   [data-slim] .ws-left .ws-link-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   [data-slim] .ws-left .ws-me-open, [data-slim] .ws-left .ws-me-in { justify-content: center; min-height: 40px; padding: 6px; }
