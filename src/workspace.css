@@ -1533,7 +1533,7 @@ html, body, .ws-center, .ws-rail, .ws-groups { overscroll-behavior: none; }
 
 /* Back and the breadcrumb sit as far left as they can, 12px from the sidebar (the user asked for 100px; that's the most
    there is before the sidebar, 2026-12-22) */
-@media (min-width: 1281px) { .ws-top-left { margin-left: -30px; } }
+@media (min-width: 1281px) { .ws-top-left { margin-left: -30px; } .ws-top { margin-left: -30px; padding-left: 30px; } } /* the bar reaches that far too, so its fade mask never crops Back */
 
 /* After you search, the field and its results are one card (the user, 2026-12-22) */
 .ws-search-box {
