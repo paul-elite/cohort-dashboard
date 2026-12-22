@@ -363,10 +363,10 @@ export function SearchOverlay({ open, onClose, index, onPick }) {
   };
   const onKey = (e) => {
     const n = flat.length - 1;
-    if (e.key === 'ArrowDown') { e.preventDefault(); walking.current = true; setActive((a) => Math.min(n, step(a, true))); }
-    else if (e.key === 'ArrowUp') { e.preventDefault(); walking.current = true; setActive((a) => Math.max(0, step(a, false))); }
+    if (e.key === 'ArrowDown') { e.preventDefault(); walking.current = true; setActive((a) => (a < 0 ? 0 : Math.min(n, step(a, true)))); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); walking.current = true; setActive((a) => (a < 0 ? 0 : Math.max(0, step(a, false)))); }
     else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && walking.current && flat[active]?.card && !e.shiftKey && !e.metaKey && !e.altKey) { e.preventDefault(); setActive((a) => Math.max(0, Math.min(n, a + (e.key === 'ArrowRight' ? 1 : -1)))); }
-    else if (e.key === 'Enter') { e.preventDefault(); pick(flat[active]); }
+    else if (e.key === 'Enter') { e.preventDefault(); if (flat.length) pick(flat[Math.max(0, active)]); }
     else if (e.key === 'Escape') { e.preventDefault(); if (q) setQ(''); else onClose(); }
   };
 
@@ -376,7 +376,7 @@ export function SearchOverlay({ open, onClose, index, onPick }) {
       role="option"
       aria-selected={i === active}
       className={'ws-row' + (i === active ? ' on' : '')}
-      onMouseMove={() => setActive(i)}
+      onMouseMove={() => { walking.current = false; setActive(i); }}
       onClick={() => pick(item)}
     >
       <span className="ws-row-main">
@@ -392,7 +392,7 @@ export function SearchOverlay({ open, onClose, index, onPick }) {
   // files and letters show as the same card, at the same size, as on their own pages (the user, 2026-12-21)
   const Card = ({ item, i }) => (
     <ItemCard {...item.card} id={'ws-opt-' + i} role="option" aria-selected={i === active} name={item.label} highlight={term} selected={i === active}
-      onMouseMove={() => setActive(i)} onClick={() => pick(item)} />
+      onMouseMove={() => { walking.current = false; setActive(i); }} onClick={() => pick(item)} />
   );
 
   return (
@@ -407,7 +407,7 @@ export function SearchOverlay({ open, onClose, index, onPick }) {
             role="combobox"
             aria-expanded={flat.length > 0}
             aria-controls="ws-results"
-            aria-activedescendant={flat.length ? 'ws-opt-' + active : undefined}
+            aria-activedescendant={flat.length && active >= 0 ? 'ws-opt-' + active : undefined}
             aria-label="Search sessions, resources and to-dos"
             placeholder="Search anything here..."
             autoComplete="off"
@@ -420,7 +420,8 @@ export function SearchOverlay({ open, onClose, index, onPick }) {
           <kbd aria-hidden="true">ESC</kbd>
         </div>
 
-        <div className="ws-results" id="ws-results" role="listbox" aria-label="Search results" ref={listRef}>
+        {/* the pointer leaving the results lets go of whatever it last pointed at (the user, 2026-12-22) */}
+        <div className="ws-results" id="ws-results" role="listbox" aria-label="Search results" ref={listRef} onMouseLeave={() => { if (!walking.current) setActive(-1); }}>
           {!term && recent.length > 0 && (
             <div className="ws-panel">
               <div className="ws-panel-head">
