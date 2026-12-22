@@ -105,7 +105,11 @@ export function LeftRail({ groups, meta, prefs, foot, tail, open, onClose, slim,
     >
       {/* the user's own icons where they drew one, in the look picked in Settings; folded, there are always icons */}
       {it.icon && !(look === 'none' && !slim) && (art(it)
-        ? <span className="ws-link-ic ws-art" aria-hidden="true" dangerouslySetInnerHTML={{ __html: art(it) }} />
+        ? <>
+            <span className="ws-link-ic ws-art ws-art-main" aria-hidden="true" dangerouslySetInnerHTML={{ __html: art(it) }} />
+            {/* dark mode with More colour shows every item in colour, not only the selected one (the user, 2026-12-22) */}
+            {look === 'more' && !it.current && NAV_COLOUR[it.art] && <span className="ws-link-ic ws-art ws-art-dark" aria-hidden="true" dangerouslySetInnerHTML={{ __html: navArt(it.art, 'more') }} />}
+          </>
         : <NavIcon icon={it.icon} solid={!!it.current} />)}
       <span className="ws-link-text">{it.label}</span>
       {it.count !== undefined && <span className="ws-count">{it.count}</span>}

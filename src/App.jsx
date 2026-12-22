@@ -1065,7 +1065,7 @@ export default function App({ me: meProp }) {
     if (kind === 'day' && SESSIONS[key]) return { key: id, label: SESSIONS[key].title, icon: Calendar03Icon, count: shortD(key), current: panel?.type === 'day' && panel.key === key, onClick: () => showDay(key), menu: unpinMenu(id, () => showDay(key)) };
     if (kind === 'res') {
       const r = findRes(key);
-      if (r) return { key: id, label: r.name, icon: /class notes/i.test(r.kind || '') ? Note01Icon : KIND_ICONS[r.icon] || Book02Icon, current: panel?.type === 'resource' && fileKey(panel.item) === fileKey(r), onClick: () => showResource(r), menu: fileMenu(r) };
+      if (r) { const ic = /class notes/i.test(r.kind || '') ? Note01Icon : KIND_ICONS[r.icon] || Book02Icon; return { key: id, label: r.name, icon: ic, art: ic === Book02Icon ? 'book' : undefined, current: panel?.type === 'resource' && fileKey(panel.item) === fileKey(r), onClick: () => showResource(r), menu: fileMenu(r) }; }
     }
     return null;
   }).filter(Boolean);

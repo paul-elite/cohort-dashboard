@@ -1707,3 +1707,7 @@ html[data-look="more"] .ws-pill { background: color-mix(in srgb, var(--pill-c, t
 html[data-look="more"] .ws-hit { background: color-mix(in srgb, #FFC21A 55%, transparent); }
 html[data-look="more"] .pf-look.on { box-shadow: inset 0 0 0 1.5px #FBA523; }
 html[data-look="more"] .ws-btn.primary:hover { background: #FFD24D; color: #1c1c1c; }
+/* the pinned book's filled state (src/navArt.js): a dark page with white lines on light, the reverse on dark */
+.ws-art { --bk-page: #1c1c1c; --bk-line: #ffffff; --bk-edge: #8a8a8a; }
+/* dark mode + More colour: every item in colour (the coloured copy shows, the grey one hides) */
+.ws-art-dark { display: none !important; }

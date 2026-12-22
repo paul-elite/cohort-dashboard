@@ -313,3 +313,8 @@ html[data-tone="neutral"]:not(.lp-doc) .ws-search-box .ws-row.on { background: #
 html[data-tone="neutral"]:not(.lp-doc) .ws-search-box .ws-search-field kbd { background: rgba(0, 0, 0, 0.06); }
 /* no glow under the calendar in dark mode; its outline stays (the user, 2026-12-22) */
 html[data-tone="neutral"]:not(.lp-doc) .card.cal { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.13); }
+html[data-tone="neutral"]:not(.lp-doc) .ws-art { --bk-page: #ffffff; --bk-line: #2a2927; --bk-edge: #626262; }
+html[data-look="more"][data-tone="neutral"]:not(.lp-doc) .ws-left .ws-link:not(.on) .ws-art-dark { display: grid !important; }
+html[data-look="more"][data-tone="neutral"]:not(.lp-doc) .ws-left .ws-link:not(.on):has(.ws-art-dark) .ws-art-main { display: none; }
+/* …and its selected pill is plain grey, not tinted (the user's dark sidebar, Figma 632:242) */
+html[data-look="more"][data-tone="neutral"]:not(.lp-doc) .ws-pill { background: var(--ws-nav-on); }

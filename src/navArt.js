@@ -80,9 +80,19 @@ const REST = {
 const COLOUR = { overview: '#FBA523', calendar: '#FF4D8C', recordings: '#FE5722', resources: '#00AC3A', letters: '#008FFF', todos: '#FBA523', tools: '#C472FC', joining: '#009E85' };
 const INK = '#1C1C1C', SOFT = '#C2C1BC';
 
+// The pinned book, the user's drawing (Figma 632:242, 2026-12-22): an outline at rest; selected, a filled page with its
+// lines cut out and a grey page edge. Its paints are CSS variables so the filled page is dark on light and white on dark.
+const B16 = (inner) => `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
+const BL = 'stroke-width="1.16667" stroke-linecap="round" stroke-linejoin="round"';
+const BOOK = {
+  rest: B16(`<path d="M10.3314 4.6665H5.66472M8.33072 7.33317H5.66406" ${BL} stroke="currentColor"/><path d="M13.3307 14.6668H3.9974C3.26102 14.6668 2.66406 14.0699 2.66406 13.3335M2.66406 13.3335C2.66406 12.5971 3.26102 12.0002 3.9974 12.0002H13.3307V4.00016C13.3307 2.74308 13.3307 2.11454 12.9402 1.72402C12.5497 1.3335 11.9211 1.3335 10.6641 1.3335H6.66406C4.77844 1.3335 3.83564 1.3335 3.24985 1.91928C2.66406 2.50507 2.66406 3.44788 2.66406 5.3335V13.3335Z" ${BL} stroke="currentColor"/><path d="M13.0026 12C13.0026 12 12.3359 12.5085 12.3359 13.3333C12.3359 14.1581 13.0026 14.6667 13.0026 14.6667" ${BL} stroke="currentColor"/>`),
+  filled: B16(`<path d="M13.3307 4.00016V12.0002H12.9974H3.9974C3.26102 12.0002 2.66406 12.5971 2.66406 13.3335V5.3335C2.66406 3.44788 2.66406 2.50507 3.24985 1.91928C3.83564 1.3335 4.77844 1.3335 6.66406 1.3335H10.6641C11.9211 1.3335 12.5497 1.3335 12.9402 1.72402C13.3307 2.11454 13.3307 2.74308 13.3307 4.00016Z" style="fill:var(--bk-page)"/><path d="M13.3307 14.6668H12.9974M13.3307 12.0002V4.00016C13.3307 2.74308 13.3307 2.11454 12.9402 1.72402C12.5497 1.3335 11.9211 1.3335 10.6641 1.3335H6.66406C4.77844 1.3335 3.83564 1.3335 3.24985 1.91928C2.66406 2.50507 2.66406 3.44788 2.66406 5.3335V13.3335C2.66406 12.5971 3.26102 12.0002 3.9974 12.0002H12.9974H13.3307Z" ${BL} style="stroke:var(--bk-page)"/><path d="M10.3314 4.6665H5.66472M8.33072 7.33317H5.66406" ${BL} style="stroke:var(--bk-line)"/><path d="M12.9974 14.6667H3.9974C3.26102 14.6667 2.66406 14.0697 2.66406 13.3333C2.66406 12.5969 3.26102 12 3.9974 12H12.9974C12.9974 12 12.3307 12.5085 12.3307 13.3333C12.3307 14.1581 12.9974 14.6667 12.9974 14.6667Z" fill-rule="evenodd" clip-rule="evenodd" ${BL} style="fill:var(--bk-edge);stroke:var(--bk-page)"/>`),
+};
+
 export const NAV_ART_KEYS = Object.keys(DRAW);
 export const NAV_COLOUR = COLOUR;
 export function navArt(key, look) {
+  if (key === 'book') return look === 'rest' ? BOOK.rest : BOOK.filled;
   const draw = DRAW[key];
   if (!draw) return null;
   if (look === 'rest') return REST[key] || draw(0, 0, 'currentColor');
