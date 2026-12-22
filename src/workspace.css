@@ -1597,3 +1597,6 @@ html, body, .ws-center, .ws-rail, .ws-groups { overscroll-behavior: none; }
 .ws-search-box .ws-panel-cards ul { display: grid; gap: 12px; padding: 4px 4px 4px; }
 /* the opened card is a little see-through and frosts what's behind it (the user, 2026-12-22) */
 .ws-search-box { background: rgba(38, 38, 38, 0.82); -webkit-backdrop-filter: blur(18px) saturate(1.2); backdrop-filter: blur(18px) saturate(1.2); }
+/* suggestions rest faint; the one you're on comes up to full (the user, 2026-12-22) */
+.ws-search-box .ws-suggest .ws-row { opacity: 0.5; transition: opacity 150ms ease; }
+.ws-search-box .ws-suggest .ws-row.on { opacity: 1; }

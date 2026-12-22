@@ -416,7 +416,7 @@ export function SearchOverlay({ open, onClose, index, onPick }) {
             </div>
           )}
           {!term && suggested.length > 0 && (
-            <div className="ws-panel">
+            <div className="ws-panel ws-suggest">
               <div className="ws-panel-head"><span>Suggested</span></div>
               <ul role="group" aria-label="Suggested">
                 {suggested.map((item, k) => <Row key={item.id} item={item} i={recentItems.length + k} />)}
