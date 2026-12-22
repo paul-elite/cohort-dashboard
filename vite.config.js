@@ -3,7 +3,9 @@ import react from '@vitejs/plugin-react';
 import { existsSync } from 'node:fs';
 
 // Optional plugins for one machine, in a git-ignored vite.local.js
-const local = existsSync(new URL('./vite.local.js', import.meta.url)) ? (await import('./vite.local.js')).default : [];
+// The path is a computed URL because esbuild resolves a literal import path while bundling this config, even if the file is absent
+const localUrl = new URL('./vite.local.js', import.meta.url);
+const local = existsSync(localUrl) ? (await import(localUrl.href)).default : [];
 
 // `npm run dev`: the dashboard runs against the live site's public content (/api goes to designtales.dev), and you
 // see it as a signed-in Cohort 3 student without signing in. Nothing here is part of the build.
