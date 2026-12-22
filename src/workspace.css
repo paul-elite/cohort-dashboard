@@ -1686,3 +1686,15 @@ html, body, .ws-center, .ws-rail, .ws-groups { overscroll-behavior: none; }
 .ws-hit { background: color-mix(in srgb, currentColor 22%, transparent); color: inherit; border-radius: 3px; padding: 0 1px; margin: 0 -1px; }
 /* the class-notes cover flips with the other cards inside the search */
 .ws-search-box .notes-cover { background: #1e1e1e; } .ws-search-box .notes-cover b { color: #e4e4e4; }
+/* The right panel slides a third of the way and fast, instead of the whole width slowly (the user, 2026-12-22):
+   in from 33% to the right with a fade, 180ms; out in 140ms. Every width. */
+.ws-right { transform: translateX(33%); opacity: 0; transition: transform 0.18s cubic-bezier(0.2, 0.9, 0.3, 1), opacity 0.18s ease-out, visibility 0.18s; }
+.ws-right.open { transform: none; opacity: 1; }
+.ws-right:not(.open) { transition: transform 0.14s cubic-bezier(0.4, 0, 1, 1), opacity 0.14s ease-in, visibility 0.14s; }
+@media (min-width: 1281px) {
+  .ws-right { transform: translateX(33%); opacity: 0; transition: transform 0.18s cubic-bezier(0.2, 0.9, 0.3, 1), opacity 0.18s ease-out, visibility 0.18s; }
+  .ws-right.open { transform: none; opacity: 1; }
+  .ws-right:not(.open) { transition: transform 0.14s cubic-bezier(0.4, 0, 1, 1), opacity 0.14s ease-in, visibility 0.14s; }
+}
+.ws-right.open .st-panel { animation: none; }
+@media (prefers-reduced-motion: reduce) { .ws-right, .ws-right:not(.open) { transition: opacity 0.12s; transform: none; } }
