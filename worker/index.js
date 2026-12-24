@@ -233,7 +233,9 @@ async function me(req, env) {
   const s = await standing(env, email.toLowerCase());
   if (!s.ok) return json({ data: null, error: null });
   const prof = await profileRow(env, email.toLowerCase()).catch(() => null);
-  return json({ data: { email, role: s.role, name: prof?.name || s.name || null, photo: photoUrl(prof), cohort: s.cohort || null, liveTest: LIVE_TESTERS.has(email.toLowerCase()), telegram: env.TELEGRAM_LINK || null, discord: env.DISCORD_LINK || null }, error: null });
+  // a live reading subscription, for the plan named under the person's name in the sidebar (Free, Premium or Cohort Pass)
+  const premium = !!(await env.cohort.prepare("SELECT 1 FROM publication_subs WHERE lower(email) = ? AND status IN ('active', 'trialing')").bind(email.toLowerCase()).first().catch(() => null));
+  return json({ data: { email, role: s.role, name: prof?.name || s.name || null, photo: photoUrl(prof), cohort: s.cohort || null, premium, liveTest: LIVE_TESTERS.has(email.toLowerCase()), telegram: env.TELEGRAM_LINK || null, discord: env.DISCORD_LINK || null }, error: null });
 }
 // Accounts that always see the dashboard's Live now card with the next session, to test it outside class
 // (the user, 2026-12-12). Kept here so the addresses never reach the page's code.
@@ -299,11 +301,11 @@ async function profile(req, env, url) {
       const ago = (d) => new Date(Date.now() - d * 864e5).toISOString();
       const sampleItems = [
         { date: ago(12), for: 'Design Tales 3.0 cohort', via: 'Bachs', ref: 'SAMPLE01', amount: '100000', currency: 'NGN', status: 'Paid' },
-        { date: ago(30), for: 'Reading · Monthly', via: 'Bachs', ref: 'SAMPLE02', amount: '2.99', currency: 'USD', status: 'Paid' },
+        { date: ago(30), for: 'Reading · Monthly', via: 'Bachs', ref: 'SAMPLE02', amount: '3.99', currency: 'USD', status: 'Paid' },
         { date: ago(280), for: 'Design Tales 1.0 cohort', via: 'Selar', ref: 'SAMPLE03', amount: null, currency: null, status: 'Paid' },
       ];
-      return json({ data: { sample: true, items: sampleItems, totals: [{ currency: 'NGN', amount: '100000.00' }, { currency: 'USD', amount: '2.99' }], unrecorded: 1,
-        subscription: { plan: 'monthly', status: 'active', since: ago(30), renews: new Date(Date.now() + 864e5 * 1).toISOString(), cancelling: false, price: { amount: '2.99', currency: 'USD', per: 'month' } },
+      return json({ data: { sample: true, items: sampleItems, totals: [{ currency: 'NGN', amount: '100000.00' }, { currency: 'USD', amount: '3.99' }], unrecorded: 1,
+        subscription: { plan: 'monthly', status: 'active', since: ago(30), renews: new Date(Date.now() + 864e5 * 1).toISOString(), cancelling: false, price: { amount: '3.99', currency: 'USD', per: 'month' } },
         added: false, role: s.role }, error: null });
     }
     const items = [];
@@ -326,7 +328,7 @@ async function profile(req, env, url) {
     }
     const sub = await env.cohort.prepare('SELECT plan, status, current_period_end, cancel_at_period_end, created_at FROM publication_subs WHERE lower(email) = ?').bind(email).first();
     const subscription = sub ? { plan: sub.plan, status: sub.status, since: sub.created_at, renews: sub.current_period_end, cancelling: !!sub.cancel_at_period_end,
-      price: sub.plan === 'yearly' ? { amount: '19.99', currency: 'USD', per: 'year' } : sub.plan === 'monthly' ? { amount: '2.99', currency: 'USD', per: 'month' } : null } : null;
+      price: sub.plan === 'yearly' ? { amount: '29.99', currency: 'USD', per: 'year' } : sub.plan === 'monthly' ? { amount: '3.99', currency: 'USD', per: 'month' } : null } : null;
     items.sort((a, b) => String(b.date).localeCompare(String(a.date)));
     const totals = {};
     for (const i of items) if (i.amount != null && i.currency) totals[i.currency] = (totals[i.currency] || 0) + Number(i.amount);

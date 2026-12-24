@@ -1,5 +1,5 @@
 /* The Design Tales publication's paid tier (the user, 2026-12-14: "a subscription package for the publications arm of
-   design tales, 2.99 monthly and 19.99 yearly"; "all guides behind paywall"; "there is a free tier but no free trial").
+   design tales, 2.99 monthly and 19.99 yearly"; 3.99 and 29.99 since 2026-12-24; "all guides behind paywall"; "there is a free tier but no free trial").
 
    Free tier: every guide's opening chapter, the essays and the newsletter. Paid: every chapter of every guide.
    Cohort students and admins read everything too (the guides were written for the cohort).

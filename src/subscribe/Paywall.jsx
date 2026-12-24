@@ -1,12 +1,12 @@
 import React, { useId, useState } from 'react';
 import './subscribe.css';
 
-/* The publication's plans (2026-12-14): free tier, or every chapter of every guide for $2.99 a month or $19.99 a year
+/* The publication's plans (2026-12-14): free tier, or every chapter of every guide for $3.99 a month or $29.99 a year (2026-12-24; $2.99/$19.99 before)
    through Bachs (USD cards; no trial). Used at the end of a guide's free chapter and on /subscribe. The server picks the
    product from the plan name, so the price can't be changed from here. */
 export const PLANS = [
-  { id: 'yearly', name: 'Yearly', price: '$19.99', per: 'a year', note: 'About $1.67 a month. Save 44%.' },
-  { id: 'monthly', name: 'Monthly', price: '$2.99', per: 'a month', note: 'Cancel any time.' },
+  { id: 'yearly', name: 'Yearly', price: '$29.99', per: 'a year', note: 'About $2.50 a month. Save 37%.' },
+  { id: 'monthly', name: 'Monthly', price: '$3.99', per: 'a month', note: 'Cancel any time.' },
 ];
 export const FREE = ['The opening chapter of every field guide', 'Every essay', 'The newsletter'];
 export const PAID = ['Every chapter of every field guide', 'New guides as they come out', 'Copyable prompts in every chapter'];

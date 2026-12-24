@@ -1081,6 +1081,10 @@ body { background: var(--ws-bg); color: var(--ws-ink); }
 .ws-group { position: relative; z-index: 1; }
 .has-pill .ws-link.lead, .has-pill .ws-link.lead:hover { background: transparent; }
 @media (prefers-reduced-motion: reduce) { .ws-pill { transition: none; } }
+/* Hovering a rail item only hints at it (2026-12-24): a ground at very low opacity, far lighter than the pill. Pressing
+   ends the hover at once, with no fade, so the pill is the only thing seen arriving on the item. */
+.ws-left .ws-link:not(.on):hover { background: rgba(0, 0, 0, 0.035); }
+.ws-left .ws-link:active, .ws-left .ws-link:not(.on):active:hover, .has-pill .ws-link.lead { background: transparent; transition: color 0.15s; }
 
 /* the recordings player: the viewer's email drifts faintly over the picture (a screen recording shows whose it was) */
 .rec-player { position: relative; user-select: none; -webkit-user-select: none; }
@@ -1495,6 +1499,8 @@ html, body, .ws-center, .ws-rail, .ws-groups { overscroll-behavior: none; }
 .ws-rail-tail { padding: 8px 26px; }
 .ws-rail-tail .ws-link { width: calc(100% + 24px); }
 .ic-thumb.is-place b { background: #1c1c1c; color: #fff; }
+/* a place shown by its own logo: no black tile behind it, in light or dark */
+html .ic-thumb.is-place.is-logo b, html[data-tone="neutral"]:not(.lp-doc) .ic-thumb.is-place.is-logo b { background: none; border-radius: 0; }
 @media (min-width: 801px) { [data-slim] .ws-rail-tail { padding: 8px 14px; } [data-slim] .ws-rail-tail .ws-link { width: 40px; } }
 .ws-back:disabled { cursor: default; opacity: 0.4; }
 .ws-back:disabled:hover { background: none; }

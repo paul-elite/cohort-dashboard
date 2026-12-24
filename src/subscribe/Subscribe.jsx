@@ -44,7 +44,7 @@ export default function Subscribe() {
               <p><mark>Read the opening chapter of every guide for free. Subscribe to read them all.</mark></p>
               <div className="sb-cols">
                 <div className="sb-col"><h3>Free</h3><p>No account needed</p><ul>{FREE.map((x) => <li key={x}>{x}</li>)}</ul></div>
-                <div className="sb-col"><h3>Subscriber</h3><p>$2.99 a month or $19.99 a year</p><ul>{PAID.map((x) => <li key={x}>{x}</li>)}</ul></div>
+                <div className="sb-col"><h3>Subscriber</h3><p>$3.99 a month or $29.99 a year</p><ul>{PAID.map((x) => <li key={x}>{x}</li>)}</ul></div>
               </div>
               <Paywall title="Choose a plan" lead="No free trial: you’re charged when you subscribe, then on each renewal. Cancel any time and keep reading until the period ends." lapsed={reader?.lapsed} next="/" />
             </>

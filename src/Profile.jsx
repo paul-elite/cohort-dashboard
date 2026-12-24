@@ -10,8 +10,8 @@ const day = (k) => (k ? new Date(k + 'T12:00:00').toLocaleDateString('en-GB', { 
 const announce = (detail) => window.dispatchEvent(new CustomEvent('dt-profile', { detail }));
 
 function subLine(sub) {
-  if (!sub) return 'Not subscribed';
-  const plan = sub.plan ? sub.plan[0].toUpperCase() + sub.plan.slice(1) : 'Reader';
+  if (!sub) return 'Free';
+  const plan = 'Premium' + (sub.plan ? ' · ' + sub.plan[0].toUpperCase() + sub.plan.slice(1) : '');
   const when = sub.renews ? new Date(sub.renews).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
   if (sub.status === 'active' || sub.status === 'trialing') return `${plan} · ${sub.cancelling ? 'ends' : 'renews'}${when ? ' ' + when : ''}`;
   return `${plan} · ${sub.status}`;
@@ -185,7 +185,7 @@ export default function Profile({ me, Face, tab = 'profile', onTab = () => {} })
           <h3 id="pf-sec-member">Membership</h3>
           <Row label="Cohort">{p.role === 'admin' ? 'Admin' : p.cohort ? `Cohort ${p.cohort}` : '—'}</Row>
           <Row label="Free class">{p.freeClass ? `${p.freeClass.title || 'Class'} · ${day(p.freeClass.date)}${p.freeClass.time ? ', ' + p.freeClass.time : ''}` : 'None picked'}</Row>
-          <Row label="Reading">{p.role === 'admin' || p.cohort ? 'Every guide included with the cohort' : subLine(p.subscription)}{p.subscription && (p.role === 'admin' || p.cohort) ? ` · ${subLine(p.subscription)}` : ''}</Row>
+          <Row label="Reading">{p.role === 'admin' ? 'Every guide included' : p.cohort ? 'Cohort Pass · every guide included' : subLine(p.subscription)}{p.subscription && (p.role === 'admin' || p.cohort) ? ` · ${subLine(p.subscription)}` : ''}</Row>
         </section>
         <section className="pf-sec" aria-labelledby="pf-sec-session">
           <h3 id="pf-sec-session" className="pf-sr">Session</h3>
