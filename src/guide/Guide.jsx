@@ -216,6 +216,19 @@ function Code({ text }) {
   return <div className="gd-codewrap"><pre className="gd-code"><code ref={ref}>{text}</code></pre><Copy text={text} target={ref} /></div>;
 }
 
+// a mode's CSS name as a label: 'color-burn' → 'Color burn'
+const label = (m) => m[0].toUpperCase() + m.slice(1).replace('-', ' ');
+// the per-channel sums the `sum` block can work out (a is the base, b the blend, both 0 to 1), as in the W3C
+// Compositing and Blending spec
+const SUMS = {
+  multiply: { sign: '×', fn: (a, b) => a * b, text: (a, b) => `${a} × ${b}` },
+  screen: { sign: '+', fn: (a, b) => 1 - (1 - a) * (1 - b), text: (a, b) => `1 − (1 − ${a}) × (1 − ${b})` },
+  darken: { sign: '·', fn: (a, b) => Math.min(a, b), text: (a, b) => `smaller of ${a} and ${b}` },
+  lighten: { sign: '·', fn: (a, b) => Math.max(a, b), text: (a, b) => `larger of ${a} and ${b}` },
+  difference: { sign: '−', fn: (a, b) => Math.abs(a - b), text: (a, b) => (Number(a) >= Number(b) ? `${a} − ${b}` : `${b} − ${a}`) },
+  overlay: { sign: '·', fn: (a, b) => (a < 0.5 ? 2 * a * b : 1 - 2 * (1 - a) * (1 - b)), text: (a, b, n) => (n < 0.5 ? `2 × ${a} × ${b}` : `1 − 2 × (1 − ${a}) × (1 − ${b})`) },
+};
+
 function Block({ b, left }) {
   if (b.fix) return <Fix text={b.fix} />;
   if (b.p) return <p>{keyed(b.p, left)}</p>;
@@ -250,13 +263,55 @@ function Block({ b, left }) {
               <i className="c1" style={{ mixBlendMode: m }} /><i className="c2" style={{ mixBlendMode: m }} />
               {b.chips !== false && ['#ffffff', '#808080', '#000000'].map((c) => <i key={c} className="ch" style={{ background: c, mixBlendMode: m }} />)}
             </div>
-            <span>{m[0].toUpperCase() + m.slice(1).replace('-', ' ')}</span>
+            <span>{label(m)}</span>
           </div>
         ))}
       </div>
       {b.caption && <figcaption>{b.caption}</figcaption>}
     </figure>
   );
+  // the whole list, grouped (2026-12-24): each mode as a row with a small live swatch, the group's name on one side
+  // and what the group does on the other
+  if (b.modes) return (
+    <figure className="gd-fig gd-modes">
+      <div className="gd-modes-list">
+        {b.modes.map((g, i) => (
+          <div key={i} className="gd-modes-group">
+            <span className="gd-modes-name">{g.name}</span>
+            <ul>{g.rows.map((m) => <li key={m}><i aria-hidden="true"><b /><b style={{ mixBlendMode: m }} /></i>{label(m)}</li>)}</ul>
+            <span className="gd-modes-does">{g.does}</span>
+          </div>
+        ))}
+      </div>
+      {b.caption && <figcaption>{b.caption}</figcaption>}
+    </figure>
+  );
+  // one mode worked out channel by channel (2026-12-24): base, blend and result swatches, then the three sums
+  if (b.sum) {
+    const rgb = (h) => [1, 3, 5].map((k) => parseInt(h.slice(k, k + 2), 16) / 255);
+    const f = (n) => n.toFixed(2);
+    const A = rgb(b.base), B = rgb(b.over);
+    const rule = SUMS[b.sum];
+    const R = A.map((a, k) => Math.round(rule.fn(Number(f(a)), Number(f(B[k]))) * 100) / 100);
+    const out = 'rgb(' + R.map((n) => Math.round(n * 255)).join(', ') + ')';
+    return (
+      <figure className="gd-fig gd-sum">
+        <div className="gd-sum-box">
+          <div className="gd-sum-sw">
+            <span><i style={{ background: b.base }} />Base</span><em>+</em>
+            <span><i style={{ background: b.over }} />Blend</span><em>=</em>
+            <span><i style={{ background: out }} />{label(b.sum)}</span>
+          </div>
+          <div className="gd-sum-rows">
+            {['Red', 'Green', 'Blue'].map((c, k) => (
+              <div key={c}><span>{c}</span><code>{rule.text(f(A[k]), f(B[k]), Number(f(A[k])))}</code><b>= {f(R[k])}</b></div>
+            ))}
+          </div>
+        </div>
+        {b.caption && <figcaption>{b.caption}</figcaption>}
+      </figure>
+    );
+  }
   if (b.fig) {
     const S = SPECIMENS[b.fig];
     return (
@@ -268,6 +323,9 @@ function Block({ b, left }) {
   }
   return null;
 }
+
+// the reading text's word count, for a guide that shows it beside the byline (GUIDE.count)
+const wordsIn = (chapters) => chapters.reduce((n, c) => n + [c.title, ...c.blocks.flatMap((b) => [b.p, b.h, b.pull, b.caption, ...(b.list || []), ...(b.table ? [b.table.head, ...b.table.rows].flat() : [])])].filter(Boolean).join(' ').split(/\s+/).length, 0);
 
 /* One page for all six handbooks (2026-11-30): `book` is a handbook's module (GUIDE, CHAPTERS and, where it has
    them, SHEETS and SKILL). */
@@ -330,7 +388,7 @@ export default function Guide({ book, slug }) {
           <header className="gd-head">
             <h1 className="ar-title gd-title">{GUIDE.name}</h1>
             <p className="gd-dek">{GUIDE.kicker}</p>
-            <p className="gd-by">By {GUIDE.by}</p>
+            <p className="gd-by">By {GUIDE.by}{GUIDE.count ? ` · ${wordsIn(CHAPTERS).toLocaleString('en')} words` : ''}</p>
           </header>
           <p><mark>{GUIDE.title}</mark></p>
           <p>{GUIDE.lead}</p>

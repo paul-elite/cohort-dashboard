@@ -1,44 +1,64 @@
 /* "Blend Modes" (2026-12-24): first made as class-notes slides (scripts/notes/blend-modes.json), then turned into an
    article in the handbooks' template the same day. Free and unlisted, like Claude Code in VS Code, so its words ship
-   with the page. The figures are real: each `blend` block is drawn by the browser with CSS mix-blend-mode. */
+   with the page. The figures are real: each `blend` and `modes` block is drawn by the browser with CSS mix-blend-mode,
+   and each `sum` block works its numbers out from the two colours it is given. Reshaped the same day after
+   makingsoftware.com/chapters/blending-modes: the grouped list first, a short history, the sums per channel. */
 
 export const GUIDE = {
   name: 'Blend Modes',
-  kicker: 'What they do, which to use, and how they behave in Figma and on the web',
-  title: 'A blend mode is a sum between a layer and whatever sits under it. Learn five families and you know them all.',
-  lead: 'The list looks long, but it sorts into five jobs. This walks through each one with real blended examples, then covers when to reach for which, and where they go wrong.',
+  kicker: 'What every blend mode is doing to your layers, with the sums',
+  title: 'Be honest: you pick a blend mode by clicking down the list until one looks right. Everybody does. Here is what the list is doing.',
+  lead: 'It is less than you think. Every mode is one small sum between two colours, the modes come in five groups, and each group has one colour it ignores. Learn that and you can pick on purpose.',
   by: 'Paul Elite',
+  count: true,
 };
+
+// the two colours every worked sum on the page uses
+const BASE = '#2E86DE', BLEND = '#FBA523';
 
 export const CHAPTERS = [
   {
     id: 'what',
     nav: 'What a blend mode is',
     keys: [],
-    title: 'A rule for mixing a layer with what is under it',
+    title: 'Two colours in, one colour out',
     blocks: [
-      { p: 'Normally a layer just covers what is below it. Lower its opacity and some of the layer underneath shows through, but that is all it can do.' },
-      { p: 'A blend mode replaces that with a sum. For every pixel, it takes the colour on top and the colour underneath and works out a new one. Two words are worth knowing: the base is everything already under the layer, and the blend layer is the one you set the mode on.' },
-      { p: 'Nothing is changed for good. Switch the layer back to Normal and both layers are exactly as they were.' },
-      { blend: ['normal', 'multiply', 'screen'], caption: 'The same two circles and three chips (white, mid grey, black) over the same grey ramp and colour strip. In Normal they cover the base. In Multiply everything gets darker and the white chip is gone. In Screen everything gets lighter and the black chip is gone.' },
-      { pull: 'Every figure on this page is blended live by your browser. Watch which chip vanishes.' },
+      { p: 'Normally a layer just covers what is below it. Lower its opacity and some of the layer underneath shows through, and that is all it can do.' },
+      { p: 'A blend mode swaps that for a sum. For every pixel it takes two colours and works out a third. The colour already there is the base. The colour on the layer you set the mode on is the blend. That is the whole vocabulary.' },
+      { modes: [
+        { rows: ['normal'] },
+        { name: 'Darken', does: 'The result is never lighter', rows: ['darken', 'multiply', 'color-burn'] },
+        { name: 'Lighten', does: 'The result is never darker', rows: ['lighten', 'screen', 'color-dodge'] },
+        { name: 'Contrast', does: 'Darks get darker, lights get lighter', rows: ['overlay', 'soft-light', 'hard-light'] },
+        { name: 'Comparison', does: 'Shows the gap between the two', rows: ['difference', 'exclusion'] },
+        { name: 'Colour', does: 'Takes one part of the colour', rows: ['hue', 'saturation', 'color', 'luminosity'] },
+      ], caption: 'The list as Figma and CSS order it, with each mode blending the same blue disc over the same orange one. Figma adds Plus darker to the second group and Plus lighter to the third.' },
+      { p: 'Look at where the dividers fall. The list is not sixteen unrelated effects. It is five groups, and inside a group the modes do the same job with a heavier or lighter hand.' },
+      { p: 'Nothing is changed for good, either. Switch the layer back to Normal and both layers are exactly as they were.' },
     ],
   },
   {
-    id: 'families',
-    nav: 'Five families',
+    id: 'history',
+    nav: 'Where they came from',
     keys: [],
-    title: 'A long list, five jobs',
+    title: 'A darkroom, a paper and a layers panel',
     blocks: [
-      { p: 'Figma, Photoshop and CSS group the modes the same way. Learn what each group does and one mode from each, and the rest are variations.' },
-      { table: { head: ['Family', 'Modes', 'The colour that does nothing'], rows: [
-        ['Darken', 'Darken, Multiply, Color burn, and Plus darker in Figma', 'White'],
-        ['Lighten', 'Lighten, Screen, Color dodge, and Plus lighter in Figma', 'Black'],
-        ['Contrast', 'Overlay, Soft light, Hard light', 'Mid grey'],
-        ['Comparison', 'Difference, Exclusion', 'Black (white inverts)'],
-        ['Colour', 'Hue, Saturation, Color, Luminosity', 'None: each takes one part of the colour'],
-      ] } },
-      { p: 'That last column is the useful one. Each family ignores one colour, and knowing it tells you what to paint with: white for nothing in Multiply, black for nothing in Screen, mid grey for nothing in Overlay.' },
+      { p: 'Why are two of them called dodge and burn? Because the names are older than the software. In a darkroom, dodging holds light back from part of a print so it comes out lighter, and burning gives part of it more light so it comes out darker. The first blend modes copied what photographers were already doing by hand.' },
+      { p: 'The maths has a date too. In 1984 Thomas Porter and Tom Duff, then at Lucasfilm, published Compositing Digital Images. It set out twelve ways of putting one picture over another, pixel by pixel. They are not the modes in your menu, but the idea underneath is the same one: where two images overlap, a rule decides what you see.' },
+      { p: 'Then in 1994 Photoshop 3.0 shipped with layers. Before that, putting one image on another was permanent. With layers you could stack, change your mind and change the rule. The modes in that panel became the list every design tool has copied since, which is why Figma, Photoshop and CSS agree on the names.' },
+      { pull: 'So the groups are not arbitrary. Darken modes behave like more ink or more exposure. Lighten modes behave like more light.' },
+    ],
+  },
+  {
+    id: 'channels',
+    nav: 'One channel at a time',
+    keys: [],
+    title: 'The sum runs on red, green and blue separately',
+    blocks: [
+      { p: 'A colour on screen is three numbers: how much red, how much green, how much blue. Write each one from 0 (none) to 1 (full) and the sums get easy. Black is 0, 0, 0. White is 1, 1, 1.' },
+      { p: 'Most modes never look at the colour as a whole. They take the red of the base and the red of the blend and work out a new red. Then the same for green. Then blue. Three small sums, one new colour.' },
+      { sum: 'multiply', base: BASE, over: BLEND, caption: 'Multiply, worked out. Each channel of the base is multiplied by the same channel of the blend. Every number is 1 or less, so the answer can only get smaller, which means darker.' },
+      { p: 'That is the whole trick, and it explains the behaviour you already know. Multiply by white and you multiply by 1: nothing changes. Multiply by black and you multiply by 0: you get black. No memorising needed.' },
     ],
   },
   {
@@ -49,6 +69,7 @@ export const CHAPTERS = [
     blocks: [
       { p: 'The result is never lighter than the base. Use these to add ink, shadow and depth. Anything white in the blend layer leaves the base alone, so a sketch scanned on white paper drops its paper.' },
       { blend: ['multiply', 'darken', 'color-burn'], caption: 'Multiply, Darken and Color burn. The white chip has vanished in all three.' },
+      { sum: 'darken', base: BASE, over: BLEND, caption: 'Darken does no arithmetic at all. For each channel it keeps whichever number is smaller, so the result can mix the red of one layer with the blue of the other.' },
       { list: [
         'Multiply multiplies the two colours. It is like printing one image over another, or stacking two slides on a light table.',
         'Darken compares the two and keeps the darker value in each channel. No mixing, just a pick.',
@@ -64,6 +85,7 @@ export const CHAPTERS = [
     blocks: [
       { p: 'The mirror image of the darken family: the result is never darker than the base. Use these for light. Glows, flares, smoke, fire, anything shot on a black background.' },
       { blend: ['screen', 'lighten', 'color-dodge'], caption: 'Screen, Lighten and Color dodge. This time the black chip is the one that vanishes.' },
+      { sum: 'screen', base: BASE, over: BLEND, caption: 'Screen is Multiply turned inside out: flip both numbers, multiply them, flip the answer back. Black is 0, flips to 1, and multiplying by 1 changes nothing. So black is the colour Screen ignores.' },
       { list: [
         'Screen is the opposite of Multiply. It is like two projectors pointed at the same wall: light only adds up.',
         'Lighten compares the two and keeps the lighter value in each channel.',
@@ -79,11 +101,13 @@ export const CHAPTERS = [
     blocks: [
       { p: 'Each of these is Multiply and Screen in one mode: dark areas are multiplied and light areas are screened. So darks get darker, lights get lighter, and mid grey does nothing. Use them for texture, grain and lighting.' },
       { blend: ['overlay', 'soft-light', 'hard-light'], caption: 'Overlay, Soft light and Hard light. The grey chip is gone in each one.' },
+      { sum: 'overlay', base: BASE, over: BLEND, caption: 'Overlay asks one question per channel: is the base below half? If so it multiplies, otherwise it screens. Here red is below half, so it gets darker, while green and blue are above half, so they get lighter. Same layer, both directions.' },
       { list: [
         'Overlay lets the base decide: where the base is dark it multiplies, where it is light it screens. The base keeps its shadows and highlights.',
         'Soft light is a gentler Overlay, like shining a soft, diffused light on the base. The safest one for texture.',
         'Hard light is Overlay with the layers swapped: the top layer decides, so the top layer stays much more visible.',
       ] },
+      { p: 'This is also where order starts to matter. Multiply and Screen give the same answer whichever layer is on top. Overlay does not, because only one of the two layers gets to decide which sum runs.' },
     ],
   },
   {
@@ -94,6 +118,7 @@ export const CHAPTERS = [
     blocks: [
       { p: 'These measure the gap between the two layers. Where they match, you get black. Black on top changes nothing, and white on top inverts the base.' },
       { blend: ['difference', 'exclusion'], caption: 'Difference and Exclusion. The black chip vanishes and the white chip shows the base inverted.' },
+      { sum: 'difference', base: BASE, over: BLEND, caption: 'Difference subtracts the smaller number from the larger one. Two identical colours give 0, 0, 0, which is black. That is why it is good at showing what moved.' },
       { list: [
         'Difference subtracts the darker colour from the lighter one. Lay two versions of a design on top of each other: anything that is not black has moved.',
         'Exclusion is the same idea with less contrast. Mid tones turn grey where Difference would go dark.',
@@ -107,7 +132,7 @@ export const CHAPTERS = [
     keys: [],
     title: 'Colour modes: one part from each layer',
     blocks: [
-      { p: 'Think of a colour as three parts: hue (which colour), saturation (how strong) and luminosity (how light). These four modes take some parts from the top layer and the rest from the base.' },
+      { p: 'These four are the exception to one channel at a time. They look at the colour as a whole and split it a different way: hue (which colour), saturation (how strong) and luminosity (how light). Then they take some parts from the blend and the rest from the base.' },
       { blend: ['hue', 'saturation', 'color', 'luminosity'], chips: false, caption: 'Hue, Saturation, Color and Luminosity. On the grey ramp, Hue and Saturation change nothing: grey has no colour to shift.' },
       { table: { head: ['Mode', 'From the top layer', 'From the base'], rows: [
         ['Hue', 'Hue', 'Saturation and lightness'],
@@ -116,21 +141,6 @@ export const CHAPTERS = [
         ['Luminosity', 'Lightness', 'Hue and saturation'],
       ] } },
       { p: 'Color is the one for tinting a photo: the photo keeps its light and shade and takes your colour. Luminosity is its reverse. A grey layer set to Saturation turns whatever is under it black and white.' },
-    ],
-  },
-  {
-    id: 'sums',
-    nav: 'The sums',
-    keys: [],
-    title: 'The sums are small',
-    blocks: [
-      { p: 'You never need to work these out by hand, but seeing them explains the behaviour. Each colour channel runs from 0 (black) to 1 (white). A is the base and B is the blend layer.' },
-      { code: 'Multiply    A × B\nScreen      1 − (1 − A) × (1 − B)\nDarken      the smaller of A and B\nLighten     the larger of A and B\nDifference  the gap between A and B\n\nOverlay     if A is below 0.5:  2 × A × B\n            otherwise:  1 − 2 × (1 − A) × (1 − B)' },
-      { list: [
-        'Why white vanishes in Multiply: white is 1, and anything times 1 is itself. Black is 0, and anything times 0 is black.',
-        'Why Screen is the mirror: it flips both layers, multiplies them, and flips the answer back. So black is the one that does nothing.',
-        'Why order sometimes matters: Multiply and Screen give the same result either way up. Overlay and the colour modes do not.',
-      ] },
     ],
   },
   {
@@ -211,6 +221,7 @@ export const CHAPTERS = [
         'Set the mode, then lower the opacity until it stops looking like an effect.',
         'Check every blended layer on its lightest and darkest background, and in dark mode.',
       ] },
+      { p: 'If you want to go further into the maths, Dan Hollick’s Making Software has a chapter on blending modes that takes every mode apart. Its way of opening with the grouped list is the reason this page opens with one.' },
     ],
   },
 ];
