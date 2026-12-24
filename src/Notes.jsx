@@ -48,6 +48,15 @@ export const NOTES = {
     dir: '/guides/day-4-pricing/',
     slides: 16,
   },
+  // not tied to a class day (2026-12-24): content in scripts/notes/blend-modes.json; the demos are real CSS blending
+  'blend-modes': {
+    title: 'Blend Modes',
+    date: 'Thursday 24 December 2026',
+    lead: 'What a blend mode does to the layers under it, the five families and the colour each one ignores, which to reach for and when, and how they behave in Figma and on the web.',
+    pdf: '/guides/blend-modes-class-notes.pdf',
+    dir: '/guides/blend-modes/',
+    slides: 15,
+  },
 };
 
 export default function Notes({ slug }) {

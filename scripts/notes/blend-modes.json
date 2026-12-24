@@ -1,0 +1,538 @@
+{
+  "foot": "DESIGN TALES · AI FOR DESIGNERS · NOTES · BLEND MODES",
+  "title": {
+    "kicker": "CLASS NOTES · BLEND MODES",
+    "big": "Blend\nModes",
+    "lead": "What a blend mode does to the layers under it, the five families, the colour each one ignores, which to reach for and when, and how they behave in Figma and on the web.",
+    "pills": [
+      "Normal",
+      "Multiply",
+      "Darken",
+      "Screen",
+      "Lighten",
+      "Overlay",
+      "Soft light",
+      "Difference",
+      "Hue",
+      "Color",
+      "Luminosity"
+    ]
+  },
+  "slides": [
+    {
+      "k": "01 · WHAT A BLEND MODE IS",
+      "t": "A rule for mixing a layer with what is under it",
+      "l": "Normally a layer just covers what is below. A blend mode replaces that with a sum: for every pixel, it takes the colour on top and the colour underneath and works out a new one.",
+      "b": [
+        {
+          "t": "flow",
+          "items": [
+            "Layer below",
+            "Layer on top",
+            "Blend mode",
+            "Result"
+          ],
+          "prim": 3
+        },
+        {
+          "t": "row",
+          "kids": [
+            {
+              "t": "card",
+              "title": "The base",
+              "body": "Everything already under the layer. Also called the backdrop.",
+              "c": "cream"
+            },
+            {
+              "t": "card",
+              "title": "The blend layer",
+              "body": "The layer you set the mode on. Also called the source.",
+              "c": "pink"
+            },
+            {
+              "t": "card",
+              "title": "The result",
+              "body": "Worked out pixel by pixel, usually one colour channel at a time. Nothing is changed for good: switch back to Normal and both layers are as they were.",
+              "c": "green"
+            }
+          ]
+        },
+        {
+          "t": "note",
+          "text": "Every demo in these notes is real: an orange circle and a blue circle blended onto the same grey ramp and colour strip, usually with three chips beside them (white, mid grey, black). Watch which chip vanishes."
+        }
+      ]
+    },
+    {
+      "k": "02 · THE STARTING POINT",
+      "t": "Normal, and the same layers blended",
+      "l": "In Normal the top layer hides what is under it, and only opacity lets anything through. Every other mode lets the base take part in the result.",
+      "b": [
+        {
+          "t": "blend",
+          "h": 300,
+          "modes": [
+            {
+              "m": "normal",
+              "name": "Normal",
+              "body": "The top layer covers the base. This is what every layer starts as."
+            },
+            {
+              "m": "multiply",
+              "name": "Multiply",
+              "body": "The base shows through and everything gets darker. The white chip is gone."
+            },
+            {
+              "m": "screen",
+              "name": "Screen",
+              "body": "The base shows through and everything gets lighter. The black chip is gone."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "k": "03 · FIVE FAMILIES",
+      "t": "A long list, five jobs",
+      "l": "Figma, Photoshop and CSS group the modes the same way. Learn what each group does and one mode from each, and the rest are variations.",
+      "b": [
+        {
+          "t": "row",
+          "kids": [
+            {
+              "t": "card",
+              "title": "Darken",
+              "body": "Darken, Multiply, Color burn, and Plus darker in Figma. The result is never lighter than the base. White does nothing.",
+              "c": "cream"
+            },
+            {
+              "t": "card",
+              "title": "Lighten",
+              "body": "Lighten, Screen, Color dodge, and Plus lighter in Figma. The result is never darker than the base. Black does nothing.",
+              "c": "pink"
+            },
+            {
+              "t": "card",
+              "title": "Contrast",
+              "body": "Overlay, Soft light, Hard light. Darks get darker and lights get lighter. Mid grey does nothing.",
+              "c": "peach"
+            }
+          ]
+        },
+        {
+          "t": "row",
+          "kids": [
+            {
+              "t": "card",
+              "title": "Comparison",
+              "body": "Difference and Exclusion. They show how far apart the two layers are. Black does nothing, white inverts.",
+              "c": "green"
+            },
+            {
+              "t": "card",
+              "title": "Colour",
+              "body": "Hue, Saturation, Color, Luminosity. They take one part of the colour from the top layer and the rest from the base.",
+              "c": "blue"
+            },
+            {
+              "t": "card",
+              "title": "The colour that does nothing",
+              "body": "Each family ignores one colour. Knowing it tells you what to paint with: white for nothing in Multiply, black for nothing in Screen.",
+              "c": "purple",
+              "fill": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "k": "04 · DARKEN",
+      "t": "Darken modes: white disappears",
+      "l": "Use these to add ink, shadow and depth. Anything white in the blend layer leaves the base alone, so a scan on white paper drops its paper.",
+      "b": [
+        {
+          "t": "blend",
+          "modes": [
+            {
+              "m": "multiply",
+              "name": "Multiply",
+              "body": "Multiplies the two colours. Like printing one image over another, or stacking two slides on a light table."
+            },
+            {
+              "m": "darken",
+              "name": "Darken",
+              "body": "Compares the two and keeps the darker value in each channel. No mixing, just a pick."
+            },
+            {
+              "m": "color-burn",
+              "name": "Color burn",
+              "body": "Darkens the base and pushes its contrast and saturation up. Harsher than Multiply."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "k": "05 · LIGHTEN",
+      "t": "Lighten modes: black disappears",
+      "l": "The mirror image of the darken family. Use these for light: glows, flares, smoke, fire, anything shot on a black background.",
+      "b": [
+        {
+          "t": "blend",
+          "modes": [
+            {
+              "m": "screen",
+              "name": "Screen",
+              "body": "The opposite of Multiply. Like two projectors pointed at the same wall: light only adds up."
+            },
+            {
+              "m": "lighten",
+              "name": "Lighten",
+              "body": "Compares the two and keeps the lighter value in each channel."
+            },
+            {
+              "m": "color-dodge",
+              "name": "Color dodge",
+              "body": "Brightens the base and blows out its highlights. Strong, glowing, easy to overdo."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "k": "06 · CONTRAST",
+      "t": "Contrast modes: mid grey disappears",
+      "l": "Each of these is Multiply and Screen in one mode: dark areas are multiplied, light areas are screened. Use them for texture, grain and lighting.",
+      "b": [
+        {
+          "t": "blend",
+          "modes": [
+            {
+              "m": "overlay",
+              "name": "Overlay",
+              "body": "The base decides: where the base is dark it multiplies, where it is light it screens. The base keeps its shadows and highlights."
+            },
+            {
+              "m": "soft-light",
+              "name": "Soft light",
+              "body": "A gentler Overlay, like shining a soft, diffused light on the base. The safest one for texture."
+            },
+            {
+              "m": "hard-light",
+              "name": "Hard light",
+              "body": "Overlay with the layers swapped: the top layer decides. The top layer stays much more visible."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "k": "07 · COMPARISON",
+      "t": "Difference and Exclusion",
+      "l": "These measure the gap between the two layers. Where they match, you get black. Black on top changes nothing and white on top inverts the base.",
+      "b": [
+        {
+          "t": "blend",
+          "h": 230,
+          "modes": [
+            {
+              "m": "difference",
+              "name": "Difference",
+              "body": "Subtracts the darker colour from the lighter one. Lay two versions of a design on top of each other: anything that is not black has moved."
+            },
+            {
+              "m": "exclusion",
+              "name": "Exclusion",
+              "body": "The same idea with less contrast: mid tones turn grey where Difference would go dark."
+            }
+          ]
+        },
+        {
+          "t": "note",
+          "text": "Difference is the reason a cursor or a label can stay readable on any background: white text set to Difference is always the inverse of what is behind it."
+        }
+      ],
+      "tight": true
+    },
+    {
+      "k": "08 · COLOUR",
+      "t": "Colour modes: one part from each layer",
+      "l": "Think of a colour as three parts: hue (which colour), saturation (how strong) and luminosity (how light). These modes take some parts from the top layer and the rest from the base.",
+      "b": [
+        {
+          "t": "blend",
+          "h": 250,
+          "modes": [
+            {
+              "m": "hue",
+              "name": "Hue",
+              "body": "Hue from the top. Saturation and lightness from the base. Greys stay grey."
+            },
+            {
+              "m": "saturation",
+              "name": "Saturation",
+              "body": "Saturation from the top. A grey top layer turns the base black and white."
+            },
+            {
+              "m": "color",
+              "name": "Color",
+              "body": "Hue and saturation from the top, lightness from the base. The one for tinting a photo."
+            },
+            {
+              "m": "luminosity",
+              "name": "Luminosity",
+              "body": "Lightness from the top, colour from the base. The reverse of Color."
+            }
+          ],
+          "chips": false
+        }
+      ]
+    },
+    {
+      "k": "09 · THE SUMS",
+      "t": "The sums are small",
+      "l": "You never need to work these out by hand, but seeing them explains the behaviour. Each channel runs from 0 (black) to 1 (white).",
+      "b": [
+        {
+          "t": "row",
+          "gap": 36,
+          "kids": [
+            {
+              "t": "code",
+              "label": "A = BASE · B = BLEND LAYER · PER CHANNEL",
+              "dark": true,
+              "text": "Multiply    A × B\nScreen      1 − (1 − A) × (1 − B)\nDarken      the smaller of A and B\nLighten     the larger of A and B\nDifference  the gap between A and B\n\nOverlay     if A is below 0.5:  2 × A × B\n            otherwise:  1 − 2 × (1 − A) × (1 − B)"
+            },
+            {
+              "t": "stack",
+              "kids": [
+                {
+                  "t": "card",
+                  "title": "Why white vanishes in Multiply",
+                  "body": "White is 1, and anything times 1 is itself. Black is 0, and anything times 0 is black.",
+                  "c": "cream"
+                },
+                {
+                  "t": "card",
+                  "title": "Why Screen is the mirror",
+                  "body": "It flips both layers, multiplies them, and flips the answer back. So black is the one that does nothing.",
+                  "c": "pink"
+                },
+                {
+                  "t": "card",
+                  "title": "Why order sometimes matters",
+                  "body": "Multiply and Screen give the same result either way up. Overlay and the colour modes do not.",
+                  "c": "blue"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "tight": true
+    },
+    {
+      "k": "10 · WHICH ONE, WHEN",
+      "t": "Start from the job, then pick the mode",
+      "l": "Decide what you want to happen to the base first. That picks the family, and usually the mode.",
+      "b": [
+        {
+          "t": "row",
+          "kids": [
+            {
+              "t": "card",
+              "title": "Shadows and ink",
+              "body": "Multiply. Shadows that take on the colour of what they fall on, a signature or sketch scanned on white paper.",
+              "c": "cream"
+            },
+            {
+              "t": "card",
+              "title": "Light and glow",
+              "body": "Screen, or Plus lighter in Figma. Glows, lens flares, sparks and smoke on black.",
+              "c": "pink"
+            },
+            {
+              "t": "card",
+              "title": "Texture and grain",
+              "body": "Overlay or Soft light, with a mid-grey texture at low opacity. Paper, noise, film grain.",
+              "c": "peach"
+            }
+          ]
+        },
+        {
+          "t": "row",
+          "kids": [
+            {
+              "t": "card",
+              "title": "Tint a photo",
+              "body": "Color, with a flat fill of the brand colour on top. The photo keeps its light and shade.",
+              "c": "green"
+            },
+            {
+              "t": "card",
+              "title": "Text over a photo",
+              "body": "A dark gradient set to Multiply behind the text darkens the photo without greying it.",
+              "c": "blue"
+            },
+            {
+              "t": "card",
+              "title": "Spot what changed",
+              "body": "Difference, with the new version over the old one. Also for lining two layers up exactly.",
+              "c": "purple"
+            }
+          ]
+        },
+        {
+          "t": "note",
+          "text": "A blend mode at 100% is rarely the answer. Set the mode first, then bring the layer's opacity down until it stops looking like an effect."
+        }
+      ],
+      "tight": true
+    },
+    {
+      "k": "11 · IN FIGMA",
+      "t": "In Figma: layers, fills and Pass through",
+      "l": "Figma lets you set a blend mode in two places, and groups have one mode the other tools hide from you.",
+      "b": [
+        {
+          "t": "row",
+          "kids": [
+            {
+              "t": "card",
+              "title": "On the layer",
+              "body": "In the Appearance section, next to opacity. Blends the whole layer, strokes and effects included, with everything under it.",
+              "c": "cream"
+            },
+            {
+              "t": "card",
+              "title": "On one fill",
+              "body": "Open a fill and set its mode. It blends with the fills under it in the same layer first. Good for a colour over an image fill.",
+              "c": "pink"
+            },
+            {
+              "t": "card",
+              "title": "Pass through",
+              "body": "The default for groups. The children's blend modes reach through the group to the layers behind it.",
+              "c": "green"
+            }
+          ]
+        },
+        {
+          "t": "steps",
+          "items": [
+            "Set a group or frame to Normal to keep its children's blending inside it.",
+            "Leave it on Pass through when a shadow or glow inside should still blend with the page behind.",
+            "A blended layer exported by itself, with nothing behind it, will not match what you saw."
+          ]
+        }
+      ],
+      "tight": true
+    },
+    {
+      "k": "12 · ON THE WEB",
+      "t": "On the web: three CSS properties",
+      "l": "CSS has the same modes under the same names, written in lower case with hyphens. When you hand a design to an agent or a developer, name the mode and the layer it sits on.",
+      "b": [
+        {
+          "t": "row",
+          "gap": 36,
+          "kids": [
+            {
+              "t": "code",
+              "label": "CSS",
+              "dark": true,
+              "text": "/* blend an element with what is behind it */\n.shadow   { mix-blend-mode: multiply; }\n\n/* blend an element's own backgrounds */\n.hero {\n  background: url(photo.jpg), #FBA523;\n  background-blend-mode: luminosity;\n}\n\n/* stop children blending past this box */\n.card     { isolation: isolate; }"
+            },
+            {
+              "t": "stack",
+              "kids": [
+                {
+                  "t": "card",
+                  "title": "mix-blend-mode",
+                  "body": "The layer blend mode. The element blends with whatever is painted behind it.",
+                  "c": "cream"
+                },
+                {
+                  "t": "card",
+                  "title": "background-blend-mode",
+                  "body": "The fill blend mode. Blends an element's background images and colour with each other.",
+                  "c": "pink"
+                },
+                {
+                  "t": "card",
+                  "title": "isolation: isolate",
+                  "body": "The same as setting a Figma group to Normal. Blending stops at this element.",
+                  "c": "green"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "tight": true
+    },
+    {
+      "k": "13 · WHAT GOES WRONG",
+      "t": "Four ways blend modes go wrong",
+      "l": "Blend modes depend on what is behind them. Change the background and the result changes with it.",
+      "b": [
+        {
+          "t": "row",
+          "kids": [
+            {
+              "t": "card",
+              "title": "Text you can't read",
+              "body": "Blended text changes colour with its background. Check the contrast on the lightest and darkest thing it can sit on.",
+              "c": "pink"
+            },
+            {
+              "t": "card",
+              "title": "Dark mode",
+              "body": "Multiply is invisible on black and Screen is invisible on white. A blended layer usually needs a second version for the other theme.",
+              "c": "cream"
+            }
+          ]
+        },
+        {
+          "t": "row",
+          "kids": [
+            {
+              "t": "card",
+              "title": "Exports that look different",
+              "body": "Export a blended layer by itself and its base is gone. Export the frame that holds both, or flatten the result first.",
+              "c": "peach"
+            },
+            {
+              "t": "card",
+              "title": "Slow pages",
+              "body": "The browser has to redo the sum whenever either layer changes. Large blended layers that animate or scroll over video get expensive.",
+              "c": "blue"
+            }
+          ]
+        },
+        {
+          "t": "note",
+          "text": "If a plain colour at lower opacity gives you the same picture, use that. Keep blend modes for results that opacity cannot give you."
+        }
+      ],
+      "tight": true
+    },
+    {
+      "k": "14 · TO REMEMBER",
+      "t": "Five things to remember",
+      "l": "",
+      "b": [
+        {
+          "t": "steps",
+          "items": [
+            "A blend mode is a sum between a layer and what is under it. It changes with the background.",
+            "Darken modes ignore white. Lighten modes ignore black. Contrast modes ignore mid grey.",
+            "Multiply for shadow and ink, Screen for light, Overlay or Soft light for texture, Color for tinting.",
+            "Set the mode, then lower the opacity until it stops looking like an effect.",
+            "Check every blended layer on its lightest and darkest background, and in dark mode."
+          ]
+        }
+      ]
+    }
+  ]
+}
