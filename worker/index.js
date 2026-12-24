@@ -962,6 +962,9 @@ const SHARE = {
   },
 };
 SHARE['/better-cursors'] = SHARE['/cursors'];
+// essays and guides written on the site (2026-12-24)
+SHARE['/shape-operators'] = { title: 'Binary Shape Operators · Design Tales', desc: 'The secret geometry behind your favourite icons: shape operators and pathfinders.', image: '/essays/binary-shape-operators-for-designers.jpg', alt: 'Binary Shape Operators' };
+SHARE['/binary-shape-operators'] = SHARE['/binary-shape-operators-for-designers'] = SHARE['/shape-operators'];
 // the cohort's article moved to /cohort (2026-12-14) and keeps the cohort's share card; the front page is the publication
 SHARE['/cohort'] = {
   title: 'Design Tales 3.0 · Building Better Software with AI',

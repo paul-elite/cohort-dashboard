@@ -1045,3 +1045,14 @@ html[data-tone="neutral"] .ar .gd-modes-group ul, html[data-tone="neutral"] .ar 
 .ar .gd-duff-tile span { font-size: 13px; line-height: 18px; font-weight: 500; color: var(--ink); }
 @media (max-width: 560px) { .ar .gd-duff-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } .ar .gd-duff-tile span { font-size: 12px; } }
 html[data-tone="neutral"] .ar .gd-duff-tile canvas { --gd-line: rgba(255, 255, 255, 0.18); }
+
+/* Binary Shape Operators (2026-12-24): the shape tiles reuse the compositing tiles, without the checks, and fit their count */
+.ar .gd-shapes .gd-duff-row { grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); }
+.ar .gd-shapes .gd-duff-row[style*="--n: 2"], .ar .gd-shapes .gd-duff-row[style*="--n:2"] { max-width: 420px; }
+.ar .gd-shapes .gd-duff-tile canvas { background: var(--gd-card, rgba(255, 255, 255, 0.6)); }
+html[data-tone="neutral"] .ar .gd-shapes .gd-duff-tile canvas { --gd-card: rgba(255, 255, 255, 0.04); }
+@media (max-width: 560px) { .ar .gd-shapes .gd-duff-row { grid-template-columns: repeat(min(var(--n, 4), 3), minmax(0, 1fr)); } }
+/* a table with more than three columns (2026-12-24): even columns after the first, and it scrolls sideways on a phone and never squeezes */
+.ar .gd-many-cols { overflow-x: auto; }
+.ar .gd-many-cols .col-tr { grid-template-columns: 1.25fr repeat(var(--cols, 4), minmax(0, 1fr)); min-width: 560px; }
+.ar .gd-many-cols .col-tr > span { padding: 0 12px 0 0; }

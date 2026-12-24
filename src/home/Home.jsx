@@ -5,7 +5,7 @@ import './home.css';
 import ThemeSwitch from '../article/ThemeSwitch.jsx';
 import { BOOKS } from '../guide/books.js';
 import { TIMELINE } from '../timeline/timeline.js';
-import { ESSAYS, SUB } from '../essays.js';
+import { ESSAYS, essayUrl } from '../essays.js';
 import { NewsletterBlock, SiteFooter } from '../newsletter/Signup.jsx';
 
 /* The front page (2026-12-20, the user: "lets build the homepage of designtales based on transitions.dev"). The
@@ -101,7 +101,7 @@ function GuideCard({ b, tint }) {
 function EssayCard({ e }) {
   return (
     <li className="hc hc-essay">
-      <a className="hc-link" href={SUB + e.slug}>
+      <a className="hc-link" href={essayUrl(e)}>
         <span className="hc-stage hc-cover">
           {e.img
             ? <img src={`/essays/${e.slug}.jpg`} alt="" loading="lazy" decoding="async" />

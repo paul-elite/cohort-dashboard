@@ -25,6 +25,8 @@ export const BOOKS = [
   // screenshots, update this on the cohort"). Free, so its words ship with the page like Directing Type's.
   // both ways in one article with a switch (the user, 2026-12-16: "let the two modes be in one article and a means to switch")
   { slug: 'claude-code', paths: ['/claude-code', '/claude-vscode', '/claude-in-vscode', '/claude-terminal', '/claude-code-terminal'], name: 'Claude Code in VS Code', line: 'Use Claude Code in VS Code as a chat panel or in the terminal, step by step, with screenshots.', glyph: '✳', toc: ['Chat panel', 'Terminal', 'First request', 'Review the change'], listed: false, load: () => import('./claude-code.js') },
+  // Binary Shape Operators (2026-12-24): the Substack essay of 11 Sep 2025, rewritten as an article here. Free and unlisted.
+  { slug: 'shape-operators', paths: ['/shape-operators', '/binary-shape-operators', '/binary-shape-operators-for-designers'], name: 'Binary Shape Operators', line: 'The secret geometry behind your favourite icons: shape operators and pathfinders.', glyph: '◗', toc: ['What it is', 'Pathfinders', 'Set theory', 'The four operators'], listed: false, load: () => import('./shape-operators.js') },
   // Blend Modes (2026-12-24): first class-notes slides, then an article the same day. Free and unlisted.
   { slug: 'blend-modes', paths: ['/blend-modes'], name: 'Blend Modes', line: 'What blend modes do, the five families, and which to use when, with live examples.', glyph: '◑', toc: ['What it is', 'Five families', 'Which one, when', 'What goes wrong'], listed: false, load: () => import('./blend-modes.js') },
   // Better Cursors (2026-12-06): a free shared book, first in the resources; written in full (guide/intros.js cursors)

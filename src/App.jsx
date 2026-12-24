@@ -23,7 +23,7 @@ import FileManager, { isWide, FileThumb, artOf, fileKey, NotesCover, classThumb,
 import { ContextMenuHost, openMenu, copyText } from './ContextMenu.jsx';
 import { TIMELINE } from './timeline/timeline.js';
 import Notes, { NOTES } from './Notes.jsx';
-import { ESSAYS, SUB } from './essays.js';
+import { ESSAYS, essayUrl } from './essays.js';
 
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const DOW = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
@@ -593,9 +593,9 @@ function Letters({ onOpen }) {
   return (
     <Block id="blk-letters" title="Letters" desc="Essays on design, craft and building with AI, newest first." wide>
       <CardSet full label="Letters" items={ESSAYS} render={(e) => (
-        <ItemCard key={e.slug} name={e.title} meta={e.date} href={SUB + e.slug} onOpen={() => onOpen(e)} thumb={<ItemArt art={letterArt(e)} />} menu={[
-          { label: 'Read', onSelect: () => { onOpen(e); window.open(SUB + e.slug, '_blank', 'noreferrer'); } },
-          { label: 'Copy link', onSelect: () => copyText(SUB + e.slug, toast) },
+        <ItemCard key={e.slug} name={e.title} meta={e.date} href={essayUrl(e)} onOpen={() => onOpen(e)} thumb={<ItemArt art={letterArt(e)} />} menu={[
+          { label: 'Read', onSelect: () => { onOpen(e); window.open(essayUrl(e), '_blank', 'noreferrer'); } },
+          { label: 'Copy link', onSelect: () => copyText(essayUrl(e, true), toast) },
         ]} />
       )} />
     </Block>
@@ -1069,7 +1069,7 @@ export default function App({ me: meProp }) {
     else if (kind === 'notes') go('notes:' + key);
     else if (kind === 'rec') { setAutoplay(key); go('recordings'); }
     else if (kind === 'res') { const r = findRes(key); if (r) showResource(r); }
-    else if (kind === 'letter') { track(e); window.open(SUB + key, '_blank', 'noreferrer'); }
+    else if (kind === 'letter') { track(e); window.open(essayUrl(key), '_blank', 'noreferrer'); }
     else if (kind === 'tool') { const t = TOOLS.find((x) => x.name === key); if (t) { track(e); window.open(t.href, '_blank', 'noreferrer'); } }
   };
 
@@ -1172,7 +1172,7 @@ export default function App({ me: meProp }) {
       card: { meta: r.when, thumb: <FileThumb file={r} />, artHref: r.href && r.href !== '#' ? r.href : undefined, onArtOpen: () => openedFile(r), menu: fileMenu(r), pinned: pinned.includes('res:' + fileKey(r)), onUnpin: () => togglePin('res:' + fileKey(r)) },
       onPick: () => { go('resources'); showResource(r); } })),
     ...ESSAYS.map((e) => ({ id: 'letter:' + e.slug, group: 'Letters', label: e.title, hint: e.date, card: { meta: e.date, thumb: <ItemArt art={letterArt(e)} /> }, keywords: e.dek + ' ' + e.topic,
-      onPick: () => { openedLetter(e); window.open(SUB + e.slug, '_blank', 'noreferrer'); } })),
+      onPick: () => { openedLetter(e); window.open(essayUrl(e), '_blank', 'noreferrer'); } })),
     ...todos.map((t) => ({ id: 'todo:' + t.id, group: 'To-dos', label: t.text, hint: t.done ? 'Done' : 'Open', onPick: () => go('todos') })),
     ...TOOLS.map((t) => ({ id: 'tool:' + t.name, group: 'Tools', label: t.name, art: <SearchArt id={'tool:' + t.name} label={t.name} />, hint: isFrames(t) ? FRAMES_PERK + ' · opens in a new tab' : 'Opens in a new tab', onPick: () => window.open(t.href, '_blank', 'noreferrer') })),
   ], [todos, pinned]);

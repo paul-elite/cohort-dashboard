@@ -231,6 +231,29 @@ function Duff({ op }) {
   return <canvas ref={ref} width={240} height={160} aria-hidden="true" />;
 }
 
+// two shapes and one Boolean operation on a canvas. The back shape is a rounded square (or the left circle, for a Venn
+// diagram), the front one a circle; the result is filled and the originals are drawn over it as dashed outlines.
+const SHAPE_OPS = { union: 'source-over', subtract: 'destination-out', 'subtract-venn': 'destination-out', intersect: 'source-in', exclude: 'xor' };
+function Shapes({ op, venn }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const c = ref.current, x = c.getContext('2d'), W = c.width, H = c.height, r = H * 0.27;
+    const back = (g) => { g.beginPath(); if (venn) g.arc(W / 2 - r * 0.6, H / 2, r, 0, Math.PI * 2); else g.roundRect(W / 2 - r * 1.45, H / 2 - r * 0.62, r * 1.7, r * 1.7, r * 0.22); };
+    const front = (g) => { g.beginPath(); if (venn) g.arc(W / 2 + r * 0.6, H / 2, r, 0, Math.PI * 2); else g.arc(W / 2 + r * 0.45, H / 2 - r * 0.3, r * 0.95, 0, Math.PI * 2); };
+    x.clearRect(0, 0, W, H);
+    if (op === 'none') {
+      x.fillStyle = '#008FFF'; back(x); x.fill(); x.fillStyle = '#FBA523'; front(x); x.fill();
+    } else {
+      // the result on its own layer, in one colour, so the compositing only ever sees the two shapes
+      const o = document.createElement('canvas'); o.width = W; o.height = H; const y = o.getContext('2d');
+      y.fillStyle = '#008FFF'; back(y); y.fill(); y.globalCompositeOperation = SHAPE_OPS[op]; front(y); y.fill();
+      x.drawImage(o, 0, 0);
+      x.setLineDash([7, 6]); x.lineWidth = 2; x.strokeStyle = 'rgba(128, 128, 128, 0.75)'; back(x); x.stroke(); front(x); x.stroke(); x.setLineDash([]);
+    }
+  }, [op, venn]);
+  return <canvas ref={ref} width={360} height={270} aria-hidden="true" />;
+}
+
 // a mode's CSS name as a label: 'color-burn' → 'Color burn'
 const label = (m) => m[0].toUpperCase() + m.slice(1).replace('-', ' ');
 // the per-channel sums the `sum` block can work out (a is the base, b the blend, both 0 to 1), as in the W3C
@@ -254,7 +277,7 @@ function Block({ b, left }) {
   if (b.table) {
     const three = b.table.head.length === 3;
     return (
-      <div className={'col-table' + (three ? ' gd-three-cols' : '')} role="table">
+      <div className={'col-table' + (three ? ' gd-three-cols' : '') + (b.table.head.length > 3 ? ' gd-many-cols' : '')} style={b.table.head.length > 3 ? { '--cols': b.table.head.length - 1 } : undefined} role="table">
         <div className="col-tr col-th" role="row">{b.table.head.map((x) => <span key={x} role="columnheader">{x}</span>)}</div>
         {b.table.rows.map((row) => <div key={row[0]} className="col-tr" role="row">{row.map((x, i) => <span key={i} role="cell">{x}</span>)}</div>)}
       </div>
@@ -298,6 +321,13 @@ function Block({ b, left }) {
           </div>
         ))}
       </div>
+      {b.caption && <figcaption>{b.caption}</figcaption>}
+    </figure>
+  );
+  // shape operators (2026-12-24, Binary Shape Operators): two shapes and what an operation leaves of them
+  if (b.shapes) return (
+    <figure className="gd-fig gd-duff gd-shapes">
+      <div className="gd-duff-row" style={{ '--n': Math.min(b.shapes.length, 5) }}>{b.shapes.map((t) => <div key={t.name} className="gd-duff-tile"><Shapes op={t.op} venn={t.venn} /><span>{t.name}</span></div>)}</div>
       {b.caption && <figcaption>{b.caption}</figcaption>}
     </figure>
   );
