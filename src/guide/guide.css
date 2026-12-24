@@ -1036,3 +1036,12 @@ html[data-tone="neutral"] .ar .col-th { border-bottom-color: rgba(255, 255, 255,
 .ar .gd-sum-rows b { font-weight: 600; white-space: nowrap; }
 @media (max-width: 560px) { .ar .gd-sum-box { padding: 14px; } .ar .gd-sum-sw { gap: 8px; } .ar .gd-sum-rows > div { grid-template-columns: 48px minmax(0, 1fr) auto; gap: 8px; } .ar .gd-sum-rows code { font-size: 12px; } }
 html[data-tone="neutral"] .ar .gd-modes-group ul, html[data-tone="neutral"] .ar .gd-sum-box { --gd-line: rgba(255, 255, 255, 0.18); --gd-card: rgba(255, 255, 255, 0.04); }
+
+/* Blend Modes: the twelve compositing operations (2026-12-24). The checks behind each tile show where nothing is left. */
+.ar .gd-duff-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.ar .gd-duff-tile { display: grid; gap: 6px; min-width: 0; }
+.ar .gd-duff-tile canvas { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--gd-line, rgba(0, 0, 0, 0.12));
+  background: repeating-conic-gradient(rgba(128, 128, 128, 0.14) 0 25%, transparent 0 50%) 0 0 / 16px 16px; }
+.ar .gd-duff-tile span { font-size: 13px; line-height: 18px; font-weight: 500; color: var(--ink); }
+@media (max-width: 560px) { .ar .gd-duff-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } .ar .gd-duff-tile span { font-size: 12px; } }
+html[data-tone="neutral"] .ar .gd-duff-tile canvas { --gd-line: rgba(255, 255, 255, 0.18); }

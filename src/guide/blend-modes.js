@@ -44,9 +44,32 @@ export const CHAPTERS = [
     title: 'A darkroom, a paper and a layers panel',
     blocks: [
       { p: 'Why are two of them called dodge and burn? Because the names are older than the software. In a darkroom, dodging holds light back from part of a print so it comes out lighter, and burning gives part of it more light so it comes out darker. The first blend modes copied what photographers were already doing by hand.' },
-      { p: 'The maths has a date too. In 1984 Thomas Porter and Tom Duff, then at Lucasfilm, published Compositing Digital Images. It set out twelve ways of putting one picture over another, pixel by pixel. They are not the modes in your menu, but the idea underneath is the same one: where two images overlap, a rule decides what you see.' },
+      { p: 'The maths has a date too. In 1984 Thomas Porter and Tom Duff, then at Lucasfilm, published Compositing Digital Images. It set out twelve ways of putting one picture over another, pixel by pixel. They are not the modes in your menu, but the idea underneath is the same one: where two images overlap, a rule decides what you see. The next chapter goes through it.' },
       { p: 'Then in 1994 Photoshop 3.0 shipped with layers. Before that, putting one image on another was permanent. With layers you could stack, change your mind and change the rule. The modes in that panel became the list every design tool has copied since, which is why Figma, Photoshop and CSS agree on the names.' },
       { pull: 'So the groups are not arbitrary. Darken modes behave like more ink or more exposure. Lighten modes behave like more light.' },
+    ],
+  },
+  {
+    id: 'alpha',
+    nav: 'The fourth channel',
+    keys: [],
+    title: 'Before blending there was covering',
+    blocks: [
+      { p: 'That 1984 paper is seven pages long and worth knowing, because it answers a question that comes before any blend mode: when two pictures overlap, which one do you see?' },
+      { p: 'Its first move was to argue that red, green and blue are not enough. Every pixel needs a fourth number saying how much of the pixel the picture covers: 0 for none, 1 for all of it, anything between for a soft edge or a see-through layer. They called it the alpha channel, and credited Ed Catmull and Alvy Ray Smith with having built it into the hardware first. You know it as opacity.' },
+      { p: 'Then they counted. Two pictures, A and B, split a pixel into four areas: neither, only A, only B, and both. Where only A exists you can keep it or drop it. Same for B. Where both exist you can keep A, keep B, or keep nothing. Three choices times two times two is twelve, and those are the twelve operations.' },
+      { duff: ['clear', 'A', 'B', 'A over B', 'B over A', 'A in B', 'B in A', 'A out B', 'B out A', 'A atop B', 'B atop A', 'A xor B'], caption: 'The twelve, drawn by your browser with A as the orange disc and B as the blue one. A over B is the one you use all day: it is what Normal does.' },
+      { p: 'Over is the workhorse, and its sum is the one behind every opacity slider. The top layer keeps its share and the layer below gets whatever is left:' },
+      { code: 'result = top × alpha + bottom × (1 − alpha)\n\n# orange at 50% over blue, red channel\n0.98 × 0.5 + 0.18 × 0.5 = 0.58' },
+      { p: 'The paper adds a thirteenth, plus, where both pictures survive the overlap and their values are simply added. It was there for cross-fades and for things that give off light. It is still in your menu: Figma calls it Plus lighter.' },
+      { h: 'Where you still meet them' },
+      { list: [
+        'A mask in Figma is in: you see the layer only where the mask covers.',
+        'Subtract and Exclude on shapes are out and xor.',
+        'CSS keeps the names. Canvas has source-over, source-in, source-out, source-atop and xor, and mask-composite has add, subtract, intersect and exclude.',
+        'A soft edge on a PNG placed over any background is over, run once per pixel with that pixel’s alpha.',
+      ] },
+      { pull: 'So there are two questions, not one. Compositing decides which layer you see. A blend mode decides what colour you get where you see both. Every mode in the list does its sum first and is then placed over the base like any other layer.' },
     ],
   },
   {

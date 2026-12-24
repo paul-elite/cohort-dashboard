@@ -216,6 +216,21 @@ function Code({ text }) {
   return <div className="gd-codewrap"><pre className="gd-code"><code ref={ref}>{text}</code></pre><Copy text={text} target={ref} /></div>;
 }
 
+// one of Porter and Duff's operations on a canvas: B (the blue disc) is drawn first, then A (the orange disc) with the
+// canvas operation that matches. Canvas calls A the source and B the destination.
+const DUFF = { 'A over B': 'source-over', 'B over A': 'destination-over', 'A in B': 'source-in', 'B in A': 'destination-in', 'A out B': 'source-out', 'B out A': 'destination-out', 'A atop B': 'source-atop', 'B atop A': 'destination-atop', 'A xor B': 'xor' };
+function Duff({ op }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const c = ref.current, x = c.getContext('2d'), W = c.width, H = c.height, r = H * 0.3;
+    const disc = (cx, colour) => { x.fillStyle = colour; x.beginPath(); x.arc(cx, H / 2, r, 0, Math.PI * 2); x.fill(); };
+    x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, W, H);
+    if (op !== 'clear' && op !== 'A') disc(W / 2 + r * 0.55, '#008FFF');
+    if (op !== 'clear' && op !== 'B') { x.globalCompositeOperation = DUFF[op] || 'source-over'; disc(W / 2 - r * 0.55, '#FBA523'); }
+  }, [op]);
+  return <canvas ref={ref} width={240} height={160} aria-hidden="true" />;
+}
+
 // a mode's CSS name as a label: 'color-burn' → 'Color burn'
 const label = (m) => m[0].toUpperCase() + m.slice(1).replace('-', ' ');
 // the per-channel sums the `sum` block can work out (a is the base, b the blend, both 0 to 1), as in the W3C
@@ -283,6 +298,13 @@ function Block({ b, left }) {
           </div>
         ))}
       </div>
+      {b.caption && <figcaption>{b.caption}</figcaption>}
+    </figure>
+  );
+  // Porter and Duff's twelve compositing operations (2026-12-24), each drawn on a canvas
+  if (b.duff) return (
+    <figure className="gd-fig gd-duff">
+      <div className="gd-duff-row">{b.duff.map((op) => <div key={op} className="gd-duff-tile"><Duff op={op} /><span>{op}</span></div>)}</div>
       {b.caption && <figcaption>{b.caption}</figcaption>}
     </figure>
   );
