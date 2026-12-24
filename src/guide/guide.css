@@ -984,3 +984,16 @@ html[data-tone="neutral"] .ar .col-th { border-bottom-color: rgba(255, 255, 255,
 .ar .gd-modes-note { margin: 4px 0 8px !important; font-size: 15px !important; line-height: 1.45 !important; color: var(--dim, #666) !important; max-width: 52ch; }
 @media (max-width: 860px) { .ar .gd-modes { top: 68px; } }
 @media (prefers-reduced-motion: reduce) { .ar .gd-modes button { transition: none; } }
+
+/* Blend Modes (2026-12-24): live figures, one tile per mode. The demo isolates itself so each tile blends only with its own base. */
+.ar .gd-blend-row { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 10px; }
+.ar .gd-blend-tile { display: grid; gap: 8px; min-width: 0; }
+.ar .gd-blend-tile > span { font-size: 13px; line-height: 18px; color: var(--ink, #1f1f1f); font-weight: 500; }
+.ar .gd-blend-demo { position: relative; aspect-ratio: 16 / 10; border-radius: 10px; overflow: hidden; isolation: isolate; container-type: size;
+  background: linear-gradient(to right, #000, #fff) top / 100% 50% no-repeat, linear-gradient(to right, #C0392B, #F1C40F, #27AE60, #2980B9, #8E44AD) bottom / 100% 50% no-repeat; }
+.ar .gd-blend-demo i { position: absolute; display: block; }
+.ar .gd-blend-demo .c1 { height: 78cqh; aspect-ratio: 1; left: 5cqw; top: 9cqh; border-radius: 50%; background: #FBA523; }
+.ar .gd-blend-demo .c2 { height: 56cqh; aspect-ratio: 1; left: 31cqw; bottom: 8cqh; border-radius: 50%; background: #008FFF; }
+.ar .gd-blend-demo .ch { width: 11cqw; aspect-ratio: 1; top: calc(50% - 5.5cqw); border-radius: 2.2cqw; }
+.ar .gd-blend-demo .ch:nth-of-type(3) { right: 31cqw; } .ar .gd-blend-demo .ch:nth-of-type(4) { right: 18cqw; } .ar .gd-blend-demo .ch:nth-of-type(5) { right: 5cqw; }
+@media (max-width: 560px) { .ar .gd-blend-row { gap: 6px; } .ar .gd-blend-row[data-n="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

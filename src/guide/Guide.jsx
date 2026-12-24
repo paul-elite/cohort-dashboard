@@ -228,7 +228,7 @@ function Block({ b, left }) {
     return (
       <div className={'col-table' + (three ? ' gd-three-cols' : '')} role="table">
         <div className="col-tr col-th" role="row">{b.table.head.map((x) => <span key={x} role="columnheader">{x}</span>)}</div>
-        {b.table.rows.map((row) => <div key={row[0]} className="col-tr" role="row">{row.map((x) => <span key={x} role="cell">{x}</span>)}</div>)}
+        {b.table.rows.map((row) => <div key={row[0]} className="col-tr" role="row">{row.map((x, i) => <span key={i} role="cell">{x}</span>)}</div>)}
       </div>
     );
   }
@@ -236,6 +236,24 @@ function Block({ b, left }) {
   if (b.img) return (
     <figure className="gd-fig gd-shot">
       <img src={b.img} alt={b.alt || ''} loading="lazy" decoding="async" />
+      {b.caption && <figcaption>{b.caption}</figcaption>}
+    </figure>
+  );
+  // live blending (2026-12-24, Blend Modes): two circles and three chips over a grey ramp and a colour strip, one tile
+  // per mode, drawn by the browser with mix-blend-mode. `chips: false` leaves the white, grey and black chips out.
+  if (b.blend) return (
+    <figure className="gd-fig gd-blend">
+      <div className="gd-blend-row" data-n={b.blend.length} style={{ '--n': b.blend.length }}>
+        {b.blend.map((m) => (
+          <div key={m} className="gd-blend-tile">
+            <div className="gd-blend-demo" aria-hidden="true">
+              <i className="c1" style={{ mixBlendMode: m }} /><i className="c2" style={{ mixBlendMode: m }} />
+              {b.chips !== false && ['#ffffff', '#808080', '#000000'].map((c) => <i key={c} className="ch" style={{ background: c, mixBlendMode: m }} />)}
+            </div>
+            <span>{m[0].toUpperCase() + m.slice(1).replace('-', ' ')}</span>
+          </div>
+        ))}
+      </div>
       {b.caption && <figcaption>{b.caption}</figcaption>}
     </figure>
   );

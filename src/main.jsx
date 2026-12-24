@@ -101,6 +101,9 @@ else if (path === '' || cohort || subscribe || guide || letter || letterFor || t
   else import('./register/Register.jsx').then(({ default: Register }) => root.render(<React.StrictMode><Register /></React.StrictMode>));
 } else if (path === '/admin' || path.startsWith('/admin/')) {
   import('./admin/Admin.jsx').then(({ default: Admin }) => root.render(<React.StrictMode><Admin /></React.StrictMode>));
+} else if (path === '/dashboard/notes/blend-modes') {
+  // the Blend Modes notes became an article (2026-12-24): the address shared with the class moves to it
+  location.replace('/blend-modes');
 } else if (path === '/dashboard' || path.startsWith('/dashboard/')) {
   boot();
 } else {
