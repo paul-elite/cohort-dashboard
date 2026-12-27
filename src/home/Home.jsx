@@ -6,7 +6,7 @@ import ThemeSwitch from '../article/ThemeSwitch.jsx';
 import { BOOKS } from '../guide/books.js';
 import { TIMELINE } from '../timeline/timeline.js';
 import { ESSAYS, essayUrl } from '../essays.js';
-import { NewsletterBlock, SiteFooter } from '../newsletter/Signup.jsx';
+import { NewsletterBlock } from '../newsletter/Signup.jsx';
 
 /* The front page (2026-12-20, the user: "lets build the homepage of designtales based on transitions.dev"). The
    layout follows that site: a centred two-line hero with an interactive box, a quiet strip under it, then sections
@@ -272,7 +272,6 @@ export default function Home() {
 
       <div className="hx-tail">
         <div id="newsletter" className="hp-nl"><NewsletterBlock source="home" /></div>
-        <SiteFooter form={false} />
       </div>
     </main>
   );

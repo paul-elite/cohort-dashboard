@@ -178,7 +178,7 @@
 .hk-pass-t { font-size: 20px; letter-spacing: -.01em; }
 .hk-pass-b { justify-self: start; margin-top: 6px; padding: 6px 10px; border-radius: 999px; background: rgb(42 30 0 / .9); color: #FFE7A6; font-size: 11.5px; }
 
-.hx-tail { width: var(--col); margin: clamp(64px, 10vw, 120px) auto 0; }
+.hx-tail { width: var(--col); margin: clamp(64px, 10vw, 120px) auto 0; padding-bottom: clamp(48px, 8vw, 96px); } /* the page ends on the newsletter card (footer removed 2026-12-26) */
 .hx-tail .hp-nl { margin: 0; }
 .hx-tail .nl-block { margin: 0; }
 .hp-nav .dt-menu { position: relative !important; left: auto !important; }
