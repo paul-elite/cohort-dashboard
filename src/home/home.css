@@ -59,6 +59,17 @@
 .hc-cover { aspect-ratio: 3 / 2; border-radius: 12px; background: var(--card); margin-bottom: 4px; }
 .hc-cover img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 300ms ease-out; will-change: transform; }
 .hc-link:hover .hc-cover img { transform: scale(1.02); }
+/* each essay is a card in the dashboard's item-card style (item-card.css .ic: same surface, half-pixel edge as a
+   drop-shadow spread, white inner line, lift on hover, edged picture). 2026-12-26, the user: "lets have the drop shadow
+   spread around individual article elements", then "style them like the one we have on the dashboard". */
+.hc-essay { --ic-bg: #fafafa; --ic-inner: inset 0 0 0 1.5px #fff; --ic-edge: rgba(0, 0, 0, 0.17); --ic-art-edge: rgba(0, 0, 0, 0.22); --ic-edge-hover: rgba(0, 0, 0, 0.32); --ic-lift: rgba(0, 0, 0, 0.04);
+  padding: 6px 6px 12px; box-sizing: border-box; border-radius: 12px; background: var(--ic-bg); box-shadow: 0 0 0 0.5px var(--ic-edge), var(--ic-inner); transition: box-shadow 150ms ease; }
+.hc-essay:hover { box-shadow: 0 0 0 0.5px var(--ic-edge-hover), 0 1px 3px var(--ic-lift), var(--ic-inner); }
+.hc-essay .hc-link { height: 100%; box-sizing: border-box; }
+.hc-essay .hc-cover { border-radius: 8px; margin-bottom: 6px; }
+.hc-essay .hc-cover::after { content: ""; position: absolute; inset: 0; border-radius: 8px; box-shadow: inset 0 0 0 0.5px var(--ic-art-edge); pointer-events: none; }
+.hc-essay .hc-meta, .hc-essay .hc-title, .hc-essay .hc-line { padding: 0 8px; }
+html[data-tone="neutral"] .hc-essay { --ic-bg: #1f1f1f; --ic-inner: 0 0 0 0 transparent; --ic-edge: rgba(255, 255, 255, 0.17); --ic-art-edge: rgba(255, 255, 255, 0.24); --ic-edge-hover: rgba(255, 255, 255, 0.34); --ic-lift: transparent; }
 .hc-type { display: flex; flex-direction: column; justify-content: space-between; height: 100%; padding: 18px; box-sizing: border-box; font-size: clamp(28px, 3vw, 40px); letter-spacing: -.015em; -webkit-text-stroke: .01em currentColor; color: var(--dark); }
 .hc-type img { width: 64px; height: auto; opacity: .9; }
 .hc-meta { display: flex; gap: 10px; font-size: 13px; color: var(--dim); font-variant-numeric: tabular-nums; }
@@ -181,6 +192,18 @@
 .hx-tail { width: var(--col); margin: clamp(64px, 10vw, 120px) auto 0; padding-bottom: clamp(48px, 8vw, 96px); } /* the page ends on the newsletter card (footer removed 2026-12-26) */
 .hx-tail .hp-nl { margin: 0; }
 .hx-tail .nl-block { margin: 0; }
+/* the closing newsletter card is yellow, our primary, in both themes (2026-12-26, the user: "the bottom CTA should be
+   yellow background"): dark words, a white field and a black button on it, whatever the theme */
+.hx-tail .nl-block, html[data-tone="neutral"] .hx-tail .nl-block { background: #FFC21A; }
+.hx-tail .nl-block :is(h1, h2), .hx-tail .nl-done { color: #1d1b16; }
+.hx-tail .nl-block > p { color: rgb(29 27 22 / .82); }
+.hx-tail .nl-input, html[data-tone="neutral"] .hx-tail .nl-input { background: #fff; color: #1d1b16; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .12); }
+.hx-tail .nl-input::placeholder, html[data-tone="neutral"] .hx-tail .nl-input::placeholder { color: rgb(0 0 0 / .42); }
+.hx-tail .nl-input:hover, html[data-tone="neutral"] .hx-tail .nl-input:hover { box-shadow: inset 0 0 0 1px rgb(0 0 0 / .3); }
+.hx-tail .nl-input:focus, html[data-tone="neutral"] .hx-tail .nl-input:focus { box-shadow: inset 0 0 0 1.5px #1d1b16, 0 0 0 4px rgb(29 27 22 / .16); }
+.hx-tail .nl-btn, html[data-tone="neutral"] .hx-tail .nl-btn { background: #111; color: #fff; }
+.hx-tail .nl-btn:hover, html[data-tone="neutral"] .hx-tail .nl-btn:hover { background: #000; }
+.hx-tail .nl-err, html[data-tone="neutral"] .hx-tail .nl-err { color: #8F1D21; }
 .hp-nav .dt-menu { position: relative !important; left: auto !important; }
 
 @media (max-width: 860px) {
