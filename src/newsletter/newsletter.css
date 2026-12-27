@@ -63,3 +63,26 @@ html[data-tone="neutral"] .nl-err { color: #FF8589; }
 .nl-page .nl-form { margin-top: 0; }
 .nl-small { font-size: 14px; color: var(--dim) !important; margin-top: 1.2em !important; }
 @media (max-width: 520px) { .nl-block .nl-input { flex: none; width: 100%; } }
+
+/* The newsletter card is the same on every page (2026-12-27, the user: "should be the same on every page"; these
+   rules were the front page's only, under .hx-tail).
+   The card is yellow, our primary, in both themes (2026-12-26, the user: "the bottom CTA should be
+   yellow background"): dark words, a green field and a black button on it, whatever the theme */
+.nl-block, html[data-tone="neutral"] .nl-block { background: #FFC21A; }
+.nl-block :is(h1, h2), .nl-block .nl-done { color: #1d1b16; }
+.nl-block > p { color: rgb(29 27 22 / .82); }
+/* the field is the logo's green (#00AC3A; 2026-12-26, the user: "one of our greens"), with dark words on it: white on
+   this green is only 3:1, near-black is about 7:1 */
+.nl-block .nl-input, html[data-tone="neutral"] .nl-block .nl-input { background: #00AC3A; color: #06180B; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .12); }
+.nl-block .nl-input::placeholder, html[data-tone="neutral"] .nl-block .nl-input::placeholder { color: rgb(6 24 11 / .62); }
+.nl-block .nl-input:-webkit-autofill { -webkit-text-fill-color: #06180B; box-shadow: inset 0 0 0 100px #00AC3A, inset 0 0 0 1px rgb(0 0 0 / .12); }
+.nl-block .nl-input:hover, html[data-tone="neutral"] .nl-block .nl-input:hover { box-shadow: inset 0 0 0 1px rgb(0 0 0 / .3); }
+.nl-block .nl-input:focus, html[data-tone="neutral"] .nl-block .nl-input:focus { box-shadow: inset 0 0 0 1.5px #1d1b16, 0 0 0 4px rgb(29 27 22 / .16); }
+.nl-block .nl-btn, html[data-tone="neutral"] .nl-block .nl-btn { background: #111; color: #fff; }
+.nl-block .nl-btn:hover, html[data-tone="neutral"] .nl-block .nl-btn:hover { background: #000; }
+.nl-block .nl-err, html[data-tone="neutral"] .nl-block .nl-err { color: #8F1D21; }
+/* and its type is pinned, so the article and handbook templates can't restyle it: these are the front page's values */
+html body .nl-block.nl-block :is(h1, h2) { font: 400 21px/1.5 var(--sans) !important; letter-spacing: normal !important; -webkit-text-stroke: 0 !important; text-wrap: balance; }
+html body .nl-block.nl-block > p { font: 400 14px/1.5 var(--sans) !important; letter-spacing: normal !important; }
+html body .nl-block.nl-block .nl-btn { letter-spacing: normal; -webkit-text-stroke: .35px currentColor; }
+.nl-block .nl-form { margin-top: 6px; }

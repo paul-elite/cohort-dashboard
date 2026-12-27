@@ -3,7 +3,7 @@ import '../guide/guide.css';
 import '../article/article.css';
 import './newsletter.css';
 import ThemeSwitch from '../article/ThemeSwitch.jsx';
-import { SignupForm, BLURB } from './Signup.jsx';
+import { NewsletterBlock } from './Signup.jsx';
 
 // the article's rolling button label (same markup as Article.jsx's Roll, kept here so this page doesn't load the article)
 const Roll = ({ children }) => <span className="dt-roll"><span>{children}</span><span aria-hidden="true">{children}</span></span>;
@@ -22,11 +22,7 @@ export default function NewsletterPage() {
       </div>
       <div className="ar-wrap">
         <article className="ar-article dt-article">
-          <h1 className="ar-title">The Design Tales newsletter</h1>
-          <p>{BLURB}</p>
-          <div className="nl-block nl-page">
-            <SignupForm source="newsletter_page" />
-          </div>
+          <NewsletterBlock source="newsletter_page" headingLevel={1} />
           <p className="nl-small">By Paul Elite. Every issue has an unsubscribe link at the bottom, and replies come straight to me.</p>
           <p className="ar-end"><a href="/">Design Tales</a></p>
         </article>

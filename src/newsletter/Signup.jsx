@@ -52,15 +52,18 @@ export function NewsletterBlock({ source = 'article', title = 'The Design Tales 
 }
 
 // the footer on the article and the handbooks
-// the article passes form={false}: its newsletter card sits right above, and two forms in a row read as one too many
+// with form, the same newsletter card as everywhere else sits above the footer line (2026-12-27; before, a small inline
+// form inside the footer). The article passes form={false}: it places the card itself.
 export function SiteFooter({ source = 'footer', form = true }) {
   return (
-    <footer className="nl-foot">
-      <div className="nl-foot-text">
-        <a href="/" className="nl-foot-home">Design Tales</a>
-        {form ? <span>Get the newsletter. <a href="/newsletter">What’s in it</a> · <a href="/glossary">Glossary</a> · <a href="/help">Help</a></span> : <span>By Paul Elite · <a href="/glossary">Glossary</a> · <a href="/help">Help</a></span>}
-      </div>
-      {form && <SignupForm source={source} inline />}
-    </footer>
+    <>
+      {form && <NewsletterBlock source={source} />}
+      <footer className="nl-foot">
+        <div className="nl-foot-text">
+          <a href="/" className="nl-foot-home">Design Tales</a>
+          <span>By Paul Elite · {form && <><a href="/newsletter">What’s in the newsletter</a> · </>}<a href="/glossary">Glossary</a> · <a href="/help">Help</a></span>
+        </div>
+      </footer>
+    </>
   );
 }
