@@ -1000,8 +1000,7 @@ html[data-tone="neutral"] .ar .col-th { border-bottom-color: rgba(255, 255, 255,
 
 /* Blend Modes: the grouped list of every mode, and a mode worked out per channel (2026-12-24) */
 /* the grouped list as rows of swatches (2026-12-26, from the user's reference sheet): one row per group, each mode a
-   blue disc with a yellow one blended over it and its name beneath, a hairline between the groups. The outlines
-   are separate rings on top, so they are not blended. Before: a narrow list with the group's name on one side. */
+   blue disc with a yellow one blended over it and its name beneath, a hairline between the groups. No outlines (2026-12-27, the user: "take out the strokes"). Before: a narrow list with the group's name on one side. */
 /* compact (2026-12-27, the user: "should be smaller so they all fit in the same viewport"): the group's name sits
    beside its row, not above it, and the discs are 72px wide. Before: 132px discs with the name on its own line. */
 .ar .gd-sw-list { display: grid; border-radius: 12px; border: 1px solid var(--gd-line, rgba(0, 0, 0, 0.16)); background: var(--gd-card, rgba(255, 255, 255, 0.6)); padding: 0 20px; }
@@ -1014,14 +1013,12 @@ html[data-tone="neutral"] .ar .col-th { border-bottom-color: rgba(255, 255, 255,
 .ar .gd-sw-row li { display: grid; justify-items: center; gap: 5px; margin: 0 !important; padding: 0 !important; max-width: none; font-size: 12.5px; line-height: 16px; color: var(--ink); text-align: center; }
 .ar .gd-sw-row li::before, .ar .gd-sw-row li::marker { content: none !important; }
 .ar .gd-sw { position: relative; display: block; width: min(100%, 72px); aspect-ratio: 3 / 2; isolation: isolate; }
-.ar .gd-sw b, .ar .gd-sw u { position: absolute; top: 0; height: 100%; aspect-ratio: 1; border-radius: 50%; }
-.ar .gd-sw b:nth-of-type(1), .ar .gd-sw u:nth-of-type(1) { left: 0; }
-.ar .gd-sw b:nth-of-type(2), .ar .gd-sw u:nth-of-type(2) { right: 0; }
+.ar .gd-sw b { position: absolute; top: 0; height: 100%; aspect-ratio: 1; border-radius: 50%; }
+.ar .gd-sw b:nth-of-type(1) { left: 0; }
+.ar .gd-sw b:nth-of-type(2) { right: 0; }
 .ar .gd-sw b:nth-of-type(1) { background: #008FFF; }
 .ar .gd-sw b:nth-of-type(2) { background: #FFC21A; }
-.ar .gd-sw u { text-decoration: none; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.72); }
-html[data-tone="neutral"] .ar .gd-sw u { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6); }
-html[data-tone="neutral"] .ar .gd-sw-list { --gd-line: rgba(255, 255, 255, 0.18); --gd-card: rgba(255, 255, 255, 0.04); }
+html[data-tone="neutral"] html[data-tone="neutral"] .ar .gd-sw-list { --gd-line: rgba(255, 255, 255, 0.18); --gd-card: rgba(255, 255, 255, 0.04); }
 @media (max-width: 640px) {
   .ar .gd-sw-list { padding: 0 12px; }
   .ar .gd-sw-group { grid-template-columns: minmax(0, 1fr); row-gap: 8px; padding: 10px 0; }

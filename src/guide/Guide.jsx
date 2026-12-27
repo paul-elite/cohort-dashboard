@@ -350,7 +350,7 @@ function Block({ b, left }) {
         {b.modes.map((g, i) => (
           <div key={i} className="gd-sw-group">
             {g.name && <p className="gd-sw-head"><b>{g.name}</b><span>{g.does}</span></p>}
-            <ul className="gd-sw-row">{g.rows.map((m) => <li key={m}><i className="gd-sw" aria-hidden="true"><b /><b style={{ mixBlendMode: m }} /><u /><u /></i>{label(m)}</li>)}</ul>
+            <ul className="gd-sw-row">{g.rows.map((m) => <li key={m}><i className="gd-sw" aria-hidden="true"><b /><b style={{ mixBlendMode: m }} /></i>{label(m)}</li>)}</ul>
           </div>
         ))}
       </div>
