@@ -254,6 +254,40 @@ function Shapes({ op, venn }) {
   return <canvas ref={ref} width={360} height={270} aria-hidden="true" />;
 }
 
+/* a shape built from simple pieces (2026-12-27, Shape Building). `parts` are drawn in order on a 120 × 90 grid:
+     { s: 'circle', x, y, r } · { s: 'rect', x, y, w, h, r } · { s: 'poly', pts: [[x, y], …] }
+   each with op 'add' (the default: join it on), 'cut' (remove what it covers) or 'keep' (keep only what it covers).
+   mode 'pieces' shows the parts as they are laid out, added ones in blue and cutting ones in orange; mode 'result'
+   shows what is left, with every part's outline dashed over it. */
+const BUILD_OPS = { add: 'source-over', cut: 'destination-out', keep: 'destination-in' };
+function Build({ parts, mode }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const c = ref.current, x = c.getContext('2d'), W = c.width, H = c.height, k = W / 120;
+    const path = (g, p) => {
+      g.beginPath();
+      if (p.s === 'circle') g.arc(p.x * k, p.y * k, p.r * k, 0, Math.PI * 2);
+      else if (p.s === 'rect') g.roundRect(p.x * k, p.y * k, p.w * k, p.h * k, (p.r || 0) * k);
+      else { p.pts.forEach(([a, b], i) => (i ? g.lineTo(a * k, b * k) : g.moveTo(a * k, b * k))); g.closePath(); }
+    };
+    x.clearRect(0, 0, W, H);
+    if (mode === 'pieces') {
+      x.globalAlpha = 0.9;
+      for (const p of parts) { x.fillStyle = (p.op || 'add') === 'add' ? '#008FFF' : '#FBA523'; path(x, p); x.fill(); }
+      x.globalAlpha = 1;
+      return;
+    }
+    const o = document.createElement('canvas'); o.width = W; o.height = H; const y = o.getContext('2d');
+    y.fillStyle = '#008FFF';
+    for (const p of parts) { y.globalCompositeOperation = BUILD_OPS[p.op || 'add']; path(y, p); y.fill(); }
+    x.drawImage(o, 0, 0);
+    x.setLineDash([7, 6]); x.lineWidth = 1.5; x.strokeStyle = 'rgba(128, 128, 128, 0.6)';
+    for (const p of parts) { path(x, p); x.stroke(); }
+    x.setLineDash([]);
+  }, [parts, mode]);
+  return <canvas ref={ref} width={360} height={270} aria-hidden="true" />;
+}
+
 // a mode's CSS name as a label: 'color-burn' → 'Color burn'
 const label = (m) => m[0].toUpperCase() + m.slice(1).replace('-', ' ');
 // the per-channel sums the `sum` block can work out (a is the base, b the blend, both 0 to 1), as in the W3C
@@ -328,6 +362,16 @@ function Block({ b, left }) {
   if (b.shapes) return (
     <figure className="gd-fig gd-duff gd-shapes">
       <div className="gd-duff-row" style={{ '--n': Math.min(b.shapes.length, 5) }}>{b.shapes.map((t) => <div key={t.name} className="gd-duff-tile"><Shapes op={t.op} venn={t.venn} /><span>{t.name}</span></div>)}</div>
+      {b.caption && <figcaption>{b.caption}</figcaption>}
+    </figure>
+  );
+  // a build (2026-12-27, Shape Building): the pieces, then what the operations leave
+  if (b.build) return (
+    <figure className="gd-fig gd-duff gd-shapes">
+      <div className="gd-duff-row" style={{ '--n': 2 }}>
+        <div className="gd-duff-tile"><Build parts={b.build} mode="pieces" /><span>The pieces</span></div>
+        <div className="gd-duff-tile"><Build parts={b.build} mode="result" /><span>{b.name || 'The result'}</span></div>
+      </div>
       {b.caption && <figcaption>{b.caption}</figcaption>}
     </figure>
   );
