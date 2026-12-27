@@ -1,0 +1,26 @@
+/* /glossary (2026-12-27), in the article template; the field and note come from help.css */
+.gl-tools { display: grid; gap: 14px; margin: 0 0 1rem; }
+.gl-letters { display: flex; flex-wrap: wrap; gap: 4px; font-family: var(--sans); letter-spacing: 0; }
+.gl-letters a { display: grid; place-items: center; min-width: 30px; height: 30px; padding: 0 6px; border-radius: 8px; background: var(--card); color: var(--dark); font-size: 14px; text-decoration: none !important; transition: box-shadow 150ms ease; }
+.gl-letters a:hover { box-shadow: inset 0 0 0 1px var(--line); }
+.gl-letters a:active { transform: scale(.97); }
+
+/* a letter, then its words: the word on its own line in the sans, the meaning under it in the article's serif */
+.gl-letter { margin-top: 2.5rem; scroll-margin-top: 5rem; }
+.gl-mark { display: block; padding-bottom: 8px; border-bottom: 1px solid var(--line); font-family: var(--sans); font-size: 13px; letter-spacing: .06em; color: var(--dim); }
+.gl-letter dl { margin: 0; }
+.gl-term { padding: 20px 0; border-bottom: 1px solid var(--line); scroll-margin-top: 5rem; }
+.gl-term dt { font-family: var(--sans); font-size: 17px; line-height: 1.3; letter-spacing: 0; -webkit-text-stroke: .3px currentColor; color: var(--dark); }
+.gl-term dt a { color: inherit; text-decoration: none !important; }
+.gl-term dt a:hover { text-decoration: underline !important; text-underline-offset: 3px; }
+.gl-term dd { margin: 0; max-width: 65ch; }
+.gl-term dd p { margin: .6rem 0 0; }
+.gl-term dd .gl-also, .gl-term dd .gl-see { font-family: var(--sans); font-size: 13.5px; letter-spacing: 0; color: var(--dim); }
+.gl-term dd .gl-also { margin-top: 2px; }
+/* the word a link landed on is marked for a moment */
+.gl-term:target dt { animation: gl-here 1600ms ease-out both; }
+@keyframes gl-here { from { color: #B26B00; } }
+html[data-tone="neutral"] .gl-term:target dt { animation-name: gl-here-dark; }
+@keyframes gl-here-dark { from { color: #FFC21A; } }
+.gl-ask { margin-top: 2.5rem !important; font-family: var(--sans); letter-spacing: 0; }
+@media (prefers-reduced-motion: reduce) { .gl-term:target dt { animation: none; } .gl-letters a { transition: none; } }

@@ -8,13 +8,13 @@
 .hl-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
 
 /* the two ways in, at the top of Help */
-.hl-quick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0 0 1rem; }
+.hl-quick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0 0 1rem; }
 .hl-quick a { display: grid; gap: 2px; padding: 14px 16px; border-radius: 12px; background: var(--card); font-family: var(--sans); letter-spacing: 0; text-decoration: none !important; transition: box-shadow 150ms ease; }
 .hl-quick a:hover { box-shadow: inset 0 0 0 1px var(--line); }
 .hl-quick a:active { transform: scale(.99); }
 .hl-quick b { font-weight: 400; -webkit-text-stroke: .3px currentColor; font-size: 15px; color: var(--dark); }
 .hl-quick span { font-size: 13.5px; color: var(--ink); }
-@media (max-width: 520px) { .hl-quick { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) { .hl-quick { grid-template-columns: minmax(0, 1fr); } }
 
 /* questions: a row that opens. The plus turns into a cross, and the answer fades in under it. */
 .hl-group h2 + .hl-q { margin-top: 10px; }

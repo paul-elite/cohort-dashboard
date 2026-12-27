@@ -110,6 +110,7 @@ export default function Help() {
           <div className="hl-quick">
             <a href="/change-email"><b>Change your email</b><span>Move your account to another address</span></a>
             <a href="#feedback"><b>Leave feedback</b><span>A question, a problem or an idea</span></a>
+            <a href="/glossary"><b>Glossary</b><span>Design words in plain language</span></a>
           </div>
           {FAQS.map((g) => (
             <section key={g.group} className="hl-group">

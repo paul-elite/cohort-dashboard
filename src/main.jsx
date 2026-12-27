@@ -50,6 +50,8 @@ const subscribe = path === '/subscribe';
 // Help and FAQs with the feedback form, and the page for changing the email on an account (2026-12-26)
 const help = path === '/help';
 const changeEmail = path === '/change-email';
+// design words in plain language (2026-12-27), from src/glossary/terms.js
+const glossary = path === '/glossary';
 // the old cohort page at /register is retired (the user, 2026-12-04: "forget about that other site totally"):
 // anyone who still has the link lands on the homepage
 // reloading lands you where you were (the user, 2026-12-04): the public pages build after load, too late for the
@@ -83,11 +85,12 @@ function keepScroll() {
   document.documentElement.dataset.tone = saved === 'dark' ? 'neutral' : 'tint';
 }
 if (path === '/register') location.replace('/' + location.search);
-else if (path === '' || cohort || subscribe || guide || letter || letterFor || timeline || join || frames || newsletter || freeClass || help || changeEmail) {
+else if (path === '' || cohort || subscribe || guide || letter || letterFor || timeline || join || frames || newsletter || freeClass || help || changeEmail || glossary) {
   keepScroll();
   // a long page that scrolls, unlike the dashboard's window (workspace.css locks html and body to the screen)
   document.documentElement.classList.add('lp-doc');
   if (help) import('./help/Help.jsx').then(({ default: Help }) => root.render(<React.StrictMode><Help /></React.StrictMode>));
+  else if (glossary) import('./glossary/Glossary.jsx').then(({ default: Glossary }) => root.render(<React.StrictMode><Glossary /></React.StrictMode>));
   else if (changeEmail) import('./help/ChangeEmail.jsx').then(({ default: ChangeEmail }) => root.render(<React.StrictMode><ChangeEmail /></React.StrictMode>));
   else if (freeClass) import('./freeclass/FreeClass.jsx').then(({ default: FreeClass }) => root.render(<React.StrictMode><FreeClass /></React.StrictMode>));
   else if (newsletter) import('./newsletter/NewsletterPage.jsx').then(({ default: NewsletterPage }) => root.render(<React.StrictMode><NewsletterPage /></React.StrictMode>));
