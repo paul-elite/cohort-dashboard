@@ -32,7 +32,7 @@ export const CHAPTERS = [
         { name: 'Contrast', does: 'Darks get darker, lights get lighter', rows: ['overlay', 'soft-light', 'hard-light'] },
         { name: 'Comparison', does: 'Shows the gap between the two', rows: ['difference', 'exclusion'] },
         { name: 'Colour', does: 'Takes one part of the colour', rows: ['hue', 'saturation', 'color', 'luminosity'] },
-      ], caption: 'The list as Figma and CSS order it, with each mode blending the same blue disc over the same orange one. Figma adds Plus darker to the second group and Plus lighter to the third.' },
+      ], caption: 'The list as Figma and CSS order it, with each mode blending the same yellow disc over the same blue one. Figma adds Plus darker to the second group and Plus lighter to the third.' },
       { p: 'Look at where the dividers fall. The list is not sixteen unrelated effects. It is five groups, and inside a group the modes do the same job with a heavier or lighter hand.' },
       { p: 'Nothing is changed for good, either. Switch the layer back to Normal and both layers are exactly as they were.' },
     ],

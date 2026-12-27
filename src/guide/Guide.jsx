@@ -342,16 +342,15 @@ function Block({ b, left }) {
       {b.caption && <figcaption>{b.caption}</figcaption>}
     </figure>
   );
-  // the whole list, grouped (2026-12-24): each mode as a row with a small live swatch, the group's name on one side
-  // and what the group does on the other
+  // the whole list, grouped (2026-12-24; as rows of swatches since 2026-12-26): a row per group, each mode a live
+  // two-disc swatch with its name beneath, the group's name and what it does above the row
   if (b.modes) return (
-    <figure className="gd-fig gd-modes">
-      <div className="gd-modes-list">
+    <figure className="gd-fig gd-swatches">
+      <div className="gd-sw-list">
         {b.modes.map((g, i) => (
-          <div key={i} className="gd-modes-group">
-            <span className="gd-modes-name">{g.name}</span>
-            <ul>{g.rows.map((m) => <li key={m}><i aria-hidden="true"><b /><b style={{ mixBlendMode: m }} /></i>{label(m)}</li>)}</ul>
-            <span className="gd-modes-does">{g.does}</span>
+          <div key={i} className="gd-sw-group">
+            {g.name && <p className="gd-sw-head"><b>{g.name}</b><span>{g.does}</span></p>}
+            <ul className="gd-sw-row">{g.rows.map((m) => <li key={m}><i className="gd-sw" aria-hidden="true"><b /><b style={{ mixBlendMode: m }} /><u /><u /></i>{label(m)}</li>)}</ul>
           </div>
         ))}
       </div>

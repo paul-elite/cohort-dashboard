@@ -999,32 +999,28 @@ html[data-tone="neutral"] .ar .col-th { border-bottom-color: rgba(255, 255, 255,
 @media (max-width: 560px) { .ar .gd-blend-row { gap: 6px; } .ar .gd-blend-row[data-n="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* Blend Modes: the grouped list of every mode, and a mode worked out per channel (2026-12-24) */
-.ar .gd-modes-list { display: grid; }
-.ar .gd-modes-group { display: grid; grid-template-columns: minmax(0, 1fr) 232px minmax(0, 1fr); align-items: center; column-gap: 18px; }
-.ar .gd-modes-group ul { list-style: none; margin: 0 !important; padding: 8px 10px !important; display: grid; gap: 2px; border-inline: 1px solid var(--gd-line, rgba(0, 0, 0, 0.16)); border-top: 1px solid var(--gd-line, rgba(0, 0, 0, 0.16)); background: var(--gd-card, rgba(255, 255, 255, 0.6)); }
-.ar .gd-modes-group:first-child ul { border-radius: 10px 10px 0 0; }
-.ar .gd-modes-group:last-child ul { border-bottom: 1px solid var(--gd-line, rgba(0, 0, 0, 0.16)); border-radius: 0 0 10px 10px; }
-.ar .gd-modes-group li { display: flex; align-items: center; gap: 10px; margin: 0 !important; padding: 3px 0 !important; font-size: 14px; line-height: 20px; color: var(--ink); max-width: none; }
-.ar .gd-modes-group li::before, .ar .gd-modes-group li::marker { content: none !important; }
-.ar .gd-modes-group li i { position: relative; flex: none; width: 26px; height: 18px; isolation: isolate; }
-.ar .gd-modes-group li i b { position: absolute; top: 0; width: 18px; height: 18px; border-radius: 50%; }
-.ar .gd-modes-group li i b:first-child { left: 0; background: #FBA523; }
-.ar .gd-modes-group li i b:last-child { left: 8px; background: #008FFF; }
-.ar .gd-modes-name, .ar .gd-modes-does { font-size: 13px; line-height: 18px; color: var(--ink); }
-.ar .gd-modes-name { justify-self: end; text-align: right; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; font-size: 11px; }
-.ar .gd-modes-name:not(:empty)::after, .ar .gd-modes-does:not(:empty)::before { content: ''; display: inline-block; width: 22px; height: 1px; margin: 0 0 0 10px; vertical-align: middle; background: currentColor; opacity: 0.35; }
-.ar .gd-modes-does { display: flex; align-items: center; gap: 10px; text-wrap: balance; }
-.ar .gd-modes-does:not(:empty)::before { flex: none; margin: 0; }
-@media (max-width: 640px) {
-  .ar .gd-modes-group { grid-template-columns: minmax(0, 1fr); row-gap: 0; }
-  .ar .gd-modes-group ul { grid-row: 2; }
-  .ar .gd-modes-name { display: none; }
-  .ar .gd-modes-does { grid-row: 3; padding: 6px 2px 12px; }
-  .ar .gd-modes-does:not(:empty)::before { content: none; }
-  .ar .gd-modes-does:empty { display: none; }
-  .ar .gd-modes-group:first-child ul { margin-bottom: 10px !important; }
-  .ar .gd-modes-group ul { border: 1px solid var(--gd-line, rgba(0, 0, 0, 0.16)); border-radius: 10px !important; }
-}
+/* the grouped list as rows of swatches (2026-12-26, from the user's reference sheet): one row per group, each mode a
+   blue disc with a yellow one blended over it and its name beneath, a hairline between the groups. The outlines
+   are separate rings on top, so they are not blended. Before: a narrow list with the group's name on one side. */
+.ar .gd-sw-list { display: grid; border-radius: 12px; border: 1px solid var(--gd-line, rgba(0, 0, 0, 0.16)); background: var(--gd-card, rgba(255, 255, 255, 0.6)); padding: 0 20px; }
+.ar .gd-sw-group { display: grid; gap: 14px; padding: 18px 0 20px; }
+.ar .gd-sw-group + .gd-sw-group { border-top: 1px solid var(--gd-line, rgba(0, 0, 0, 0.16)); }
+.ar .gd-sw-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-size: 13px; line-height: 18px; color: var(--ink); }
+.ar .gd-sw-head b { font-weight: 600; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; }
+.ar .gd-sw-head span { opacity: 0.7; }
+.ar .gd-sw-row { list-style: none; margin: 0 !important; padding: 0 !important; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px 12px; }
+.ar .gd-sw-row li { display: grid; justify-items: center; gap: 8px; margin: 0 !important; padding: 0 !important; max-width: none; font-size: 13.5px; line-height: 18px; color: var(--ink); text-align: center; }
+.ar .gd-sw-row li::before, .ar .gd-sw-row li::marker { content: none !important; }
+.ar .gd-sw { position: relative; display: block; width: min(100%, 132px); aspect-ratio: 3 / 2; isolation: isolate; }
+.ar .gd-sw b, .ar .gd-sw u { position: absolute; top: 0; height: 100%; aspect-ratio: 1; border-radius: 50%; }
+.ar .gd-sw b:nth-of-type(1), .ar .gd-sw u:nth-of-type(1) { left: 0; }
+.ar .gd-sw b:nth-of-type(2), .ar .gd-sw u:nth-of-type(2) { right: 0; }
+.ar .gd-sw b:nth-of-type(1) { background: #008FFF; }
+.ar .gd-sw b:nth-of-type(2) { background: #FFC21A; }
+.ar .gd-sw u { text-decoration: none; box-shadow: inset 0 0 0 1.5px rgba(0, 0, 0, 0.72); }
+html[data-tone="neutral"] .ar .gd-sw u { box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.6); }
+html[data-tone="neutral"] .ar .gd-sw-list { --gd-line: rgba(255, 255, 255, 0.18); --gd-card: rgba(255, 255, 255, 0.04); }
+@media (max-width: 560px) { .ar .gd-sw-list { padding: 0 14px; } .ar .gd-sw-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .ar .gd-sum-box { display: grid; gap: 18px; padding: 20px; border-radius: 12px; border: 1px solid var(--gd-line, rgba(0, 0, 0, 0.16)); background: var(--gd-card, rgba(255, 255, 255, 0.6)); }
 .ar .gd-sum-sw { display: flex; align-items: center; gap: 14px; }
 .ar .gd-sum-sw span { display: grid; gap: 6px; flex: 1; min-width: 0; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--ink); }
@@ -1035,7 +1031,7 @@ html[data-tone="neutral"] .ar .col-th { border-bottom-color: rgba(255, 255, 255,
 .ar .gd-sum-rows code, .ar .gd-sum-rows b { font-family: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, monospace; font-size: 13px; font-variant-numeric: tabular-nums; background: none; padding: 0; }
 .ar .gd-sum-rows b { font-weight: 600; white-space: nowrap; }
 @media (max-width: 560px) { .ar .gd-sum-box { padding: 14px; } .ar .gd-sum-sw { gap: 8px; } .ar .gd-sum-rows > div { grid-template-columns: 48px minmax(0, 1fr) auto; gap: 8px; } .ar .gd-sum-rows code { font-size: 12px; } }
-html[data-tone="neutral"] .ar .gd-modes-group ul, html[data-tone="neutral"] .ar .gd-sum-box { --gd-line: rgba(255, 255, 255, 0.18); --gd-card: rgba(255, 255, 255, 0.04); }
+html[data-tone="neutral"] .ar .gd-sum-box { --gd-line: rgba(255, 255, 255, 0.18); --gd-card: rgba(255, 255, 255, 0.04); }
 
 /* Blend Modes: the twelve compositing operations (2026-12-24). The checks behind each tile show where nothing is left. */
 .ar .gd-duff-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
