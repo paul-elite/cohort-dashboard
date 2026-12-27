@@ -110,7 +110,6 @@ function EssayCard({ e }) {
         </span>
         <span className="hc-meta"><span className="hc-topic">{e.topic}</span><span>{e.date}</span></span>
         <span className="hc-title">{e.title}</span>
-        <span className="hc-line">{e.dek}</span>
       </a>
     </li>
   );

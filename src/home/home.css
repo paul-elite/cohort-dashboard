@@ -66,6 +66,8 @@
   padding: 6px 6px 12px; box-sizing: border-box; border-radius: 12px; background: var(--ic-bg); box-shadow: 0 0 0 0.5px var(--ic-edge), var(--ic-inner); transition: box-shadow 150ms ease; }
 .hc-essay:hover { box-shadow: 0 0 0 0.5px var(--ic-edge-hover), 0 1px 3px var(--ic-lift), var(--ic-inner); }
 .hc-essay .hc-link { height: 100%; box-sizing: border-box; }
+/* title only, two lines at most (2026-12-26, the user); the description is gone from the card */
+.hc-essay .hc-title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
 .hc-essay .hc-cover { border-radius: 8px; margin-bottom: 6px; }
 .hc-essay .hc-cover::after { content: ""; position: absolute; inset: 0; border-radius: 8px; box-shadow: inset 0 0 0 0.5px var(--ic-art-edge); pointer-events: none; }
 .hc-essay .hc-meta, .hc-essay .hc-title, .hc-essay .hc-line { padding: 0 8px; }
