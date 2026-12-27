@@ -234,6 +234,8 @@ html[data-tone="neutral"] .hc-essay { --ic-bg: #1f1f1f; --ic-inner: 0 0 0 0 tran
 .hx-submit span { color: #111; font: 500 15px/1 var(--sans); text-shadow: 0 .5px 0 rgb(255 255 255 / .48); white-space: nowrap; }
 /* the brief slide-up of the label on hover, as the site's other buttons (.dt-roll), a touch quicker */
 .hx-submit .dt-roll > span { transition-duration: 260ms; }
+/* the label's line fills its rolling box: on the 15px line above it sat 2.6px above the button's middle (2026-12-26) */
+.hx-submit .dt-roll, .hx-submit .dt-roll > span { line-height: 1.25em; }
 .hx-submit:hover:not(:disabled) .dt-roll > span:first-child, .hx-submit:focus-visible .dt-roll > span:first-child { transform: translateY(-110%); }
 .hx-submit:hover:not(:disabled) .dt-roll > span:last-child, .hx-submit:focus-visible .dt-roll > span:last-child { transform: translateY(0); }
 /* dark mode: a brighter yellow, so it holds its own on the near-black page */
