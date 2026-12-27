@@ -120,11 +120,7 @@ function EssayCard({ e }) {
    whose first words are strong and the rest muted, with a link at its end. What changes per section lives ONLY in
    SECTION_INTRO below; SectionIntro draws it. Counts are worked out from the content itself, never typed. */
 const SECTION_INTRO = {
-  essays: {
-    // no byline strip here (2026-12-26, the user: "take out this div")
-    strong: 'Essays', rest: ['on design, craft and the', 'people who make software.'],
-    more: { label: 'All essays', href: 'https://elitethedev.substack.com/archive' },
-  },
+  // essays: no intro at all (2026-12-26, the user removed its byline strip, then its heading and "All essays" link)
   guides: {
     byline: 'Written by Paul Elite, product designer',
     stats: () => [[GUIDES.length, 'field guides']], // not a chapter count: some guides' chapter lists are still plans
@@ -220,8 +216,7 @@ export default function Home() {
         <HeroSignup />
       </header>
 
-      <section id="essays" className="hs" aria-labelledby="essays-h">
-        <SectionIntro id="essays" />
+      <section id="essays" className="hs" aria-label="Essays">
         {essays.length
           ? <ul className="hs-row">{essays.map((e) => <EssayCard key={e.slug} e={e} />)}</ul>
           : <p className="hs-empty">No essays match that yet.</p>}
