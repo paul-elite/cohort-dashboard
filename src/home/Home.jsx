@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { problem } from '../validate.js';
 import '../guide/guide.css';
 import '../article/article.css';
 import './home.css';
@@ -16,8 +17,9 @@ import { NewsletterBlock } from '../newsletter/Signup.jsx';
    box searches and filters both rows. Earlier publication layout: git history of this file (2026-12-14). */
 
 const Roll = ({ children }) => <span className="dt-roll"><span>{children}</span><span aria-hidden="true">{children}</span></span>;
+// a word written with "|" in front starts a new line (2026-12-26, the user: "hero text should be two lines")
 const Words = ({ text }) => text.split(' ').map((w, k) => (
-  <React.Fragment key={k}>{k > 0 && ' '}<span className="dt-w"><span style={{ '--i': k }}>{w}</span></span></React.Fragment>
+  <React.Fragment key={k}>{k > 0 && ' '}{w[0] === '|' && <br className="hx-br" />}<span className="dt-w"><span style={{ '--i': k }}>{w.replace(/^\|/, '')}</span></span></React.Fragment>
 ));
 // the front page shows Blend Modes only (2026-12-26, the user: "remove all the notes and leave just blend modes").
 // The other handbooks keep their own addresses. Before: typography, cursors and every handbook with words in it.
@@ -160,6 +162,7 @@ function HeroSignup() {
   const [state, setState] = useState({ s: 'idle' });
   const submit = async (ev) => {
     ev.preventDefault();
+    const bad = problem(ev.currentTarget); if (bad) return setState({ s: 'error', msg: bad });
     setState({ s: 'busy' });
     try {
       const r = await fetch('/api/newsletter/subscribe', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, source: 'home_hero', website }) });
@@ -175,7 +178,7 @@ function HeroSignup() {
     </div>
   );
   return (
-    <form className="hx-sub" onSubmit={submit}>
+    <form className="hx-sub" onSubmit={submit} noValidate>
       <div className="nl-hp" aria-hidden="true"><label>Website<input tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} /></label></div>
       <div className="hx-sub-row">
         <label htmlFor="hx-email" className="hx-sr">Email address</label>
@@ -191,7 +194,9 @@ function HeroSignup() {
 
 export default function Home() {
   useEffect(() => { document.title = 'Design Tales · A design publication by Paul Elite'; }, []);
-  const essays = ESSAYS, guides = GUIDES;
+  // only Binary Shape Operators shows here (2026-12-26, the user: "remove the notes articles on the page reserving just
+  // shape operators and blend modes"); the rest stay in essays.js for the dashboard's Letters
+  const essays = ESSAYS.filter((e) => e.slug === 'binary-shape-operators-for-designers'), guides = GUIDES;
 
   return (
     <main className="ar dt hp hx">
@@ -201,6 +206,7 @@ export default function Home() {
           <a href="#essays" className="dt-menu"><Roll>Essays</Roll></a>
           <a href="#guides" className="dt-menu"><Roll>Guides</Roll></a>
           <a href="#cohort" className="dt-menu"><Roll>Cohort</Roll></a>
+          <a href="/glossary" className="dt-menu"><Roll>Glossary</Roll></a>
           <a href="/help" className="dt-menu"><Roll>Help</Roll></a>
           <ThemeSwitch />
           <a href="/dashboard" className="dt-join" onClick={() => {
@@ -212,7 +218,7 @@ export default function Home() {
       </div>
 
       <header className="hx-hero">
-        <h1 aria-label="Notes about design, and building software with it."><span aria-hidden="true"><Words text="Notes about design, and building software with it." /></span></h1>
+        <h1 aria-label="Notes about design, and building software with it."><span aria-hidden="true"><Words text="Notes about design, |and building software with it." /></span></h1>
         <p className="hx-dek">A design publication by <a href="https://x.com/elitethedev">Paul Elite</a>: essays, field guides for building with AI, and live classes for designers.</p>
         <HeroSignup />
       </header>

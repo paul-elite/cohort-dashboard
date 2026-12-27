@@ -1,4 +1,5 @@
 import React, { useId, useState } from 'react';
+import { problem } from '../validate.js';
 import './newsletter.css';
 
 /* The Design Tales newsletter sign-up (the user, 2026-12-09: "set up a newsletter on design tales"; at the end of the
@@ -13,6 +14,7 @@ export function SignupForm({ source, inline = false }) {
   const [state, setState] = useState({ s: 'idle' });
   const submit = async (e) => {
     e.preventDefault();
+    const bad = problem(e.currentTarget); if (bad) return setState({ s: 'error', msg: bad });
     setState({ s: 'busy' });
     try {
       const r = await fetch('/api/newsletter/subscribe', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, source, website }) });
@@ -23,7 +25,7 @@ export function SignupForm({ source, inline = false }) {
   };
   if (state.s === 'done') return <p className={'nl-done' + (inline ? ' inline' : '')} role="status">You’re subscribed. The next issue goes to <strong>{email.trim().toLowerCase()}</strong>.</p>;
   return (
-    <form className={'nl-form' + (inline ? ' inline' : '')} onSubmit={submit} noValidate={false}>
+    <form className={'nl-form' + (inline ? ' inline' : '')} onSubmit={submit} noValidate>
       <div className="nl-hp" aria-hidden="true"><label>Website<input tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} /></label></div>
       <label htmlFor={id} className="nl-label">Email address</label>
       <div className="nl-row">

@@ -1,4 +1,5 @@
 import React, { useEffect, useId, useState } from 'react';
+import { problem } from '../validate.js';
 import '../guide/guide.css';
 import '../article/article.css';
 import '../newsletter/newsletter.css';
@@ -50,6 +51,7 @@ function Feedback() {
   useEffect(() => { call('/api/account').then((d) => { if (d?.email) setEmail((v) => v || d.email); }).catch(() => {}); }, []);
   const submit = async (e) => {
     e.preventDefault();
+    const bad = problem(e.currentTarget); if (bad) return setState({ s: 'error', msg: bad });
     setState({ s: 'busy' });
     try { await call('/api/feedback', { topic, message, name, email, website, page: document.referrer ? new URL(document.referrer).pathname : location.pathname }); setState({ s: 'done' }); }
     catch (err) { setState({ s: 'error', msg: err.message }); }
@@ -62,7 +64,7 @@ function Feedback() {
     </div>
   );
   return (
-    <form className="hl-card hl-form" onSubmit={submit}>
+    <form className="hl-card hl-form" onSubmit={submit} noValidate>
       <div className="nl-hp" aria-hidden="true"><label>Website<input tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} /></label></div>
       <fieldset className="hl-topics">
         <legend>What is it about?</legend>
@@ -72,7 +74,7 @@ function Feedback() {
       </fieldset>
       <div className="hl-field">
         <label htmlFor={id + '-m'}>Your message</label>
-        <textarea id={id + '-m'} className="hl-input hl-area" required minLength={5} maxLength={4000} rows={5}
+        <textarea id={id + '-m'} className="hl-input hl-area" data-missing="Write your message first." required minLength={5} maxLength={4000} rows={5}
           placeholder={topic === 'email' ? 'The email you use now, and the one you want to change to.' : 'Tell us what happened, or what you’d like to see.'}
           value={message} onChange={(e) => { setMessage(e.target.value); if (state.s === 'error') setState({ s: 'idle' }); }} />
       </div>

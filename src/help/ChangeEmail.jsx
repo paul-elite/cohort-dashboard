@@ -1,4 +1,5 @@
 import React, { useEffect, useId, useState } from 'react';
+import { problem } from '../validate.js';
 import '../guide/guide.css';
 import '../article/article.css';
 import '../newsletter/newsletter.css';
@@ -82,6 +83,7 @@ function Form() {
   useEffect(() => { call('/api/account').then(setWho).catch(() => setWho({ email: null, open: true })); }, []);
   const submit = async (e) => {
     e.preventDefault();
+    const bad = problem(e.currentTarget); if (bad) return setState({ s: 'error', msg: bad });
     setState({ s: 'busy' });
     try { const d = await call('/api/account/email', { current, next, website }); setState({ s: 'sent', d }); }
     catch (err) { setState({ s: 'error', msg: err.message }); }
@@ -106,12 +108,12 @@ function Form() {
     </>
   );
   return (
-    <form className="hl-form" onSubmit={submit}>
+    <form className="hl-form" onSubmit={submit} noValidate>
       <div className="nl-hp" aria-hidden="true"><label>Website<input tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} /></label></div>
       {who.email
         ? <p className="hl-signed">Signed in as <strong>{who.email}</strong></p>
-        : <Field label="Your email now" hint="The one you joined or subscribed with. We send the first link here." type="email" required autoComplete="email" placeholder="you@example.com" value={current} onChange={(e) => setCurrent(e.target.value)} />}
-      <Field label="Your new email" hint={who.email ? 'We send a link here to check it reaches you.' : undefined} type="email" required autoComplete="off" placeholder="new@example.com" value={next}
+        : <Field label="Your email now" data-missing="Enter the email you use now." hint="The one you joined or subscribed with. We send the first link here." type="email" required autoComplete="email" placeholder="you@example.com" value={current} onChange={(e) => setCurrent(e.target.value)} />}
+      <Field label="Your new email" data-missing="Enter your new email address." hint={who.email ? 'We send a link here to check it reaches you.' : undefined} type="email" required autoComplete="off" placeholder="new@example.com" value={next}
         onChange={(e) => { setNext(e.target.value); if (state.s === 'error') setState({ s: 'idle' }); }} aria-invalid={state.s === 'error' || undefined} />
       {state.s === 'error' && <p className="nl-err" role="alert">{state.msg}</p>}
       <div className="hl-actions"><button type="submit" className="dt-btn" disabled={state.s === 'busy'} aria-busy={state.s === 'busy' || undefined}>{state.s === 'busy' ? 'Sending…' : 'Send the link'}</button></div>

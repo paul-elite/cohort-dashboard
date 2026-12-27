@@ -3,6 +3,7 @@ import '../guide/guide.css';
 import '../article/article.css';
 import '../newsletter/newsletter.css';
 import './freeclass.css';
+import { problem } from '../validate.js';
 import ThemeSwitch from '../article/ThemeSwitch.jsx';
 
 const Roll = ({ children }) => <span className="dt-roll"><span>{children}</span><span aria-hidden="true">{children}</span></span>;
@@ -37,6 +38,7 @@ export default function FreeClass() {
   const book = async (e) => {
     e.preventDefault();
     if (!choice) return;
+    const bad = problem(e.currentTarget); if (bad) return setErr(bad);
     setBusy(true); setErr(null);
     const body = known ? { t, date: choice } : { email, date: choice, website };
     const r = await fetch('/api/free-class', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).catch(() => null);
@@ -64,7 +66,7 @@ export default function FreeClass() {
           {loadErr && !data && <p className="nl-err" role="alert">{loadErr}</p>}
 
           {data && !done && (
-            <form className="fc-form" onSubmit={book}>
+            <form className="fc-form" onSubmit={book} noValidate>
               {loadErr && <p className="nl-err" role="alert">{loadErr}</p>}
               <fieldset className="fc-list" disabled={busy}>
                 <legend className="fc-legend">The classes</legend>
@@ -83,7 +85,7 @@ export default function FreeClass() {
                 <div className="fc-email">
                   <div className="nl-hp" aria-hidden="true"><label>Website<input tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} /></label></div>
                   <label className="nl-label" htmlFor="fc-email">The email you used in your cohort</label>
-                  <input id="fc-email" className="nl-input" type="email" required autoComplete="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
+                  <input id="fc-email" className="nl-input" type="email" data-missing="Enter the email you used in your cohort." required autoComplete="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
                 </div>
               )}
               {err && <p className="nl-err" role="alert">{err}</p>}

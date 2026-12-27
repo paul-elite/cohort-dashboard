@@ -1,4 +1,5 @@
 import React, { useId, useState } from 'react';
+import { problem } from '../validate.js';
 import './subscribe.css';
 
 /* The publication's plans (2026-12-14): free tier, or every chapter of every guide for $3.99 a month or $29.99 a year (2026-12-24; $2.99/$19.99 before)
@@ -19,12 +20,14 @@ export function SignIn({ next = location.pathname, onCancel }) {
   const [email, setEmail] = useState('');
   const [st, setSt] = useState({ s: 'idle' });
   const go = async (e) => {
-    e.preventDefault(); setSt({ s: 'busy' });
+    e.preventDefault();
+    const bad = problem(e.currentTarget); if (bad) return setSt({ s: 'error', msg: bad });
+    setSt({ s: 'busy' });
     try { await post('/api/reader/link', { email, next }); setSt({ s: 'sent' }); } catch (err) { setSt({ s: 'error', msg: err.message }); }
   };
   if (st.s === 'sent') return <p className="pw-done" role="status">If <strong>{email.trim().toLowerCase()}</strong> has a subscription, a sign-in link is on its way. It works once, for 15 minutes.</p>;
   return (
-    <form className="pw-form" onSubmit={go}>
+    <form className="pw-form" onSubmit={go} noValidate>
       <label htmlFor={id} className="pw-label">Your subscription email</label>
       <div className="pw-row">
         <input id={id} className="pw-input" type="email" required autoComplete="email" placeholder="you@example.com" value={email} onChange={(e) => { setEmail(e.target.value); if (st.s === 'error') setSt({ s: 'idle' }); }} />
@@ -43,7 +46,9 @@ export default function Paywall({ title = 'Keep reading with a subscription', le
   const [st, setSt] = useState({ s: 'idle' });
   const [signin, setSignin] = useState(false);
   const go = async (e) => {
-    e.preventDefault(); setSt({ s: 'busy' });
+    e.preventDefault();
+    const bad = problem(e.currentTarget); if (bad) return setSt({ s: 'error', msg: bad });
+    setSt({ s: 'busy' });
     try {
       const d = await post('/api/subscribe', { plan, email });
       if (d.already) { setSt({ s: 'already' }); return; }
@@ -65,7 +70,7 @@ export default function Paywall({ title = 'Keep reading with a subscription', le
           ))}
         </div>
         {st.s === 'already' ? <p className="pw-done" role="status">That email already has a subscription. <button type="button" className="pw-link" onClick={() => setSignin(true)}>Sign in instead</button></p> : (
-          <form className="pw-form" onSubmit={go}>
+          <form className="pw-form" onSubmit={go} noValidate>
             <label htmlFor={id} className="pw-label">Email address</label>
             <div className="pw-row">
               <input id={id} className="pw-input" type="email" required autoComplete="email" placeholder="you@example.com" value={email} onChange={(e) => { setEmail(e.target.value); if (st.s === 'error') setSt({ s: 'idle' }); }} />

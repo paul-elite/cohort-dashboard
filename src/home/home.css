@@ -7,7 +7,9 @@
 
 /* ---------- hero: the reference's centred structure, in Design Tales' own look (the old front page's type) ---------- */
 .hx-hero { display: flex; flex-direction: column; align-items: center; text-align: center; padding: clamp(56px, 10vw, 120px) clamp(16px, 4vw, 40px) 0; }
-.hx-hero h1 { max-width: 15ch; font-size: clamp(34px, 5.2vw, 64px); line-height: 1.02; letter-spacing: -.025em; -webkit-text-stroke: .0125em currentColor; text-wrap: balance; }
+/* always two lines, broken after the comma (2026-12-26). The second line is about 12.4em wide, so 7.2vw keeps it
+   inside a phone's width. Before: max-width 15ch, clamp(34px, 5.2vw, 64px), which ran to three lines. */
+.hx-hero h1 { max-width: none; white-space: nowrap; font-size: clamp(22px, 7.2vw, 64px); line-height: 1.02; letter-spacing: -.025em; -webkit-text-stroke: .0125em currentColor; text-wrap: balance; }
 .hx-hero h1 .dt-w { padding-bottom: .16em; margin-bottom: -.16em; }
 .hx-dek { margin: 22px 0 0; max-width: 52ch; font-size: 17px; line-height: 1.5; color: var(--ink); animation: hx-rise 600ms cubic-bezier(.16, 1, .3, 1) 380ms both; } /* after the title's words */
 .hx-dek a { color: var(--dark); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: var(--line); transition: text-decoration-color 150ms ease; }
