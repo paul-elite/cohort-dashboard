@@ -201,6 +201,7 @@ export default function Home() {
           <a href="#essays" className="dt-menu"><Roll>Essays</Roll></a>
           <a href="#guides" className="dt-menu"><Roll>Guides</Roll></a>
           <a href="#cohort" className="dt-menu"><Roll>Cohort</Roll></a>
+          <a href="/help" className="dt-menu"><Roll>Help</Roll></a>
           <ThemeSwitch />
           <a href="/dashboard" className="dt-join" onClick={() => {
             // the login page glides its logo from here to its centre (only when you come from this page)

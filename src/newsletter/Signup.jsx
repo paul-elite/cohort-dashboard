@@ -56,7 +56,7 @@ export function SiteFooter({ source = 'footer', form = true }) {
     <footer className="nl-foot">
       <div className="nl-foot-text">
         <a href="/" className="nl-foot-home">Design Tales</a>
-        {form ? <span>Get the newsletter. <a href="/newsletter">What’s in it</a></span> : <span>By Paul Elite</span>}
+        {form ? <span>Get the newsletter. <a href="/newsletter">What’s in it</a> · <a href="/help">Help</a></span> : <span>By Paul Elite · <a href="/help">Help</a></span>}
       </div>
       {form && <SignupForm source={source} inline />}
     </footer>

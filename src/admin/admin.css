@@ -140,3 +140,12 @@
 .adm-su-stats .card + .card { margin-top: 0; }
 .adm-list h2 .adm-row-meta { margin-left: 6px; }
 .adm-su-stats .card.adm-su-stat { padding: 16px 18px; }
+
+/* Feedback (2026-12-26): one card per message left on /help */
+.adm-fb { list-style: none; margin: 0; padding: 12px; display: grid; gap: 10px; }
+.adm-fb .adm-fb-item { padding: 14px 16px; display: grid; gap: 10px; }
+.adm-fb-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: 12px; color: var(--ws-label); font-variant-numeric: tabular-nums; }
+.adm-fb-msg { margin: 0; max-width: 70ch; font-size: 14px; line-height: 1.5; color: var(--ws-value); white-space: pre-wrap; overflow-wrap: anywhere; }
+.adm-fb-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; font-size: 13px; color: var(--ws-muted); }
+.adm-fb-acts { display: flex; gap: 8px; }
+.adm-fb-acts a.ws-btn { text-decoration: none; }

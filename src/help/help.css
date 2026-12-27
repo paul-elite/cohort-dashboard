@@ -1,0 +1,79 @@
+/* /help and /change-email (2026-12-26), in the article template (guide.css + article.css). Sans for everything a
+   person operates (labels, fields, questions); the serif stays for the answers, as in the articles. */
+.hl button.dt-btn { border: 0; cursor: pointer; }
+.hl button.dt-btn:disabled { opacity: .6; cursor: progress; }
+.hl .ar-article h2 { margin-top: 3rem; color: var(--dark); } /* the template's own colour is fixed and vanishes in dark */
+.hl-note { font-family: var(--sans); }
+.hl-hint { margin: 6px 0 0 !important; font-family: var(--sans); font-size: 13px; line-height: 1.45; letter-spacing: 0; color: var(--dim) !important; }
+.hl-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+
+/* the two ways in, at the top of Help */
+.hl-quick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0 0 1rem; }
+.hl-quick a { display: grid; gap: 2px; padding: 14px 16px; border-radius: 12px; background: var(--card); font-family: var(--sans); letter-spacing: 0; text-decoration: none !important; transition: box-shadow 150ms ease; }
+.hl-quick a:hover { box-shadow: inset 0 0 0 1px var(--line); }
+.hl-quick a:active { transform: scale(.99); }
+.hl-quick b { font-weight: 400; -webkit-text-stroke: .3px currentColor; font-size: 15px; color: var(--dark); }
+.hl-quick span { font-size: 13.5px; color: var(--ink); }
+@media (max-width: 520px) { .hl-quick { grid-template-columns: minmax(0, 1fr); } }
+
+/* questions: a row that opens. The plus turns into a cross, and the answer fades in under it. */
+.hl-group h2 + .hl-q { margin-top: 10px; }
+.hl-q { border-bottom: 1px solid var(--line); scroll-margin-top: 5rem; }
+.hl-q summary { position: relative; display: block; padding: 14px 34px 14px 0; font-family: var(--sans); font-size: 15px; line-height: 1.4; letter-spacing: 0; color: var(--dark); cursor: pointer; list-style: none; text-wrap: balance; }
+.hl-q summary::-webkit-details-marker { display: none; }
+.hl-q summary::after { content: ""; position: absolute; right: 4px; top: 50%; width: 12px; height: 12px; margin-top: -6px; background: linear-gradient(currentColor, currentColor) center / 12px 1.5px no-repeat, linear-gradient(currentColor, currentColor) center / 1.5px 12px no-repeat; opacity: .55; transition: transform 200ms ease-in-out, opacity 150ms ease; will-change: transform; }
+.hl-q summary:hover::after { opacity: 1; }
+.hl-q[open] summary::after { transform: rotate(45deg); }
+.hl-q summary:focus-visible { outline: 2px solid var(--dark); outline-offset: 2px; border-radius: 4px; }
+.hl-q > p { margin: 0 !important; padding: 0 34px 16px 0; max-width: 65ch; }
+.hl-q[open] > p { animation: hl-in 200ms ease-out both; }
+@keyframes hl-in { from { opacity: 0; transform: translateY(-4px); } }
+#feedback { scroll-margin-top: 5rem; }
+
+/* forms */
+.hl-form { display: grid; gap: 16px; margin: 1.4rem 0 0; }
+.hl-card { margin: 1.2rem 0 0; padding: 20px; border-radius: 14px; background: var(--card); }
+.hl-card > p:first-child { margin-top: 0; }
+.hl-card > p:last-child { margin-bottom: 0; }
+.hl-field { display: grid; gap: 6px; min-width: 0; }
+.hl-field label, .hl-topics legend { font-family: var(--sans); font-size: 14px; letter-spacing: 0; color: var(--dark); }
+.hl-field label span { color: var(--dim); }
+.hl-input { width: 100%; height: 44px; padding: 0 14px; border: 0; border-radius: 12px; background: #fff; color: #2A2927; font: 400 15px/1.4 var(--sans); letter-spacing: 0; box-shadow: inset 0 0 0 1px var(--line); transition: box-shadow 150ms ease; }
+.hl-input::placeholder { color: rgba(0, 0, 0, .38); }
+.hl-input:hover { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .28); }
+.hl-input:focus { outline: none; box-shadow: inset 0 0 0 1.5px #FFC21A, 0 0 0 4px rgba(255, 194, 26, .22); }
+.hl-input[aria-invalid] { box-shadow: inset 0 0 0 1.5px #E5484D; }
+.hl-area { height: auto; min-height: 120px; padding: 12px 14px; resize: vertical; }
+.hl-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 520px) { .hl-two { grid-template-columns: minmax(0, 1fr); } }
+.hl-signed { margin: 0 !important; font-family: var(--sans); letter-spacing: 0; }
+.hl-signed strong { font-weight: 400; color: var(--dark); -webkit-text-stroke: .3px currentColor; }
+
+/* topics: one choice from a row of chips (radio buttons underneath) */
+.hl-topics { margin: 0; padding: 0; border: 0; min-width: 0; }
+.hl-topics legend { padding: 0; margin-bottom: 8px; }
+.hl-topics > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.hl-chip { position: relative; cursor: pointer; }
+.hl-chip input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.hl-chip span { display: inline-flex; align-items: center; height: 34px; padding: 0 14px; border-radius: 999px; background: #fff; color: var(--ink); font: 400 14px/1 var(--sans); letter-spacing: 0; box-shadow: inset 0 0 0 1px var(--line); transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease, transform 120ms ease-out; }
+.hl-chip:hover span { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .28); }
+.hl-chip:active span { transform: scale(.97); }
+.hl-chip input:checked + span { background: #111; color: #fff; box-shadow: none; }
+.hl-chip input:focus-visible + span { outline: 2px solid var(--dark); outline-offset: 2px; }
+
+/* a change, shown before it's confirmed */
+.hl-change { display: grid; gap: 1px; margin: 1.2rem 0; border-radius: 12px; overflow: hidden; background: var(--line); font-family: var(--sans); letter-spacing: 0; }
+.hl-change > div { display: flex; gap: 16px; padding: 12px 16px; background: var(--card); }
+.hl-change dt { flex: none; width: 3.2rem; color: var(--dim); font-size: 14px; }
+.hl-change dd { margin: 0; min-width: 0; overflow-wrap: anywhere; color: var(--dark); font-size: 15px; }
+
+/* dark */
+html[data-tone="neutral"] .hl-input, html[data-tone="neutral"] .hl-chip span { background: #2C2A25; color: #EDEAE2; }
+html[data-tone="neutral"] .hl-input::placeholder { color: rgba(255, 255, 255, .4); }
+html[data-tone="neutral"] .hl-input:hover, html[data-tone="neutral"] .hl-chip:hover span { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .3); }
+html[data-tone="neutral"] .hl-chip input:checked + span { background: #EDEAE2; color: #191815; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hl-q summary::after, .hl-chip span, .hl-quick a { transition: none; }
+  .hl-q[open] > p { animation: none; }
+}

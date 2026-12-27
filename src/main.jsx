@@ -47,6 +47,9 @@ const freeClass = path === '/free-class';
 const cohort = path === '/cohort';
 // the publication's plans (2026-12-14)
 const subscribe = path === '/subscribe';
+// Help and FAQs with the feedback form, and the page for changing the email on an account (2026-12-26)
+const help = path === '/help';
+const changeEmail = path === '/change-email';
 // the old cohort page at /register is retired (the user, 2026-12-04: "forget about that other site totally"):
 // anyone who still has the link lands on the homepage
 // reloading lands you where you were (the user, 2026-12-04): the public pages build after load, too late for the
@@ -80,11 +83,13 @@ function keepScroll() {
   document.documentElement.dataset.tone = saved === 'dark' ? 'neutral' : 'tint';
 }
 if (path === '/register') location.replace('/' + location.search);
-else if (path === '' || cohort || subscribe || guide || letter || letterFor || timeline || join || frames || newsletter || freeClass) {
+else if (path === '' || cohort || subscribe || guide || letter || letterFor || timeline || join || frames || newsletter || freeClass || help || changeEmail) {
   keepScroll();
   // a long page that scrolls, unlike the dashboard's window (workspace.css locks html and body to the screen)
   document.documentElement.classList.add('lp-doc');
-  if (freeClass) import('./freeclass/FreeClass.jsx').then(({ default: FreeClass }) => root.render(<React.StrictMode><FreeClass /></React.StrictMode>));
+  if (help) import('./help/Help.jsx').then(({ default: Help }) => root.render(<React.StrictMode><Help /></React.StrictMode>));
+  else if (changeEmail) import('./help/ChangeEmail.jsx').then(({ default: ChangeEmail }) => root.render(<React.StrictMode><ChangeEmail /></React.StrictMode>));
+  else if (freeClass) import('./freeclass/FreeClass.jsx').then(({ default: FreeClass }) => root.render(<React.StrictMode><FreeClass /></React.StrictMode>));
   else if (newsletter) import('./newsletter/NewsletterPage.jsx').then(({ default: NewsletterPage }) => root.render(<React.StrictMode><NewsletterPage /></React.StrictMode>));
   else if (frames) import('./frames/Frames.jsx').then(({ default: Frames }) => root.render(<React.StrictMode><Frames /></React.StrictMode>));
   else if (join) import('./join/Join.jsx').then(({ default: Join }) => root.render(<React.StrictMode><Join /></React.StrictMode>));

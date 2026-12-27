@@ -127,7 +127,7 @@ const NAV = [
   { group: 'Site', items: [['settings', 'Settings']] },
   { group: 'Content', items: [['sessions', 'Sessions'], ['resources', 'Resources'], ['tools', 'Tools'], ['starter_todos', 'Starter to-dos']] },
   { group: 'Past cohorts', items: [['recordings', 'Recordings'], ['students', 'Past students']] },
-  { group: 'People', items: [['registrations', 'Registrations'], ['signups', 'Newsletter signups'], ['newsletter', 'Newsletter'], ['free-class', 'Free class']] },
+  { group: 'People', items: [['registrations', 'Registrations'], ['signups', 'Newsletter signups'], ['newsletter', 'Newsletter'], ['free-class', 'Free class'], ['feedback', 'Feedback']] },
   { group: 'Access', items: [['admins', 'Admins']] },
 ];
 
@@ -694,6 +694,61 @@ async function fcApi(path = '', body) {
   return j.data;
 }
 
+/* ---------- Feedback (2026-12-26): messages left on /help (worker/account.js) ----------
+   Newest first. Each also arrives by email; Done only tidies this list. */
+const FB_TOPIC = { question: 'Question', problem: 'Problem', idea: 'Idea', email: 'Email change', other: 'Other' };
+function FeedbackAdmin({ toast }) {
+  const [rows, setRows] = useState(null);
+  const [show, setShow] = useState('new');
+  const api = async (body) => {
+    const r = await fetch('/api/admin/feedback', body ? { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : { credentials: 'same-origin' });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || j.error) throw new Error(j.error?.message || 'Something went wrong.');
+    return j.data;
+  };
+  useEffect(() => { api().then((d) => setRows(d.feedback || [])).catch((e) => toast({ tone: 'error', text: e.message })); }, [toast]);
+  const mark = async (f, status) => {
+    try { await api({ id: f.id, status }); setRows((all) => all.map((x) => (x.id === f.id ? { ...x, status } : x))); }
+    catch (e) { toast({ tone: 'error', text: e.message }); }
+  };
+  const when = (d) => new Date(d).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  const all = rows || [];
+  const shown = all.filter((f) => show === 'all' || f.status === show);
+  return (
+    <section className="ws-block" aria-labelledby="fb-h">
+      <div className="ws-block-head">
+        <h2 id="fb-h">Feedback</h2>
+        <p>Messages people left on the Help page, newest first. Each one is also emailed to you.</p>
+      </div>
+      <div className="adm-list">
+        <div className="card-head adm-su-head">
+          <select className="adm-input adm-su-select" value={show} onChange={(e) => setShow(e.target.value)} aria-label="Which messages">
+            <option value="new">New ({all.filter((f) => f.status === 'new').length})</option><option value="done">Done</option><option value="all">All</option>
+          </select>
+        </div>
+        {!rows ? <p className="adm-su-empty">Loading…</p> : !shown.length ? <p className="adm-su-empty">{all.length ? 'Nothing here.' : 'No messages yet.'}</p> : (
+          <ul className="adm-fb">{shown.map((f) => {
+            const reply = f.email || f.account_email;
+            return (
+              <li key={f.id} className="card adm-fb-item">
+                <div className="adm-fb-meta"><span className="ic-tag">{FB_TOPIC[f.topic] || f.topic}</span><span>{when(f.created_at)}</span>{f.page && <span>{f.page}</span>}</div>
+                <p className="adm-fb-msg">{f.message}</p>
+                <div className="adm-fb-foot">
+                  <span>{[f.name, reply, f.account_email && f.account_email !== reply ? `signed in as ${f.account_email}` : null].filter(Boolean).join(' · ') || 'No name or email left'}</span>
+                  <span className="adm-fb-acts">
+                    {reply && <a className="ws-btn" href={`mailto:${reply}?subject=${encodeURIComponent('Re: your message to Design Tales')}`}>Reply</a>}
+                    <button type="button" className="ws-btn" onClick={() => mark(f, f.status === 'new' ? 'done' : 'new')}>{f.status === 'new' ? 'Mark done' : 'Mark new'}</button>
+                  </span>
+                </div>
+              </li>
+            );
+          })}</ul>
+        )}
+      </div>
+    </section>
+  );
+}
+
 function FreeClassAdmin({ toast }) {
   const [data, setData] = useState(null);
   const load = useCallback(() => fcApi().then(setData).catch((e) => toast({ tone: 'error', text: e.message })), [toast]);
@@ -860,7 +915,7 @@ export default function Admin() {
   const [isAdmin, setIsAdmin] = useState(null);
   const [view, setView] = useState(() => {
     const h = location.hash.slice(1);
-    return h === 'settings' || h === 'admins' || h === 'registrations' || h === 'newsletter' || h === 'signups' || h === 'free-class' || COLLECTIONS[h] ? h : 'sessions';
+    return h === 'settings' || h === 'admins' || h === 'registrations' || h === 'newsletter' || h === 'signups' || h === 'free-class' || h === 'feedback' || COLLECTIONS[h] ? h : 'sessions';
   });
   const [inspector, setInspector] = useState(null);
   const [railOpen, setRailOpen] = useState(false);
@@ -925,7 +980,7 @@ export default function Admin() {
         <header className="ws-top">
           <div className="ws-top-left">
             <button type="button" className="ws-menu" aria-label="Open navigation" onClick={() => setRailOpen(true)}><WsIcon name="square-equal" /></button>
-            <ol className="ws-crumbs" aria-label="Breadcrumb"><li><span>Admin</span></li><li><span className="ws-sep" aria-hidden="true">/</span><span aria-current="page">{cfg ? cfg.label : view === 'settings' ? 'Settings' : view === 'registrations' ? 'Registrations' : view === 'newsletter' ? 'Newsletter' : view === 'signups' ? 'Newsletter signups' : view === 'free-class' ? 'Free class' : 'Admins'}</span></li></ol>
+            <ol className="ws-crumbs" aria-label="Breadcrumb"><li><span>Admin</span></li><li><span className="ws-sep" aria-hidden="true">/</span><span aria-current="page">{cfg ? cfg.label : view === 'settings' ? 'Settings' : view === 'registrations' ? 'Registrations' : view === 'newsletter' ? 'Newsletter' : view === 'signups' ? 'Newsletter signups' : view === 'free-class' ? 'Free class' : view === 'feedback' ? 'Feedback' : 'Admins'}</span></li></ol>
           </div>
           <TopRight />
         </header>
@@ -936,6 +991,7 @@ export default function Admin() {
           {view === 'newsletter' && <Newsletter toast={toast} />}
           {view === 'signups' && <Signups toast={toast} />}
           {view === 'free-class' && <FreeClassAdmin toast={toast} />}
+          {view === 'feedback' && <FeedbackAdmin toast={toast} />}
           {cfg && <Collection key={view} cfg={cfg} toast={toast} setInspector={setInspector} />}
         </div>
       </main>

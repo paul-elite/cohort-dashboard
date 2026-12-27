@@ -161,7 +161,10 @@ export function makePublication({ SITE, json, fail, sha256, randomToken, now, co
     const s = e.data?.object || e.data || {};
     const pubProducts = Object.values(PLANS(env)).filter(Boolean);
     if (s.metadata?.kind !== 'publication' && !pubProducts.includes(s.product_id)) return false;
-    const email = String(s.metadata?.email || s.customer?.email || '').toLowerCase();
+    // a subscription we already hold keeps the address it is saved under: after a change of email (worker/account.js)
+    // Bachs still sends the address the person paid with, and following that would bring the old address back
+    const held = s.subscription_id ? await env.cohort.prepare('SELECT email FROM publication_subs WHERE subscription_id = ?').bind(s.subscription_id).first() : null;
+    const email = String(held?.email || s.metadata?.email || s.customer?.email || '').toLowerCase();
     if (!email) { console.warn('publication sub without an email', s.subscription_id); return true; }
     const saved = await subOf(env, email);
     const at = e.created_at || new Date().toISOString();

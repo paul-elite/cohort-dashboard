@@ -178,7 +178,7 @@ export default function Profile({ me, Face, tab = 'profile', onTab = () => {} })
               <button type="submit" className="ws-btn primary" disabled={!dirty || saving} aria-busy={saving || undefined}>{saving ? 'Saving…' : saved && !dirty ? 'Saved' : 'Save'}</button>
             </form>
           </Row>
-          <Row label="Email" hint="You sign in with this.">{p.email}</Row>
+          <Row label="Email" hint="You sign in with this.">{p.email}{p.role !== 'admin' && <> · <a href="/change-email">Change</a></>}</Row>
           <Row label="Photo" hint="PNG, JPG, WebP or GIF, up to 2 MB.">{p.photo ? 'Added' : 'None yet'}</Row>
         </section>
         <section className="pf-sec" aria-labelledby="pf-sec-member">

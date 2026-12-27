@@ -22,6 +22,7 @@ import WELCOME_TEXT from '../emails/welcome.txt';
 import { makeNewsletter } from './newsletter.js';
 import { makeFreeClass } from './freeclass.js';
 import { makePublication } from './publication.js';
+import { makeAccount } from './account.js';
 
 const SITE = 'https://designtales.dev';
 const FROM = { name: 'DesignTales', email: 'signin@mail.paulelite.com' };
@@ -1005,6 +1006,8 @@ const newsletter = makeNewsletter({ json, fail, adminEmail, sendMail, randomToke
 const freeClass = makeFreeClass({ json, fail, sendMail, sha256, randomToken, adminEmail, SITE });
 // the publication's paid tier (2026-12-14): guides served from here, subscriptions through Bachs (worker/publication.js)
 const publication = makePublication({ SITE, json, fail, sha256, randomToken, now, cookieOf, sendMail, bachs, cohortsOf, studentEmail, SESSION_DAYS, LINK_MINUTES });
+// changing the email on an account, and feedback from /help (2026-12-26; worker/account.js)
+const account = makeAccount({ SITE, json, fail, sha256, randomToken, now, cookieOf, sendMail, studentEmail, adminEmail, uploader, COPY_TO, from: CLASS_FROM });
 
 export default {
   async fetch(req, env) {
@@ -1022,6 +1025,9 @@ export default {
     if (url.pathname === '/join' && req.method === 'GET') { try { return await join(req, env, url); } catch (e) { console.error(e); return Response.redirect(`${url.origin}/join?pay=failed`, 302); } }
     // the profile's short address (2026-12-19)
     if (/^\/profile\/?$/.test(url.pathname) && (req.method === 'GET' || req.method === 'HEAD')) return Response.redirect(`${url.origin}/dashboard/profile`, 302);
+    // Help's other names, and the change-email page's (2026-12-26)
+    if (/^\/(faq|faqs|support|feedback)\/?$/.test(url.pathname) && (req.method === 'GET' || req.method === 'HEAD')) return Response.redirect(`${url.origin}/help${/^\/feedback/.test(url.pathname) ? '#feedback' : ''}`, 302);
+    if (/^\/(account\/email|update-email)\/?$/.test(url.pathname) && (req.method === 'GET' || req.method === 'HEAD')) return Response.redirect(`${url.origin}/change-email${url.search}`, 302);
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(req);
     // The newsletter list as CSV for the user's Google Sheet (2026-12-20, the user: "i want the newsletter list to be
     // connected to the docs"; chose a Google Sheet). The sheet's A1 is =IMPORTDATA(this URL with ?key=…), so Google
@@ -1061,6 +1067,10 @@ export default {
     }
     if (url.pathname === '/api/subscribe' || url.pathname.startsWith('/api/guide/') || url.pathname === '/api/reader' || url.pathname.startsWith('/api/reader/')) {
       const r = await publication.handle(req, env, url).catch((e) => { console.error('publication', e); return fail('Something went wrong on our side.', 'internal', 500); });
+      if (r) return r;
+    }
+    if (url.pathname === '/api/account' || url.pathname.startsWith('/api/account/') || url.pathname === '/api/feedback' || url.pathname === '/api/admin/feedback' || url.pathname === '/api/admin/account/test-emails') {
+      const r = await account.handle(req, env, url).catch((e) => { console.error('account', e); return fail('Something went wrong on our side.', 'internal', 500); });
       if (r) return r;
     }
     if (url.pathname === '/api/profile' || url.pathname.startsWith('/api/profile/')) {

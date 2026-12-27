@@ -62,7 +62,7 @@ export default function StudentGate() {
         <a href="/" className="sg-brand" aria-label="Design Tales, home"><img ref={logo} src="/brand/designtales.svg" alt="" width="901" height="508" /></a>
       </header>
       <div className="sg-body">{body}</div>
-      <footer className="sg-foot"><a href="/">Back to Design Tales</a></footer>
+      <footer className="sg-foot"><a href="/">Back to Design Tales</a> · <a href="/help">Help</a></footer>
     </main>
   );
 
