@@ -7,6 +7,8 @@ export const essayUrl = (e, full) => { const x = typeof e === 'string' ? ESSAYS.
 
 // newest first; `img` only where the post has its own cover (two use the Substack avatar, so they get a type card)
 export const ESSAYS = [
+  // written on the site, not on Substack (2026-12-26): opens at /shape-building; no cover yet, so it gets a type card
+  { slug: 'shape-building', title: 'Shape building: how icons are really made', dek: 'See the pieces, add, then cut: seven icons built from circles and rectangles.', date: '26 Dec 2026', topic: 'Foundations', href: '/shape-building' },
   { slug: 'what-does-it-even-mean-to-be-a-designer', title: 'What does it even mean to be a designer anymore?', dek: 'AI is not replacing designers. But it is gradually changing what it means to be one.', date: '17 Oct 2026', topic: 'Craft', img: true },
   { slug: 'pixel-the-universal-unit-for-digital', title: 'Pixel: the universal unit for digital craft', dek: 'The common language of designers and engineers.', date: '2 Oct 2025', topic: 'Foundations', img: true },
   { slug: 'the-designers-dilemma-more-users', title: 'The designer’s dilemma: more users or better users?', dek: 'How the 80/20 rule reshapes growth, retention and design priorities.', date: '23 Sep 2025', topic: 'Product', img: true },
