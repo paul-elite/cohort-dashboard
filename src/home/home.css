@@ -197,12 +197,15 @@ html[data-tone="neutral"] .hc-essay { --ic-bg: #1f1f1f; --ic-inner: 0 0 0 0 tran
 .hx-tail .hp-nl { margin: 0; }
 .hx-tail .nl-block { margin: 0; }
 /* the closing newsletter card is yellow, our primary, in both themes (2026-12-26, the user: "the bottom CTA should be
-   yellow background"): dark words, a white field and a black button on it, whatever the theme */
+   yellow background"): dark words, a green field and a black button on it, whatever the theme */
 .hx-tail .nl-block, html[data-tone="neutral"] .hx-tail .nl-block { background: #FFC21A; }
 .hx-tail .nl-block :is(h1, h2), .hx-tail .nl-done { color: #1d1b16; }
 .hx-tail .nl-block > p { color: rgb(29 27 22 / .82); }
-.hx-tail .nl-input, html[data-tone="neutral"] .hx-tail .nl-input { background: #fff; color: #1d1b16; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .12); }
-.hx-tail .nl-input::placeholder, html[data-tone="neutral"] .hx-tail .nl-input::placeholder { color: rgb(0 0 0 / .42); }
+/* the field is the logo's green (#00AC3A; 2026-12-26, the user: "one of our greens"), with dark words on it: white on
+   this green is only 3:1, near-black is about 7:1 */
+.hx-tail .nl-input, html[data-tone="neutral"] .hx-tail .nl-input { background: #00AC3A; color: #06180B; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .12); }
+.hx-tail .nl-input::placeholder, html[data-tone="neutral"] .hx-tail .nl-input::placeholder { color: rgb(6 24 11 / .62); }
+.hx-tail .nl-input:-webkit-autofill { -webkit-text-fill-color: #06180B; box-shadow: inset 0 0 0 100px #00AC3A, inset 0 0 0 1px rgb(0 0 0 / .12); }
 .hx-tail .nl-input:hover, html[data-tone="neutral"] .hx-tail .nl-input:hover { box-shadow: inset 0 0 0 1px rgb(0 0 0 / .3); }
 .hx-tail .nl-input:focus, html[data-tone="neutral"] .hx-tail .nl-input:focus { box-shadow: inset 0 0 0 1.5px #1d1b16, 0 0 0 4px rgb(29 27 22 / .16); }
 .hx-tail .nl-btn, html[data-tone="neutral"] .hx-tail .nl-btn { background: #111; color: #fff; }
