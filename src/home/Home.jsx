@@ -212,7 +212,7 @@ export default function Home() {
       </div>
 
       <header className="hx-hero">
-        <h1 aria-label="Stories about design, and building software with it."><span aria-hidden="true"><Words text="Stories about design, and building software with it." /></span></h1>
+        <h1 aria-label="Notes about design, and building software with it."><span aria-hidden="true"><Words text="Notes about design, and building software with it." /></span></h1>
         <p className="hx-dek">A design publication by <a href="https://x.com/elitethedev">Paul Elite</a>: essays, field guides for building with AI, and live classes for designers.</p>
         <HeroSignup />
       </header>
