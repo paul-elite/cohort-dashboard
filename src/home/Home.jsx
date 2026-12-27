@@ -119,11 +119,9 @@ function EssayCard({ e }) {
    structures that change are all in a predefined control component"): a byline, a row of counts, then a heading
    whose first words are strong and the rest muted, with a link at its end. What changes per section lives ONLY in
    SECTION_INTRO below; SectionIntro draws it. Counts are worked out from the content itself, never typed. */
-const topicsOf = (list) => new Set(list.map((e) => e.topic)).size;
 const SECTION_INTRO = {
   essays: {
-    byline: 'Written by Paul Elite, product designer',
-    stats: () => [[ESSAYS.length, 'essays'], [topicsOf(ESSAYS), 'topics']],
+    // no byline strip here (2026-12-26, the user: "take out this div")
     strong: 'Essays', rest: ['on design, craft and the', 'people who make software.'],
     more: { label: 'All essays', href: 'https://elitethedev.substack.com/archive' },
   },
@@ -144,10 +142,12 @@ function SectionIntro({ id }) {
   const c = SECTION_INTRO[id];
   return (
     <div className="si">
-      <div className="si-strip">
-        <p>{c.byline}</p>
-        <ul>{c.stats().map(([n, label]) => <li key={label}><strong>{n}</strong> {label}</li>)}</ul>
-      </div>
+      {c.byline && (
+        <div className="si-strip">
+          <p>{c.byline}</p>
+          <ul>{c.stats().map(([n, label]) => <li key={label}><strong>{n}</strong> {label}</li>)}</ul>
+        </div>
+      )}
       <div className="hs-head">
         <h2 id={id + '-h'}><strong>{c.strong}</strong> {c.rest.map((line, k) => <React.Fragment key={k}>{k > 0 && <br />}{line}</React.Fragment>)}</h2>
         {c.more && <a className="hs-more" href={c.more.href}>{c.more.label}</a>}
