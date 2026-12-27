@@ -65,7 +65,9 @@
 .hc-essay { --ic-bg: #fafafa; --ic-inner: inset 0 0 0 1.5px #fff; --ic-edge: rgba(0, 0, 0, 0.17); --ic-art-edge: rgba(0, 0, 0, 0.22); --ic-edge-hover: rgba(0, 0, 0, 0.32); --ic-lift: rgba(0, 0, 0, 0.04);
   padding: 6px 6px 12px; box-sizing: border-box; border-radius: 12px; background: var(--ic-bg); box-shadow: 0 0 0 0.5px var(--ic-edge), var(--ic-inner); transition: box-shadow 150ms ease; }
 .hc-essay:hover { box-shadow: 0 0 0 0.5px var(--ic-edge-hover), 0 1px 3px var(--ic-lift), var(--ic-inner); }
-.hc-essay .hc-link { height: 100%; box-sizing: border-box; }
+.hc-essay .hc-link { height: 100%; box-sizing: border-box; grid-template-rows: auto auto 1fr; }
+/* the title first, then topic and date under it at opposite ends, resting on the card's bottom (2026-12-26, the user) */
+.hc-essay .hc-meta { justify-content: space-between; align-self: end; }
 /* title only, two lines at most (2026-12-26, the user); the description is gone from the card */
 .hc-essay .hc-title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
 .hc-essay .hc-cover { border-radius: 8px; margin-bottom: 6px; }

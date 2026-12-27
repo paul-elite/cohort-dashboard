@@ -108,8 +108,8 @@ function EssayCard({ e }) {
             ? <img src={`/essays/${e.slug}.jpg`} alt="" loading="lazy" decoding="async" />
             : <span className="hc-type" aria-hidden="true"><span>{e.topic}</span><img src="/brand/designtales.svg" alt="" /></span>}
         </span>
-        <span className="hc-meta"><span className="hc-topic">{e.topic}</span><span>{e.date}</span></span>
         <span className="hc-title">{e.title}</span>
+        <span className="hc-meta"><span className="hc-topic">{e.topic}</span><span>{e.date}</span></span>
       </a>
     </li>
   );
