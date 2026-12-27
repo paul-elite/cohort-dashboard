@@ -19,8 +19,9 @@ const Roll = ({ children }) => <span className="dt-roll"><span>{children}</span>
 const Words = ({ text }) => text.split(' ').map((w, k) => (
   <React.Fragment key={k}>{k > 0 && ' '}<span className="dt-w"><span style={{ '--i': k }}>{w}</span></span></React.Fragment>
 ));
-// the handbooks that have words in them, plus Better Cursors (written in full); empty ones stay off the front page
-const GUIDES = BOOKS.filter((b) => b.slug === 'typography' || b.slug === 'cursors' || !b.empty);
+// the front page shows Blend Modes only (2026-12-26, the user: "remove all the notes and leave just blend modes").
+// The other handbooks keep their own addresses. Before: typography, cursors and every handbook with words in it.
+const GUIDES = BOOKS.filter((b) => b.slug === 'blend-modes');
 // the wordmark's order: yellow, pink, orange, green, blue (never blue first)
 const INK = ['#FBA523', '#FF4D8C', '#FE5722', '#00AC3A', '#008FFF'];
 const SESSIONS = (TIMELINE.sessions || []).filter((s) => s.date);
@@ -123,7 +124,7 @@ const SECTION_INTRO = {
   // essays: no intro at all (2026-12-26, the user removed its byline strip, then its heading and "All essays" link)
   guides: {
     byline: 'Written by Paul Elite, product designer',
-    stats: () => [[GUIDES.length, 'field guides']], // not a chapter count: some guides' chapter lists are still plans
+    stats: () => [[GUIDES.length, GUIDES.length === 1 ? 'field guide' : 'field guides']], // not a chapter count: some guides' chapter lists are still plans
     strong: 'Field guides', rest: ['for building with AI,', 'the first chapter of each free.'],
     more: { label: 'Read every chapter', href: '/subscribe' },
   },
